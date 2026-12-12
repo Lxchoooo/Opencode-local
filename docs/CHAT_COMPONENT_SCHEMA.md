@@ -11,3 +11,7 @@ Os tipos aceitos são form, quiz, calculator, chart, comparison, suggestions, or
 Cada bloco aceita até 64 KiB, profundidade 8, limite estrutural conservador de 150 e de 1 a 12 campos com IDs únicos. Cada campo é select, slider, toggle ou text. Texto livre de até 160 caracteres fica restrito a form, notification e preview. Valores numéricos de gráficos e cálculos são inteiros de 0 a 100000. Há até 101 opções por campo. Sugestões permitem no máximo três campos. Versão desconhecida, campos não previstos e JSON incompleto permanecem como texto sem execução.
 
 A identidade local é derivada de servidor, diretório, sessão, mensagem, posição do bloco e definição. O sharedGroup só compartilha campos compatíveis após adesão em cada cartão da mesma sessão e projeto. O limite de estado é de 200 entradas com até 24 chaves e 2048 caracteres de valores por entrada. Até 24 definições podem ser fixadas por instalação. O formato inicial não migra definições de versões futuras.
+
+Para campos text em form, minLength e maxLength são opcionais, com 0 ≤ minLength ≤ maxLength ≤ 160 e máximo positivo. O mínimo ignora espaços externos. Valores incompletos podem ser corrigidos antes da inserção no rascunho.
+
+O gráfico exibe também uma tabela de participações no total. O comparador usa o primeiro campo como referência e mostra a variação relativa para grandezas não negativas com unidade comum informada e referência positiva. Para comparar nomes e versões omita unit. O destaque indica mudança, sem declarar vencedor.

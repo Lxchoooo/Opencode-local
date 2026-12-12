@@ -8,4 +8,5 @@
     <string name="card_invalid">Definição inválida ou versão incompatível</string>
     <string name="card_all">Todos os cartões</string>
     <string name="card_discard">Descartar prévia</string>
+    <string name="card_length">Use de %1$d a %2$d caracteres.</string>
 </resources>

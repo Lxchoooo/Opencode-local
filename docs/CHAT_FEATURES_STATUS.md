@@ -11,12 +11,12 @@ Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações 
 |05|Prompts favoritos|Parcial · Biblioteca de prompts por escopo com edição, duplicação e inserção. Falta teste de UI|
 |06|Sugestões inteligentes|Parcial · Sugestões declaradas e rascunhos contextuais conforme tamanho da resposta e erro de ferramenta|
 |07|Modo exploração|Parcial · Termos de código em linha geram rascunhos de explicação por toque. Falta painel de definição local|
-|08|Gráficos interativos|Parcial · Linha, barras relativas, unidade e valores selecionáveis. Falta distribuição|
+|08|Gráficos interativos|Parcial · Linha, barras relativas, unidade e valores selecionáveis. Distribuição em tabela. Falta testar movimento reduzido|
 |09|Diagramas interativos|Parcial · Sequência com detalhes clicáveis. Faltam grafos com múltiplas saídas|
-|10|Formulários e configuradores|Parcial · Texto, opções, toggle e slider. Falta validação avançada|
+|10|Formulários e configuradores|Parcial · Texto, opções, toggle e slider. Limites de texto validados. Falta teste de UI|
 |11|Questionários interativos|Parcial · Gabarito, detalhes e pontuação. Falta validação na tela|
 |12|Simuladores e calculadoras|Parcial · Soma, produto, razão e tempo de transferência com teste de divisor zero|
-|13|Comparadores visuais|Parcial · Campos comparáveis. Falta destacar diferenças|
+|13|Comparadores visuais|Parcial · Campos comparáveis. Diferenças destacadas e variação relativa com unidade. Falta teste de UI|
 |14|Miniaplicativos fixáveis|Parcial · Fixação por sessão, persistência e remoção. Falta teste após reinício|
 |15|Cartões atualizáveis e sincronizados|Parcial · Grupo compartilhado por adesão e escopo. Falta teste entre telas|
 |16|Componentes personalizados|Parcial · Importação JSON com validação e descarte, falta teste de acessibilidade|

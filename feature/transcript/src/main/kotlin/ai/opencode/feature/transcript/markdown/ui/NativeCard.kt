@@ -22,8 +22,21 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import java.security.MessageDigest
 
-internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?, val text: Boolean, val detail: String?)
+internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?, val text: Boolean, val detail: String?, val minLength: Int = 0, val maxLength: Int = 160) {
+    fun valid(value: String) = if (text) value.length <= maxLength && value.trim().length >= minLength else value in options
+}
 internal data class NativeCard(val type: String, val title: String, val fallback: String, val fields: List<CardField>, val group: String?, val operation: String, val unit: String)
+
+internal fun relativeChange(base: String, value: String): Double? {
+    val start = base.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: return null
+    val end = value.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: return null
+    return ((end - start) / start).takeIf { it.isFinite() }
+}
+
+internal fun distribution(values: List<Int>): List<Double?> {
+    val sum = values.sumOf { it.toLong() }
+    return values.map { if (sum > 0) it.toDouble() / sum else null }
+}
 
 private val types = listOf("form","quiz","calculator","comparison","suggestions","organizer","chart","diagram","preview","notification")
 private val disabled = SharedKey.fileStorage<Set<String>>(FileDirectory.Documents,"disabled-cards-v1.json",emptySet())
@@ -64,9 +77,14 @@ internal object CardParser {
             }
             val fields = obj.getValue("fields").jsonArray.map {
                 val f = it.jsonObject
-                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer","detail") })
+                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer","detail","minLength","maxLength") })
                 val id = f.str("id")
                 require(identifier.matches(id))
+                val limited = "minLength" in f || "maxLength" in f
+                require(!limited || (type == "form" && f.str("type") == "text"))
+                val low = f["minLength"]?.let { f.str("minLength").toInt() } ?: 0
+                val high = f["maxLength"]?.let { f.str("maxLength").toInt() } ?: 160
+                require(high in 1..160 && low in 0..high)
                 val options = when (f.str("type")) {
                     "slider" -> {
                         val min = f.str("min").toInt()
@@ -77,7 +95,7 @@ internal object CardParser {
                     }
                     "text" -> {
                         require(type in listOf("form","notification","preview"))
-                        listOf(f["default"]?.jsonPrimitive?.content.orEmpty().also { v -> require(v.length <= 160) })
+                        listOf(f["default"]?.jsonPrimitive?.content.orEmpty().also { v -> require(v.length <= high) })
                     }
                     "select" -> f.getValue("options").jsonArray.map { option -> option.jsonPrimitive.content.also { v -> require(v.length in 1..160) } }
                     "toggle" -> listOf("false","true")
@@ -88,7 +106,7 @@ internal object CardParser {
                 require(initial in options)
                 if (type in setOf("calculator","chart")) require(options.all { v -> v.toIntOrNull() in 0..100000 })
                 val answer = if (type == "quiz") f.str("answer").also { a -> require(a in options) } else null
-                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer, f.str("type")=="text", f["detail"]?.let { f.str("detail") })
+                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer, f.str("type")=="text", f["detail"]?.let { f.str("detail") }, low, high)
             }
             require(fields.size in 1..12 && fields.distinctBy { it.id }.size == fields.size)
             if (operation in listOf("ratio","transferSeconds")) require(fields.size==2)
@@ -118,7 +136,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
     val all by values.flow.collectAsState()
     val sync = model.group != null && all[localKey]?.get("!sync") == "1"
     val target = if (sync) cardKey(server,directory,session,"shared",model.group!!) else localKey
-    val current = model.fields.associate { f -> f.id to (all[target]?.get(f.id)?.takeIf { if (f.text) it.length<=160 else it in f.options } ?: f.initial) }
+    val current = model.fields.associate { f -> f.id to (all[target]?.get(f.id)?.takeIf { if (f.text) it.length<=f.maxLength else it in f.options } ?: f.initial) }
     var graded by remember(localKey,current) { mutableStateOf(false) }
     var expanded by remember(localKey) { mutableStateOf(insert != null) }
     var picked by remember(localKey) { mutableIntStateOf(0) }
@@ -153,6 +171,34 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
             }
             val order = all[target]?.get("!order")?.split(",").orEmpty()
             val fields = model.fields.sortedBy { order.indexOf(it.id).takeIf { n -> n >= 0 } ?: Int.MAX_VALUE }
+            if (model.type == "chart" || model.type == "comparison") {
+                val chart = model.type == "chart"
+                val values = fields.map { current.getValue(it.id) }
+                val shares = if (chart) distribution(values.map(String::toInt)) else emptyList()
+                val percent = remember(java.util.Locale.getDefault()) {
+                    java.text.NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
+                }
+                fields.forEachIndexed { i, field ->
+                    val value = values[i]
+                    val changed = !chart && value != values.first()
+                    val ratio = when {
+                        chart -> shares[i]
+                        i == 0 || model.unit.isBlank() -> null
+                        else -> relativeChange(values.first(), value)
+                    }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(field.label, Modifier.weight(1f))
+                        Text(listOf(value, model.unit).filter { it.isNotBlank() }.joinToString(" "),
+                            Modifier.weight(1f), fontWeight = if (changed) androidx.compose.ui.text.font.FontWeight.Bold else null)
+                        Text(when {
+                            ratio != null -> (if (chart) "" else "Δ ") + percent.format(ratio)
+                            chart || i == 0 -> "—"
+                            changed -> "≠"
+                            else -> "="
+                        }, Modifier.weight(1f))
+                    }
+                }
+            }
             if (model.type == "chart") {
                 val ink = OpenCodeTheme.colors.text
                 val series = fields.map { current.getValue(it.id).toFloat() }
@@ -191,8 +237,10 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                     write(target,mapOf("!order" to ids.joinToString(",")))
                 }) { Text(stringResource(R.string.card_up)) }
                 if (field.text) {
-                    OpenCodeTextField(value,{ write(target,mapOf(field.id to it.take(160))) },label=field.label,modifier=Modifier.fillMaxWidth())
-                } else if (field.options.size == 1 && model.type in listOf("diagram","chart")) {
+                    OpenCodeTextField(value,{ write(target,mapOf(field.id to it.take(field.maxLength))) },label=field.label,modifier=Modifier.fillMaxWidth())
+                    if (!field.valid(value)) Text(stringResource(R.string.card_length,field.minLength,field.maxLength),
+                        style=OpenCodeTextStyles.footnote, color=MaterialTheme.colorScheme.error)
+                } else if (field.options.size == 1 && model.type in listOf("diagram","chart","comparison")) {
                     // Already displayed on the node.
                 } else if (field.options.size <= 5) {
                     for (option in field.options) TextButton(onClick = { write(target,mapOf(field.id to option)) }) {
@@ -222,7 +270,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                 if (graded) Text("${fields.count { current[it.id] == it.answer }} / ${fields.size}")
                 TextButton(onClick = { graded = true }) { Text(stringResource(R.string.card_grade)) }
             }
-            if (insert!=null) TextButton(onClick={insert(buildJsonObject { fields.forEach { put(it.id,current.getValue(it.id)) } }.toString())}) {
+            if (insert!=null) TextButton(enabled=fields.all { it.valid(current.getValue(it.id)) }, onClick={insert(buildJsonObject { fields.forEach { put(it.id,current.getValue(it.id)) } }.toString())}) {
                 Text(stringResource(R.string.card_insert))
             }
             Row {

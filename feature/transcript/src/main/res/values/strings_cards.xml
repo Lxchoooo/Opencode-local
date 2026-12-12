@@ -8,4 +8,5 @@
     <string name="card_invalid">Invalid definition or unsupported version</string>
     <string name="card_all">All cards</string>
     <string name="card_discard">Discard preview</string>
+    <string name="card_length">Use %1$d to %2$d characters.</string>
 </resources>
