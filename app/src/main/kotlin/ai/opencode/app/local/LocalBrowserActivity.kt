@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
+import androidx.core.view.doOnPreDraw
 import kotlinx.coroutines.launch
 
 class LocalBrowserActivity : ComponentActivity() {
@@ -36,8 +37,6 @@ class LocalBrowserActivity : ComponentActivity() {
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { values -> runtime.permission(values.isNotEmpty() && values.values.all { it }) }
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(); super.onCreate(savedInstanceState)
-        startService(Intent(this, LocalBrowserService::class.java))
-        attach()
         setContent { OpenCodeAppTheme { Content() } }
     }
     private fun attach() {
@@ -46,8 +45,22 @@ class LocalBrowserActivity : ComponentActivity() {
         runtime.onViewChanged = { browser = it }
         intent.dataString?.let { value -> runCatching { runtime.navigate(value) }.onFailure { launchError = it.message.orEmpty() } }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (browser == null || browser?.parent == null) attach() }
-    override fun onResume() { super.onResume(); runtime.visibility(true) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); attach() }
+    override fun onResume() {
+        super.onResume()
+        runtime.visibility(true)
+        // Render controls first. Cold WebView initialization must not consume
+        // Android's service startup deadline on slow devices.
+        if (browser == null) window.decorView.doOnPreDraw { root ->
+            root.post {
+                if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(
+                        androidx.lifecycle.Lifecycle.State.RESUMED) && browser == null) {
+                    attach()
+                    startService(Intent(this, LocalBrowserService::class.java))
+                }
+            }
+        }
+    }
     override fun onStop() { runtime.visibility(false); super.onStop() }
     override fun onDestroy() { runtime.detach(this); super.onDestroy() }
     @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +72,7 @@ class LocalBrowserActivity : ComponentActivity() {
         var tabs by remember { mutableStateOf(false) }
         LaunchedEffect(state.url) { address = state.url }
         MaterialTheme(typography = SettingsText.typography) {
-            Scaffold(containerColor = OpenCodeTheme.colors.groupedCanvas, topBar = { TopAppBar(title = { Text(getString(R.string.local_browser_title), style = MaterialTheme.typography.titleMedium) }, navigationIcon = { OpenCodeTopBarBackButton(onClick = { finish() }) }, colors = TopAppBarDefaults.topAppBarColors(containerColor = OpenCodeTheme.colors.groupedCanvas)) }) { padding ->
+            Scaffold(containerColor = OpenCodeTheme.colors.groupedCanvas, topBar = { TopAppBar(title = { Text(getString(R.string.local_browser_title), style = MaterialTheme.typography.titleMedium) }, navigationIcon = { OpenCodeTopBarBackButton(onClick = { finish() }) }, actions = { OpenCodeIconButton(SFSymbol.Ellipsis, contentDescription = getString(R.string.local_browser_options), onClick = { menu = true }, style = OpenCodeIconButtonStyle.Standard) }, colors = TopAppBarDefaults.topAppBarColors(containerColor = OpenCodeTheme.colors.groupedCanvas)) }) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OpenCodeTextField(value = address, onValueChange = { runtime.manual(true); address = it }, label = getString(R.string.local_browser_address), singleLine = true, modifier = Modifier.weight(1f))
@@ -75,7 +88,6 @@ class LocalBrowserActivity : ComponentActivity() {
                         TextButton(onClick = { runtime.manual(true); runtime.goForward() }) { Text(getString(R.string.local_browser_forward)) }
                         TextButton(onClick = { runtime.manual(true); runtime.reload(this@LocalBrowserActivity); browser = runtime.attach(this@LocalBrowserActivity) }) { Text(getString(R.string.local_reload)) }
                         TextButton(onClick = { tabs = true }) { Text(getString(R.string.local_browser_tabs, state.tabs.size)) }
-                        TextButton(onClick = { menu = true }) { Text(getString(R.string.local_browser_options)) }
                     }
                     SettingsButtonRow(title = getString(if (state.manual) R.string.local_browser_agent_control else R.string.local_browser_manual_control), onClick = { runtime.manual(!state.manual) })
                     if (state.progress < 100) LinearProgressIndicator(progress = { state.progress / 100f }, modifier = Modifier.fillMaxWidth())
