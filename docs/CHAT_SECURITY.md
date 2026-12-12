@@ -14,4 +14,4 @@ Em Tarefas é possível interromper um comando MCP individual. A revogação da 
 
 As notas de projeto só entram na mensagem se habilitadas. A exclusão de uma sessão impede a inclusão dessas notas e não implica descarte do histórico do servidor. Prompts, cartões e notas são armazenados no espaço do aplicativo. Não inserir segredos nesses campos. Texto recuperado por páginas, modelos e consultas externas é dado não confiável.
 
-O envio ao APKLint depende da escolha explícita e da autorização da cópia indicada por hash. Não há fallback automático para execução local. A permissão de upload no navegador é independente. A imagem enviada para edição e o texto de geração saem do aparelho somente após confirmação. Consultas de pesquisa externa são opcionais.
+O envio ao Toolvito (sucessor do APKLint) depende da escolha explícita e da autorização da cópia indicada por hash. Não há fallback automático para execução local. A permissão de upload no navegador é independente. A imagem enviada para edição e o texto de geração saem do aparelho somente após confirmação. Consultas de pesquisa externa são opcionais.
