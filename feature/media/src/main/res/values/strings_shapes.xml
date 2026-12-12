@@ -1,0 +1,7 @@
+<resources>
+    <string name="shape_redo">Redo</string>
+    <string name="shape_pen">Pen</string>
+    <string name="shape_arrow">Arrow</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_box">Mark region</string>
+</resources>

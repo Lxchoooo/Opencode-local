@@ -39,13 +39,39 @@ data class ImageDrawing(val ink: Ink = Ink.Red, val strokes: List<Stroke> = empt
         Blue(0xff0a84ff.toInt()),
     }
 
-    data class Stroke(val ink: Ink, val points: List<Offset>) {
+    enum class Shape { Pen, Arrow, Circle, Region }
+
+    data class Stroke(val ink: Ink, val points: List<Offset>,val shape:Shape=Shape.Pen) {
         fun draw(canvas: Canvas, width: Float, paint: Paint) {
             val first = points.firstOrNull() ?: return
             paint.color = ink.argb
             if (points.size == 1) {
                 paint.style = Paint.Style.FILL
                 canvas.drawCircle(first.x, first.y, width / 2, paint)
+                return
+            }
+            if(shape!=Shape.Pen) {
+                val end=points.last()
+                val delta=end-first
+                val distance=delta.getDistance()
+                if(distance==0f) return
+                paint.style=Paint.Style.STROKE
+                paint.strokeWidth=width
+                paint.strokeCap=Paint.Cap.ROUND
+                when(shape) {
+                    Shape.Region -> canvas.drawRect(minOf(first.x,end.x),minOf(first.y,end.y),maxOf(first.x,end.x),maxOf(first.y,end.y),paint)
+                    Shape.Circle -> canvas.drawCircle(first.x,first.y,distance,paint)
+                    Shape.Arrow -> {
+                        canvas.drawLine(first.x,first.y,end.x,end.y,paint)
+                        val direction=delta/distance
+                        val length=minOf(distance*.45f,width*5f)
+                        val base=end-direction*length
+                        val normal=Offset(-direction.y,direction.x)*(length*.55f)
+                        canvas.drawLine(end.x,end.y,base.x+normal.x,base.y+normal.y,paint)
+                        canvas.drawLine(end.x,end.y,base.x-normal.x,base.y-normal.y,paint)
+                    }
+                    Shape.Pen -> Unit
+                }
                 return
             }
             val path = Path()

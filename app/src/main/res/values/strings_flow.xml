@@ -8,4 +8,5 @@
     <string name="flow_failure">Check the path, available command slots and time limit.</string>
     <string name="flow_cancel">Cancelled</string>
     <string name="flow_gradle">Copy a command for a compatible project. This does not install or run Gradle.</string>
+    <string name="flow_slot">Workflow %1$d</string>
 </resources>

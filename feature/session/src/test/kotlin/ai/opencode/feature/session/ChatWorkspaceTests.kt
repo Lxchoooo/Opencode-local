@@ -6,6 +6,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatWorkspaceTests {
+    @Test fun terminalPreviewBoundsAndRedacts() {
+        assertEquals("public\n•••\n•••",SessionTools.safeLog("public\nAuthorization: Bearer abc\nAPI_KEY=fixture"))
+        assertEquals(16384,SessionTools.safeLog("x".repeat(20000)).length)
+        assertEquals("•••",SessionTools.safeLog("-----BEGIN PRIVATE KEY-----\ntest"))
+    }
+    @Test fun typedGradleOnly() {
+        assertEquals("./gradlew test --max-workers=2",SessionTools.gradle("test",2))
+        assertThrows(IllegalArgumentException::class.java) { SessionTools.gradle("test; echo bad",2) }
+        assertThrows(IllegalArgumentException::class.java) { SessionTools.gradle("test",0) }
+    }
+    @Test fun headingsExcludeFencedCodeAndBoundResults() {
+        assertEquals(listOf("One","Two"),ChatWorkspace.headings("# One\n```sh\n# skip\n```\n### Two"))
+        assertEquals(16,ChatWorkspace.headings("# Title\n".repeat(200)).size)
+    }
     @Test fun outlineJoinsOnlyRelatedBranches() {
         val rows = ChatWorkspace.outline(mapOf("b" to null, "c" to "b"),
             mapOf("b" to "a", "d" to "c", "other" to "unrelated"))

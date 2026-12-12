@@ -9,4 +9,17 @@
     <string name="card_all">All cards</string>
     <string name="card_discard">Discard preview</string>
     <string name="card_length">Use %1$d to %2$d characters.</string>
+    <string name="card_down">Move down</string>
+    <string name="card_priority">Priority</string>
+    <string name="card_move">Drag to reorder</string>
+    <string name="card_group">Group</string>
+    <string name="card_blue">Blue</string>
+    <string name="card_green">Green</string>
+    <string name="card_purple">Purple</string>
+    <string name="card_enabled">Enabled</string>
+    <string name="msg_pin">Pin message</string>
+    <string name="msg_unpin">Unpin message</string>
+    <string name="msg_fav">Add to project favorites</string>
+    <string name="msg_unfav">Remove from favorites</string>
+    <string name="msg_discuss">Discuss this passage</string>
 </resources>

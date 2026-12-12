@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NativeCardTest {
+    @Test fun branchingIsBoundedAndAcyclic() {
+        val graph = """{"schemaVersion":1,"componentId":"map","type":"diagram","title":"Flow","fallbackText":"A to B and C","fields":[{"id":"a","type":"toggle","next":["b","c"]},{"id":"b","type":"toggle"},{"id":"c","type":"toggle"}]}"""
+        assertEquals(listOf("b","c"),CardParser.parse(graph)!!.fields.first().next)
+        assertNull(CardParser.parse(graph.replace("[\"b\",\"c\"]","[\"a\"]")))
+        assertNull(CardParser.parse(graph.replace("[\"b\",\"c\"]","[\"missing\"]")))
+    }
+    @Test fun captionsAreInertAndLimited() {
+        val preview = source.replace("form","notification").replace("\"title\"", "\"captions\":[\"Open\"],\"title\"")
+        assertEquals(listOf("Open"),CardParser.parse(preview)!!.captions)
+        assertNull(CardParser.parse(preview.replace("Open","X".repeat(33))))
+    }
     @Test fun comparisonRespectsBaseline() {
         assertEquals(-0.368421, relativeChange("380", "240")!!, 0.000001)
         assertNull(relativeChange("0", "42"))
@@ -44,6 +55,23 @@ class NativeCardTest {
         assertNull(CardParser.parse("[".repeat(25000)))
         assertNull(CardParser.parse(source + " ".repeat(65536)))
     }
+    @Test fun quizRejectsMissingOrOutOfRangeAnswer() {
+        val quiz=source.replace("form","quiz")
+        assertNull(CardParser.parse(quiz))
+        assertNull(CardParser.parse(quiz.replace("\"default\":2","\"default\":2,\"answer\":12")))
+        assertEquals("4",CardParser.parse(quiz.replace("\"default\":2","\"default\":2,\"answer\":4"))!!.fields.single().answer)
+    }
+    @Test fun scopesKeepProjectsAndSessionsSeparate() {
+        val a=cardKey("a","project","session","shared","group")
+        assertNotEquals(a,cardKey("a","other","session","shared","group"))
+        assertNotEquals(a,cardKey("a","project","other","shared","group"))
+        assertNotEquals(a,cardKey("b","project","session","shared","group"))
+    }
+    @Test fun allSupportedTypesParse() {
+        for(type in listOf("form","calculator","comparison","suggestions","organizer","chart","diagram","preview","notification"))
+            assertEquals(type,CardParser.parse(source.replace("form",type))?.type)
+    }
+
     @Test fun namespacesKeys() {
         assertNotEquals(cardKey("ab","c"),cardKey("a","bc"))
         assertNotEquals(cardKey("project","x"),cardKey("project","y"))

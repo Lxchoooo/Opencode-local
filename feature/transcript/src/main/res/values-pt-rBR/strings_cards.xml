@@ -9,4 +9,17 @@
     <string name="card_all">Todos os cartões</string>
     <string name="card_discard">Descartar prévia</string>
     <string name="card_length">Use de %1$d a %2$d caracteres.</string>
+    <string name="card_down">Mover para baixo</string>
+    <string name="card_priority">Prioridade</string>
+    <string name="card_move">Arraste para reordenar</string>
+    <string name="card_group">Grupo</string>
+    <string name="card_blue">Azul</string>
+    <string name="card_green">Verde</string>
+    <string name="card_purple">Roxo</string>
+    <string name="card_enabled">Ativo</string>
+    <string name="msg_pin">Fixar mensagem</string>
+    <string name="msg_unpin">Desafixar mensagem</string>
+    <string name="msg_fav">Favoritar no projeto</string>
+    <string name="msg_unfav">Remover dos favoritos</string>
+    <string name="msg_discuss">Conversar sobre este trecho</string>
 </resources>

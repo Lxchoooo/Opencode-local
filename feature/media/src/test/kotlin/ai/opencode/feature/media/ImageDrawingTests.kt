@@ -32,6 +32,18 @@ import java.util.UUID
 class ImageDrawingTests {
     @get:Rule val isolation = TestIsolationRule()
 
+    @Test fun vectorShapesRenderWithoutChangingSource() = runTest {
+        val original=Bitmap.createBitmap(200,200,Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        for (shape in ImageDrawing.Shape.entries) {
+            val stroke=ImageDrawing.Stroke(ImageDrawing.Ink.Black,listOf(Offset(50f,50f),Offset(110f,110f)),shape)
+            val attachment=ImageDrawing(strokes=listOf(stroke)).attachment(original,UUID.randomUUID().toString())!!
+            val output=BitmapFactory.decodeByteArray(attachment.data,0,attachment.data.size)
+            assertTrue((0 until 200).any { x -> (0 until 200).any { y -> Color.red(output.getPixel(x,y)) < 160 } })
+            output.recycle()
+        }
+        assertEquals(Color.WHITE,original.getPixel(50,50))
+    }
+
     @Test fun undoingAllStrokesLeavesNothingToAttach() = runTest {
         var drawing = ImageDrawing()
         assertEquals(ImageDrawing.Ink.Red, drawing.ink)
@@ -105,8 +117,10 @@ class ImageDrawingFeatureTests {
         val yellow = ImageDrawing.Stroke(ImageDrawing.Ink.Yellow, listOf(Offset(5f, 5f)))
         store.send(ImageDrawingFeature.Action.InkSelected(ImageDrawing.Ink.Yellow)) { it.copy(drawing = it.drawing.copy(ink = ImageDrawing.Ink.Yellow)) }
         store.send(ImageDrawingFeature.Action.StrokeFinished(yellow)) { it.copy(drawing = it.drawing.copy(strokes = listOf(stroke, yellow))) }
-        store.send(ImageDrawingFeature.Action.UndoTapped) { it.copy(drawing = it.drawing.copy(strokes = listOf(stroke))) }
-        store.send(ImageDrawingFeature.Action.UndoTapped) { it.copy(drawing = it.drawing.copy(strokes = emptyList())) }
+        store.send(ImageDrawingFeature.Action.UndoTapped) { it.copy(redo=listOf(yellow), drawing = it.drawing.copy(strokes = listOf(stroke))) }
+        store.send(ImageDrawingFeature.Action.UndoTapped) { it.copy(redo=listOf(yellow,stroke),drawing = it.drawing.copy(strokes = emptyList())) }
+        store.send(ImageDrawingFeature.Action.RedoTapped) { it.copy(redo=listOf(yellow),drawing=it.drawing.copy(strokes=listOf(stroke))) }
+        store.send(ImageDrawingFeature.Action.UndoTapped) { it.copy(redo=listOf(yellow,stroke),drawing = it.drawing.copy(strokes = emptyList())) }
         store.send(ImageDrawingFeature.Action.AddTapped)
         store.finish()
         assertTrue(offered.current.isEmpty())

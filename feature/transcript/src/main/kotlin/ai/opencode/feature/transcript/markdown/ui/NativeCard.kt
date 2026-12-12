@@ -7,7 +7,18 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.transcript.R
 import androidx.compose.foundation.layout.*
+import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.haptics.HapticsClient
+import ai.opencode.core.haptics.Haptic
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.detectTapGestures
+import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.motion.Motion
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.geometry.Offset
@@ -22,10 +33,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import java.security.MessageDigest
 
-internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?, val text: Boolean, val detail: String?, val minLength: Int = 0, val maxLength: Int = 160) {
+internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?, val text: Boolean, val detail: String?, val minLength: Int = 0, val maxLength: Int = 160, val next: List<String> = emptyList()) {
     fun valid(value: String) = if (text) value.length <= maxLength && value.trim().length >= minLength else value in options
 }
-internal data class NativeCard(val type: String, val title: String, val fallback: String, val fields: List<CardField>, val group: String?, val operation: String, val unit: String)
+internal data class NativeCard(val type: String, val title: String, val fallback: String, val fields: List<CardField>, val group: String?, val operation: String, val unit: String, val captions: List<String>)
 
 internal fun relativeChange(base: String, value: String): Double? {
     val start = base.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: return null
@@ -62,7 +73,7 @@ internal object CardParser {
         if (depth != 0 || quoted) return null
         return runCatching {
             val obj = Json.parseToJsonElement(source).jsonObject
-            require(obj.keys.all { it in setOf("type","schemaVersion","title","fields","componentId","fallbackText","sharedGroup","actions","unit","operation") })
+            require(obj.keys.all { it in setOf("type","schemaVersion","title","fields","componentId","fallbackText","sharedGroup","actions","unit","operation","captions") })
             require(obj["schemaVersion"] == JsonPrimitive(1) && identifier.matches(obj.str("componentId")))
             val type = obj.str("type")
             require(type in types)
@@ -77,7 +88,7 @@ internal object CardParser {
             }
             val fields = obj.getValue("fields").jsonArray.map {
                 val f = it.jsonObject
-                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer","detail","minLength","maxLength") })
+                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer","detail","minLength","maxLength","next") })
                 val id = f.str("id")
                 require(identifier.matches(id))
                 val limited = "minLength" in f || "maxLength" in f
@@ -106,12 +117,26 @@ internal object CardParser {
                 require(initial in options)
                 if (type in setOf("calculator","chart")) require(options.all { v -> v.toIntOrNull() in 0..100000 })
                 val answer = if (type == "quiz") f.str("answer").also { a -> require(a in options) } else null
-                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer, f.str("type")=="text", f["detail"]?.let { f.str("detail") }, low, high)
+                val links = f["next"]?.let { array ->
+                    require(type=="diagram")
+                    array.jsonArray.map { it.jsonPrimitive.content }.also { require(it.size==it.distinct().size) }
+                }.orEmpty()
+                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer, f.str("type")=="text", f["detail"]?.let { f.str("detail") }, low, high, links)
             }
             require(fields.size in 1..12 && fields.distinctBy { it.id }.size == fields.size)
             if (operation in listOf("ratio","transferSeconds")) require(fields.size==2)
             if (type=="suggestions") require(fields.size<=3)
-            NativeCard(type, obj.str("title"), obj.str("fallbackText"), fields, group, operation, unit)
+            fields.forEachIndexed { i, node ->
+                require(node.next.all { to -> fields.indexOfFirst { it.id == to } > i })
+            }
+            val captions = obj["captions"]?.let { array ->
+                require(type=="notification" || type=="preview")
+                array.jsonArray.map { caption ->
+                    require(caption.jsonPrimitive.isString)
+                    caption.jsonPrimitive.content.also { require(it.isNotBlank() && it.length <= 32) }
+                }.also { require(it.size<=3) }
+            }.orEmpty()
+            NativeCard(type, obj.str("title"), obj.str("fallbackText"), fields, group, operation, unit, captions)
         }.getOrNull()
     }
 }
@@ -136,6 +161,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
     val all by values.flow.collectAsState()
     val sync = model.group != null && all[localKey]?.get("!sync") == "1"
     val target = if (sync) cardKey(server,directory,session,"shared",model.group!!) else localKey
+    val sessionKey=remember(server,directory,session) { cardKey(server,directory,session) }
     val current = model.fields.associate { f -> f.id to (all[target]?.get(f.id)?.takeIf { if (f.text) it.length<=f.maxLength else it in f.options } ?: f.initial) }
     var graded by remember(localKey,current) { mutableStateOf(false) }
     var expanded by remember(localKey) { mutableStateOf(insert != null) }
@@ -145,8 +171,8 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
     fun write(id: String, data: Map<String,String>) {
         values.update { old ->
             val previous = old[id].orEmpty()
-            val next = previous + data
-            if ((old.size >= 200 && id !in old) || next.size > 24 || next.values.sumOf { it.length } > 2048) {
+            val next = previous + data + ("!scope" to sessionKey)
+            if ((old.size >= 200 && id !in old) || next.size > 24 || next.filterKeys { !it.startsWith("!") }.values.sumOf { it.length } > 2048) {
                 full = true
                 old
             } else old + (id to next)
@@ -156,6 +182,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
         Text(model.title, style = OpenCodeTextStyles.headline)
         Text(model.fallback, style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText)
         TextButton(enabled=localKey in library || library.size<24,onClick={
+            dependency(HapticsClient).play(Haptic.tap)
             pins.update { old ->
                 if (localKey in old) old-localKey else if (old.size>=24) old else
                     old+(localKey to listOf(cardKey(server,directory,session),message,block.toString(),source))
@@ -169,8 +196,23 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                 Checkbox(sync, { write(localKey, mapOf("!sync" to if (it) "1" else "0")) })
                 Text(stringResource(R.string.card_sync, model.group))
             }
-            val order = all[target]?.get("!order")?.split(",").orEmpty()
+            val order = (if (model.type=="organizer") all[target]?.get("!order") else null)?.split(",").orEmpty()
             val fields = model.fields.sortedBy { order.indexOf(it.id).takeIf { n -> n >= 0 } ?: Int.MAX_VALUE }
+            val branching = model.fields.any { it.next.isNotEmpty() }
+            val priorities = all[target]?.get("!priority").orEmpty()
+            val haptic = dependency(HapticsClient)
+            fun moveItem(from: Int, to: Int) {
+                if (from == to || to !in fields.indices) return
+                val ids = fields.map { it.id }.toMutableList()
+                ids.add(to,ids.removeAt(from))
+                write(target,mapOf("!order" to ids.joinToString(",")))
+            }
+            if (model.type == "organizer") {
+                TextButton(onClick = {
+                    val sorted = fields.sortedByDescending { priorities.getOrNull(model.fields.indexOf(it)) ?: '0' }
+                    write(target,mapOf("!order" to sorted.joinToString(",") { it.id }))
+                }) { Text(stringResource(R.string.card_group)+" · "+stringResource(R.string.card_priority)) }
+            }
             if (model.type == "chart" || model.type == "comparison") {
                 val chart = model.type == "chart"
                 val values = fields.map { current.getValue(it.id) }
@@ -203,7 +245,19 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                 val ink = OpenCodeTheme.colors.text
                 val series = fields.map { current.getValue(it.id).toFloat() }
                 val peak = series.max().coerceAtLeast(1f)
-                Canvas(Modifier.fillMaxWidth().height(96.dp).padding(8.dp)) {
+                val reduced=rememberReduceMotion()
+                val reveal=remember(localKey) { androidx.compose.animation.core.Animatable(if(reduced) 1f else 0f) }
+                LaunchedEffect(localKey,reduced) {
+                    if(reduced) reveal.snapTo(1f) else reveal.animateTo(1f,Motion.microPop.spec())
+                }
+                Canvas(Modifier.fillMaxWidth().height(96.dp).padding(8.dp)
+                    .graphicsLayer { alpha=reveal.value.coerceIn(0f,1f) }
+                    .pointerInput(localKey,series.size) {
+                        detectTapGestures { point ->
+                            picked=Math.round(point.x/size.width.coerceAtLeast(1)*series.lastIndex).coerceIn(series.indices)
+                            haptic.play(Haptic.selection)
+                        }
+                    }) {
                     fun point(i:Int) = Offset(i*size.width / series.lastIndex.coerceAtLeast(1), size.height*(1-series[i]/peak))
                     series.indices.forEach { i ->
                         if (i>0) drawLine(ink,point(i-1),point(i),2.dp.toPx())
@@ -213,6 +267,9 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                 Text(fields[picked].label+" · "+current[fields[picked].id]+" "+model.unit)
             }
             if (model.type in listOf("preview","notification")) {
+                val swatches = listOf(0xFF165AB6,0xFF6036AF,0xFF136844)
+                val tint = all[target]?.get("!color")?.toIntOrNull()?.takeIf { it in swatches.indices } ?: 0
+                val enabled = all[target]?.get("!active")!="0"
                 val pair = if (alternate) MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
                     else OpenCodeTheme.colors.canvas to OpenCodeTheme.colors.text
                 Surface(color=pair.first,contentColor=pair.second,shape=MaterialTheme.shapes.large) {
@@ -220,6 +277,26 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                         Text(if(model.type=="notification") "◉  "+model.title else model.title,style=OpenCodeTextStyles.headline)
                         for (f in fields.take(if(model.type=="notification" && !alternate) 1 else fields.size))
                             Text(f.label+"   "+current[f.id])
+                        if (model.type=="preview") {
+                            Surface(color=if(enabled) androidx.compose.ui.graphics.Color(swatches[tint]) else androidx.compose.ui.graphics.Color.DarkGray,
+                                contentColor=androidx.compose.ui.graphics.Color.White,shape=MaterialTheme.shapes.medium) {
+                                Text(model.captions.firstOrNull() ?: current.getValue(fields.first().id),Modifier.padding(12.dp))
+                            }
+                        }
+                        if (alternate && model.type=="notification") model.captions.forEach {
+                            Text(it, style=OpenCodeTextStyles.headline,modifier=Modifier.padding(top=8.dp))
+                        }
+                    }
+                }
+                if (model.type=="preview") {
+                    Row {
+                        listOf(R.string.card_blue,R.string.card_purple,R.string.card_green).forEachIndexed { i,label ->
+                            TextButton(onClick={write(target,mapOf("!color" to i.toString()))}) { Text(stringResource(label)) }
+                        }
+                    }
+                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(enabled,{write(target,mapOf("!active" to if(it) "1" else "0"))})
+                        Text(stringResource(R.string.card_enabled))
                     }
                 }
                 TextButton(onClick={alternate=!alternate}) { Text(stringResource(if(model.type=="preview") R.string.card_theme else R.string.card_expand)) }
@@ -227,15 +304,44 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
             for ((index,field) in fields.withIndex()) key(field.id) {
                 val value = current.getValue(field.id)
                 if (model.type == "diagram" || model.type=="chart") {
-                    if (model.type=="diagram" && index>0) Text("↓")
+                    if (model.type=="diagram" && !branching && index>0) Text("↓")
                     TextButton(onClick={ picked=index }) { Text(field.label + " · " + value + " " + model.unit) }
+                    for (to in field.next) {
+                        val dest = fields.indexOfFirst { it.id==to }
+                        TextButton(onClick={picked=dest}) { Text("↳ "+fields[dest].label) }
+                    }
                     if (picked==index) field.detail?.let { Text(it,style=OpenCodeTextStyles.footnote) }
                 } else Text(field.label, style = OpenCodeTextStyles.footnote)
-                if (model.type == "organizer" && index > 0) TextButton(onClick = {
-                    val ids = fields.map { it.id }.toMutableList()
-                    ids.add(index-1,ids.removeAt(index))
-                    write(target,mapOf("!order" to ids.joinToString(",")))
-                }) { Text(stringResource(R.string.card_up)) }
+                if (model.type == "organizer") {
+                    var distance by remember { mutableFloatStateOf(0f) }
+                    val at = model.fields.indexOf(field)
+                    val level = priorities.getOrNull(at)?.digitToIntOrNull() ?: 0
+                    Text(stringResource(R.string.card_move),style=OpenCodeTextStyles.footnote,
+                        modifier=Modifier.fillMaxWidth().graphicsLayer { translationY=distance }
+                            .pointerInput(fields,index) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart={ haptic.play(Haptic.selection) },
+                                    onDragCancel={ distance=0f },
+                                    onDragEnd={
+                                        val steps = Math.round(distance / 96.dp.toPx())
+                                        distance=0f
+                                        moveItem(index,(index+steps).coerceIn(fields.indices))
+                                    },
+                                    onDrag={ change, delta -> change.consume(); distance+=delta.y }
+                                )
+                            }.padding(vertical=12.dp))
+                    val upLabel=stringResource(R.string.card_up)
+                    val downLabel=stringResource(R.string.card_down)
+                    Row {
+                        TextButton(enabled=index>0,onClick={moveItem(index,index-1)}) { Text("↑",Modifier.semantics { contentDescription=upLabel }) }
+                        TextButton(enabled=index<fields.lastIndex,onClick={moveItem(index,index+1)}) { Text("↓",Modifier.semantics { contentDescription=downLabel }) }
+                        TextButton(onClick={
+                            val updated = priorities.padEnd(model.fields.size,'0').toCharArray()
+                            updated[at] = ((level+1)%4).digitToChar()
+                            write(target,mapOf("!priority" to updated.concatToString()))
+                        }) { Text(stringResource(R.string.card_priority)+" · "+level) }
+                    }
+                }
                 if (field.text) {
                     OpenCodeTextField(value,{ write(target,mapOf(field.id to it.take(field.maxLength))) },label=field.label,modifier=Modifier.fillMaxWidth())
                     if (!field.valid(value)) Text(stringResource(R.string.card_length,field.minLength,field.maxLength),
@@ -268,7 +374,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                     Text((if (field.answer==current[field.id]) "✓ " else "× ") + field.label + " · " + field.answer + " " + field.detail.orEmpty())
                 }
                 if (graded) Text("${fields.count { current[it.id] == it.answer }} / ${fields.size}")
-                TextButton(onClick = { graded = true }) { Text(stringResource(R.string.card_grade)) }
+                TextButton(onClick = { graded = true;haptic.play(Haptic.tap) }) { Text(stringResource(R.string.card_grade)) }
             }
             if (insert!=null) TextButton(enabled=fields.all { it.valid(current.getValue(it.id)) }, onClick={insert(buildJsonObject { fields.forEach { put(it.id,current.getValue(it.id)) } }.toString())}) {
                 Text(stringResource(R.string.card_insert))
@@ -277,7 +383,7 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                 TextButton(onClick = { copy(buildJsonObject { fields.forEach { put(it.id, current.getValue(it.id)) } }.toString()) }) {
                     Text(stringResource(ai.opencode.core.R.string.common_copy))
                 }
-                TextButton(onClick = { write(target, model.fields.associate { it.id to it.initial } + ("!order" to "")); graded = false }) {
+                TextButton(onClick = { write(target, model.fields.associate { it.id to it.initial } + mapOf("!order" to "", "!priority" to "", "!color" to "", "!active" to "")); graded = false }) {
                     Text(stringResource(R.string.card_reset))
                 }
                 TextButton(onClick = { expanded = false }) { Text(stringResource(ai.opencode.core.R.string.common_close)) }
@@ -341,4 +447,12 @@ fun CardLibrary(server:String,directory:String,session:String,insert:(String)->U
             }
         }
     }
+}
+
+fun removeDeletedCards(server:String,directory:String,session:String) {
+    val scope=cardKey(server,directory,session)
+    val pins=shared(pinned)
+    val keys=pins.value.filterValues { it.firstOrNull()==scope }.keys
+    pins.update { it-keys }
+    shared(cardValues).update { all -> all.filterNot { (key, row) -> key in keys || row["!scope"]==scope } }
 }

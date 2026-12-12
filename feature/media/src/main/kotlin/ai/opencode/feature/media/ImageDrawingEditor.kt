@@ -98,6 +98,7 @@ class ImageDrawingFeature(private val add: ImageDrawingAdd) : Reducer<ImageDrawi
     data class State(
         val image: Bitmap,
         val drawing: ImageDrawing = ImageDrawing(),
+        val redo: List<ImageDrawing.Stroke> = emptyList(),
         val isAdding: Boolean = false,
         val isConfirmingDiscard: Boolean = false,
         val failure: Failure? = null,
@@ -123,6 +124,7 @@ class ImageDrawingFeature(private val add: ImageDrawingAdd) : Reducer<ImageDrawi
         /** A stroke the finger or stylus lifted from; a cancelled touch never gets here. */
         data class StrokeFinished(val stroke: ImageDrawing.Stroke) : Action
         data object UndoTapped : Action
+        data object RedoTapped : Action
         data object CancelTapped : Action
         data object DiscardConfirmed : Action
         data class IsConfirmingDiscardChanged(val isConfirmingDiscard: Boolean) : Action
@@ -153,10 +155,13 @@ class ImageDrawingFeature(private val add: ImageDrawingAdd) : Reducer<ImageDrawi
             if (state.isAdding) {
                 Reduced(state)
             } else {
-                Reduced(state.copy(drawing = state.drawing.copy(strokes = state.drawing.strokes + action.stroke)))
+                Reduced(state.copy(redo=emptyList(),drawing = state.drawing.copy(strokes = state.drawing.strokes + action.stroke)))
             }
 
-        Action.UndoTapped -> if (state.isAdding) Reduced(state) else Reduced(state.copy(drawing = state.drawing.undo()))
+        Action.UndoTapped -> if (state.isAdding || !state.drawing.changed) Reduced(state) else
+            Reduced(state.copy(drawing=state.drawing.undo(),redo=state.redo+state.drawing.strokes.last()))
+        Action.RedoTapped -> if(state.isAdding || state.redo.isEmpty()) Reduced(state) else
+            Reduced(state.copy(redo=state.redo.dropLast(1),drawing=state.drawing.copy(strokes=state.drawing.strokes+state.redo.last())))
 
         Action.CancelTapped -> when {
             state.isAdding -> Reduced(state)
@@ -227,6 +232,7 @@ fun ImageDrawingEditor(
 ) {
     val state by store.collectState()
     val enabled = !state.isAdding
+    var shape by remember { mutableStateOf(ImageDrawing.Shape.Pen) }
     var inkCanvas by remember { mutableStateOf<InkCanvas?>(null) }
     val reduceMotion = rememberReduceMotion()
     val controlsAlpha by animateFloatAsState(
@@ -289,6 +295,7 @@ fun ImageDrawingEditor(
                     canvas
                 },
                 update = { canvas ->
+                    canvas.shape=shape
                     canvas.image = state.image
                     canvas.drawing = state.drawing
                     canvas.isEnabled = enabled
@@ -303,6 +310,22 @@ fun ImageDrawingEditor(
                     .onGloballyPositioned { coordinates -> inkCanvas?.positioned(coordinates.positionInWindow()) }
                     .testTag("image-drawing-canvas"),
             )
+            Row(Modifier.align(Alignment.CenterHorizontally).graphicsLayer { alpha = controlsAlpha }) {
+                ImageDrawing.Shape.entries.forEach { tool ->
+                    val (symbol,label)=when(tool) {
+                        ImageDrawing.Shape.Pen -> SFSymbol.Pencil to R.string.shape_pen
+                        ImageDrawing.Shape.Arrow -> SFSymbol.ArrowUpRight to R.string.shape_arrow
+                        ImageDrawing.Shape.Circle -> SFSymbol.Circle to R.string.shape_circle
+                        ImageDrawing.Shape.Region -> SFSymbol.Square to R.string.shape_box
+                    }
+                    OpenCodeIconButton(symbol= symbol,contentDescription=stringResource(label),
+                        onClick={shape=tool},style=OpenCodeIconButtonStyle.Standard,enabled=enabled,
+                        modifier=Modifier.graphicsLayer { alpha=if(tool==shape) 1f else 0.55f })
+                }
+                OpenCodeIconButton(symbol=SFSymbol.ArrowUturnForward,contentDescription=stringResource(R.string.shape_redo),
+                    onClick={store.send(ImageDrawingFeature.Action.RedoTapped)},enabled=enabled && state.redo.isNotEmpty(),
+                    style=OpenCodeIconButtonStyle.Standard)
+            }
             Surface(
                 shape = OpenCodeShape.control,
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -383,6 +406,8 @@ private class InkCanvas(context: Context) : View(context) {
             }
         }
     var drawing = ImageDrawing()
+    var shape=ImageDrawing.Shape.Pen
+    private var liveShape=ImageDrawing.Shape.Pen
     var commit: (ImageDrawing.Stroke) -> Unit = {}
 
     /** Where the viewer has the image zoomed, in window coordinates; taken once the canvas has its place. */
@@ -475,7 +500,7 @@ private class InkCanvas(context: Context) : View(context) {
         canvas.drawBitmap(image, 0f, 0f, photoPaint)
         val pen = minOf(image.width, image.height) * 0.01f
         drawing.strokes.forEach { it.draw(canvas, pen, inkPaint) }
-        live?.let { ImageDrawing.Stroke(liveInk, it).draw(canvas, pen, inkPaint) }
+        live?.let { ImageDrawing.Stroke(liveInk, it,liveShape).draw(canvas, pen, inkPaint) }
         canvas.restore()
     }
 
@@ -490,6 +515,7 @@ private class InkCanvas(context: Context) : View(context) {
                 isZooming = false
                 pointer = event.getPointerId(0)
                 liveInk = drawing.ink
+                liveShape = shape
                 live = if (frame.contains(event.x, event.y)) mutableListOf(imagePoint(event.x, event.y)) else null
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -509,11 +535,14 @@ private class InkCanvas(context: Context) : View(context) {
         val index = event.findPointerIndex(pointer)
         val points = live
         if (index < 0 || points == null) return
-        fun append(p: Offset) { if (points.last() != p) points += p }
+        fun append(p: Offset) {
+            if(liveShape!=ImageDrawing.Shape.Pen && points.size>1) points[1]=p
+            else if (points.last() != p) points += p
+        }
         for (i in 0 until event.historySize) append(imagePoint(event.getHistoricalX(index, i), event.getHistoricalY(index, i)))
         append(imagePoint(event.getX(index), event.getY(index)))
         if (event.actionMasked != MotionEvent.ACTION_MOVE && event.actionIndex == index) {
-            if (event.flags and MotionEvent.FLAG_CANCELED == 0) commit(ImageDrawing.Stroke(liveInk, points.toList()))
+            if (event.flags and MotionEvent.FLAG_CANCELED == 0) commit(ImageDrawing.Stroke(liveInk, points.toList(),liveShape))
             live = null
         }
     }

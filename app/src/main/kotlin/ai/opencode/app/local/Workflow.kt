@@ -25,10 +25,7 @@ internal object Workflow {
         return listOf("/system/bin/toybox",step.tool) + (if(step==Step.LINES) listOf("-l") else emptyList()) + file.path
     }
     fun display(args:List<String>) = args.joinToString(" ") { "'" + it.replace("'","'\\''") + "'" }
-    fun gradle(task:String,workers:Int):String {
-        require(task in listOf("assembleDebug","test","lint") && workers in 1..8)
-        return "./gradlew $task --max-workers=$workers"
-    }
+    fun gradle(task:String,workers:Int)=ai.opencode.feature.session.SessionTools.gradle(task,workers)
     suspend fun execute(args:List<String>,directory:File):Pair<Int,String> = withContext(Dispatchers.IO) {
         require(commandSlots.tryAcquire()) { "3" }
         try {
@@ -68,10 +65,12 @@ internal fun WorkflowView(device:LocalDeviceSettings,project:String) = key(proje
     val store=remember { context.getSharedPreferences("file-workflow-v1",0) }
     val scope=rememberCoroutineScope()
     val archive=remember { ProjectArchive(device,project) }
-    val saved=remember { store.getString(project,null)?.lines().orEmpty() }
-    var path by remember { mutableStateOf(saved.firstOrNull().orEmpty()) }
-    var steps by remember { mutableStateOf(saved.drop(1).take(8).mapNotNull { name -> Workflow.Step.entries.find { it.name==name } }) }
-    var result by remember { mutableStateOf("") }
+    var slot by remember { mutableIntStateOf(1) }
+    val storage=if(slot==1) project else "$project:$slot"
+    val saved=remember(storage) { store.getString(storage,null)?.lines().orEmpty() }
+    var path by remember(storage) { mutableStateOf(saved.firstOrNull().orEmpty()) }
+    var steps by remember(storage) { mutableStateOf(saved.drop(1).take(8).mapNotNull { name -> Workflow.Step.entries.find { it.name==name } }) }
+    var result by remember(storage) { mutableStateOf("") }
     var job by remember { mutableStateOf<Job?>(null) }
     var pending by remember { mutableStateOf<File?>(null) }
     var task by remember { mutableStateOf("assembleDebug") }
@@ -103,7 +102,7 @@ internal fun WorkflowView(device:LocalDeviceSettings,project:String) = key(proje
                             try {
                                 result+=Workflow.display(args)+"\n"
                                 val (code,text)=Workflow.execute(args,file.parentFile!!)
-                                result+=text+"\nexit=$code · "+(android.os.SystemClock.elapsedRealtime()-record.start)+" ms\n"
+                                result+=ai.opencode.feature.session.SessionTools.safeLog(text)+"\nexit=$code · "+(android.os.SystemClock.elapsedRealtime()-record.start)+" ms\n"
                                 ok=code==0
                                 if(!ok) break
                             } finally { LocalTaskHistory.end(record,ok) }
@@ -120,6 +119,13 @@ internal fun WorkflowView(device:LocalDeviceSettings,project:String) = key(proje
         item {
             SettingsSection(header=project,description=stringResource(R.string.flow_scope)) {
                 if (!busy) {
+                    LazyRow {
+                        items(4) { i ->
+                            TextButton(onClick={slot=i+1}) {
+                                Text((if(slot==i+1) "✓ " else "")+stringResource(R.string.flow_slot,i+1))
+                            }
+                        }
+                    }
                     OpenCodeTextField(path,{p->if(p.length<=512 && p.none { it.isISOControl() }) path=p},label=stringResource(R.string.archive_path),singleLine=true,modifier=Modifier.fillMaxWidth().padding(12.dp))
                     Workflow.Step.entries.forEach { step ->
                         SettingsButtonRow(title="+  "+step.tool,enabled=steps.size<8,onClick={ steps=steps+step })
@@ -128,11 +134,11 @@ internal fun WorkflowView(device:LocalDeviceSettings,project:String) = key(proje
                         SettingsButtonRow(title="${index+1}  ${step.tool}   ×",onClick={ steps=steps.filterIndexed { i,_ -> i!=index } })
                     }
                     SettingsButtonRow(title=stringResource(R.string.flow_save),enabled=steps.isNotEmpty() && path.isNotBlank(),onClick={
-                        store.edit().putString(project,(listOf(path)+steps.map {it.name}).joinToString("\n")).apply()
+                        store.edit().putString(storage,(listOf(path)+steps.map {it.name}).joinToString("\n")).apply()
                         result=done
                     })
                     SettingsButtonRow(title=stringResource(R.string.flow_clear),onClick={
-                        store.edit().remove(project).apply();steps=emptyList();path="";result=""
+                        store.edit().remove(storage).apply();steps=emptyList();path="";result=""
                     })
                     SettingsButtonRow(title=stringResource(R.string.flow_review),enabled=steps.isNotEmpty() && path.isNotBlank(),onClick={
                         job=scope.launch {

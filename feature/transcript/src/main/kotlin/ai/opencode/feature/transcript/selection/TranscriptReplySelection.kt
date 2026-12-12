@@ -198,6 +198,8 @@ class TranscriptReplySelection {
         return document.offset(index, end.local)
     }
 
+    fun selectedItem() = ends?.start?.key?.itemID
+
     fun copiedText(): String? {
         val range = range() ?: return null
         return document?.copiedText(range)
@@ -782,6 +784,7 @@ internal fun TranscriptReplySelectionMenu(
     isScrolling: () -> Boolean,
     onCopy: (String) -> Unit,
     onQuote: (String) -> Unit,
+    rowContext: ai.opencode.feature.transcript.TranscriptRowContext? = null,
 ) {
     val provider = LocalTextContextMenuToolbarProvider.current ?: return
     val resources = LocalContext.current.resources
@@ -791,7 +794,7 @@ internal fun TranscriptReplySelectionMenu(
     val currentCopy by rememberUpdatedState(onCopy)
     val currentQuote by rememberUpdatedState(onQuote)
     val currentIsScrolling by rememberUpdatedState(isScrolling)
-    val data = remember(selection, copyLabel, selectAllLabel, quoteLabel) {
+    val data = remember(selection,rowContext, copyLabel, selectAllLabel, quoteLabel) {
         object : TextContextMenuDataProvider {
             override fun position(destinationCoordinates: LayoutCoordinates): Offset {
                 val bounds = contentBounds(destinationCoordinates)
@@ -816,6 +819,18 @@ internal fun TranscriptReplySelectionMenu(
                 }
                 val quoted = selection.quotedText()
                 if (quoted != null && MarkdownQuote.blockquote(quoted) != null) {
+                    rowContext?.let { ai.opencode.feature.transcript.MessageMarks.target(it, selection.selectedItem()) }?.let { target ->
+                        val mask = target.mask()
+                        items += TextContextMenuItem(key="discuss",label=resources.getString(R.string.msg_discuss)) {
+                            selection.clear(); close(); target.discuss(quoted)
+                        }
+                        items += TextContextMenuItem(key="mark",label=resources.getString(if(mask and 1==0) R.string.msg_pin else R.string.msg_unpin)) {
+                            selection.clear(); close(); target.toggle(1)
+                        }
+                        items += TextContextMenuItem(key="favorite",label=resources.getString(if(mask and 2==0) R.string.msg_fav else R.string.msg_unfav)) {
+                            selection.clear(); close(); target.toggle(2)
+                        }
+                    }
                     items += TextContextMenuItem(key = QuoteKey, label = quoteLabel) {
                         selection.clear()
                         close()

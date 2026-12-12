@@ -227,22 +227,22 @@ class SessionSheetTests {
             val completedCompaction = OpenCodeCompaction(status = OpenCodeCompaction.Status.Completed, isProvider = false)
             val openItems = listOf(
                 OpenCodeTranscriptItem.UserText(id = "msg_u1", text = "Hello"),
-                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply"),
+                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply", recordedModel = model, recordedTokens = 1560),
                 OpenCodeTranscriptItem.Compaction(id = "msg_c_pending", info = runningCompaction),
             )
             val compactedItems = listOf(
                 OpenCodeTranscriptItem.UserText(id = "msg_u1", text = "Hello"),
-                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply"),
+                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply", recordedModel = model, recordedTokens = 1560),
                 OpenCodeTranscriptItem.Compaction(id = "msg_c_done", info = completedCompaction),
             )
             val settledItems = listOf(
                 OpenCodeTranscriptItem.UserText(id = "msg_u1", text = "Hello"),
-                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply"),
+                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a1-text-0", text = "First reply", recordedModel = model, recordedTokens = 1560),
                 OpenCodeTranscriptItem.Compaction(id = "msg_c_done", info = completedCompaction),
-                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a2-text-0", text = "After compaction"),
+                OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a2-text-0", text = "After compaction", recordedModel = model, recordedTokens = 4200),
             )
             val inconclusiveItems = settledItems +
-                listOf(OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a_pos9-text-0", text = "Ninth reply")) +
+                listOf(OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a_pos9-text-0", text = "Ninth reply", recordedModel = model, recordedTokens = 9999)) +
                 (8 downTo 1).map { OpenCodeTranscriptItem.UserText(id = "msg_u_$it", text = "User $it") }
 
             // 1. Page refresh derives context usage from the single `initialFetchLimit`
@@ -306,14 +306,14 @@ class SessionSheetTests {
                     projectedMessageIDs = setOf("msg_a2"),
                     lastProjectedMessageID = "msg_a2",
                     contextNeedsRead = true,
-                    items = settledItems,
+                    items = compactedItems + OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_a2-text-0", text = "After compaction"),
                 )
             }
             store.receive(Action.RefreshRequested(RefreshReason.Settlement(messageID = "msg_a2"))) {
                 it.copy(nextRefreshID = 3, refresh = State.Refresh(id = 3, reason = RefreshReason.Settlement(messageID = "msg_a2")))
             }
             store.receive(Action.RefreshResponse::class) {
-                it.copy(refresh = null, contextUsage = OpenCodeContextUsage(tokens = 7_500, model = model), contextNeedsRead = false)
+                it.copy(refresh = null, items = settledItems, contextUsage = OpenCodeContextUsage(tokens = 7_500, model = model), contextNeedsRead = false)
             }
             store.receive(Action.AcceptedTranscriptUpdated(session.id, settledItems))
             assertEquals(1, fixture.requests.count { it.path == "/api/session/ses_sheet/message/msg_a2" })

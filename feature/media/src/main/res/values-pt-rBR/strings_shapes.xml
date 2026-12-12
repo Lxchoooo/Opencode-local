@@ -1,0 +1,7 @@
+<resources>
+    <string name="shape_redo">Refazer</string>
+    <string name="shape_pen">Caneta</string>
+    <string name="shape_arrow">Seta</string>
+    <string name="shape_circle">Círculo</string>
+    <string name="shape_box">Marcar região</string>
+</resources>

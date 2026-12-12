@@ -27,6 +27,13 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf(emptyList<ProjectArchive.Item>()) }
     var snapshots by remember { mutableStateOf(emptyList<ProjectArchive.Snapshot>()) }
+    var browsing by remember(project) { mutableStateOf(false) }
+    var folder by remember(project) { mutableStateOf("") }
+    var offset by remember(project) { mutableIntStateOf(0) }
+    var nodes by remember(project) { mutableStateOf(emptyList<ProjectArchive.Node>()) }
+    var edges by remember(project) { mutableStateOf(emptyList<ProjectArchive.Edge>()) }
+    var source by remember(project) { mutableStateOf("") }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var path by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
@@ -131,12 +138,26 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
         })
     }
     LaunchedEffect(project) { run { "" } }
+    LaunchedEffect(browsing,folder,query,offset,project) {
+        nodes=emptyList()
+        if (browsing) {
+            if(query.isNotBlank()) delay(200)
+            try {
+                nodes = withContext(Dispatchers.IO) {
+                    val job=currentCoroutineContext()
+                    archive.page(folder,query.trim(),offset) { job.ensureActive() }
+                }
+            } catch (e:CancellationException) { throw e }
+            catch (_:Exception) { message=failure }
+        }
+    }
     LazyColumn(contentPadding=PaddingValues(bottom=32.dp)) {
         item {
             SettingsSection(header=project,description=stringResource(R.string.archive_note)) {
                 OpenCodeTextField(path,{path=it},singleLine=true,label=stringResource(R.string.archive_path),modifier=Modifier.fillMaxWidth().padding(12.dp))
                 SettingsButtonRow(title=stringResource(R.string.archive_add),enabled=!busy && path.isNotBlank(),onClick={ val p=path;run {archive.update(p,true);done} })
-                OpenCodeTextField(query,{query=it.take(256)},singleLine=true,label=stringResource(R.string.archive_search),modifier=Modifier.fillMaxWidth().padding(12.dp))
+                OpenCodeTextField(query,{offset=0;query=it.take(256)},singleLine=true,label=stringResource(R.string.archive_search),modifier=Modifier.fillMaxWidth().padding(12.dp))
+                SettingsToggleRow(title=stringResource(R.string.tree_browse),checked=browsing,onCheckedChange={browsing=it;offset=0})
                 if (busy) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     SettingsButtonRow(title=stringResource(R.string.local_settings_cancel),onClick={active?.cancel()})
@@ -144,8 +165,51 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                 if (message.isNotBlank()) SelectionContainer { Text(message, style=SettingsText.summary, modifier=Modifier.padding(16.dp)) }
             }
         }
+        if (browsing) {
+            item {
+                LazyRow {
+                    val parts = folder.split('/').filter { it.isNotEmpty() }
+                    items(parts.size+1) { depth ->
+                        TextButton(onClick={folder=parts.take(depth).joinToString("/");offset=0;query=""}) {
+                            Text(if(depth==0) project else "› "+parts[depth-1])
+                        }
+                    }
+                }
+                Row {
+                    TextButton(enabled=offset>0,onClick={offset-=50}) { Text(stringResource(R.string.tree_prev)) }
+                    TextButton(enabled=nodes.size>50,onClick={offset+=50}) { Text(stringResource(R.string.tree_more)) }
+                }
+                if(nodes.isEmpty()) Text(stringResource(R.string.tree_empty))
+            }
+            items(nodes.take(50),key={"tree:"+it.path}) { node ->
+                SettingsSection(header=node.path,description=DateFormat.getDateTimeInstance().format(Date(node.modified))+
+                    if(node.directory) " /" else " · "+node.size+" bytes") {
+                    SettingsButtonRow(title=stringResource(R.string.archive_open),onClick={
+                        if(node.directory) { folder=node.path;offset=0;query="" }
+                        else { path=node.path;open("projects/$project/"+node.path) }
+                    })
+                    SettingsButtonRow(title=stringResource(ai.opencode.core.R.string.common_copy),onClick={
+                        clipboard.setText(androidx.compose.ui.text.AnnotatedString("projects/$project/"+node.path))
+                    })
+                    if (!node.directory) SettingsButtonRow(title=stringResource(R.string.archive_add),enabled=!busy,onClick={
+                        run {archive.update(node.path,true);done}
+                    })
+                }
+            }
+        }
+        if (edges.isNotEmpty()) item {
+            SettingsSection(header=source,description=stringResource(R.string.archive_links)) {
+                edges.forEach { edge ->
+                    val candidate=edge.candidate
+                    SettingsButtonRow(title=edge.declaration+" → "+(if(candidate==null) stringResource(R.string.tree_unknown)
+                        else stringResource(R.string.tree_guess)+" · "+candidate), enabled=candidate!=null,
+                        onClick={candidate?.let { open("projects/$project/$it") }})
+                }
+                SettingsButtonRow(title=stringResource(ai.opencode.core.R.string.common_close),onClick={edges=emptyList()})
+            }
+        }
         items(entries.filter { it.path.contains(query,true) },key={it.path}) { item ->
-            SettingsSection(header=item.path,description="${item.size} bytes · "+DateFormat.getDateTimeInstance().format(Date(item.changed))) {
+            SettingsSection(header=item.path,description=listOfNotNull(item.sessionID.takeIf { it.isNotBlank() },item.path.substringAfterLast('.',"").uppercase(),"${item.size} bytes").joinToString(" · ")+" · "+DateFormat.getDateTimeInstance().format(Date(item.changed))) {
                 if (item.path.endsWith(".apk",true)) {
                     SettingsButtonRow(title=stringResource(R.string.archive_apk),enabled=!busy,onClick={
                         val first=compare
@@ -160,7 +224,12 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                 } else {
                     SettingsButtonRow(title=stringResource(R.string.archive_open),enabled=!busy,onClick={open("projects/$project/${item.path}")})
                     SettingsButtonRow(title=stringResource(R.string.archive_snapshot),enabled=!busy,onClick={run {archive.take(item.path);done}})
-                    SettingsButtonRow(title=stringResource(R.string.archive_links),enabled=!busy,onClick={run {archive.dependencies(item.path).joinToString("\n").ifBlank { "—" }}})
+                    SettingsButtonRow(title=stringResource(R.string.archive_links),enabled=!busy,onClick={edges=emptyList();source=item.path
+                        run {
+                            val found=archive.edges(item.path)
+                            withContext(Dispatchers.Main) { edges=found }
+                            if(found.isEmpty()) "—" else ""
+                        }})
                 }
                 SettingsButtonRow(title=stringResource(R.string.archive_export),enabled=!busy && export==null,onClick={export=item;picker.launch(item.path.substringAfterLast('/'))})
                 SettingsButtonRow(title=stringResource(R.string.archive_remove),enabled=!busy,onClick={run {archive.update(item.path,false);done}})

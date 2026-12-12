@@ -310,6 +310,18 @@ class LocalSettingsActivity : ComponentActivity() {
                                             SettingsToggleRow(title=getString(R.string.archive_web),checked=researchEnabled,onCheckedChange={researchEnabled=it;research.enabled=it})
                                             if (researchEnabled) SettingsToggleRow(title="Wikipedia · English",checked=english,onCheckedChange={english=it;research.language=if(it)"en" else "pt"})
                                             Note(R.string.archive_web_note)
+                                            Note(R.string.research_terms)
+                                            var brave by remember { mutableStateOf("") }
+                                            var configured by remember { mutableStateOf(research.configured()) }
+                                            if(configured) Action(R.string.research_clear) { research.saveKey("");configured=false }
+                                            else {
+                                                OpenCodeTextField(brave,{ brave=it.take(256).filter { ch -> ch.code in 33..126 } },
+                                                    label="Brave Search API key",singleLine=true,
+                                                    keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Password),
+                                                    visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                                                    modifier=Modifier.fillMaxWidth().padding(16.dp))
+                                                if(brave.isNotBlank()) Action(R.string.research_save) { research.saveKey(brave);brave="";configured=research.configured() }
+                                            }
                                             Note(R.string.local_config_note)
                                             OpenCodeTextField(defaultModel, { defaultModel = it }, label = getString(R.string.local_config_default_model), modifier = Modifier.fillMaxWidth().padding(16.dp))
                                             OpenCodeTextField(defaultAgent, { defaultAgent = it }, label = getString(R.string.local_config_default_agent), modifier = Modifier.fillMaxWidth().padding(16.dp))

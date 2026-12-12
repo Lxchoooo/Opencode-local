@@ -653,6 +653,7 @@ private fun TranscriptListContent(
             SharedTextContextMenus {
                 TranscriptReplySelectionMenu(
                     replySelection,
+                    rowContext = rowContext,
                     isScrolling = { listState.isScrollInProgress },
                     onCopy = { currentSend(TranscriptAction.CopyTextTapped(it)) },
                     onQuote = { currentSend(TranscriptAction.QuoteTextTapped(it)) },

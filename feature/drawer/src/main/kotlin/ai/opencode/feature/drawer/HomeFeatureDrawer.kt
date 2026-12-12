@@ -335,6 +335,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
             val error = action.error
             if (error == null) {
                 val s = state.purgingSession(action.sessionID)
+                ai.opencode.feature.session.removeDeletedChatReferences(s.server.persistenceID,action.sessionID,action.backup.session.directory)
                 dependency(ShareInboxClient).removeSuggestions(s.server.persistenceID, listOf(action.sessionID))
                 return Reduced(s)
             }

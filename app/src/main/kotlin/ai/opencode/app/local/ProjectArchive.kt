@@ -17,7 +17,7 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
     private val root = File(files.root,"projects/$project")
     private val archive = File(files.root,"private-archive/$project")
     private val index = AtomicFile(File(archive,"files.json"))
-    data class Item(val path: String,val size: Long,val changed: Long,val added: Long)
+    data class Item(val path: String,val size: Long,val changed: Long,val added: Long,val sessionID:String="")
     data class Snapshot(val id: String, val path: String, val at: Long, val hash: String)
     init {
         require(project.isNotBlank() && project !in setOf(".","..") && '/' !in project)
@@ -36,19 +36,19 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
         require(raw.size <= 1048576)
         val rows = JSONArray(raw.decodeToString())
         return (0 until rows.length()).map { val row = rows.getJSONArray(it)
-            Item(row.getString(0),row.getLong(1),row.getLong(2),row.getLong(3)) }
+            Item(row.getString(0),row.getLong(1),row.getLong(2),row.getLong(3),row.optString(4,"")) }
     }
-    fun update(path: String, add: Boolean): List<Item> = synchronized(lock) {
+    fun update(path: String, add: Boolean,sessionID:String=""): List<Item> = synchronized(lock) {
         val next = list().filterNot { it.path == path }.toMutableList()
         if (add) {
             val file = file(path)
             require(next.size < 256 && path.length <= 512)
-            next.add(0,Item(path,file.length(),file.lastModified(),System.currentTimeMillis()))
+            next.add(0,Item(path,file.length(),file.lastModified(),System.currentTimeMillis(),sessionID.take(256)))
         }
         check(archive.canonicalFile == archive)
         archive.mkdirs()
         val arr = JSONArray()
-        next.forEach { arr.put(JSONArray().put(it.path).put(it.size).put(it.changed).put(it.added)) }
+        next.forEach { arr.put(JSONArray().put(it.path).put(it.size).put(it.changed).put(it.added).put(it.sessionID)) }
         val data = arr.toString().toByteArray()
         require(data.size <= 1048576)
         val stream = index.startWrite()
@@ -124,17 +124,80 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
         check(File(archive,"${snapshot.id}.snapshot").delete())
         File(archive,"${snapshot.id}.txt").delete()
     }
+    data class Node(val path:String,val directory:Boolean,val size:Long,val modified:Long)
+    data class Edge(val declaration:String,val candidate:String?)
+
+    fun page(folder:String, query:String, offset:Int, checkActive:()->Unit = {}):List<Node> {
+        require(offset >= 0 && project == device.project && root.canonicalFile == root)
+        val start = if (folder.isEmpty()) root else File(root,folder)
+        require(start.canonicalFile == start && start.toPath().startsWith(root.toPath()) &&
+            ".git" !in folder.split('/') && start.isDirectory)
+        var skipped = 0
+        val result = mutableListOf<Node>()
+        fun visit(dir:File,depth:Int) {
+            Files.newDirectoryStream(dir.toPath()).use { stream ->
+                for (path in stream) {
+                    checkActive()
+                    if (path.fileName.toString()==".git" || Files.isSymbolicLink(path)) continue
+                    val file = path.toFile()
+                    if (file.canonicalFile != file) continue
+                    val relative = file.relativeTo(root).invariantSeparatorsPath
+                    val directory = file.isDirectory
+                    if (!directory && !file.isFile) continue
+                    if (file.name.contains(query,true) && skipped++ >= offset) {
+                        result += Node(relative,directory,if(directory) 0 else file.length(),file.lastModified())
+                    }
+                    if (result.size==51) return
+                    if (directory && query.isNotBlank() && depth<48) visit(file,depth+1)
+                    if (result.size==51) return
+                }
+            }
+        }
+        visit(start,0)
+        return result
+    }
+
+    fun edges(relative:String):List<Edge> {
+        val gradle = Regex("""project\s*\(\s*["'](:[\w:-]+)["']""")
+        val base = relative.substringBefore("/src/","")
+        return dependencies(relative).map { declaration ->
+            val module = gradle.find(declaration)?.groupValues?.get(1)?.drop(1)?.replace(':','/')
+            val symbol = declaration.removePrefix("import ").trim().replace('.','/')
+            val choices = when {
+                module != null -> listOf("$module/build.gradle.kts","$module/build.gradle")
+                declaration.startsWith("import ") -> listOf("main/kotlin","main/java","test/kotlin","test/java").flatMap { dir ->
+                    listOf("kt","java").map { ext ->
+                        listOf(base,"src",dir,"$symbol.$ext").filter(String::isNotEmpty).joinToString("/")
+                    }
+                }
+                else -> emptyList()
+            }
+            Edge(declaration,choices.firstOrNull { runCatching { file(it) }.isSuccess })
+        }
+    }
+
     fun dependencies(relative: String): List<String> {
         val body = text(relative).text
-        val pattern = Regex("""^\s*(?:import\s+([\w.]+)|(?:api|implementation|testImplementation)\s*\(([^)]{1,180})\)?)""")
+        val pattern = Regex("""^\s*(?:import\s+([\w.]+)|(?:api|implementation|testImplementation)\s*\(.{1,180})""")
         return body.lineSequence().mapNotNull { line -> pattern.find(line.take(512))?.value?.trim() }.distinct().take(80).toList()
     }
     fun apk(context: Context, path: String): Map<String,String> {
         val file = file(path)
         require(file.extension.equals("apk",true))
+        require(file.inputStream().use { it.read()==80 && it.read()==75 })
+        val abis=sortedSetOf<String>()
+        ZipFile(file).use { zip ->
+            require(zip.size() in 1..100000 && zip.getEntry("AndroidManifest.xml")!=null)
+            for(entry in zip.entries()) {
+                val name=entry.name
+                if(name.startsWith("lib/") && name.endsWith(".so")) {
+                    val abi=name.substringAfter("lib/").substringBefore('/')
+                    if(abi.length in 1..48 && abis.size<64) abis.add(abi)
+                }
+            }
+        }
         val pkg = requireNotNull(context.packageManager.getPackageArchiveInfo(file.path,
             PackageManager.PackageInfoFlags.of((PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES).toLong())))
-        val abis = ZipFile(file).use { zip -> zip.entries().asSequence().filter { it.name.startsWith("lib/") && it.name.endsWith(".so") }.map { it.name.split('/')[1] }.toSortedSet() }
         val hashes = pkg.signingInfo?.apkContentsSigners?.map { signature ->
             MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
         }

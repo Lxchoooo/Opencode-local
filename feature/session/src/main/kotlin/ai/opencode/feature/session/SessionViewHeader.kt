@@ -398,7 +398,16 @@ private fun HeaderTitle(
 @Composable
 private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeaderModel, listContext: SessionListContext) {
     var workspace by remember(model.sessionID) { mutableStateOf(false) }
-    if (workspace) ChatWorkspaceSheet(store) { workspace = false }
+    var passage by remember(model.sessionID) { mutableStateOf<Pair<String,String>?>(null) }
+    LaunchedEffect(store,model.sessionID) {
+        ai.opencode.feature.transcript.MessageMarks.requests.collect { event ->
+            if(event.server==store.state.server.persistenceID && event.chat==store.state.session?.id) {
+                passage=event.item to event.text
+                workspace=true
+            }
+        }
+    }
+    if (workspace) ChatWorkspaceSheet(store,passage) { workspace = false;passage=null }
     var expanded by remember { mutableStateOf(false) }
     val value = model.contextTokens?.let { SessionContextText.accessibilityValue(it, model.contextLimit) } ?: ""
     var anchorBottom by remember { mutableIntStateOf(0) }

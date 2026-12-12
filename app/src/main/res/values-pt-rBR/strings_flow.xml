@@ -8,4 +8,5 @@
     <string name="flow_failure">Verifique o caminho, as vagas para comandos e o tempo limite.</string>
     <string name="flow_cancel">Cancelado</string>
     <string name="flow_gradle">Copie o comando para um projeto compatível. Esta opção não instala nem executa o Gradle.</string>
+    <string name="flow_slot">Fluxo %1$d</string>
 </resources>

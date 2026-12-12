@@ -192,6 +192,12 @@ internal fun TranscriptUserBubble(
                     } else if (text.isNotEmpty()) {
                         UserMenuItem(stringResource(CoreR.string.common_copy), "square.on.square", dismiss) { onCopy(text) }
                         UserMenuItem(stringResource(R.string.transcript_message_select), "selection.pin.in.out", dismiss, onClick = ::beginSelection)
+                        ai.opencode.feature.transcript.MessageMarks.target(ai.opencode.feature.transcript.LocalTranscriptRowContext.current,itemID)?.let { target ->
+                            val mask=target.mask()
+                            UserMenuItem(stringResource(R.string.msg_discuss),"bubble.left",dismiss) { target.discuss(text) }
+                            UserMenuItem(stringResource(if(mask and 1==0) R.string.msg_pin else R.string.msg_unpin),"pin",dismiss) { target.toggle(1) }
+                            UserMenuItem(stringResource(if(mask and 2==0) R.string.msg_fav else R.string.msg_unfav),"star",dismiss) { target.toggle(2) }
+                        }
                         if (onRevertToHere != null) UserMenuItem(stringResource(R.string.transcript_message_revert_to_here), "arrow.uturn.backward", dismiss, onClick = onRevertToHere)
                     }
                 }

@@ -52,7 +52,7 @@ private class EngineOwner(private val context: Context) {
     private val mutex = Mutex()
     private val readers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var child: Process? = null
-    private var endpoint: OpenCodeServer? = null
+    @Volatile private var endpoint: OpenCodeServer? = null
     @Volatile private var enginePid: Long? = null
     private var failedAt = 0L
     private val warp by lazy { dependency(LocalWarpManager) }
@@ -67,6 +67,7 @@ private class EngineOwner(private val context: Context) {
             it.destroy()
             readers.launch { delay(3000); if (it.isAlive) it.destroyForcibly() }
         }
+        ai.opencode.feature.session.SessionTools.local=null
         endpoint = null
         enginePid = null
     }
@@ -186,6 +187,25 @@ private class EngineOwner(private val context: Context) {
                     }
                 }
                 endpoint = server
+                val bridge = dependency(LocalDeviceBridge)
+                ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
+                    accepts={ candidate -> endpoint==candidate && child?.isAlive==true },
+                    grants={ mapOf("ADB" to bridge.allowAdb, "ADB root" to bridge.allowAdbRoot, "su" to bridge.allowRoot) },
+                    revoke={ name -> when(name) {
+                        "ADB" -> { bridge.allowAdb=false; bridge.allowAdbRoot=false }
+                        "ADB root" -> bridge.allowAdbRoot=false
+                        "su" -> bridge.allowRoot=false
+                    } },
+                    archive={ directory,sessionID,path ->
+                        val device=LocalDeviceSettings(context)
+                        val project=device.project
+                        val root=device.files.resolve("projects/$project")
+                        require(File(directory).canonicalFile==root)
+                        val file=File(path).let { if(it.isAbsolute) it else File(root,path) }
+                        require(file.canonicalFile==file && file.toPath().startsWith(root.toPath()))
+                        ProjectArchive(device,project).update(file.relativeTo(root).invariantSeparatorsPath,true,sessionID)
+                    }
+                )
                 if (LocalNetworkSettings.warpEnabled()) quotaWatcher = LocalQuotaWatcher(server, warp, readers).also { it.start() }
                 server
             } catch (error: Throwable) {

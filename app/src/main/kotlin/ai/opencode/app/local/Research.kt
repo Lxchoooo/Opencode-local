@@ -1,6 +1,9 @@
 package ai.opencode.app.local
 
 import android.content.Context
+import ai.opencode.core.sharing.SharedKey
+import ai.opencode.core.sharing.shared
+import kotlinx.coroutines.ensureActive
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,6 +22,60 @@ internal class Research(context: Context) {
     var language: String
         get() = if (prefs.getString("lang","pt") == "en") "en" else "pt"
         set(value) { require(value == "pt" || value == "en"); prefs.edit().putString("lang",value).apply() }
+
+    companion object {
+        private val braveKey=SharedKey.keychain("research-brave-v1","")
+        fun sources(body:String): JSONObject {
+            val rows = JSONObject(body).optJSONObject("web")?.optJSONArray("results") ?: JSONArray()
+            val results=JSONArray()
+            val seen=hashSetOf<String>()
+            for (index in 0 until minOf(20,rows.length())) {
+                val row=rows.optJSONObject(index) ?: continue
+                val url=row.optString("url")
+                if(url.length !in 1..2048) continue
+                val uri=runCatching { java.net.URI(url) }.getOrNull() ?: continue
+                val host=uri.host?.lowercase()?.trimEnd('.') ?: continue
+                if(uri.scheme!="https" || uri.userInfo!=null || uri.port !in listOf(-1,443) ||
+                    !host.matches(Regex("""[a-z0-9.-]+[.][a-z]{2,63}""")) ||
+                    host.substringAfterLast('.') in setOf("localhost","local","lan","internal","home","arpa","onion") ||
+                    !seen.add(url)) continue
+                fun plain(key:String) = row.optString(key).take(2048).replace(Regex("<[^>]{0,128}>"),"").trim()
+                val title=plain("title").take(200)
+                if(title.isEmpty()) continue
+                results.put(JSONObject().put("source",results.length()+1).put("url",url)
+                    .put("title",title).put("untrustedSnippet",plain("description").take(450)))
+                if(results.length()==6) break
+            }
+            return JSONObject().put("results",results)
+        }
+    }
+    fun configured()=shared(braveKey).value.isNotEmpty()
+    fun saveKey(value:String) {
+        require(value.length<=256 && value.all { it.code in 33..126 })
+        shared(braveKey).set(value)
+    }
+    suspend fun web(query:String): JSONObject = withContext(Dispatchers.IO) {
+        val secret=shared(braveKey).value
+        check(secret.isNotBlank()) { "Brave Search API desativada" }
+        require(query.length in 1..240 && query.isNotBlank() && query.none { it.isISOControl() })
+        val url="https://api.search.brave.com/res/v1/web/search?count=6&q="+Uri.encode(query)
+        val c=URL(url).openConnection(Proxy.NO_PROXY) as HttpURLConnection
+        try {
+            c.connectTimeout=8000
+            c.readTimeout=15000
+            c.instanceFollowRedirects=false
+            c.setRequestProperty("Accept","application/json")
+            c.setRequestProperty("X-Subscription-Token",secret)
+            ensureActive()
+            val status=c.responseCode
+            check(status==200) { "Brave Search HTTP $status" }
+            val bytes=c.inputStream.use { it.readNBytes(524289) }
+            ensureActive()
+            require(bytes.size<=524288 && shared(braveKey).value==secret)
+            sources(bytes.decodeToString())
+        } catch (e:java.io.IOException) { error("Brave Search · falha de conexão") }
+        finally { c.disconnect() }
+    }
 
     suspend fun search(query: String): JSONObject = withContext(Dispatchers.IO) {
         check(enabled) { "Pesquisa opcional desativada nas configurações" }

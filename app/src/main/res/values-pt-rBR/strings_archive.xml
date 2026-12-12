@@ -4,4 +4,13 @@
     <string name="review_after">Depois</string>
     <string name="review_include">Incluir esta alteração</string>
     <string name="review_apply">Aplicar seleção (%1$d)</string>
+    <string name="tree_browse">Explorar projeto</string>
+    <string name="tree_more">Próxima página</string>
+    <string name="tree_prev">Página anterior</string>
+    <string name="tree_guess">Correspondência possível</string>
+    <string name="tree_unknown">Não resolvida</string>
+    <string name="tree_empty">Nenhum arquivo encontrado</string>
+    <string name="research_terms">Brave Search API opcional. Salvar uma chave autoriza enviar consultas públicas ao Brave. Pode haver cobrança. Remova a chave para desativar.</string>
+    <string name="research_clear">Remover chave do Brave</string>
+    <string name="research_save">Ativar Brave Search</string>
 </resources>
