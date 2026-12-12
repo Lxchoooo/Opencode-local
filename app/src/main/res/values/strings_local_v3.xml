@@ -1,7 +1,7 @@
 <resources>
     <string name="local_memory_title">Memory</string>
     <string name="local_memory_measure">Measure processes now</string>
-    <string name="local_memory_note">Measure UI and local engine separately. PSS apportions shared memory; RSS can count shared pages more than once. A missing measurement means unavailable, not zero. Stopping the engine interrupts tools but preserves chats.</string>
+    <string name="local_memory_note">PSS apportions shared pages. RSS may count a page more than once. CPU is shown from the second sample as a percentage of one core. Missing data is unavailable.</string>
     <string name="local_warp_open">Open WARP</string>
     <string name="local_warp_missing">WARP is not installed. Install the official Cloudflare app first.</string>
     <string name="local_warp_note">WARP is managed in the Cloudflare app. Automatic reconnection is not available in this build. Reconnecting does not guarantee another public IP and does not renew account or API key quotas.</string>

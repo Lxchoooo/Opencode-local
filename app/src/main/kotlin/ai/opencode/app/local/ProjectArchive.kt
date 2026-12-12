@@ -112,6 +112,13 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
         require(expected != null && expected == now.digest)
         files.save(now,old)
     }
+    fun applyChanges(snapshot:Snapshot,expected:String,selected:Set<Int>) = synchronized(lock) {
+        require(selected.isNotEmpty())
+        val (now,old)=preview(snapshot)
+        require(expected==now.digest)
+        val next=TextReview.compare(now.text,old).apply(selected)
+        files.save(now,next)
+    }
     fun remove(snapshot: Snapshot) = synchronized(lock) {
         require(snapshot in snapshots())
         check(File(archive,"${snapshot.id}.snapshot").delete())

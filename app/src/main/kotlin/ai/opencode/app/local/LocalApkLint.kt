@@ -4,6 +4,8 @@ import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import android.content.Context
+import ai.opencode.core.sharing.SharedKey
+import ai.opencode.core.sharing.shared
 import android.content.Intent
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +25,22 @@ import java.util.concurrent.TimeUnit
 
 class LocalApkLint(private val context: Context, private val network: OkHttpClient? = null) {
     data class JobInfo(val id: String, val file: String, val project: String, val size: Long, val sha256: String, val stage: String, val bytes: Long = 0, val total: Long = 0, val detail: String = "", val result: String = "", val remoteID: String = "", val resumeAllowed: Boolean = false, val started: Long = System.currentTimeMillis())
+    // Keep the job bearer out of task records, tool outputs, cache and project files.
+    private val secrets by lazy { shared(SharedKey.keychain("toolvito-job-tokens-v1", "{}")) }
+    private val ephemeral=ConcurrentHashMap<String,String>()
+    @Synchronized private fun rememberToken(id:String, value:String?) {
+        if(network!=null) {
+            if(value==null) ephemeral.remove(id) else ephemeral[id]=value
+            return
+        }
+        val entries=JSONObject(secrets.value)
+        val live=mutable.value.map { it.id }.toSet()
+        entries.keys().asSequence().toList().filter { it !in live }.forEach { entries.remove(it) }
+        if(value==null) entries.remove(id) else entries.put(id,value)
+        secrets.set(entries.toString())
+    }
+    private fun readToken(id:String):String = (if(network!=null) ephemeral[id] else JSONObject(secrets.value).optString(id)).orEmpty()
+        .also { check(it.isNotEmpty()) { "Credencial de tarefa indisponível" } }
     private val mutable = MutableStateFlow<List<JobInfo>>(emptyList())
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -55,11 +73,11 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         val project = File(projectDirectory).canonicalFile
         require(project.isDirectory && project.toPath().startsWith(projects.toPath())) { "Informe o diretório real do projeto atual dentro de projects" }
         val file = File(path).canonicalFile
-        require(file.isFile && file.extension.equals("apk", true) && file.length() in 1..MAX_APK) { "Selecione um APK válido de até 1 GiB" }
+        require(file.isFile && file.extension.equals("apk", true) && file.length() in 1..MAX_APK) { "Selecione um APK válido de até 500 MB" }
         val id = UUID.randomUUID().toString()
         val initial = JobInfo(id, file.name, project.path, file.length(), "", "preparing", total = file.length())
         synchronized(this@LocalApkLint) {
-            check(mutable.value.none { it.stage !in setOf("done", "failed", "denied", "interrupted") }) { "Há uma tarefa APKLint em andamento; aguarde para respeitar o serviço" }
+            check(mutable.value.none { it.stage !in setOf("done", "failed", "denied", "interrupted") }) { "Há uma tarefa Toolvito em andamento; aguarde para respeitar o serviço" }
             publish(initial)
         }
         track(id, scope.launch {
@@ -78,7 +96,7 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
                     require(manifest != null && !manifest.isDirectory && manifest.size in 1..16777216) { "APK inválido: AndroidManifest.xml ausente ou inválido" }
                 }
                 val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                publish(current(id).copy(stage = "awaiting_authorization", sha256 = hash, bytes = copied, detail = "Autorize no aplicativo o envio deste arquivo ao APKLint. Motor: jadx; saída: Download ZIP. https://apklint.com/terms"))
+                publish(current(id).copy(stage = "awaiting_authorization", sha256 = hash, bytes = copied, detail = "Autorize no aplicativo o envio deste arquivo ao Toolvito. Motor: jadx; saída: Download ZIP. https://apklint.com/terms"))
             } catch (e: Exception) { fail(id, e) }
         })
         context.startActivity(Intent(context, LocalTransfersActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -108,10 +126,13 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         publish(current(id).copy(bytes = bytes, total = total), persist = false)
     }
     private suspend fun call(request: Request): Response = runInterruptible(Dispatchers.IO) { http.newCall(request).execute() }
-    private class ApiFailure(val code: Int, val retrySeconds: Long) : java.io.IOException("APKLint HTTP $code. Aguarde $retrySeconds segundos. Nenhum processamento local foi iniciado.")
-    private suspend fun json(url: String, body: JSONObject? = null, post: Boolean = false): JSONObject {
-        val request = Request.Builder().url(url).header("User-Agent", "OpenCode-Android/0.7 (+https://apklint.com/apk-decompiler/)")
-        if (post || body != null) request.post((body?.toString() ?: "").toRequestBody("application/json".toMediaType()))
+    private class ApiFailure(val code: Int, val retrySeconds: Long) : java.io.IOException("Toolvito HTTP $code. Aguarde $retrySeconds segundos. Nenhum processamento local foi iniciado.")
+    private suspend fun json(url: String, body: JSONObject? = null, token:String?=null, key:String?=null): JSONObject {
+        val request = Request.Builder().url(url).header("User-Agent", "OpenCode-Android/0.7 (+https://toolvito.com/developer-tools/android-and-apk/apk-decompiler/)")
+        require(url.startsWith("$API/v1/"))
+        if (token!=null) request.header("Authorization","Bearer $token")
+        if (key!=null) request.header("Idempotency-Key",key)
+        if (body != null) request.post(body.toString().toRequestBody("application/json".toMediaType()))
         call(request.build()).use { response ->
             if (!response.isSuccessful) throw ApiFailure(response.code, response.header("Retry-After")?.let { header -> header.toLongOrNull() ?: runCatching { java.time.Duration.between(java.time.Instant.now(), java.time.ZonedDateTime.parse(header, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()).seconds }.getOrNull() }?.coerceAtLeast(1) ?: 10)
 
@@ -119,33 +140,93 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
             return JSONObject(bytes.toString(Charsets.UTF_8))
         }
     }
-    private fun checkedUrl(value: String): String {
-        val url = java.net.URI(value)
-        val host = url.host?.lowercase().orEmpty()
-        require(url.scheme == "https" && url.userInfo == null && (host == "apklint.com" || host.endsWith(".apklint.com") || host.endsWith(".r2.cloudflarestorage.com") || host.endsWith(".r2.dev"))) { "O serviço retornou uma URL de armazenamento não reconhecida; transferência interrompida" }
-        return value
+    private fun checkedUrl(value:String,purpose:String):String {
+        val uri=java.net.URI(API).resolve(value)
+        require(uri.scheme=="https" && uri.rawUserInfo==null && uri.fragment==null && uri.port in listOf(-1,443))
+        val own=uri.host=="api.toolvito.com" && uri.rawPath.matches(Regex("/v1/$purpose/[A-Za-z0-9._~%=-]+"))
+        val bucket=purpose=="upload" && uri.host=="1af45d70c402307304b4e63099d11b86.r2.cloudflarestorage.com" && uri.path.length>1
+        require(own || bucket) { "Endereço de transferência inválido" }
+        return uri.toASCIIString()
     }
-    private suspend fun execute(id: String) {
-        val coroutineJob = currentCoroutineContext()[Job]!!
-        val info = current(id); val snapshot = File(folder, "$id.apk")
-        val prepared = json("$API/v1/uploads", JSONObject().put("tool", "apk-decompiler").put("filename", info.file).put("size", info.size).put("contentType", "application/vnd.android.package-archive").put("options", JSONObject().put("engine", "jadx").put("output", "download")))
-        val remote = prepared.getString("jobId"); require(remote.matches(Regex("[a-zA-Z0-9_-]{1,200}")))
-        publish(current(id).copy(remoteID = remote))
-        val body = object : RequestBody() {
-            override fun contentType() = "application/vnd.android.package-archive".toMediaType()
-            override fun contentLength() = snapshot.length()
-            override fun writeTo(sink: BufferedSink) {
-                var sent = 0L
-                snapshot.inputStream().use { input -> val buffer = ByteArray(65536); while (true) { if (!coroutineJob.isActive) throw java.io.InterruptedIOException("Upload cancelado"); val n = input.read(buffer); if (n < 0) break; sink.write(buffer, 0, n); sent += n; progress(id, sent, info.size) } }
+    private suspend fun execute(id:String) {
+        val info=current(id)
+        val snapshot=File(folder,"$id.apk")
+        require(snapshot.isFile && snapshot.canonicalFile==snapshot && snapshot.length()==info.size)
+        val hash=MessageDigest.getInstance("SHA-256")
+        snapshot.inputStream().use { input ->
+            val buffer=ByteArray(65536)
+            while(true) {
+                currentCoroutineContext().ensureActive()
+                val n=input.read(buffer)
+                if(n<0) break
+                hash.update(buffer,0,n)
             }
         }
-        val upload = Request.Builder().url(checkedUrl(prepared.getString("uploadUrl")))
-        prepared.optJSONObject("headers")?.let { headers -> headers.keys().forEach { upload.header(it, headers.getString(it)) } }
-        require(prepared.optString("method", "PUT") == "PUT")
-        call(upload.put(body).build()).use { check(it.isSuccessful) { "Falha no upload: HTTP ${it.code}" } }
+        require(hash.digest().joinToString("") { "%02x".format(it) }==info.sha256) { "O arquivo mudou após a confirmação" }
+        val description=JSONObject().put("name",info.file).put("bytes",info.size).put("sha256",info.sha256)
+        val prepared=json("$API/v1/jobs",JSONObject().put("mode","apk-decompiler").put("tool_id","T3015")
+            .put("options",JSONObject().put("engine","jadx").put("deobfuscate",false))
+            .put("files",JSONArray().put(description)),key=id)
+        val remote=prepared.getString("job_id")
+        require(remote.matches(Regex("[a-zA-Z0-9_-]{1,200}")))
+        val token=prepared.getString("token")
+        require(token.length in 1..1024 && token.all { it.code in 33..126 })
+        rememberToken(id,token)
+        publish(current(id).copy(remoteID=remote))
+        val uploads=prepared.getJSONArray("uploads")
+        require(uploads.length()==1)
+        val upload=uploads.getJSONObject(0)
+        require(upload.getInt("idx")==0 && upload.getString("name")==info.file)
+        val multi=upload.optString("method")=="MULTIPART"
+        val partSize=if(multi) upload.getLong("part_bytes") else info.size
+        if(multi) require(partSize in (5L shl 20)..(256L shl 20))
+        val parts=if(multi) upload.getJSONArray("parts") else JSONArray().put(upload)
+        require(parts.length().toLong()==(info.size+partSize-1)/partSize)
+        for(i in 0 until parts.length()) {
+            val part=parts.getJSONObject(i)
+            val start=i*partSize
+            val length=minOf(partSize,info.size-start)
+            require(part.optString("method","PUT")=="PUT")
+            if(multi) require(part.getInt("part_number")==i+1 && part.getLong("bytes")==length)
+            val builder=Request.Builder().url(checkedUrl(part.getString("url"),"upload"))
+            part.optJSONObject("headers")?.let { headers ->
+                headers.keys().forEach { key ->
+                    when(key.lowercase()) {
+                        "content-length" -> require(headers.getLong(key)==length)
+                        "content-type","x-amz-meta-toolvito-sha256","x-amz-checksum-sha256" -> builder.header(key,headers.getString(key))
+                        else -> error("Cabeçalho de envio inválido")
+                    }
+                }
+            }
+            val task=currentCoroutineContext()[Job]!!
+            val body=object:RequestBody() {
+                override fun contentType():MediaType?=null
+                override fun contentLength()=length
+                override fun isOneShot()=true
+                override fun writeTo(sink:BufferedSink) {
+                    java.io.RandomAccessFile(snapshot,"r").use { file ->
+                        file.seek(start)
+                        val buf=ByteArray(65536)
+                        var sent=0L
+                        while(sent<length) {
+                            if(!task.isActive) throw java.io.InterruptedIOException("Upload cancelado")
+                            val n=file.read(buf,0,minOf(length-sent,buf.size.toLong()).toInt())
+                            require(n>0)
+                            sink.write(buf,0,n)
+                            sent+=n
+                            progress(id,start+sent,info.size)
+                        }
+                    }
+                }
+            }
+            call(builder.put(body).build()).use { check(it.isSuccessful) { "Upload HTTP ${it.code}" } }
+        }
+        currentCoroutineContext().ensureActive()
+        json("$API/v1/jobs/$remote/commit",JSONObject(),token)
         snapshot.delete()
-        json("$API/v1/jobs/$remote/start", post = true)
-        resumeRemote(id, remote)
+        publish(current(id).copy(stage="processing",resumeAllowed=true))
+        delay(prepared.optLong("poll_after_ms",1000).coerceAtLeast(1000))
+        resumeRemote(id,remote)
     }
     @Synchronized fun resume(id: String) {
         val info = current(id)
@@ -160,34 +241,45 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     private suspend fun resumeRemote(id: String, remote: String) {
         val coroutineJob = currentCoroutineContext()[Job]!!
         val info = current(id)
+        val token=readToken(id)
         publish(info.copy(stage = "processing", bytes = 0, total = 0, detail = "", resumeAllowed = true))
         val deadline = System.currentTimeMillis() + 90L * 60 * 1000
         var result: JSONObject
         var failures = 0
         while (true) {
             currentCoroutineContext().ensureActive()
-            check(System.currentTimeMillis() < deadline) { "Tempo de processamento excedido; o APKLint pode ainda estar processando. Nenhum JADX local foi iniciado." }
-            val job = try { json("$API/v1/jobs/$remote").also { failures = 0 } } catch (e: ApiFailure) { if (++failures > 5 || (e.code in 400..499 && e.code !in listOf(408, 429))) throw e; if (e.retrySeconds > 86400) throw e; publish(current(id).copy(detail = "APKLint pediu uma espera de ${e.retrySeconds}s; respeitando Retry-After")); delay(e.retrySeconds * 1000); continue } catch (e: java.io.IOException) { if (++failures > 5) throw e; delay(10000); continue }
+            check(System.currentTimeMillis() < deadline) { "Tempo de processamento excedido; o Toolvito pode ainda estar processando. Nenhum JADX local foi iniciado." }
+            val job = try { json("$API/v1/jobs/$remote",token=token).also { failures = 0 } } catch (e: ApiFailure) { if (++failures > 5 || (e.code in 400..499 && e.code !in listOf(408, 429))) throw e; if (e.retrySeconds > 86400) throw e; publish(current(id).copy(detail = "Toolvito pediu uma espera de ${e.retrySeconds}s; respeitando Retry-After")); delay(e.retrySeconds * 1000); continue } catch (e: java.io.IOException) { if (++failures > 5) throw e; delay(10000); continue }
             when (job.getString("status")) {
-                "done" -> { result = job.getJSONObject("result"); break }
-                "error" -> error(job.optString("error", "APKLint não conseguiu processar o APK"))
-                "queued", "running" -> { val percent = job.optDouble("progress", Double.NaN); if (percent.isFinite()) progress(id, percent.toLong(), 100) }
-                else -> error("Estado desconhecido do APKLint")
+                "ready" -> { result = job.getJSONObject("result"); break }
+                "failed","expired","cancelled" -> {
+                    publish(current(id).copy(resumeAllowed=false))
+                    rememberToken(id,null)
+                    error("Toolvito · "+job.getString("status"))
+                }
+                "queued","processing","running","committed" -> { val percent = job.optJSONObject("progress")?.optDouble("pct", Double.NaN) ?: Double.NaN; if (percent.isFinite()) progress(id, percent.toLong(), 100) }
+                else -> error("Estado desconhecido do Toolvito")
             }
             delay(5000)
         }
-        val downloads = result.optJSONArray("downloads") ?: error("APKLint terminou sem disponibilizar o ZIP")
-        val download = (0 until downloads.length()).map { downloads.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".zip", true) || it.optString("url").substringBefore('?').endsWith(".zip", true) } ?: error("ZIP Java não encontrado no resultado")
+        val files=result.getJSONArray("files")
+        val archive=(0 until files.length()).map { files.getJSONObject(it) }.single { it.getString("name").endsWith(".zip",true) }
+        val index=archive.getInt("index")
+        val expected=archive.getLong("bytes")
+        require(index>=0 && expected in 1..1073741824L)
+        val download=json("$API/v1/jobs/$remote/download?file=$index",token=token)
+        val digest=MessageDigest.getInstance("SHA-256")
         val zip = File(folder, "$id.zip")
         publish(current(id).copy(stage = "downloading", bytes = 0, total = 0))
-        call(Request.Builder().url(checkedUrl(download.getString("url"))).build()).use { response ->
+        call(Request.Builder().url(checkedUrl(download.getString("url"),"download")).build()).use { response ->
             check(response.isSuccessful) { "Falha ao baixar ZIP: HTTP ${response.code}" }
-            val total = response.body.contentLength(); var received = 0L
+            val total = expected; var received = 0L
             response.body.byteStream().use { input -> zip.outputStream().use { output ->
                 val buffer = ByteArray(65536)
-                while (true) { currentCoroutineContext().ensureActive(); val n = input.read(buffer); if (n < 0) break; received += n; require(received <= 4L * 1024 * 1024 * 1024 && folder.usableSpace > 32L * 1024 * 1024) { "ZIP excede espaço disponível ou 4 GiB" }; output.write(buffer, 0, n); progress(id, received, total) }
+                while (true) { currentCoroutineContext().ensureActive(); val n = input.read(buffer); if (n < 0) break; received += n; require(received <= expected && folder.usableSpace > 32L * 1024 * 1024) { "ZIP excede espaço disponível ou tamanho informado" }; digest.update(buffer,0,n); output.write(buffer, 0, n); progress(id, received, total) }
             } }
         }
+        require(zip.length()==expected && digest.digest().joinToString("") { "%02x".format(it) }==archive.getString("sha256")) { "ZIP incompleto ou alterado" }
         publish(current(id).copy(stage = "extracting", bytes = 0, total = 0))
         val project = File(info.project).canonicalFile
         require(project.toPath().startsWith(File(context.noBackupFilesDir, "standalone/projects").canonicalFile.toPath())) { "O diretório do projeto mudou" }
@@ -198,13 +290,14 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
                 check(coroutineJob.isActive) { "Extração cancelada" }; progress(id, bytes, 0)
             }
             check(!destination.exists() && partial.renameTo(destination)) { "Não foi possível finalizar a pasta descompilada" }
+            rememberToken(id,null)
             publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = "ZIP extraído no projeto; arquivos disponíveis para ler, pesquisar e editar"))
         } finally { zip.delete(); if (partial.exists()) partial.deleteRecursively() }
     }
     companion object Key : DependencyKey<LocalApkLint> {
-        private const val API = "https://api.apklint.com"
-        const val MAX_APK = 1024L * 1024 * 1024
+        private const val API = "https://api.toolvito.com"
+        const val MAX_APK = 500L * 1024 * 1024
         override val liveValue get() = LocalApkLint(dependency(AppContext))
-        override val testValue get(): LocalApkLint = error("APKLint requires explicit injection in tests")
+        override val testValue get(): LocalApkLint = error("Toolvito requires explicit injection in tests")
     }
 }

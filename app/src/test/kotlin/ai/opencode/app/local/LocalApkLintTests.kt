@@ -31,16 +31,37 @@ class LocalApkLintTests {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request(); requests.incrementAndGet()
             val content = when (request.url.encodedPath) {
-                "/v1/uploads" -> {
-                    val buffer = okio.Buffer(); request.body!!.writeTo(buffer)
-                    val options = JSONObject(buffer.readUtf8()).getJSONObject("options")
-                    assertEquals("jadx", options.getString("engine")); assertEquals("download", options.getString("output"))
-                    "{\"jobId\":\"fixture\",\"uploadUrl\":\"https://uploads.apklint.com/fixture-upload\",\"method\":\"PUT\"}".toByteArray()
+                "/v1/jobs" -> {
+                    val buffer=okio.Buffer()
+                    request.body!!.writeTo(buffer)
+                    val body=JSONObject(buffer.readUtf8())
+                    assertEquals("T3015",body.getString("tool_id"))
+                    assertEquals("apk-decompiler",body.getString("mode"))
+                    assertEquals("jadx",body.getJSONObject("options").getString("engine"))
+                    assertEquals(LocalFiles.digest(apk.readBytes()),body.getJSONArray("files").getJSONObject(0).getString("sha256"))
+                    assertNotNull(request.header("Idempotency-Key"))
+                    """{"job_id":"fixture","token":"secret-test","uploads":[{"idx":0,"name":"owned-fixture.apk","url":"/v1/upload/signed","method":"PUT"}]}""".toByteArray()
                 }
-                "/fixture-upload" -> { val buffer = okio.Buffer(); request.body!!.writeTo(buffer); assertArrayEquals(apk.readBytes(), buffer.readByteArray()); uploaded = true; "{}".toByteArray() }
-                "/v1/jobs/fixture/start" -> { assertTrue(uploaded); "{}".toByteArray() }
-                "/v1/jobs/fixture" -> "{\"status\":\"done\",\"progress\":100,\"result\":{\"downloads\":[{\"name\":\"jadx-sources.zip\",\"url\":\"https://uploads.apklint.com/result.zip\"}]}}".toByteArray()
-                "/result.zip" -> bytes
+                "/v1/upload/signed" -> {
+                    assertNull(request.header("Authorization"))
+                    val buffer=okio.Buffer()
+                    request.body!!.writeTo(buffer)
+                    assertArrayEquals(apk.readBytes(),buffer.readByteArray())
+                    uploaded=true
+                    "{}".toByteArray()
+                }
+                "/v1/jobs/fixture/commit" -> {
+                    assertEquals("Bearer secret-test",request.header("Authorization"))
+                    assertTrue(uploaded)
+                    "{}".toByteArray()
+                }
+                "/v1/jobs/fixture" -> """{"status":"ready","result":{"files":[{"index":0,"name":"jadx-sources.zip","sha256":"${LocalFiles.digest(bytes)}","bytes":${bytes.size}}]}}""".toByteArray()
+                "/v1/jobs/fixture/download" -> {
+                    assertEquals("0",request.url.queryParameter("file"))
+                    assertEquals("Bearer secret-test",request.header("Authorization"))
+                    """{"url":"/v1/download/signed"}""".toByteArray()
+                }
+                "/v1/download/signed" -> { assertNull(request.header("Authorization"));bytes }
                 else -> error("Unexpected request")
             }
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(content.toResponseBody()).build()
@@ -56,12 +77,13 @@ class LocalApkLintTests {
             assertEquals(result.detail, "done", result.stage)
             assertEquals("class Fixture {}", File(result.result, "sources/Fixture.java").readText())
             assertTrue(File(result.result).canonicalFile.toPath().startsWith(project.canonicalFile.toPath()))
-            assertEquals(5, requests.get())
+            assertEquals(6, requests.get())
+            assertFalse(service.status(id).contains("secret-test"))
             assertTrue(apk.isFile && apk.length() > 4)
             val denied = JSONObject(service.request(apk.path, project.path)).getString("id")
             await { service.state.value.last().stage == "awaiting_authorization" }
             service.authorize(denied, false)
-            assertEquals(5, requests.get()); assertEquals("denied", service.state.value.last().stage)
+            assertEquals(6, requests.get()); assertEquals("denied", service.state.value.last().stage)
         } finally { folder.deleteRecursively(); client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll() }
     }
     private fun await(check: () -> Boolean) {

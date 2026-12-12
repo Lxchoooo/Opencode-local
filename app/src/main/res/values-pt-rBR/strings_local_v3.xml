@@ -1,7 +1,7 @@
 <resources>
     <string name="local_memory_title">Memória</string>
     <string name="local_memory_measure">Medir processos agora</string>
-    <string name="local_memory_note">Mede a interface e o motor local separadamente. PSS divide a memória compartilhada; RSS pode contar páginas compartilhadas mais de uma vez. Medida ausente significa indisponível, não zero. Parar o motor interrompe ferramentas e preserva as conversas.</string>
+    <string name="local_memory_note">A soma de PSS distribui páginas compartilhadas. O RSS pode contar a mesma página várias vezes. A CPU aparece a partir da segunda amostra, em porcentagem de um núcleo. Valores ausentes indicam dados indisponíveis.</string>
     <string name="local_warp_open">Abrir WARP</string>
     <string name="local_warp_missing">WARP não está instalado. Instale primeiro o aplicativo oficial da Cloudflare.</string>
     <string name="local_warp_note">O WARP é gerenciado no aplicativo da Cloudflare. A reconexão automática não está disponível nesta versão. Reconectar não garante outro IP público e não renova cotas de conta ou chave de API.</string>

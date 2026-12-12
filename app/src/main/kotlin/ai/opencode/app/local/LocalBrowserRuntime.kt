@@ -246,7 +246,7 @@ class LocalBrowserRuntime(private val context: Context) {
             "browser_upload" -> {
                 val root = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
                 val source = File(args.getString("path")).canonicalFile
-                require(source.toPath().startsWith(root.toPath()) && source.isFile && source.length() <= LocalApkLint.MAX_APK) { "O arquivo deve estar no projeto e ter até 1 GiB" }
+                require(source.toPath().startsWith(root.toPath()) && source.isFile && source.length() <= (1024L * 1024 * 1024)) { "O arquivo deve estar no projeto e ter até 1 GiB" }
                 pendingChooser?.onReceiveValue(null); pendingChooser = null
                 suppressPicker = true
                 try {
@@ -273,12 +273,12 @@ class LocalBrowserRuntime(private val context: Context) {
         val originalOrigin = origin(mutable.value.url)
         val chooser = pendingChooser
         pendingGrant?.let { grants.remove(it)?.delete() }; pendingGrant = null
-        require(size <= LocalApkLint.MAX_APK)
+        require(size <= (1024L * 1024 * 1024))
         val id = UUID.randomUUID().toString(); val file = File(context.cacheDir, "browser-upload-$id.bin")
         val hash = withContext(Dispatchers.IO) {
             val digest = java.security.MessageDigest.getInstance("SHA-256"); var count = 0L
             try {
-                input().use { source -> file.outputStream().use { output -> val bytes = ByteArray(65536); while (true) { ensureActive(); val n = source.read(bytes); if (n < 0) break; count += n; require(count <= LocalApkLint.MAX_APK && file.usableSpace > 32L * 1024 * 1024); digest.update(bytes, 0, n); output.write(bytes, 0, n) } } }
+                input().use { source -> file.outputStream().use { output -> val bytes = ByteArray(65536); while (true) { ensureActive(); val n = source.read(bytes); if (n < 0) break; count += n; require(count <= (1024L * 1024 * 1024) && file.usableSpace > 32L * 1024 * 1024); digest.update(bytes, 0, n); output.write(bytes, 0, n) } } }
             } catch (e: Exception) { file.delete(); throw e }
             digest.digest().joinToString("") { "%02x".format(it) }
         }

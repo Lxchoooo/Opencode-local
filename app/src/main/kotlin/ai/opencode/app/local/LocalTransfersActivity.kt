@@ -67,7 +67,7 @@ class LocalTransfersActivity : ComponentActivity() {
                                 else LinearProgressIndicator(Modifier.fillMaxWidth())
                             }
                             if (item.remoteID.isNotEmpty()) androidx.compose.foundation.text.selection.SelectionContainer {
-                                SettingsRow(title = "APKLint · ID", symbol = null, value = item.remoteID, showsChevron = false)
+                                SettingsRow(title = "Toolvito · ID", symbol = null, value = item.remoteID, showsChevron = false)
                             }
                             if (item.detail.isNotBlank()) Text(item.detail, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                             if (item.result.isNotBlank()) Text(item.result, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
@@ -77,7 +77,7 @@ class LocalTransfersActivity : ComponentActivity() {
                             if (item.stage == "awaiting_authorization" && confirm != item.id) {
                                 SettingsRow(getString(R.string.task_method),null,showsChevron = false)
                                 SettingsButtonRow(title = getString(R.string.task_local), enabled = false, onClick = {})
-                                SettingsRow(getString(R.string.task_cloud),"globe",SettingsTint.Blue, value = "APKLint · jadx · ZIP") { confirm = item.id }
+                                SettingsRow(getString(R.string.task_cloud),"globe",SettingsTint.Blue, value = "Toolvito · jadx · ZIP") { confirm = item.id }
                                 SettingsButtonRow(title = getString(R.string.local_settings_cancel), onClick = { jobs.authorize(item.id,false) })
                             }
                             if (item.stage == "awaiting_authorization" && confirm == item.id) {

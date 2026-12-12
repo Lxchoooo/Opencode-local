@@ -32,7 +32,7 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
     var message by remember { mutableStateOf("") }
     var export by remember { mutableStateOf<ProjectArchive.Item?>(null) }
     var compare by remember { mutableStateOf<ProjectArchive.Item?>(null) }
-    var review by remember { mutableStateOf<Pair<ProjectArchive.Snapshot,String?>?>(null) }
+    var review by remember { mutableStateOf<Triple<ProjectArchive.Snapshot,String,TextReview>?>(null) }
     var active by remember { mutableStateOf<Job?>(null) }
     val busy = active != null
     val done = stringResource(R.string.local_settings_done)
@@ -70,6 +70,66 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
             done
         }
     }
+    review?.let { (snapshot,digest,diff) ->
+        var approved by remember(diff) { mutableStateOf(emptySet<Int>()) }
+        var mode by remember(diff) { mutableIntStateOf(0) }
+        var index by remember(diff) { mutableIntStateOf(0) }
+        var page by remember(diff,index,mode) { mutableIntStateOf(0) }
+        val h=diff.changes.getOrNull(index)
+        val content by produceState("",diff,index,mode) {
+            value=""
+            if(h!=null) value=withContext(Dispatchers.Default) {
+                when(mode) {
+                    1 -> diff.before.substring(h.start,h.end)
+                    2 -> diff.after.substring(h.newStart,h.newEnd)
+                    else -> diff.patch(index)
+                }
+            }
+        }
+        AlertDialog(onDismissRequest={review=null},title={Text(snapshot.path,maxLines=2)},text={
+            Column {
+                if(h==null) Text(stringResource(R.string.review_same))
+                else {
+                    Text("${index+1} / ${diff.changes.size}   −${h.removed}  +${h.added}")
+                    Row {
+                        TextButton(enabled=index>0,onClick={index--}) { Text("←") }
+                        TextButton(enabled=index<diff.changes.lastIndex,onClick={index++}) { Text("→") }
+                        TextButton(onClick={mode=(mode+1)%3}) { Text(stringResource(listOf(R.string.review_diff,R.string.review_before,R.string.review_after)[mode])) }
+                    }
+                    val last=(content.length-1).coerceAtLeast(0)/1800
+                    val start=page.coerceAtMost(last)*1800
+                    val end=(start+1800).coerceAtMost(content.length)
+                    key(index,page,mode) {
+                        LazyColumn(Modifier.weight(1f,fill=false)) {
+                            item {
+                                SelectionContainer {
+                                    Text(content.substring(if(start>0 && content[start].isLowSurrogate()) start-1 else start,
+                                        if(end<content.length && content[end].isLowSurrogate()) end-1 else end),
+                                        fontFamily=androidx.compose.ui.text.font.FontFamily.Monospace,style=OpenCodeTextStyles.footnote)
+                                }
+                            }
+                        }
+                    }
+                    if(last>0) Row {
+                        TextButton(enabled=page>0,onClick={page--}) { Text("−") }
+                        Text("${page+1} / ${last+1}")
+                        TextButton(enabled=page<last,onClick={page++}) { Text("+") }
+                    }
+                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(index in approved,{ approved=if(it) approved+index else approved-index })
+                        Text(stringResource(R.string.review_include))
+                    }
+                }
+            }
+        },confirmButton={
+            TextButton(enabled=!busy && approved.isNotEmpty(),onClick={
+                val selection=approved
+                run { archive.applyChanges(snapshot,digest,selection);done }
+            }) { Text(stringResource(R.string.review_apply,approved.size)) }
+        },dismissButton={
+            TextButton(onClick={review=null}) { Text(stringResource(R.string.local_settings_cancel)) }
+        })
+    }
     LaunchedEffect(project) { run { "" } }
     LazyColumn(contentPadding=PaddingValues(bottom=32.dp)) {
         item {
@@ -82,10 +142,6 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                     SettingsButtonRow(title=stringResource(R.string.local_settings_cancel),onClick={active?.cancel()})
                 }
                 if (message.isNotBlank()) SelectionContainer { Text(message, style=SettingsText.summary, modifier=Modifier.padding(16.dp)) }
-                review?.let { (snapshot,digest) ->
-                    SettingsButtonRow(title=stringResource(R.string.archive_restore),enabled=!busy,onClick={run {archive.restore(snapshot,digest);done}})
-                    SettingsButtonRow(title=stringResource(R.string.local_settings_cancel),onClick={review=null;message=""})
-                }
             }
         }
         items(entries.filter { it.path.contains(query,true) },key={it.path}) { item ->
@@ -115,8 +171,9 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                 SettingsButtonRow(title=stringResource(R.string.archive_review),enabled=!busy,onClick={
                     run {
                         val (before,after)=archive.preview(snap)
-                        withContext(Dispatchers.Main){ review=snap to before.digest }
-                        snap.path+"\n"+snap.hash+"\n\n− "+before.text.take(1800)+"\n\n+ "+after.take(1800)
+                        val diff=TextReview.compare(before.text,after)
+                        withContext(Dispatchers.Main){ review=Triple(snap,requireNotNull(before.digest),diff) }
+                        ""
                     }
                 })
                 SettingsButtonRow(title=stringResource(R.string.archive_delete),enabled=!busy,onClick={run {archive.remove(snap);done}})

@@ -1,0 +1,29 @@
+# Verificação do catálogo
+
+Consulta em 12/12/2026. Foram lidos os 118 registros do catálogo público do Zen. O motor local com perfil limpo ofereceu 11 modelos de conversa. A tabela inclui também entradas grátis do catálogo anterior e o JEV, que usa a API de decisão.
+
+Em Linux e no emulador Android, uma sessão descartável recebeu POST de seleção e GET de verificação. Para inferência, houve uma tentativa com entrada sintética para cada ID gratuito na união dos catálogos. A primeira série devolveu HTTP 403. O teste de decisão com o estado completo retornou HTTP 200. A tentativa de diagnóstico do DeepSeek devolveu 429 com Retry-After de 24835 segundos. A série foi interrompida sem contornar a cota. Nenhuma chave pessoal foi usada.
+
+|Modelo|Zen público|Seleção Linux|Seleção Android|Inferência|
+|---|---|---|---|---|
+|big-pickle|Sim|OK|OK|403 · inconclusivo|
+|deepseek-v4.1-flash-free|Sim|OK|OK|429 · cota|
+|flint-40b-free|Ausente|—|—|403 · inconclusivo|
+|flint-v1.1-free|Sim|OK|OK|403 · inconclusivo|
+|hy4-flash-free|Sim|OK|OK|403 · inconclusivo|
+|iceman-free|Sim|OK|OK|403 · inconclusivo|
+|jev-1.13-free|Sim|—|—|200 · decisão retornada|
+|mimo-v2.6-flash-free|Sim|OK|OK|403 · inconclusivo|
+|muse-ember-1.1-free|Sim|OK|OK|403 · inconclusivo|
+|nemotron-3.5-lightning-free|Sim|OK|OK|403 · inconclusivo|
+|nemotron-3.5-super-vl-free|Sim|OK|OK|403 · inconclusivo|
+|seaglass-alpha-free|Ausente|—|—|403 · inconclusivo|
+|subq-savant-1.4-free|Sim|OK|OK|403 · inconclusivo|
+|tidepool-alpha-free|Ausente|OK|OK|403 · inconclusivo|
+|tinsel-alpha-free|Ausente|—|—|403 · inconclusivo|
+
+## Outros registros do catálogo
+
+Sem chamada de geração. O preço de entrada e saída zero para texto não foi confirmado para essas entradas ou a modalidade não é texto.
+
+amazon-ergo-1.0, bge-m3, claude-fable-5, claude-fable-5-1, claude-fable-5-2, claude-haiku-4-5, claude-haiku-5-5, claude-opus-4-5, claude-opus-4-6, claude-opus-4-7, claude-opus-4-8, claude-opus-5, claude-opus-5-5, claude-sonnet-4-6, claude-sonnet-5, claude-sonnet-5-5, codestral-embed, cohere-embed-v5-fast, cohere-embed-v5-pro, deepseek-v4-pro, deepseek-v4.1-flash, deepseek-v4.1-flash-ultra-fast, gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.6-flash, gemini-3.7-flash, gemini-3.8-flash, gemini-4-argon, gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon, gemini-decision-1, gemini-embedding-001, gemini-embedding-2, gemini-nano-banana-2.1, gemini-nano-banana-3, gemini-omni-1.2-flash, glm-5.3, glm-5.3-flash, gpt-5, gpt-5-codex, gpt-5.1, gpt-5.1-codex, gpt-5.1-codex-max, gpt-5.1-codex-mini, gpt-5.2, gpt-5.2-codex, gpt-5.3-codex, gpt-5.3-codex-spark, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano, gpt-5.4-pro, gpt-5.5, gpt-5.5-pro, gpt-5.6-luna, gpt-5.6-sol, gpt-5.6-terra, gpt-6-astra, gpt-6-luna, gpt-6-luna-decision, gpt-6-sol, gpt-6.1-sol, gpt-6.2-astra, gpt-6.2-sol, gpt-6.3-astra, gpt-image-2.5-sunburst, gpt-live-1, gpt-live-1.1, gpt-transcribe, grok-4.5, grok-4.6, grok-4.7, grok-build-0.1, grok-imagine-image-2.0, grok-imagine-video-1.5, grok-imagine-video-1.5-lite, grok-voice-transcribe-2.0, grok-voice-tts-1.0, jev-1.13, jev-1.14, kimi-k3, kimi-k3.1-pro, minimax-m2.5, minimax-m2.7, minimax-m3, mistral-embed, mistral-large-4, muse-ember-1.0, muse-spark-1.2, muse-spark-1.3, muse-wonder-1.0, qwen3-embedding-8b, qwen3.5-plus, qwen3.6-plus, qwen3.8-flash, qwen3.8-max, qwen3.8-omni-flash, seedance-2.5, seedance-2.5-flash, seedream-5.5, text-embedding-3-large, text-embedding-3-small, veo-3.1, veo-3.1-fast, voyage-4, voyage-code-4

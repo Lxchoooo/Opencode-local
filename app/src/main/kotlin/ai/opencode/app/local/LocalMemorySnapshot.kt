@@ -9,7 +9,20 @@ import java.io.File
 
 /** Bounded real PSS snapshot. No root request or hidden background polling. All sizes are KiB. */
 object LocalMemorySnapshot {
-    fun capture(context: Context, enginePid: Long?): JSONObject {
+    internal data class Sample(val started:Long,val ticks:Long,val time:Long)
+    private val previous=mutableMapOf<Int,Sample>()
+    internal fun sample(stat:String,time:Long):Sample {
+        // The process name may itself contain spaces and parentheses.
+        val parts=stat.substringAfterLast(") ").split(' ')
+        return Sample(parts[19].toLong(),parts[11].toLong()+parts[12].toLong(),time)
+    }
+    internal fun percent(old:Sample?,next:Sample,hz:Long):Double? {
+        if(old==null || old.started!=next.started || hz<=0 || next.ticks<old.ticks) return null
+        val elapsed=next.time-old.time
+        if(elapsed !in 500L..60000L) return null
+        return (next.ticks-old.ticks)*100000.0/(hz*elapsed)
+    }
+    @Synchronized fun capture(context: Context, enginePid: Long?): JSONObject {
         val ui = Process.myPid()
         val uid = Process.myUid()
         val engine = enginePid?.takeIf { it in 1..Int.MAX_VALUE }?.toInt()
@@ -30,6 +43,8 @@ object LocalMemorySnapshot {
         }.forEach { process -> if (pids.size < 64) { pids.add(process.pid); if (process.uid != uid) isolated.add(process.pid) } } }
         val infos = runCatching { manager.getProcessMemoryInfo(pids.toIntArray()) }.getOrNull()
         val rows = JSONArray()
+        previous.keys.retainAll(pids)
+        val hz=runCatching { android.system.Os.sysconf(android.system.OsConstants._SC_CLK_TCK) }.getOrDefault(0L)
         var totalPss = 0L
         var measured = 0
         pids.forEachIndexed { index, pid ->
@@ -39,7 +54,12 @@ object LocalMemorySnapshot {
             val rollup = runCatching { File("/proc/$pid/smaps_rollup").readLines() }.getOrDefault(emptyList())
             val pss = value(rollup, "Pss") ?: infos?.getOrNull(index)?.totalPss?.takeIf { it > 0 }?.toLong()
             if (pss != null) { totalPss += pss; measured++ }
-            rows.put(JSONObject().put("pid", pid).put("role", when (pid) { ui -> "ui"; engine -> "engine"; in isolated -> "isolated-renderer"; else -> "app-or-engine-child" })
+            val cpu=runCatching {
+                val next=sample(File("/proc/$pid/stat").readText(),android.os.SystemClock.elapsedRealtime())
+                val old=previous.put(pid,next)
+                percent(old,next,hz)
+            }.getOrNull()
+            rows.put(JSONObject().put("cpuPercentOfCore",cpu ?: JSONObject.NULL).put("pid", pid).put("role", when (pid) { ui -> "ui"; engine -> "engine"; in isolated -> "isolated-renderer"; else -> "app-or-engine-child" })
                 .put("pssKiB", pss ?: JSONObject.NULL).put("rssKiB", value(status, "VmRSS") ?: JSONObject.NULL)
                 .put("threads", value(status, "Threads") ?: JSONObject.NULL))
         }
