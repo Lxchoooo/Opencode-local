@@ -155,15 +155,17 @@ class LocalSettingsActivity : ComponentActivity() {
         storageGranted = Environment.isExternalStorageManager()
         grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
     }
-    private fun operation(block: suspend () -> Unit) {
+    private var manualTask by mutableStateOf<kotlinx.coroutines.Job?>(null)
+    private fun operation(manual:Boolean=false, block: suspend () -> Unit) {
         if (busy) return
         busy = true; status = getString(R.string.local_settings_busy)
         lifecycleScope.launch {
+            if (manual) manualTask = coroutineContext[kotlinx.coroutines.Job]
             try { block(); status = getString(R.string.local_settings_done) }
             catch (e: WirelessAdb.TrustRequired) { connected = false; trustRequest = e.request; status = "" }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: kotlinx.coroutines.CancellationException) { status = getString(R.string.flow_cancel); throw e }
             catch (e: Exception) { status = getString(R.string.local_settings_error) + ": " + (e.message ?: e.javaClass.simpleName).take(300) }
-            finally { busy = false }
+            finally { manualTask=null; busy = false }
         }
     }
     private suspend fun loadFolder(path: String) {
@@ -411,7 +413,8 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 Action(R.string.app_local_disconnect) { stopService(Intent(this@LocalSettingsActivity, LocalDeviceService::class.java)); adb.disconnect(); connected = false }
                                             }
                                             OpenCodeTextField(command, { command = it }, label = getString(R.string.app_local_command), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
-                                            Action(R.string.app_local_adb_execute, !busy && connected) { val submitted = command; operation { try { output = adb.shell(submitted).takeLast(65536) } catch (e: Exception) { connected = false; throw e } } }
+                                            if (manualTask!=null) SettingsButtonRow(title=getString(R.string.local_settings_cancel),onClick={manualTask?.cancel()})
+                                            Action(R.string.app_local_adb_execute, !busy && connected) { val submitted = command; operation(manual=true) { try { output = adb.shell(submitted).takeLast(65536) } catch (e: Exception) { connected = adb.connected; throw e } } }
                                             HorizontalDivider()
                                             Note(R.string.providers_adb_note)
                                             Action(R.string.providers_adb_root, connected && !busy) {
@@ -438,7 +441,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 check(result.exit == 0 && Regex("\\buid=0\\b").containsMatchIn(result.text)) { "su não autorizou uid=0" }; rootVerified = true
                                             } }
                                             SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
-                                            Action(R.string.local_settings_root_command, !busy && rootVerified) { val submitted = command; operation { val result = ManualShell.run(submitted, root = true); output = result.text + "\nexit=${result.exit}" } }
+                                            Action(R.string.local_settings_root_command, !busy && rootVerified) { val submitted = command; operation(manual=true) { val result = ManualShell.run(submitted, root = true); output = result.text + "\nexit=${result.exit}" } }
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }

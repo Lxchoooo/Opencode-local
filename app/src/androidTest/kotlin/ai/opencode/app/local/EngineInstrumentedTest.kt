@@ -16,6 +16,11 @@ import org.json.JSONObject
 
 @RunWith(AndroidJUnit4::class)
 class EngineInstrumentedTest {
+    @Test fun longRunningDeviceCommand() = runBlocking<Unit> {
+        val result = kotlinx.coroutines.withTimeout(90000) { ManualShell.run("sleep 33; printf after-thirty; exit 7") }
+        assertEquals("after-thirty",result.text)
+        assertEquals(7,result.exit)
+    }
     @Test fun wirelessPairAndConnectOnlyOnExplicitFixture() = runBlocking<Unit> {
         val args = androidx.test.platform.app.InstrumentationRegistry.getArguments()
         org.junit.Assume.assumeTrue(args.getString("standaloneAdbProbe") == "true")

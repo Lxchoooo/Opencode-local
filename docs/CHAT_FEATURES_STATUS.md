@@ -4,52 +4,52 @@ Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações 
 
 |ID|Recurso|Situação|
 |---|---|---|
-|01|Chat dentro do chat|Pendente de reconstrução ou validação|
-|02|Mapa da conversa|Pendente de reconstrução ou validação|
-|03|Mensagens fixadas e favoritas|Pendente de reconstrução ou validação|
-|04|Pesquisa e navegação no chat|Pendente de reconstrução ou validação|
-|05|Prompts favoritos|Pendente de reconstrução ou validação|
-|06|Sugestões inteligentes|Parcial · Sugestões declarativas locais, somente cópia|
-|07|Modo exploração|Pendente de reconstrução ou validação|
-|08|Gráficos interativos|Parcial · Barras de valores inteiros|
-|09|Diagramas interativos|Pendente de reconstrução ou validação|
-|10|Formulários e configuradores|Parcial · Seleções, controles deslizantes e cópia. Quatro testes de parser e escopo|
-|11|Questionários interativos|Parcial · Correção explícita por alternativa|
-|12|Simuladores e calculadoras|Parcial · Soma de inteiros|
-|13|Comparadores visuais|Parcial · Comparação por campos|
-|14|Miniaplicativos fixáveis|Pendente de reconstrução ou validação|
-|15|Cartões atualizáveis e sincronizados|Parcial · Grupo por conversa com adesão por cartão|
-|16|Componentes personalizados|Pendente de reconstrução ou validação|
-|17|Organizador interativo|Parcial · Reordenação local para cima|
-|18|Prévia de interfaces|Pendente de reconstrução ou validação|
-|19|Prévia de notificações|Pendente de reconstrução ou validação|
-|20|Anotações em imagens|Parcial · Desenho herdado|
-|21|Comparador de código|Parcial · Diff herdado|
-|22|Aprovação granular|Parcial · Permissões herdadas|
-|23|Restauração e viagem no tempo|Pendente de reconstrução ou validação|
-|24|Árvore de arquivos interativa|Pendente de reconstrução ou validação|
-|25|Mapa de dependências|Pendente de reconstrução ou validação|
-|26|Terminal interativo|Parcial · Terminal herdado|
-|27|Diagnóstico inteligente de erros|Pendente de reconstrução ou validação|
-|28|Gerador interativo de comandos|Pendente de reconstrução ou validação|
-|29|Linha do tempo do agente|Pendente de reconstrução ou validação|
-|30|Checklist automático de tarefas|Pendente de reconstrução ou validação|
-|31|Replay de execução|Pendente de reconstrução ou validação|
-|32|Fluxos de trabalho reutilizáveis|Pendente de reconstrução ou validação|
-|33|Comparador de APKs|Pendente de reconstrução ou validação|
-|34|Inspetor de permissões|Parcial · ADB local e por Wi-Fi separados, UID 0 verificado pelo dispositivo|
-|35|Equipe multiagente|Pendente de reconstrução ou validação|
-|36|Menções @modelo e @agente|Pendente de reconstrução ou validação|
-|37|Raio-X da resposta|Pendente de reconstrução ou validação|
-|38|Visualizador de contexto|Pendente de reconstrução ou validação|
-|39|Monitor de desempenho|Parcial · PSS local agregado, sem medida ARM física|
-|40|Animações nativas refinadas|Parcial · Motion herdado|
-|41|Ícones com estados animados|Parcial · Ícones nativos herdados|
-|42|Feedback visual e tátil|Parcial · Haptics herdados|
-|43|Personalização visual|Parcial · Aparência herdada|
-|44|Pesquisa web com fontes inteligentes|Pendente de reconstrução ou validação|
-|45|Memória inteligente e chat temporário|Pendente de reconstrução ou validação|
-|46|Biblioteca de arquivos|Pendente de reconstrução ou validação|
-|47|Automações agendadas|Pendente de reconstrução ou validação|
-|48|Geração e edição de imagens|Pendente de reconstrução ou validação|
-|49|Leitura e interação por voz|Parcial · Ditado herdado|
+|01|Chat dentro do chat|Parcial · Sessão real e citação editável sem envio. Teste de isolamento do rascunho passou. Falta validar restauração de posição|
+|02|Mapa da conversa|Parcial · Relações de família e vínculos locais com ID de origem. Falta árvore multinível e limpeza de excluídas|
+|03|Mensagens fixadas e favoritas|Parcial · Fixação e favoritos por ID nas mensagens carregadas. Falta atalho no menu de mensagem|
+|04|Pesquisa e navegação no chat|Parcial · Busca com realce e salto em resultados carregados. Falta paginação do histórico remoto|
+|05|Prompts favoritos|Parcial · Biblioteca de prompts por escopo com edição, duplicação e inserção. Falta teste de UI|
+|06|Sugestões inteligentes|Parcial · Sugestões declaradas, até três campos e inserção pela biblioteca. Falta geração contextual|
+|07|Modo exploração|Pendente · Falta exploração de termos|
+|08|Gráficos interativos|Parcial · Linha, barras relativas, unidade e valores selecionáveis. Falta distribuição|
+|09|Diagramas interativos|Parcial · Sequência com detalhes clicáveis. Faltam grafos com múltiplas saídas|
+|10|Formulários e configuradores|Parcial · Texto, opções, toggle e slider. Falta validação avançada|
+|11|Questionários interativos|Parcial · Gabarito, detalhes e pontuação. Falta validação na tela|
+|12|Simuladores e calculadoras|Parcial · Soma, produto, razão e tempo de transferência com teste de divisor zero|
+|13|Comparadores visuais|Parcial · Campos comparáveis. Falta destacar diferenças|
+|14|Miniaplicativos fixáveis|Parcial · Fixação por sessão, persistência e remoção. Falta teste após reinício|
+|15|Cartões atualizáveis e sincronizados|Parcial · Grupo compartilhado por adesão e escopo. Falta teste entre telas|
+|16|Componentes personalizados|Parcial · Importação JSON com validação e descarte, falta teste de acessibilidade|
+|17|Organizador interativo|Parcial · Ordenação por botão. Falta arrastar e agrupar|
+|18|Prévia de interfaces|Parcial · Prévia textual e troca de contraste. Falta editor de layout|
+|19|Prévia de notificações|Parcial · Prévia inerte expansível. Faltam ações visuais|
+|20|Anotações em imagens|Parcial · Editor herdado, pendente conferir ferramentas geométricas|
+|21|Comparador de código|Parcial · Visualização existente, pendente navegação por bloco|
+|22|Aprovação granular|Parcial · Proteção de hash no salvamento. Falta aprovação por hunk|
+|23|Restauração e viagem no tempo|Parcial · Snapshots por arquivo, prévia e restauração com testes de conflito e adulteração|
+|24|Árvore de arquivos interativa|Parcial · Navegação por diretório local existente. Falta busca na árvore|
+|25|Mapa de dependências|Parcial · Extração de imports e declarações Gradle. Falta visualização de relações|
+|26|Terminal interativo|Parcial · Terminal herdado, cancelamento em Tarefas e remoção do prazo de 30 segundos. Teste local com três processos|
+|27|Diagnóstico inteligente de erros|Parcial · Erros reais com hipóteses para 429, ENOENT e EACCES|
+|28|Gerador interativo de comandos|Parcial · Gerador Gradle e leitura por argv com teste de argumentos. Falta inserir diretamente no chat|
+|29|Linha do tempo do agente|Parcial · Histórico de chamadas com status e duração se disponível|
+|30|Checklist automático de tarefas|Parcial · Leitura do último todowrite concluído. Falta progresso e sincronização completa|
+|31|Replay de execução|Parcial · Seletor cronológico limitado às chamadas carregadas|
+|32|Fluxos de trabalho reutilizáveis|Parcial · Sequência salva por projeto com revisão e cancelamento. Apenas leitura local|
+|33|Comparador de APKs|Parcial · Comparação de metadados reais e assinatura. Falta teste com dois APKs|
+|34|Inspetor de permissões|Parcial · Permissões ADB, ADB root e su independentes. Falta painel por sessão|
+|35|Equipe multiagente|Parcial · Família e modelo por sessão. Falta painel de equipe|
+|36|Menções @modelo e @agente|Parcial · Seleção por catálogo e menções herdadas de agente. Falta teste integrado de escolha de modelo|
+|37|Raio-X da resposta|Parcial · Uso agregado da sessão. Falta inspeção por resposta|
+|38|Visualizador de contexto|Parcial · Uso, janela, saldo e custo se informados|
+|39|Monitor de desempenho|Parcial · PSS agregado e modo econômico. Falta ensaio ARM64|
+|40|Animações nativas refinadas|Parcial · Movimento e acessibilidade herdados|
+|41|Ícones com estados animados|Parcial · Ícones nativos existentes. Cobertura por estado incompleta|
+|42|Feedback visual e tátil|Parcial · Feedback tátil nas preferências. Falta conferir cartões|
+|43|Personalização visual|Parcial · Temas AMOLED, claro e escuro existentes com novos controles de escala e cor primária|
+|44|Pesquisa web com fontes inteligentes|Parcial · Ferramenta opcional com fontes da Wikipédia. Falta pesquisa geral com referências|
+|45|Memória inteligente e chat temporário|Parcial · Notas por projeto com seleção local testada e exclusão de sessão. Falta sessão descartável real|
+|46|Biblioteca de arquivos|Parcial · Índice, busca e exportação por streaming com testes de isolamento. Falta origem por sessão|
+|47|Automações agendadas|Parcial · Manutenção periódica opcional com WorkManager. Falta validar após reboot|
+|48|Geração e edição de imagens|Parcial · Geração e edição remotas com confirmação. Decodificação em fluxo testada sem faturar chamadas|
+|49|Leitura e interação por voz|Parcial · TTS local e ditado existente. Falta ensaio com voz instalada|

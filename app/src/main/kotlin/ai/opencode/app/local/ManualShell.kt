@@ -2,6 +2,7 @@ package ai.opencode.app.local
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runInterruptible
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -9,8 +10,11 @@ object ManualShell {
     data class Result(val exit: Int, val text: String)
     suspend fun run(command: String, root: Boolean = false): Result = withContext(Dispatchers.IO) {
         require(command.isNotBlank() && command.length <= 4096 && '\u0000' !in command)
-        val process = ProcessBuilder(if (root) listOf("su", "-c", command) else listOf("/system/bin/sh", "-c", command))
-            .redirectErrorStream(true).start()
+        execute(if (root) listOf("su", "-c", command) else listOf("/system/bin/sh", "-c", command))
+    }
+    internal suspend fun execute(argv: List<String>): Result = withContext(Dispatchers.IO) {
+        val process = ProcessBuilder(argv).redirectErrorStream(true).start()
+        process.outputStream.close()
         val reader = Executors.newSingleThreadExecutor()
         val result = reader.submit<String> {
             process.inputStream.use { input ->
@@ -21,10 +25,14 @@ object ManualShell {
             }
         }
         try {
-            check(process.waitFor(30, TimeUnit.SECONDS)) { "Tempo limite de 30 s; comando interrompido" }
-            Result(process.exitValue(), result.get(2, TimeUnit.SECONDS))
+            // The timeout below is only for inherited pipes after the command has exited.
+            val exit = runInterruptible { process.waitFor() }
+            Result(exit, runInterruptible { result.get(2, TimeUnit.SECONDS) })
         } finally {
-            process.destroyForcibly(); process.inputStream.close(); result.cancel(true); reader.shutdownNow()
+            if (process.isAlive) process.destroyForcibly()
+            result.cancel(true)
+            reader.shutdownNow()
+            runCatching { process.inputStream.close() }
         }
     }
 }

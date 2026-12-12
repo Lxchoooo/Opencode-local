@@ -22,6 +22,7 @@ class LocalDeviceBridgeTests {
     }
     @Test fun mcpRequiresTokenAndRejectsBrowserOrigins() = fixture { bridge ->
         val config = bridge.configuration()
+        assertFalse(config.getJSONObject("timeout").has("execution"))
         fun request(auth: Boolean, origin: Boolean = false): Pair<Int, String> {
             val url = URL(config.getString("url"))
             val body = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}}}"""

@@ -5,6 +5,7 @@ import ai.opencode.core.sharing.shared
 import android.os.Build
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -167,13 +168,14 @@ $command"""
             check(epoch == generation && allowed()) { "Sessão ADB ou permissão alterada" }
             connection().openStream("shell:$command")
         }
-        try {
-            require(command.isNotBlank() && command.length <= 4096 && !command.contains('\u0000'))
-            stream.use { stream ->
-                val timedOut = java.util.concurrent.atomic.AtomicBoolean(false)
-                val deadline = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { runnable -> Thread(runnable, "adb-command-deadline").apply { isDaemon = true } }
-                val timeout = deadline.schedule({ timedOut.set(true); runCatching { stream.close() } }, 30, TimeUnit.SECONDS)
-                try {
+        // Closing one stream wakes a blocked read without disconnecting other commands.
+        coroutineScope {
+            val complete = java.util.concurrent.atomic.AtomicBoolean(false)
+            val watcher = launch(Dispatchers.IO,start=CoroutineStart.UNDISPATCHED) {
+                try { awaitCancellation() }
+                finally { if (!complete.get()) runCatching { stream.close() } }
+            }
+            try {
                 stream.openInputStream().use { input ->
                     val output = java.io.ByteArrayOutputStream()
                     val bytes = ByteArray(4096)
@@ -185,12 +187,14 @@ $command"""
                         if (keep > 0) output.write(bytes, 0, keep)
                         if (keep < n) truncated = true
                     }
-                    check(!timedOut.get()) { "ADB: tempo limite de 30 s; resultado incompleto" }
                     output.toString("UTF-8") + if (truncated) "\n[limite de saída de 64 KiB atingido]" else ""
                 }
-                } finally { timeout.cancel(false); deadline.shutdownNow() }
+            } finally {
+                complete.set(true)
+                watcher.cancel()
+                runCatching { stream.close() }
             }
-        } finally { runCatching { stream.close() } }
+        }
     }
     fun disconnect() { connectionEpoch.incrementAndGet(); mutableState.value = false; val previous = manager; manager = null; runCatching { previous?.disconnect() } }
     companion object Key : ai.opencode.core.dependencies.DependencyKey<WirelessAdb> {

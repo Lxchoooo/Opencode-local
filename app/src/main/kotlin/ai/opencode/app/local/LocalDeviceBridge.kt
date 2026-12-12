@@ -30,13 +30,13 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
     private val preferences get() = context.getSharedPreferences("standalone-device-tools", Context.MODE_PRIVATE)
     var allowAdb: Boolean
         get() = preferences.getBoolean("allow-adb", true)
-        set(value) { preferences.edit().putBoolean("allow-adb", value).apply() }
+        set(value) { preferences.edit().putBoolean("allow-adb", value).apply(); if(!value) LocalTaskHistory.revoke("adb_shell","adb_root_shell") }
     var allowAdbRoot: Boolean
         get() = preferences.getBoolean("allow-adb-root", false)
-        set(value) { preferences.edit().putBoolean("allow-adb-root", value).apply() }
+        set(value) { preferences.edit().putBoolean("allow-adb-root", value).apply(); if(!value) LocalTaskHistory.revoke("adb_root_shell") }
     var allowRoot: Boolean
         get() = preferences.getBoolean("allow-root", false)
-        set(value) { preferences.edit().putBoolean("allow-root", value).apply() }
+        set(value) { preferences.edit().putBoolean("allow-root", value).apply(); if(!value) LocalTaskHistory.revoke("root_shell") }
 
     @Synchronized fun configuration(): JSONObject {
         if (server == null) {
@@ -54,9 +54,9 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
         return JSONObject().put("type", "remote").put("url", "http://127.0.0.1:${server!!.localPort}/mcp")
             .put("headers", JSONObject().put("Authorization", "Bearer $token"))
             .put("oauth", false).put("codemode", false).put("protocol", "legacy")
-            .put("timeout", JSONObject().put("startup", 10000).put("catalog", 10000).put("execution", 120000))
+            .put("timeout", JSONObject().put("startup", 10000).put("catalog", 10000))
     }
-    fun close() { synchronized(this) { server?.close(); server = null }; sockets.forEach { runCatching { it.close() } } }
+    fun close() { LocalTaskHistory.revoke("adb_root_shell","adb_shell","root_shell"); synchronized(this) { server?.close(); server = null }; sockets.forEach { runCatching { it.close() } } }
 
     private fun serve(socket: Socket) {
         socket.soTimeout = 5000
@@ -81,17 +81,30 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
         if (length == null || length !in 1..32768 || headers.containsKey("transfer-encoding")) { respond(413); return }
         val bytes = input.readNBytes(length); require(bytes.size == length)
         val message = JSONObject(bytes.toString(Charsets.UTF_8))
-        if (!message.has("id")) { respond(202); return }
+        if (!message.has("id")) {
+            if (message.optString("method")=="notifications/cancelled") {
+                message.optJSONObject("params")?.opt("requestId")?.let { LocalTaskHistory.cancelRequest(it) }
+            }
+            respond(202)
+            return
+        }
         val response = runBlocking { dispatch(message) }
         respond(200, response.toString())
     }
 
-    internal suspend fun dispatch(message: JSONObject): JSONObject {
+    internal suspend fun dispatch(message: JSONObject): JSONObject = try {
+        coroutineScope { dispatchScoped(message) }
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        JSONObject().put("jsonrpc","2.0").put("id",message.opt("id")).put("result",content("Command cancelled",true))
+    }
+
+    private suspend fun dispatchScoped(message: JSONObject): JSONObject {
         val response = JSONObject().put("jsonrpc", "2.0").put("id", message.opt("id"))
         val method = message.optString("method")
         val result = when (method) {
             "initialize" -> JSONObject().put("protocolVersion", "2025-03-26").put("capabilities", JSONObject().put("tools", JSONObject()))
-                .put("serverInfo", JSONObject().put("name", "OpenCode Android Device").put("version", "0.6.0"))
+                .put("serverInfo", JSONObject().put("name", "OpenCode Android Device").put("version", "0.7.0"))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray().apply {
                 put(tool("adb_status", "Read actual wireless ADB connection and permission status. Does not enable debugging.", false))
@@ -140,6 +153,10 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
                         name.startsWith("browser_") && name in trackedBrowser
                     val trace = if (observed) LocalTaskHistory.start(name) else null
                     try {
+                    if (trace != null && !name.startsWith("browser_")) {
+                        LocalTaskHistory.register(trace,message.opt("id"),currentCoroutineContext().job)
+                        currentCoroutineContext().ensureActive()
+                    }
                     if (name.startsWith("browser_")) {
                         val browserResult = dependency(LocalBrowserClient).execute(name, params.optJSONObject("arguments") ?: JSONObject())
                         if (browserResult.has("screenshotPath")) {
