@@ -40,4 +40,12 @@
     <string name="lab_problem">Não foi possível abrir a sessão. Confira as conversas recentes antes de repetir.</string>
     <string name="lab_create">Criar rascunho</string>
     <string name="lab_cancel">Cancelar</string>
+    <string name="lab_explore">Explorar</string>
+    <string name="lab_explain">Explique este termo no contexto da conversa</string>
+    <string name="lab_summarize">Resuma este trecho</string>
+    <string name="lab_verify">Como posso verificar isso?</string>
+    <string name="lab_investigate">Investigue o erro</string>
+    <string name="lab_no_metrics">Sem métricas registradas nesta mensagem</string>
+    <string name="lab_access_scope">Permissões</string>
+    <string name="lab_pending">%1$d pedidos pendentes nesta sessão. Revise e responda pelo chat.</string>
 </resources>

@@ -16,6 +16,57 @@ import org.json.JSONObject
 
 @RunWith(AndroidJUnit4::class)
 class EngineInstrumentedTest {
+    @Test fun selectEachAvailableChatModelWithoutSending() = runBlocking<Unit> {
+        val engine = dependency(LocalEngineClient)
+        try {
+            val server = engine.start()
+            fun request(path:String, body:JSONObject? = null):JSONObject {
+                val connection=URL(server.url+"/api/"+path).openConnection(Proxy.NO_PROXY) as HttpURLConnection
+                try {
+                    connection.connectTimeout=15000
+                    connection.readTimeout=90000
+                    connection.setRequestProperty("Authorization","Basic "+Base64.getEncoder().encodeToString("opencode:${server.password}".toByteArray()))
+                    if (body!=null) {
+                        connection.requestMethod="POST"
+                        connection.doOutput=true
+                        connection.setRequestProperty("Content-Type","application/json")
+                        connection.outputStream.use { it.write(body.toString().toByteArray()) }
+                    }
+                    check(connection.responseCode in 200..299) { "API HTTP ${connection.responseCode}" }
+                    val content=connection.inputStream.bufferedReader().use { it.readText() }
+                    return if(content.startsWith("{")) JSONObject(content) else JSONObject()
+                } finally {connection.disconnect()}
+            }
+            val id=request("session",JSONObject()).getJSONObject("data").getString("id")
+            val models=kotlinx.coroutines.withTimeout(120000) {
+                var data=request("model").getJSONArray("data")
+                while(data.length()==0) {
+                    kotlinx.coroutines.delay(1500)
+                    data=request("model").getJSONArray("data")
+                }
+                data
+            }
+            val failures=mutableListOf<String>()
+            var count=0
+            for(i in 0 until models.length()) {
+                val entry=models.getJSONObject(i)
+                if(entry.optString("type")!="chat") continue
+                val model=entry.getString("id")
+                val provider=entry.getString("providerID")
+                val ref=JSONObject().put("providerID",provider).put("id",model)
+                val success=runCatching {
+                    request("session/$id/model",JSONObject().put("model",ref))
+                    val selected=request("session/$id").getJSONObject("data").getJSONObject("model")
+                    selected.getString("providerID")==provider && selected.getString("id")==model
+                }.getOrDefault(false)
+                count++
+                if(!success) failures.add(model)
+                android.util.Log.i("CatalogFixture","$provider/$model selected=$success")
+            }
+            assertTrue(count>0)
+            assertTrue(failures.toString(),failures.isEmpty())
+        } finally { engine.stop() }
+    }
     @Test fun longRunningDeviceCommand() = runBlocking<Unit> {
         val result = kotlinx.coroutines.withTimeout(90000) { ManualShell.run("sleep 33; printf after-thirty; exit 7") }
         assertEquals("after-thirty",result.text)

@@ -6,6 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatWorkspaceTests {
+    @Test fun termsAreBoundedAndNeverCommands() {
+        assertEquals(listOf("LazyColumn","API"),ChatWorkspace.terms("Use `LazyColumn` and `API` or `API`, never `rm -rf`."))
+    }
     @Test fun projectsAndSessionsDoNotCollide() {
         assertNotEquals(ChatWorkspace.key("ab","c"),ChatWorkspace.key("a","bc"))
         assertNotEquals(ChatWorkspace.key("server","a"),ChatWorkspace.key("server","b"))

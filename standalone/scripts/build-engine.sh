@@ -7,4 +7,7 @@ test "$(git -C "$OPENCODE_SOURCE" rev-parse HEAD)" = d98c6c183c72d0f9aa66108721b
 mkdir -p "$OPENCODE_SOURCE/packages/cli/.android-port"
 cp "$APP/standalone/engine/"*.ts "$OPENCODE_SOURCE/packages/cli/.android-port/"
 (cd "$OPENCODE_SOURCE" && bun install --frozen-lockfile --ignore-scripts)
+export OPENCODE_MODELS_SNAPSHOT="$(mktemp)"
+trap 'rm -f "$OPENCODE_MODELS_SNAPSHOT"' EXIT
+gzip -dc "$APP/standalone/engine/models.json.gz" > "$OPENCODE_MODELS_SNAPSHOT"
 ANDROID_APP="$APP" bun "$OPENCODE_SOURCE/packages/cli/.android-port/build.ts"

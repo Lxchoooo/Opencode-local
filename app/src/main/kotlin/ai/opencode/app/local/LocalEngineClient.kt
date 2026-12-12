@@ -138,7 +138,6 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_ANDROID_PTY" to pty.path,
                         "OPENCODE_DISABLE_FFF" to "1",
                         "OPENCODE_DISABLE_FILEWATCHER" to "1",
-                        "OPENCODE_DISABLE_MODELS_FETCH" to "1",
                     ))
                     if (LocalPerformance(context).lowMemory) environment()["BUN_JSC_useJIT"] = "false"
                     val proxy = selectedProxy

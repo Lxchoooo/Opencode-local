@@ -270,7 +270,16 @@ internal fun transcriptItems(message: MessagePayload): List<OpenCodeTranscriptIt
                     val partID = "${message.id}-text-$textOrdinal"
                     textOrdinal += 1
                     val text = part.text?.trimmedWhitespace()?.nonEmpty ?: return@mapNotNull null
-                    OpenCodeTranscriptItem.AssistantMarkdown(partID, text)
+                    OpenCodeTranscriptItem.AssistantMarkdown(
+                        partID, text,
+                        recordedModel = message.model?.ref,
+                        recordedTokens = message.tokens?.total?.takeIf { it > 0 },
+                        recordedDurationMs = message.time?.let { time ->
+                            val end = time.completed ?: return@let null
+                            val start = time.created ?: return@let null
+                            (end-start).takeIf { it.isFinite() && it >= 0 }?.toLong()
+                        },
+                    )
                 }
                 "reasoning" -> {
                     val partID = "${message.id}-reasoning-$reasoningOrdinal"

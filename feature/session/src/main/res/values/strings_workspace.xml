@@ -40,4 +40,12 @@
     <string name="lab_problem">Could not open the session. Check recent chats before retrying.</string>
     <string name="lab_create">Create draft</string>
     <string name="lab_cancel">Cancel</string>
+    <string name="lab_explore">Inspect</string>
+    <string name="lab_explain">Explain this term in context</string>
+    <string name="lab_summarize">Summarize this passage</string>
+    <string name="lab_verify">How can I verify this?</string>
+    <string name="lab_investigate">Investigate the error</string>
+    <string name="lab_no_metrics">No recorded message metrics</string>
+    <string name="lab_access_scope">Permissions</string>
+    <string name="lab_pending">%1$d pending requests in this session. Review and respond in chat.</string>
 </resources>

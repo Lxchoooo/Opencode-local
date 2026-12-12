@@ -177,7 +177,14 @@ sealed interface OpenCodeTranscriptItem {
 
     /** Trimmed, non-empty Markdown of one assistant text part. */
     @Serializable @SerialName("assistantMarkdown")
-    data class AssistantMarkdown(override val id: String, val text: String, val inProgress: Boolean = false) : OpenCodeTranscriptItem
+    data class AssistantMarkdown(
+        override val id: String,
+        val text: String,
+        val inProgress: Boolean = false,
+        val recordedModel: OpenCodeModelRef? = null,
+        val recordedTokens: Int? = null,
+        val recordedDurationMs: Long? = null,
+    ) : OpenCodeTranscriptItem
 
     /** One thought's trimmed, non-empty text. Decoded only while Show Thinking is on. */
     @Serializable @SerialName("reasoning")

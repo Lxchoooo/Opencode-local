@@ -41,6 +41,9 @@ internal object ChatWorkspace {
     fun key(vararg parts: String): String = MessageDigest.getInstance("SHA-256")
         .digest(parts.joinToString("") { "${it.length}:$it" }.toByteArray()).joinToString("") { "%02x".format(it) }
 
+    private val inlineTerm = Regex("""`([\p{L}][\p{L}\p{N}._-]{1,47})`""")
+    fun terms(body:String):List<String> = inlineTerm.findAll(body.take(4096)).map { it.groupValues[1] }.distinct().take(4).toList()
+
     fun select(text: String, query: String): String {
         val words = Regex("[\\p{L}\\p{N}]{3,}")
         val terms = words.findAll(query.take(2048).lowercase()).map { it.value }.take(64).toSet()
@@ -122,7 +125,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
     }
     var page by remember(chat) { mutableIntStateOf(0) }
     var query by remember(chat,page) { mutableStateOf("") }
-    val tabs = listOf(R.string.lab_search,R.string.lab_saved,R.string.lab_prompts,R.string.lab_family,R.string.lab_activity,R.string.lab_tasks,R.string.lab_usage,R.string.lab_memory,ai.opencode.feature.transcript.R.string.card_library)
+    val tabs = listOf(R.string.lab_search,R.string.lab_saved,R.string.lab_prompts,R.string.lab_family,R.string.lab_activity,R.string.lab_tasks,R.string.lab_usage,R.string.lab_memory,ai.opencode.feature.transcript.R.string.card_library,R.string.lab_access_scope)
     fun insert(value: String) {
         val latest = store.state
         if (latest.taskIdentity != state.taskIdentity || latest.isAnsweringRequest) return
@@ -145,6 +148,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             when (page) {
                 0,1 -> {
+                    var expandedID by remember(chat) { mutableStateOf<String?>(null) }
                     var readerID by remember(chat) { mutableStateOf<String?>(null) }
                     val selected = readerID?.let { id -> state.items.find { it.id == id } }
                     if (selected != null) ReaderControls(selected.id,selected.prose().orEmpty())
@@ -192,11 +196,47 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
                                         }
                                     }) { Text((if (active) "✓ " else "") + stringResource(if (index == 0) R.string.lab_pin else R.string.lab_favorite)) }
                                 }
+                                item { TextButton(onClick = { expandedID=if(expandedID==id) null else id }) { Text(stringResource(R.string.lab_explore)) } }
                                 item { TextButton(onClick = { problem=false;passage=id to body }) { Text(stringResource(R.string.lab_branch)) } }
                                 item { TextButton(onClick = { readerID = if (readerID == id) null else id }) { Text(stringResource(R.string.reader_title)) } }
                                 item { TextButton(onClick = { TranscriptJump.request(server,session.id,id);close() }) { Text(stringResource(R.string.lab_jump)) } }
                                 item { TextButton(onClick = { insert("> " + body.replace("\n","\n> ") + "\n") }) { Text(stringResource(R.string.lab_quote)) } }
                                 item { TextButton(onClick = { store.send(Action.CopyTextTapped(body)) }) { Text(stringResource(ai.opencode.core.R.string.common_copy)) } }
+                            }
+                            if (expandedID==id) {
+                                val row = state.items.firstOrNull { it.id==id } as? OpenCodeTranscriptItem.AssistantMarkdown
+                                val message = id.substringBeforeLast("-text-",id)
+                                val calls = state.items.filterIsInstance<OpenCodeTranscriptItem.Tool>().filter { it.call.messageID==message }
+                                val facts = listOfNotNull(
+                                    row?.recordedModel?.let { "${it.providerID}/${it.id}" },
+                                    row?.recordedTokens?.let { "$it tokens" },
+                                    row?.recordedDurationMs?.let { "$it ms" }
+                                )
+                                Text(facts.joinToString(" · ").ifEmpty { stringResource(R.string.lab_no_metrics) },style=OpenCodeTextStyles.footnote)
+                                for (tool in calls.take(12)) {
+                                    val input=tool.call.input.obj
+                                    val file=(input?.get("filePath") ?: input?.get("path"))?.string?.take(256)
+                                    Text(listOfNotNull(tool.call.name,tool.call.status.rawValue,file).joinToString(" · "),style=OpenCodeTextStyles.footnote)
+                                }
+                                val explain=stringResource(R.string.lab_explain)
+                                val terms = remember(body) { ChatWorkspace.terms(body) }
+                                LazyRow {
+                                    items(terms) { term ->
+                                        TextButton(onClick={ insert("$explain `$term`") }) { Text(term) }
+                                    }
+                                }
+                                if (row!=null) {
+                                    val summary=stringResource(R.string.lab_summarize)
+                                    val verify=stringResource(R.string.lab_verify)
+                                    val investigate=stringResource(R.string.lab_investigate)
+                                    val hints = listOfNotNull(if(calls.any { it.call.error!=null }) investigate else null,
+                                        if(row.text.length>400) summary else null,verify)
+                                    LazyRow {
+                                        items(hints) { hint ->
+                                            TextButton(onClick={insert(hint+"\n> "+body.replace("\n","\n> "))}) { Text(hint) }
+                                        }
+                                    }
+                                }
                             }
                             HorizontalDivider()
                         }
@@ -257,6 +297,11 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
                         val last = calls.firstOrNull { it.call.name.equals("todowrite",true) && it.call.status.rawValue == "completed" }
                         val todos = (last?.call?.input?.obj?.get("todos") as? OpenCodeJSONValue.Array)?.values.orEmpty()
                         if (todos.isEmpty()) Text(stringResource(R.string.lab_empty))
+                        else {
+                            val completed=todos.count { it.obj?.get("status")?.string=="completed" }
+                            Text("$completed / ${todos.size}")
+                            LinearProgressIndicator(progress={completed.toFloat()/todos.size},modifier=Modifier.fillMaxWidth())
+                        }
                         LazyColumn { items(todos.take(200)) { todo ->
                             Text(listOfNotNull(todo.obj?.get("status")?.string,todo.obj?.get("content")?.string?.take(500)).joinToString(" · "),modifier=Modifier.padding(vertical=10.dp))
                         } }
@@ -271,6 +316,25 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
                             limit?.let { stringResource(R.string.lab_window,it) },
                             if (usage != null && limit != null) stringResource(R.string.lab_remaining,(limit-usage.tokens).coerceAtLeast(0)) else null,
                             session.cost?.let { "USD $it" },stringResource(R.string.lab_unknown)).joinToString("\n\n"))
+                    }
+                }
+                9 -> {
+                    val requests=state.permissionRequests.filter { it.sessionID==session.id }
+                    LazyColumn {
+                        item {
+                            Text(session.directory,style=OpenCodeTextStyles.headline)
+                            Text(session.id,style=OpenCodeTextStyles.footnote)
+                            Text(stringResource(R.string.lab_pending,requests.size),modifier=Modifier.padding(vertical=12.dp))
+                        }
+                        items(requests,key={it.id}) { request ->
+                            Text(request.action,style=OpenCodeTextStyles.headline)
+                            SelectionContainer { Text(request.resources.take(50).joinToString("\n") { it.take(256) }) }
+                            request.filePreview?.let { (file,patch) ->
+                                Text(file)
+                                SelectionContainer { Text(patch.take(4096),style=OpenCodeTextStyles.footnote) }
+                            }
+                            HorizontalDivider(Modifier.padding(vertical=12.dp))
+                        }
                     }
                 }
                 7 -> ProjectNotes(project,chat)
