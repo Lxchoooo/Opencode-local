@@ -295,6 +295,16 @@ private fun TranscriptListContent(
     val dividerDecision = if (mark != null && newDivider.decidedGeneration != mark.generation) mark.entryID to false else null
     val snapshot = builder.build(configuration, newDivider.fitGeneration, dividerDecision)
     val items = snapshot.items.asReversed()
+    val jumpItems by rememberUpdatedState(items)
+    LaunchedEffect(saveKey) {
+        TranscriptJump.events.collect { target ->
+            if (target.server == configuration.server?.persistenceID && target.chat == configuration.sessionID) {
+                val rowKey = builder.messageItemKey(target.message)
+                val index = jumpItems.indexOfFirst { it.key == rowKey }
+                if (index >= 0) listState.scrollToItem(index)
+            }
+        }
+    }
 
     val agentReveal = remember { TranscriptAgentMessageReveal() }
     val seenKeys = remember { HashSet<Any>() }

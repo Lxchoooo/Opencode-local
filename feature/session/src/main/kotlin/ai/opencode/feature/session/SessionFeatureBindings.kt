@@ -3,6 +3,8 @@ package ai.opencode.feature.session
 import ai.opencode.feature.composer.DraftState
 import ai.opencode.feature.composer.ComposerQuote
 import ai.opencode.feature.composer.ComposerCommandOutcome
+import ai.opencode.feature.composer.AutocompleteItem
+import ai.opencode.feature.composer.AutocompleteTrigger
 import ai.opencode.feature.composer.ComposerAutocompleteOutcome
 import ai.opencode.feature.composer.ComposerAutocompleteEnvironment
 import ai.opencode.feature.composer.ComposerAutocompleteHost
@@ -416,7 +418,15 @@ internal fun SessionFeature.autocompleteEnvironment(): ComposerAutocompleteEnvir
  * session-field half of `commandFinished`.
  */
 internal fun applyAutocomplete(state: State, outcome: ComposerAutocompleteOutcome<Action>): Reduced<State, Action> {
-    var next = state.copy(autocomplete = outcome.autocomplete)
+    val menu = outcome.autocomplete
+    val trigger = menu.activeTrigger
+    val ordinary = menu.rows.filterNot { it.kind == AutocompleteItem.Kind.Model }
+    val matches = if (!state.isAnsweringRequest && trigger?.mode == AutocompleteTrigger.Mode.Mention)
+        modelMentionRows(state.models, trigger.query) else emptyList()
+    val rows = if (matches.isEmpty()) ordinary else matches + ordinary.filterNot { it.kind == AutocompleteItem.Kind.Empty }
+    val selected = menu.selectedRowID?.takeIf { id -> rows.any { it.id == id && it.isSelectable } }
+        ?: rows.firstOrNull { it.isSelectable }?.id
+    var next = state.copy(autocomplete = if (rows == menu.rows) menu else menu.copy(rows = rows, selectedRowID = selected))
     if (outcome.draft != next.draft) next = next.withDraft(outcome.draft)
     when (val command = outcome.command) {
         ComposerCommandOutcome.Succeeded -> if (next.session != null) next = next.copy(pendingModel = null)
@@ -453,5 +463,34 @@ private fun SessionFeature.draftEdited(state: State): Reduced<State, Action> {
 internal fun SessionFeature.loadCommands(state: State): Reduced<State, Action> =
     applyAutocomplete(state, ComposerAutocompleteReducer.loadCommands(state.autocomplete, state.autocompleteHost, autocompleteEnvironment()))
 
-private fun SessionFeature.reduceAutocomplete(action: ComposerAutocompleteAction, state: State): Reduced<State, Action> =
-    applyAutocomplete(state, ComposerAutocompleteReducer.reduce(action, state.autocomplete, state.autocompleteHost, autocompleteEnvironment()))
+private fun SessionFeature.reduceAutocomplete(action: ComposerAutocompleteAction, state: State): Reduced<State, Action> {
+    val menu = state.autocomplete
+    val target = when (action) {
+        is ComposerAutocompleteAction.RowChosen -> action.id
+        ComposerAutocompleteAction.ConfirmSelection -> menu.selectedRowID
+        else -> null
+    }
+    val ref = menu.rows.firstOrNull { it.id == target }?.payload as? AutocompleteItem.Payload.Model
+    val trigger = menu.activeTrigger
+    if (ref != null && trigger != null) {
+        val model = state.models.firstOrNull { it.id == ref.id && it.catalogEnabled }
+            ?: return Reduced(state.withDictationError(ai.opencode.core.strings.localized(R.string.lab_model_missing)))
+        val start = trigger.utf16Start
+        val end = trigger.utf16End
+        if (state.isAnsweringRequest || start !in state.draft.indices || end !in (start+1)..state.draft.length ||
+            state.draft.substring(start,end) != "@" + trigger.query) return Reduced(state)
+        val text = state.draft.removeRange(start,end)
+        val dismissed = ComposerAutocompleteReducer.reduce(ComposerAutocompleteAction.Dismissed, menu, state.autocompleteHost, autocompleteEnvironment())
+        val next = state.withDraft(text).copy(autocomplete = dismissed.autocomplete.setCaret(start,text.length))
+        return Reduced(next,Effect.merge(dismissed.effect, Effect.send(Action.ModelPicked(model))))
+    }
+    return applyAutocomplete(state, ComposerAutocompleteReducer.reduce(action, state.autocomplete, state.autocompleteHost, autocompleteEnvironment()))
+}
+
+internal fun modelMentionRows(models: List<ai.opencode.server.model.OpenCodeModel>, query: String): List<AutocompleteItem> {
+    if (query.isBlank()) return emptyList()
+    return models.asSequence().filter { it.id.contains(query,true) || it.name.contains(query,true) || it.modelID.contains(query,true) }
+        .distinctBy { it.id }.take(4).map {
+            AutocompleteItem("model:${it.id}",AutocompleteItem.Kind.Model,it.name,"${it.id} · ${it.catalogStatus}",it.id,AutocompleteItem.Payload.Model(it.id))
+        }.toList()
+}

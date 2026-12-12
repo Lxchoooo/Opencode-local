@@ -248,12 +248,12 @@ private fun HomeFeature.reduceSessionDelegate(state: State, delegate: SessionFea
     is SessionFeature.Delegate.OpenSession -> openSessionFromDelegate(state, delegate)
     is SessionFeature.Delegate.OpenSubagent -> {
         // A Catch Up card swaps its family in place: its swipe is the deck's, so nothing is pushed over it.
-        if (state.catchUp != null) {
+        if (state.catchUp != null && delegate.quote == null) {
             Reduced(state, Effect.send(Action.detail(SessionFeature.Action.FamilyPicked(delegate.session.id))))
         } else if (state.topDetail?.session?.id == delegate.session.id) {
             Reduced(state)
         } else {
-            cancelBackgroundTranscriptReads(state.pushingSubagent(delegate.session), setOf(delegate.session.id))
+            cancelBackgroundTranscriptReads(state.pushingSubagent(delegate.session, quote = delegate.quote), setOf(delegate.session.id))
         }
     }
     is SessionFeature.Delegate.ResolveSessionLinks -> resolveSessionLinks(state, delegate.ids)

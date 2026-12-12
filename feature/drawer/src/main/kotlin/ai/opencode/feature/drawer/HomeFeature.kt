@@ -1280,7 +1280,7 @@ fun HomeFeature.State.remembering(detail: SessionFeature.State): HomeFeature.Sta
  * parent already knows (its transcript, its own subagents, their requests), so nothing new is
  * read to show it.
  */
-fun HomeFeature.State.pushingSubagent(session: OpenCodeSession, reason: String? = null): HomeFeature.State {
+fun HomeFeature.State.pushingSubagent(session: OpenCodeSession, reason: String? = null, quote: String? = null): HomeFeature.State {
     val parent = topDetail ?: return this
     if (parent.session?.id == session.id) return this
     val pushedCount = pushedDetailCount + 1
@@ -1339,7 +1339,9 @@ fun HomeFeature.State.pushingSubagent(session: OpenCodeSession, reason: String? 
     // parked draft comes back as the message.
     if (detail.wantsRequestDock && !detail.isAnsweringRequest) detail = detail.beginAnswering()
     val (restored, withDraft) = s.restoringPersistedDraft(detail)
-    s = restored.copy(subagentStack = restored.subagentStack + withDraft)
+    val opened = if (quote != null && withDraft.draft.isEmpty() && !withDraft.isAnsweringRequest)
+        withDraft.withDraft(quote) else withDraft
+    s = restored.copy(subagentStack = restored.subagentStack + opened)
     return s.markingTopScreen().absorbingSharedDrafts().retargetingCallToTop(reason = reason ?: "you opened a subagent")
 }
 

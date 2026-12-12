@@ -1,1 +1,11 @@
-<resources><string name="card_open">Open interactive card</string><string name="card_sync">Share matching values with group %1$s in this chat</string><string name="card_up">Move up</string><string name="card_grade">Check answers</string><string name="card_reset">Reset</string><string name="card_full">Card storage is full</string></resources>
+<resources><string name="card_open">Open interactive card</string><string name="card_sync">Share matching values with group %1$s in this chat</string><string name="card_up">Move up</string><string name="card_grade">Check answers</string><string name="card_reset">Reset</string><string name="card_full">Card storage is full</string>    <string name="card_library">Cards</string>
+    <string name="card_pin">Pin</string>
+    <string name="card_unpin">Unpin</string>
+    <string name="card_theme">Switch theme</string>
+    <string name="card_expand">Expand / collapse</string>
+    <string name="card_insert">Insert in draft</string>
+    <string name="card_json">Paste card JSON</string>
+    <string name="card_invalid">Invalid definition or unsupported version</string>
+    <string name="card_all">All cards</string>
+    <string name="card_discard">Discard preview</string>
+</resources>

@@ -82,6 +82,8 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         data class XaiAPIKeyChanged(val key: String?) : Action
         data class VerifiedVoiceKeyFingerprintChanged(val fingerprint: String?) : Action
         data class AppThemeChanged(val theme: AppTheme) : Action
+        data class TextPercentChanged(val percent:Int) : Action
+        data class ControlAccentChanged(val index:Int) : Action
         data class AppearanceColorSchemeChanged(val scheme: AppearanceColorScheme) : Action
         /** Settings › Language: null follows the system. */
         data class AppLanguageChanged(val locale: Locale?) : Action
@@ -214,6 +216,10 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
             is Action.AppThemeChanged ->
                 // The theme cross-fades in place: OpenCodeAppTheme observes the key.
                 if (setShared(ThemeSharedKeys.appTheme, action.theme)) haptics.play(Haptic.selection)
+            is Action.TextPercentChanged ->
+                if (action.percent in listOf(90,100,110,125) && setShared(ThemeSharedKeys.textPercent,action.percent)) haptics.play(Haptic.selection)
+            is Action.ControlAccentChanged ->
+                if (action.index in 0..3 && setShared(ThemeSharedKeys.accentIndex,action.index)) haptics.play(Haptic.selection)
             is Action.AppearanceColorSchemeChanged ->
                 if (setShared(ThemeSharedKeys.appearanceColorScheme, action.scheme)) haptics.play(Haptic.selection)
             is Action.AppLanguageChanged -> {

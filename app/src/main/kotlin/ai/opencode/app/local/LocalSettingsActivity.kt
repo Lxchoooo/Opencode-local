@@ -208,7 +208,10 @@ class LocalSettingsActivity : ComponentActivity() {
     @Composable private fun Note(label: Int) { Text(getString(label), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, modifier = Modifier.padding(16.dp)) }
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun SettingsContent() {
-        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..8 } ?: -1) }
+        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..12 } ?: -1) }
+        val research = remember { Research(this) }
+        var researchEnabled by remember { mutableStateOf(research.enabled) }
+        var english by remember { mutableStateOf(research.language == "en") }
         var name by remember { mutableStateOf("") }
         var newProject by remember { mutableStateOf("") }
         var code by remember { mutableStateOf("") }
@@ -227,7 +230,7 @@ class LocalSettingsActivity : ComponentActivity() {
         }
         fun back() { if (document != null) leaveEditor() else if (page >= 0) { page = -1; output = ""; status = "" } else finish() }
         BackHandler { back() }
-        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title)
+        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title, R.string.auto_title, R.string.picture_title, R.string.archive_title, R.string.flow_title)
         MaterialTheme(typography = SettingsText.typography) {
         Scaffold(
             containerColor = OpenCodeTheme.colors.groupedCanvas,
@@ -246,12 +249,18 @@ class LocalSettingsActivity : ComponentActivity() {
                     if (status.isNotEmpty()) Text(status, style = SettingsText.summary, modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val editing = document
-                    if (page == 8) {
+                    if (page == 12 && editing == null) {
+                        WorkflowView(device,project)
+                    } else if (page == 11 && editing == null) {
+                        ArchiveView(device,project) { openEditor(it) }
+                    } else if (page == 9) {
+                        AutomationSettings()
+                    } else if (page == 8 || page == 10) {
                         DisposableEffect(Unit) {
                             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                             onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
                         }
-                        ProviderSettings(listState)
+                        if (page == 8) ProviderSettings(listState) else RemotePictures(device,project)
                     } else if (editing != null) {
                         SelectionContainer { Text(device.files.resolve(editing.relative).path, style = MaterialTheme.typography.bodySmall) }
                         if (editing.relative == "runtime-effective.json") {
@@ -281,13 +290,13 @@ class LocalSettingsActivity : ComponentActivity() {
                                     SettingsSection(header = getString(R.string.local_settings_title)) {
                                         labels.forEachIndexed { index, label ->
                                             if (index > 0) SettingsDivider(inset = true)
-                                            val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill")
-                                            SettingsRow(title = getString(label), symbol = icons[index], tint = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange, SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo)[index], onClick = { page = index; output = ""; status = "" })
+                                            val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill", "clock", "photo", "folder.fill", "terminal")
+                                            SettingsRow(title = getString(label), symbol = icons[index], tint = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange, SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo, SettingsTint.Teal, SettingsTint.Purple, SettingsTint.Blue, SettingsTint.Teal)[index], onClick = { page = index; output = ""; status = "" })
                                         }
                                     }
                                     SettingsSection {
                                         Action(R.string.local_browser_title) { startActivity(Intent(this@LocalSettingsActivity, LocalBrowserActivity::class.java)) }
-                                        Action(R.string.local_apklint_title) { startActivity(Intent(this@LocalSettingsActivity, LocalTransfersActivity::class.java)) }
+                                        Action(R.string.task_center) { startActivity(Intent(this@LocalSettingsActivity, LocalTransfersActivity::class.java)) }
                                         Action(R.string.local_settings_tools) { startActivity(Intent(this@LocalSettingsActivity, LocalToolsActivity::class.java)) }
                                         Action(R.string.local_settings_close) { finish() }
                                     }
@@ -296,6 +305,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                 SettingsSection {
                                     when (page) {
                                         7 -> {
+                                            SettingsToggleRow(title=getString(R.string.archive_web),checked=researchEnabled,onCheckedChange={researchEnabled=it;research.enabled=it})
+                                            if (researchEnabled) SettingsToggleRow(title="Wikipedia · English",checked=english,onCheckedChange={english=it;research.language=if(it)"en" else "pt"})
+                                            Note(R.string.archive_web_note)
                                             Note(R.string.local_config_note)
                                             OpenCodeTextField(defaultModel, { defaultModel = it }, label = getString(R.string.local_config_default_model), modifier = Modifier.fillMaxWidth().padding(16.dp))
                                             OpenCodeTextField(defaultAgent, { defaultAgent = it }, label = getString(R.string.local_config_default_agent), modifier = Modifier.fillMaxWidth().padding(16.dp))

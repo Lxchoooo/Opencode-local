@@ -65,10 +65,23 @@ class LocalBrowserRuntime(private val context: Context) {
         val transfers = runCatching { val a = JSONArray(preferences.getString("transfers", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.map { Transfer(it.getString("id"), if (it.getString("stage") in setOf("done", "failed")) it.getString("stage") else "interrupted", it.optLong("bytes"), it.optLong("total", -1), it.optString("file"), it.optString("error").ifEmpty { if (it.optString("stage") == "downloading") "Transferência interrompida; arquivo parcial preservado no projeto" else "" }) } }.getOrDefault(emptyList())
         mutable.value = State(tabs = tabs, active = current?.id.orEmpty(), url = current?.url.orEmpty(), title = current?.title.orEmpty(), transfers = transfers)
     }
-    fun attach(host: Activity): WebView {
+    fun attach(host: Activity): WebView = ensureBrowser(host)
+
+    private fun ensureBrowser(host: Activity? = null): WebView {
         activity = host; releasing = false; touch()
-        view?.let { return it }
-        val browser = WebView(host)
+        view?.let {
+            (it.context as? android.content.MutableContextWrapper)?.baseContext = host ?: context
+            return it
+        }
+        val browser = WebView(android.content.MutableContextWrapper(host ?: context))
+        if (host == null) {
+            val metrics = context.resources.displayMetrics
+            val width = metrics.widthPixels.coerceIn(360,1080)
+            val height = metrics.heightPixels.coerceIn(480,1920)
+            browser.measure(android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(height, android.view.View.MeasureSpec.EXACTLY))
+            browser.layout(0,0,width,height)
+        }
         view = browser
         browser.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW; setSupportMultipleWindows(false); builtInZoomControls = true; displayZoomControls = false; useWideViewPort = true; loadWithOverviewMode = true; safeBrowsingEnabled = true; mediaPlaybackRequiresUserGesture = true }
         CookieManager.getInstance().setAcceptCookie(true)
@@ -140,7 +153,8 @@ class LocalBrowserRuntime(private val context: Context) {
             while (isActive) {
                 delay(5000)
                 val timeout = if (lowMemory) 15000L else 120000L
-                if (!visible && downloads == 0 && operations == 0 && pendingChooser == null && pendingPermission == null && SystemClock.elapsedRealtime() - lastAction >= timeout) { release(); break }
+                val wait = if (pendingChooser != null || pendingPermission != null) 120000L else timeout
+                if (!visible && downloads == 0 && operations == 0 && SystemClock.elapsedRealtime() - lastAction >= wait) { release(); break }
             }
         }
     }
@@ -201,7 +215,7 @@ class LocalBrowserRuntime(private val context: Context) {
         if (method == "browser_close") { check(!mutable.value.manual) { "Controle manual ativo; somente o usuário pode fechar o navegador" }; check(downloads == 0) { "Aguarde as transferências antes de fechar o navegador" }; release(); return JSONObject().put("closed", true) }
         if (method == "browser_status" || method == "browser_tabs") return status()
         if (method == "browser_history") return JSONObject().put("history", history())
-        withTimeout(20000) { if (view == null) ready.await() }
+        if (view == null) ensureBrowser(activity)
         if (method != "browser_open") check(!mutable.value.manual) { "Você assumiu o controle manual; devolva o controle à IA no navegador para continuar" }
         when (method) {
             "browser_open" -> { check(!mutable.value.manual) { "Controle manual ativo" }; val url = checkedUrl(args.getString("url")); if (args.optBoolean("new_tab")) newTab(url) else navigate(url) }
@@ -315,7 +329,7 @@ class LocalBrowserRuntime(private val context: Context) {
                     check(!file.exists() && temp.renameTo(file)); withContext(Dispatchers.Main) { transfer(Transfer(id, "done", bytes, bytes, file.path)) }
                 }
             } catch (e: Exception) { temp.delete(); withContext(Dispatchers.Main + NonCancellable) { transfer(Transfer(id, "failed", error = e.message.orEmpty())) } }
-            finally { client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown(); withContext(Dispatchers.Main + NonCancellable) { downloads--; if (activity == null && downloads == 0) release() } }
+            finally { client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown(); withContext(Dispatchers.Main + NonCancellable) { downloads--; if (activity == null && downloads == 0) touch() } }
         }
         return JSONObject().put("transfer_id", id).put("destination", file.path)
     }
@@ -324,18 +338,23 @@ class LocalBrowserRuntime(private val context: Context) {
         if (value.stage != "downloading") saveTransfers()
     }
     private fun saveTransfers() { preferences.edit().putString("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }).toString()).apply() }
-    fun detach() {
-        activity = null; onPicker = null; onViewChanged = null
-        pendingPermission?.deny(); pendingPermission = null
-        pendingChooser?.onReceiveValue(null); pendingChooser = null
-        view?.let { (it.parent as? ViewGroup)?.removeView(it); it.stopLoading(); it.destroy() }; view = null; ready = CompletableDeferred()
-        if (downloads == 0) release()
+    fun detach(owner: Activity) {
+        if (activity !== owner) return
+        activity = null
+        onPicker = null
+        onViewChanged = null
+        visible = false
+        view?.let {
+            (it.parent as? ViewGroup)?.removeView(it)
+            (it.context as? android.content.MutableContextWrapper)?.baseContext = context
+        }
+        if (!releasing) touch()
     }
     private fun release() {
         if (releasing) return; releasing = true
         saveTabs(); if (view != null) CookieManager.getInstance().flush()
         activity?.finish(); activity = null
-        Handler(Looper.getMainLooper()).postDelayed({ onRelease?.invoke() }, 150)
+        Handler(Looper.getMainLooper()).postDelayed({ if (releasing) onRelease?.invoke() }, 150)
     }
     fun destroy() { runCatching { context.unregisterReceiver(policyReceiver) }; idle?.cancel(); pendingPermission?.deny(); pendingPermission = null; pendingChooser?.onReceiveValue(null); pendingChooser = null; view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }; view = null; grants.values.forEach { it.delete() }; grants.clear(); grantNames.clear(); scope.cancel() }
     companion object Key : DependencyKey<LocalBrowserRuntime> {

@@ -47,6 +47,17 @@ import java.util.UUID
  * move.
  */
 class HomeFeatureTestsMovedSessions {
+    @Test fun passageDraftIsIsolated() = homeTest { h ->
+        val parent = worktreeSession()
+        val child = worktreeSession(id = "ses_separate")
+        val store = h.quietStore(h.state { HomeFeature.State(testServer, snapshot(listOf(parent), projects = listOf(repo))) })
+        store.send(Action.SessionTapped(parent.id))
+        store.receive(Action.SessionNavigationReady(parent.id))
+        store.send(detail(SessionFeature.Action.Delegate(SessionFeature.Delegate.OpenSubagent(child,"> passage"))))
+        assertEquals("",store.state.sessionDetail?.draft)
+        assertEquals("> passage",store.state.subagentStack.single().draft)
+        assertEquals(child.id,store.state.topDetail?.session?.id)
+    }
     @get:Rule val isolation = TestIsolationRule()
 
     private val testServer = OpenCodeServer(url = "http://127.0.0.1:9", username = "opencode", password = "pw")

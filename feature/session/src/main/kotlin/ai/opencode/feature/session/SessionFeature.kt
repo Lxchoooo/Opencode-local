@@ -886,7 +886,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         /** [toolID]: a voice open (`android_voice_open_session`) App authorized; Home navigates only for it. */
         data class OpenSession(val session: OpenCodeSession, val toolID: String? = null) : Delegate
         /** Push a subagent of this session's family over this screen. */
-        data class OpenSubagent(val session: OpenCodeSession) : Delegate
+        data class OpenSubagent(val session: OpenCodeSession, val quote: String? = null) : Delegate
         /** Titles for linked session IDs the family doesn't hold. */
         data class ResolveSessionLinks(val ids: List<String>) : Delegate
         /** A linked session ID was tapped: open it on this server. */

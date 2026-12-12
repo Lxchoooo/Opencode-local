@@ -49,7 +49,7 @@ class LocalBrowserActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (browser == null || browser?.parent == null) attach() }
     override fun onResume() { super.onResume(); runtime.visibility(true) }
     override fun onStop() { runtime.visibility(false); super.onStop() }
-    override fun onDestroy() { if (isFinishing) runtime.detach(); super.onDestroy() }
+    override fun onDestroy() { runtime.detach(this); super.onDestroy() }
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Content() {
         val state by runtime.state.collectAsState()

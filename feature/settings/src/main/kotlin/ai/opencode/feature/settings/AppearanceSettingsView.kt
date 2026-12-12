@@ -116,6 +116,11 @@ fun AppearanceSettingsView(store: SettingsStore) {
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
     // Back from the Theme picker puts TalkBack back on the Theme row.
     val returnFocus = rememberSettingsReturnFocus(store, page = SettingsPage.Appearance)
+    val percent by remember { shared(ThemeSharedKeys.textPercent).flow }.collectAsState()
+    val accent by remember { shared(ThemeSharedKeys.accentIndex).flow }.collectAsState()
+    val fontHeader = stringResource(R.string.control_font)
+    val accentHeader = stringResource(R.string.control_color)
+    val names = listOf(R.string.control_default,R.string.control_blue,R.string.control_green,R.string.control_violet).map { stringResource(it) }
     val modeHeader = stringResource(R.string.settings_appearance_mode_header)
 
     SettingsPageScaffold(title = stringResource(R.string.settings_appearance_title), store = store) {
@@ -127,6 +132,16 @@ fun AppearanceSettingsView(store: SettingsStore) {
                 onSelect = { send(HomeSettingsFeature.Action.AppearanceColorSchemeChanged(it)) },
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             )
+        }
+        settingsSection(key = "font-percent",header = fontHeader) {
+            SettingsSegmentedControl(options=listOf(90,100,110,125),selected=percent,title={"$it%"},
+                onSelect={send(HomeSettingsFeature.Action.TextPercentChanged(it))},
+                modifier=Modifier.padding(horizontal=12.dp,vertical=6.dp))
+        }
+        settingsSection(key = "control-accent",header = accentHeader) {
+            SettingsSegmentedControl(options=names.indices.toList(),selected=accent,title={names[it]},
+                onSelect={send(HomeSettingsFeature.Action.ControlAccentChanged(it))},
+                modifier=Modifier.padding(horizontal=12.dp,vertical=6.dp))
         }
         settingsSection(key = "theme") {
             // The clickable row merges its texts: "Theme", then the theme.

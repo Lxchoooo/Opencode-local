@@ -1,1 +1,11 @@
-<resources><string name="card_open">Abrir cartão interativo</string><string name="card_sync">Compartilhar campos compatíveis com o grupo %1$s nesta conversa</string><string name="card_up">Mover para cima</string><string name="card_grade">Corrigir</string><string name="card_reset">Redefinir</string><string name="card_full">Armazenamento de cartões cheio</string></resources>
+<resources><string name="card_open">Abrir cartão interativo</string><string name="card_sync">Compartilhar campos compatíveis com o grupo %1$s nesta conversa</string><string name="card_up">Mover para cima</string><string name="card_grade">Corrigir</string><string name="card_reset">Redefinir</string><string name="card_full">Armazenamento de cartões cheio</string>    <string name="card_library">Cartões</string>
+    <string name="card_pin">Fixar</string>
+    <string name="card_unpin">Desafixar</string>
+    <string name="card_theme">Alternar tema</string>
+    <string name="card_expand">Expandir / recolher</string>
+    <string name="card_insert">Inserir no rascunho</string>
+    <string name="card_json">Cole o JSON do cartão</string>
+    <string name="card_invalid">Definição inválida ou versão incompatível</string>
+    <string name="card_all">Todos os cartões</string>
+    <string name="card_discard">Descartar prévia</string>
+</resources>

@@ -27,14 +27,27 @@ class LocalTransfersActivity : ComponentActivity() {
     }
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun Content() {
+        val history by LocalTaskHistory.tasks.collectAsState()
         val items by jobs.state.collectAsState()
+        var confirm by remember { mutableStateOf<String?>(null) }
         val list = rememberLazyListState(); val scroll = rememberOpenCodeLargeTopBarScrollBehavior(list)
         MaterialTheme(typography = SettingsText.typography) {
             Scaffold(containerColor = OpenCodeTheme.colors.groupedCanvas, modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-                topBar = { OpenCodeLargeTopBar(title = getString(R.string.local_apklint_title), scrollBehavior = scroll, navigation = { OpenCodeTopBarBackButton(onClick = { finish() }) }, containerColor = OpenCodeTheme.colors.groupedCanvas) }) { padding ->
+                topBar = { OpenCodeLargeTopBar(title = getString(R.string.task_center), scrollBehavior = scroll, navigation = { OpenCodeTopBarBackButton(onClick = { finish() }) }, containerColor = OpenCodeTheme.colors.groupedCanvas) }) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
                     LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize(), state = list) {
-                        item { SettingsSection(description = getString(R.string.local_apklint_note)) { } }
+                        item {
+                            SettingsSection(header = getString(R.string.task_center)) {
+                                SettingsRow(getString(R.string.local_browser_title), "globe", SettingsTint.Blue) {
+                                    startActivity(android.content.Intent(this@LocalTransfersActivity, LocalBrowserActivity::class.java))
+                                }
+                                SettingsDivider(inset = true)
+                                SettingsRow(getString(R.string.local_settings_access), "key.fill", SettingsTint.Orange) {
+                                    startActivity(android.content.Intent(this@LocalTransfersActivity, LocalSettingsActivity::class.java).putExtra("localPage", 3))
+                                }
+                            }
+                        }
+                        item { SettingsSection(header = getString(R.string.local_apklint_title), description = getString(R.string.local_apklint_note)) { } }
                         items(items, key = { it.id }) { item -> SettingsSection(header = item.file, description = item.project) {
                             val label = when (item.stage) {
                                 "preparing" -> R.string.local_apklint_preparing
@@ -58,13 +71,31 @@ class LocalTransfersActivity : ComponentActivity() {
                             }
                             if (item.detail.isNotBlank()) Text(item.detail, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                             if (item.result.isNotBlank()) Text(item.result, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
-                            if (item.stage == "awaiting_authorization") {
+                            if (item.resumeAllowed && item.stage in setOf("failed","interrupted")) {
+                                SettingsButtonRow(title = getString(R.string.task_resume), onClick = { jobs.resume(item.id) })
+                            }
+                            if (item.stage == "awaiting_authorization" && confirm != item.id) {
+                                SettingsRow(getString(R.string.task_method),null,showsChevron = false)
+                                SettingsButtonRow(title = getString(R.string.task_local), enabled = false, onClick = {})
+                                SettingsRow(getString(R.string.task_cloud),"globe",SettingsTint.Blue, value = "APKLint · jadx · ZIP") { confirm = item.id }
+                                SettingsButtonRow(title = getString(R.string.local_settings_cancel), onClick = { jobs.authorize(item.id,false) })
+                            }
+                            if (item.stage == "awaiting_authorization" && confirm == item.id) {
                                 Text(getString(R.string.local_apklint_consent, item.file, item.size, item.sha256), style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                                 SettingsButtonRow(title = getString(R.string.local_apklint_allow), onClick = { jobs.authorize(item.id, true) })
                                 SettingsButtonRow(title = getString(R.string.local_apklint_deny), onClick = { jobs.authorize(item.id, false) })
                             }
                             if (item.stage in listOf("preparing", "uploading", "processing", "downloading", "extracting")) SettingsButtonRow(title = getString(R.string.local_apklint_cancel), onClick = { jobs.cancel(item.id) })
                         } }
+                        items(history, key = { it.id }) { task ->
+                            val stateLabel = getString(when (task.completed) { true -> R.string.task_returned; false -> R.string.local_apklint_failed; null -> R.string.local_settings_busy })
+                            val time = java.text.DateFormat.getTimeInstance().format(java.util.Date(task.at))
+                            val duration = task.duration?.let { " · $it ms" }.orEmpty()
+                            SettingsSection {
+                                SettingsRow(title = task.name, symbol = if (task.name.startsWith("browser_")) "globe" else "terminal",
+                                    tint = SettingsTint.Indigo, value = "$time · $stateLabel$duration", showsChevron = false)
+                            }
+                        }
                     }
                 }
             }

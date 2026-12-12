@@ -289,6 +289,13 @@ internal fun SessionFeature.Companion.deliveryJob(
             // The page is read now, once: never while browsing, never for a message that didn't come from it.
             val first = handle.current()
             val attachments: List<OpenCodeOutgoingAttachment> = first.attachments
+            val memory = try {
+                ChatWorkspace.context(server, sessionID, first.text, openCodeClient)
+            } catch (failure: kotlinx.coroutines.CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                return failed(sessionID, created, OpenCodeClientError(localized(R.string.lab_memory_failed)))
+            }
             val request = first.page
             val page: OpenCodePageContext? = if (request != null) pageReader.read(request) else null
             var appliedModel = false
@@ -351,7 +358,7 @@ internal fun SessionFeature.Companion.deliveryJob(
                         PromptContext.quotes.withValue(pending.quotes.map { it.quote }) {
                             try {
                                 openCodeClient.sendPrompt(
-                                    server, sessionID, pending.text, attachments,
+                                    server, sessionID, pending.text + memory, attachments,
                                     pending.files.mapNotNull { it.reference }, pending.messageID, pending.delivery,
                                 )
                                 null

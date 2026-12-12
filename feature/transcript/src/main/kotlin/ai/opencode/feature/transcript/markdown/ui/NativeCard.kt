@@ -7,6 +7,11 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.transcript.R
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.geometry.Offset
+import ai.opencode.core.ui.OpenCodeTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,9 +22,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import java.security.MessageDigest
 
-internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?)
-internal data class NativeCard(val type: String, val title: String, val fallback: String, val fields: List<CardField>, val group: String?)
+internal data class CardField(val id: String, val label: String, val options: List<String>, val initial: String, val answer: String?, val text: Boolean, val detail: String?)
+internal data class NativeCard(val type: String, val title: String, val fallback: String, val fields: List<CardField>, val group: String?, val operation: String, val unit: String)
 
+private val types = listOf("form","quiz","calculator","comparison","suggestions","organizer","chart","diagram","preview","notification")
+private val disabled = SharedKey.fileStorage<Set<String>>(FileDirectory.Documents,"disabled-cards-v1.json",emptySet())
+private val pinned = SharedKey.fileStorage<Map<String,List<String>>>(FileDirectory.Documents,"card-pins-v1.json",emptyMap())
 internal object CardParser {
     private val identifier = Regex("[A-Za-z0-9_-]{1,64}")
     private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content.also { require(it.length in 1..256) }
@@ -41,10 +49,14 @@ internal object CardParser {
         if (depth != 0 || quoted) return null
         return runCatching {
             val obj = Json.parseToJsonElement(source).jsonObject
-            require(obj.keys.all { it in setOf("type","schemaVersion","title","fields","componentId","fallbackText","sharedGroup","actions") })
+            require(obj.keys.all { it in setOf("type","schemaVersion","title","fields","componentId","fallbackText","sharedGroup","actions","unit","operation") })
             require(obj["schemaVersion"] == JsonPrimitive(1) && identifier.matches(obj.str("componentId")))
             val type = obj.str("type")
-            require(type in setOf("form","quiz","calculator","comparison","suggestions","organizer","chart"))
+            require(type in types)
+            val operation = obj["operation"]?.let { obj.str("operation") } ?: "sum"
+            require(operation in listOf("sum","product","ratio","transferSeconds"))
+            require(operation == "sum" || type == "calculator")
+            val unit = obj["unit"]?.let { obj.str("unit") } ?: ""
             val group = obj["sharedGroup"]?.let { obj.str("sharedGroup").also { require(identifier.matches(it)) } }
             obj["actions"]?.jsonArray?.forEach {
                 require(it.jsonObject.keys.all { k -> k in setOf("id","type","label") })
@@ -52,7 +64,7 @@ internal object CardParser {
             }
             val fields = obj.getValue("fields").jsonArray.map {
                 val f = it.jsonObject
-                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer") })
+                require(f.keys.all { k -> k in setOf("type","id","label","options","default","min","max","step","answer","detail") })
                 val id = f.str("id")
                 require(identifier.matches(id))
                 val options = when (f.str("type")) {
@@ -63,6 +75,10 @@ internal object CardParser {
                         require(min in -100000..100000 && max in min..100000 && step in 1..100000 && (max-min)/step <= 100)
                         (min..max step step).map { n -> n.toString() }
                     }
+                    "text" -> {
+                        require(type in listOf("form","notification","preview"))
+                        listOf(f["default"]?.jsonPrimitive?.content.orEmpty().also { v -> require(v.length <= 160) })
+                    }
                     "select" -> f.getValue("options").jsonArray.map { option -> option.jsonPrimitive.content.also { v -> require(v.length in 1..160) } }
                     "toggle" -> listOf("false","true")
                     else -> error("type")
@@ -72,10 +88,12 @@ internal object CardParser {
                 require(initial in options)
                 if (type in setOf("calculator","chart")) require(options.all { v -> v.toIntOrNull() in 0..100000 })
                 val answer = if (type == "quiz") f.str("answer").also { a -> require(a in options) } else null
-                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer)
+                CardField(id, if (f.containsKey("label")) f.str("label") else id, options, initial, answer, f.str("type")=="text", f["detail"]?.let { f.str("detail") })
             }
             require(fields.size in 1..12 && fields.distinctBy { it.id }.size == fields.size)
-            NativeCard(type, obj.str("title"), obj.str("fallbackText"), fields, group)
+            if (operation in listOf("ratio","transferSeconds")) require(fields.size==2)
+            if (type=="suggestions") require(fields.size<=3)
+            NativeCard(type, obj.str("title"), obj.str("fallbackText"), fields, group, operation, unit)
         }.getOrNull()
     }
 }
@@ -87,17 +105,24 @@ internal fun cardKey(vararg parts: String): String {
 }
 
 @Composable
-internal fun CardBlock(source: String, server: String, directory: String, session: String, message: String, block: Int, copy: (String) -> Unit) {
+internal fun CardBlock(source: String, server: String, directory: String, session: String, message: String, block: Int, insert: ((String) -> Unit)? = null, copy: (String) -> Unit) {
+    val hidden by remember { shared(disabled) }.flow.collectAsState()
+    if ("*" in hidden) return
     val card by produceState<NativeCard?>(null, source) { value = withContext(Dispatchers.Default) { CardParser.parse(source) } }
     val model = card ?: return
+    if (model.type in hidden) return
+    val pins = remember { shared(pinned) }
+    val library by pins.flow.collectAsState()
     val localKey = remember(source, server, directory, session, message, block) { cardKey(server,directory,session,message,block.toString(),source) }
     val values = remember { shared(cardValues) }
     val all by values.flow.collectAsState()
     val sync = model.group != null && all[localKey]?.get("!sync") == "1"
     val target = if (sync) cardKey(server,directory,session,"shared",model.group!!) else localKey
-    val current = model.fields.associate { f -> f.id to (all[target]?.get(f.id)?.takeIf { it in f.options } ?: f.initial) }
+    val current = model.fields.associate { f -> f.id to (all[target]?.get(f.id)?.takeIf { if (f.text) it.length<=160 else it in f.options } ?: f.initial) }
     var graded by remember(localKey,current) { mutableStateOf(false) }
-    var expanded by remember(localKey) { mutableStateOf(false) }
+    var expanded by remember(localKey) { mutableStateOf(insert != null) }
+    var picked by remember(localKey) { mutableIntStateOf(0) }
+    var alternate by remember(localKey) { mutableStateOf(false) }
     var full by remember(localKey) { mutableStateOf(false) }
     fun write(id: String, data: Map<String,String>) {
         values.update { old ->
@@ -112,6 +137,12 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(model.title, style = OpenCodeTextStyles.headline)
         Text(model.fallback, style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText)
+        TextButton(enabled=localKey in library || library.size<24,onClick={
+            pins.update { old ->
+                if (localKey in old) old-localKey else if (old.size>=24) old else
+                    old+(localKey to listOf(cardKey(server,directory,session),message,block.toString(),source))
+            }
+        }) { Text(stringResource(if (localKey in library) R.string.card_unpin else R.string.card_pin)) }
         if (full) Text(stringResource(R.string.card_full))
         if (!expanded) {
             TextButton(onClick = { expanded = true }) { Text(stringResource(R.string.card_open)) }
@@ -122,15 +153,48 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
             }
             val order = all[target]?.get("!order")?.split(",").orEmpty()
             val fields = model.fields.sortedBy { order.indexOf(it.id).takeIf { n -> n >= 0 } ?: Int.MAX_VALUE }
+            if (model.type == "chart") {
+                val ink = OpenCodeTheme.colors.text
+                val series = fields.map { current.getValue(it.id).toFloat() }
+                val peak = series.max().coerceAtLeast(1f)
+                Canvas(Modifier.fillMaxWidth().height(96.dp).padding(8.dp)) {
+                    fun point(i:Int) = Offset(i*size.width / series.lastIndex.coerceAtLeast(1), size.height*(1-series[i]/peak))
+                    series.indices.forEach { i ->
+                        if (i>0) drawLine(ink,point(i-1),point(i),2.dp.toPx())
+                        drawCircle(ink,if(i==picked) 6.dp.toPx() else 3.dp.toPx(),point(i))
+                    }
+                }
+                Text(fields[picked].label+" · "+current[fields[picked].id]+" "+model.unit)
+            }
+            if (model.type in listOf("preview","notification")) {
+                val pair = if (alternate) MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
+                    else OpenCodeTheme.colors.canvas to OpenCodeTheme.colors.text
+                Surface(color=pair.first,contentColor=pair.second,shape=MaterialTheme.shapes.large) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(if(model.type=="notification") "◉  "+model.title else model.title,style=OpenCodeTextStyles.headline)
+                        for (f in fields.take(if(model.type=="notification" && !alternate) 1 else fields.size))
+                            Text(f.label+"   "+current[f.id])
+                    }
+                }
+                TextButton(onClick={alternate=!alternate}) { Text(stringResource(if(model.type=="preview") R.string.card_theme else R.string.card_expand)) }
+            }
             for ((index,field) in fields.withIndex()) key(field.id) {
                 val value = current.getValue(field.id)
-                Text(field.label, style = OpenCodeTextStyles.footnote)
+                if (model.type == "diagram" || model.type=="chart") {
+                    if (model.type=="diagram" && index>0) Text("↓")
+                    TextButton(onClick={ picked=index }) { Text(field.label + " · " + value + " " + model.unit) }
+                    if (picked==index) field.detail?.let { Text(it,style=OpenCodeTextStyles.footnote) }
+                } else Text(field.label, style = OpenCodeTextStyles.footnote)
                 if (model.type == "organizer" && index > 0) TextButton(onClick = {
                     val ids = fields.map { it.id }.toMutableList()
                     ids.add(index-1,ids.removeAt(index))
                     write(target,mapOf("!order" to ids.joinToString(",")))
                 }) { Text(stringResource(R.string.card_up)) }
-                if (field.options.size <= 5) {
+                if (field.text) {
+                    OpenCodeTextField(value,{ write(target,mapOf(field.id to it.take(160))) },label=field.label,modifier=Modifier.fillMaxWidth())
+                } else if (field.options.size == 1 && model.type in listOf("diagram","chart")) {
+                    // Already displayed on the node.
+                } else if (field.options.size <= 5) {
                     for (option in field.options) TextButton(onClick = { write(target,mapOf(field.id to option)) }) {
                         Text(if (value == option) "✓  $option" else option)
                     }
@@ -140,15 +204,26 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                         write(target,mapOf(field.id to field.options[Math.round(it)]))
                     }, valueRange = 0f..field.options.lastIndex.toFloat(), steps = field.options.size - 2)
                 }
+                if (model.type=="suggestions" && insert!=null)
+                    TextButton(onClick={insert(value)}) { Text(stringResource(R.string.card_insert)) }
                 if (model.type == "chart") {
                     val max = current.values.maxOf { it.toInt() }.coerceAtLeast(1)
                     LinearProgressIndicator(progress = { value.toFloat()/max }, modifier = Modifier.fillMaxWidth())
                 }
             }
-            if (model.type == "calculator") Text("Σ = " + current.values.sumOf { it.toInt() })
+            if (model.type == "calculator") {
+                val result = calculate(model.operation, model.fields.map { current.getValue(it.id).toDouble() })
+                Text("= " + (result?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() } ?: "—") + " " + model.unit)
+            }
             if (model.type == "quiz") {
+                if (graded) fields.forEach { field ->
+                    Text((if (field.answer==current[field.id]) "✓ " else "× ") + field.label + " · " + field.answer + " " + field.detail.orEmpty())
+                }
                 if (graded) Text("${fields.count { current[it.id] == it.answer }} / ${fields.size}")
                 TextButton(onClick = { graded = true }) { Text(stringResource(R.string.card_grade)) }
+            }
+            if (insert!=null) TextButton(onClick={insert(buildJsonObject { fields.forEach { put(it.id,current.getValue(it.id)) } }.toString())}) {
+                Text(stringResource(R.string.card_insert))
             }
             Row {
                 TextButton(onClick = { copy(buildJsonObject { fields.forEach { put(it.id, current.getValue(it.id)) } }.toString()) }) {
@@ -158,6 +233,63 @@ internal fun CardBlock(source: String, server: String, directory: String, sessio
                     Text(stringResource(R.string.card_reset))
                 }
                 TextButton(onClick = { expanded = false }) { Text(stringResource(ai.opencode.core.R.string.common_close)) }
+            }
+        }
+    }
+}
+
+internal fun calculate(operation: String, values: List<Double>): Double? {
+    if (values.isEmpty() || values.any { !it.isFinite() }) return null
+    return when(operation) {
+        "sum" -> values.sum()
+        "product" -> values.reduce(Double::times)
+        "ratio","transferSeconds" -> if (values.size!=2 || values[1]==0.0) return null
+            else values[0]*(if(operation=="transferSeconds") 8.0 else 1.0)/values[1]
+        else -> return null
+    }.takeIf { it.isFinite() }
+}
+
+@Composable
+fun CardLibrary(server:String,directory:String,session:String,insert:(String)->Unit,copy:(String)->Unit) {
+    val scope = remember(server,directory,session) { cardKey(server,directory,session) }
+    val flags = remember { shared(disabled) }
+    val hidden by flags.flow.collectAsState()
+    val library by remember { shared(pinned) }.flow.collectAsState()
+    var source by remember(scope) { mutableStateOf("") }
+    var showTypes by remember { mutableStateOf(false) }
+    LazyColumn {
+        item {
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                Switch("*" !in hidden,{ on -> flags.update { if(on) it-"*" else it+"*" } })
+                TextButton(onClick={ showTypes=!showTypes }) { Text(stringResource(R.string.card_all)+" ▾") }
+            }
+        }
+        if ("*" !in hidden) {
+            if (showTypes) items(types) { name ->
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                    Checkbox(name !in hidden,{ on -> flags.update { if(on) it-name else it+name } })
+                    Text(name)
+                }
+            }
+            item {
+                OpenCodeTextField(source,{ source=it.take(65537) },label=stringResource(R.string.card_json),
+                    modifier=Modifier.fillMaxWidth().heightIn(max=160.dp))
+                if(source.isNotBlank()) {
+                    TextButton(onClick={source=""}) { Text(stringResource(R.string.card_discard)) }
+                    val parsed by produceState<NativeCard?>(null,source) {
+                        value=null
+                        kotlinx.coroutines.delay(250)
+                        value=withContext(Dispatchers.Default){CardParser.parse(source)}
+                    }
+                    if (parsed==null) Text(stringResource(R.string.card_invalid))
+                    else if(parsed!!.type in hidden) Text("⊘ "+parsed!!.type)
+                    else key(source) { CardBlock(source,server,directory,session,"@import",0,insert,copy) }
+                }
+            }
+            items(library.filterValues { it.size==4 && it.first()==scope }.keys.toList(),key={it}) { id ->
+                val row=library[id] ?: return@items
+                if (source!=row[3] || row[1]!="@import")
+                    CardBlock(row[3],server,directory,session,row[1],row[2].toIntOrNull() ?: return@items,insert,copy)
             }
         }
     }

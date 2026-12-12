@@ -1,0 +1,8 @@
+<resources>
+    <string name="control_font">Text size relative to Android</string>
+    <string name="control_color">Primary controls</string>
+    <string name="control_default">Theme</string>
+    <string name="control_blue">Blue</string>
+    <string name="control_green">Green</string>
+    <string name="control_violet">Violet</string>
+</resources>

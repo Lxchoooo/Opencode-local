@@ -397,6 +397,8 @@ private fun HeaderTitle(
 /** Session actions; the rim doubles as the context gauge. */
 @Composable
 private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeaderModel, listContext: SessionListContext) {
+    var workspace by remember(model.sessionID) { mutableStateOf(false) }
+    if (workspace) ChatWorkspaceSheet(store) { workspace = false }
     var expanded by remember { mutableStateOf(false) }
     val value = model.contextTokens?.let { SessionContextText.accessibilityValue(it, model.contextLimit) } ?: ""
     var anchorBottom by remember { mutableIntStateOf(0) }
@@ -440,6 +442,7 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
             )
         }
         SessionMenu(
+            openWorkspace = { expanded = false; workspace = true },
             expanded = expanded,
             anchorBottom = { anchorBottom },
             onDismiss = { expanded = false },
@@ -463,6 +466,7 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
 /** The session's own actions, its work, and deletion. */
 @Composable
 private fun SessionMenu(
+    openWorkspace: () -> Unit,
     expanded: Boolean,
     anchorBottom: () -> Int,
     onDismiss: () -> Unit,
@@ -522,6 +526,7 @@ private fun SessionMenu(
             SFSymbol.Pencil,
             if (listContext.isPinned == null) Modifier.accessibilityFocusTarget(firstRow) else Modifier,
         ) { menu(SessionSheetFeature.Action.RenameTapped(currentTitle = renameTitle)) }
+        MenuItem(stringResource(R.string.lab_title), SFSymbol.SliderHorizontal3) { openWorkspace() }
         MenuItem(stringResource(R.string.session_copy_session_id), SFSymbol.SquareOnSquare) { menu(SessionSheetFeature.Action.CopySessionIDTapped) }
         if (listContext.isPinned != null) {
             MenuItem(

@@ -7,6 +7,8 @@ import ai.opencode.core.sharing.SharedKey
  * reducer.
  */
 object ThemeSharedKeys {
+    val textPercent = SharedKey.appStorage("appearance-text-percent",100)
+    val accentIndex = SharedKey.appStorage("appearance-control-accent",0)
     /** The chosen theme; [AppTheme.OpenCode] (the desktop brand palette) by default on this branch. */
     val appTheme = SharedKey.appStorage("appearance-theme", AppTheme.OpenCode)
 

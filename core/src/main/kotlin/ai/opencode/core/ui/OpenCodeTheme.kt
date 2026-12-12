@@ -4,6 +4,9 @@ import ai.opencode.core.motion.OpenCodeMotionScheme
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.shared
 import android.app.Activity
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.Color
 import android.app.UiModeManager
 import android.content.Context
 import android.content.ContextWrapper
@@ -84,7 +87,26 @@ fun OpenCodeTheme(
 fun OpenCodeAppTheme(content: @Composable () -> Unit) {
     val appearance = rememberAppAppearance()
     SystemBarAppearance(isDark = appearance.colorScheme.resolveIsDark(isSystemInDarkTheme()))
-    OpenCodeTheme(theme = appearance.theme, appearance = appearance.colorScheme, content = content)
+    val percent by remember { shared(ThemeSharedKeys.textPercent).flow }.collectAsState()
+    val accent by remember { shared(ThemeSharedKeys.accentIndex).flow }.collectAsState()
+    val density = LocalDensity.current
+    val adjusted = remember(density,percent) { Density(density.density,density.fontScale * percent.coerceIn(90,125)/100f) }
+    CompositionLocalProvider(LocalDensity provides adjusted) {
+        OpenCodeTheme(theme = appearance.theme, appearance = appearance.colorScheme) {
+            val dark = OpenCodeTheme.colors.isDark
+            val base = MaterialTheme.colorScheme
+            val custom = remember(base,dark,accent) {
+                val color = when(accent) {
+                    1 -> if(dark) Color(0xff98caff) else Color(0xff0055a3)
+                    2 -> if(dark) Color(0xff75ddad) else Color(0xff006242)
+                    3 -> if(dark) Color(0xffd4b6ff) else Color(0xff6533aa)
+                    else -> null
+                }
+                if (color==null) base else base.copy(primary=color,onPrimary=if(dark) Color.Black else Color.White)
+            }
+            if (custom===base) content() else MaterialTheme(colorScheme=custom,content=content)
+        }
+    }
 }
 
 /**

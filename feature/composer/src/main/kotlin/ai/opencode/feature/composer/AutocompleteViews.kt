@@ -263,7 +263,7 @@ object AutocompleteKindPaths {
                 base.path.addPath(wrench.path)
             }
 
-            AutocompleteItem.Kind.Agent -> {
+            AutocompleteItem.Kind.Model, AutocompleteItem.Kind.Agent -> {
                 // `<circle cx="12" cy="7.6" r="4.1"/><path d="M4.6 19.4c0-3.9 3.3-6.4 7.4-6.4s7.4 2.5 7.4 6.4a1.1 1.1 0 0 1-1.1 1.1H5.7a1.1 1.1 0 0 1-1.1-1.1Z"/>`
                 base.path.addOval(Rect(12f - 4.1f, 7.6f - 4.1f, 12f + 4.1f, 7.6f + 4.1f))
                 base.move(4.6, 19.4)
@@ -822,7 +822,7 @@ class ComposerAutocompleteTextBridge {
     }
 
     private fun mentionStyle(kind: AutocompleteItem.Kind, colors: OpenCodeColors): SpanStyle? = when (kind) {
-        AutocompleteItem.Kind.Agent -> SpanStyle(color = colors.syntaxType)
+        AutocompleteItem.Kind.Model, AutocompleteItem.Kind.Agent -> SpanStyle(color = colors.syntaxType)
         AutocompleteItem.Kind.File -> SpanStyle(color = colors.syntaxNumber)
         AutocompleteItem.Kind.Session -> SpanStyle(color = colors.secondaryText, fontWeight = FontWeight.Medium)
         else -> null

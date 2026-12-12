@@ -33,9 +33,6 @@ class LocalBrowserClient(private val context: Context) {
             check(bound) { "Não foi possível iniciar o navegador" }
         }
         if (remote == null) withTimeout(20000) { connected!!.await() }
-        if (method !in setOf("browser_status", "browser_history", "browser_tabs", "browser_close")) {
-            context.startActivity(Intent(context, LocalBrowserActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-        }
         val id = UUID.randomUUID().toString(); val result = CompletableDeferred<JSONObject>(); pending[id] = result
         try {
             remote!!.send(Message.obtain(null, REQUEST).apply { replyTo = replies; data = Bundle().apply { putString("id", id); putString("method", method); putString("args", arguments.toString()) } })

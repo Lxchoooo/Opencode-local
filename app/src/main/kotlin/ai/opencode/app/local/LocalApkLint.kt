@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 class LocalApkLint(private val context: Context, private val network: OkHttpClient? = null) {
-    data class JobInfo(val id: String, val file: String, val project: String, val size: Long, val sha256: String, val stage: String, val bytes: Long = 0, val total: Long = 0, val detail: String = "", val result: String = "", val remoteID: String = "")
+    data class JobInfo(val id: String, val file: String, val project: String, val size: Long, val sha256: String, val stage: String, val bytes: Long = 0, val total: Long = 0, val detail: String = "", val result: String = "", val remoteID: String = "", val resumeAllowed: Boolean = false, val started: Long = System.currentTimeMillis())
     private val mutable = MutableStateFlow<List<JobInfo>>(emptyList())
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -36,7 +36,7 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     }
     init {
         mutable.value = folder.listFiles().orEmpty().filter { it.extension == "json" }.sortedByDescending { it.lastModified() }.take(16).mapNotNull { file -> runCatching {
-            val j = JSONObject(file.readText()); UUID.fromString(j.getString("id")); if (j.getString("stage") !in setOf("done", "failed", "denied")) { File(folder, "${j.getString("id")}.apk").delete(); File(folder, "${j.getString("id")}.zip").delete() }; JobInfo(j.getString("id"), j.getString("file"), j.getString("project"), j.getLong("size"), j.getString("sha256"), if (j.getString("stage") in setOf("done", "failed", "denied")) j.getString("stage") else "interrupted", detail = j.optString("detail"), result = j.optString("result"), remoteID = j.optString("remoteID"))
+            val j = JSONObject(file.readText()); UUID.fromString(j.getString("id")); if (j.getString("stage") !in setOf("done", "failed", "denied")) { File(folder, "${j.getString("id")}.apk").delete(); File(folder, "${j.getString("id")}.zip").delete() }; JobInfo(j.getString("id"), j.getString("file"), j.getString("project"), j.getLong("size"), j.getString("sha256"), if (j.getString("stage") in setOf("done", "failed", "denied")) j.getString("stage") else "interrupted", detail = j.optString("detail"), result = j.optString("result"), remoteID = j.optString("remoteID"), resumeAllowed = j.optBoolean("resumeAllowed"), started = j.optLong("started",file.lastModified()))
         }.getOrNull() }
     }
     private fun publish(info: JobInfo, persist: Boolean = true) = synchronized(this) {
@@ -48,7 +48,7 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         }
     }
     private fun current(id: String) = mutable.value.first { it.id == id }
-    fun toJson(j: JobInfo): JSONObject = JSONObject().put("id", j.id).put("remoteID", j.remoteID).put("file", j.file).put("project", j.project).put("size", j.size).put("sha256", j.sha256).put("stage", j.stage).put("bytes", j.bytes).put("total", j.total).put("detail", j.detail).put("result", j.result)
+    fun toJson(j: JobInfo): JSONObject = JSONObject().put("id", j.id).put("remoteID", j.remoteID).put("resumeAllowed", j.resumeAllowed).put("started",j.started).put("file", j.file).put("project", j.project).put("size", j.size).put("sha256", j.sha256).put("stage", j.stage).put("bytes", j.bytes).put("total", j.total).put("detail", j.detail).put("result", j.result)
     fun status(id: String?): String = if (id == null) JSONArray(mutable.value.map(::toJson)).toString() else toJson(current(id)).toString()
     suspend fun request(path: String, projectDirectory: String): String = withContext(Dispatchers.IO) {
         val projects = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
@@ -92,7 +92,15 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         track(id, scope.launch { try { execute(id) } catch (e: CancellationException) { fail(id, IllegalStateException("Tarefa interrompida; o serviço pode já ter recebido o arquivo")) } catch (e: Exception) { fail(id, e) } })
     }
     fun cancel(id: String) { tasks.remove(id)?.cancel(); val info = current(id); if (info.stage == "awaiting_authorization") authorize(id, false) }
-    private fun fail(id: String, e: Exception) { val failed = current(id).copy(stage = "failed", detail = (e.message ?: e.javaClass.simpleName).take(1000)); runCatching { publish(failed) }.onFailure { publish(failed, persist = false) }; File(folder, "$id.apk").delete(); File(folder, "$id.zip").delete() }
+    private fun fail(id: String, e: Exception) {
+        val job = current(id)
+        val message = when (e) {
+            is ApiFailure -> e.message
+            is java.net.SocketTimeoutException -> "Tempo limite de conexão"
+            is java.io.IOException -> e.javaClass.simpleName
+            else -> e.message?.replace(Regex("https?://[^ ]+"), "[URL]")
+        }
+        val failed = job.copy(stage = "failed", detail = (job.stage + " · " + (message ?: "Erro")).take(500)); runCatching { publish(failed) }.onFailure { publish(failed, persist = false) }; File(folder, "$id.apk").delete(); File(folder, "$id.zip").delete() }
     private fun progress(id: String, bytes: Long, total: Long) {
         val now = System.currentTimeMillis()
         if (now - lastProgress < 250 && bytes != total) return
@@ -137,7 +145,22 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         call(upload.put(body).build()).use { check(it.isSuccessful) { "Falha no upload: HTTP ${it.code}" } }
         snapshot.delete()
         json("$API/v1/jobs/$remote/start", post = true)
-        publish(current(id).copy(stage = "processing", bytes = 0, total = 0))
+        resumeRemote(id, remote)
+    }
+    @Synchronized fun resume(id: String) {
+        val info = current(id)
+        if (!info.resumeAllowed || info.stage !in setOf("failed","interrupted") || tasks.isNotEmpty()) return
+        require(info.remoteID.matches(Regex("[a-zA-Z0-9_-]{1,200}")))
+        publish(info.copy(stage = "processing", detail = ""))
+        track(id, scope.launch {
+            try { resumeRemote(id,info.remoteID) }
+            catch (e: Exception) { fail(id,e) }
+        })
+    }
+    private suspend fun resumeRemote(id: String, remote: String) {
+        val coroutineJob = currentCoroutineContext()[Job]!!
+        val info = current(id)
+        publish(info.copy(stage = "processing", bytes = 0, total = 0, detail = "", resumeAllowed = true))
         val deadline = System.currentTimeMillis() + 90L * 60 * 1000
         var result: JSONObject
         var failures = 0
@@ -175,7 +198,7 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
                 check(coroutineJob.isActive) { "Extração cancelada" }; progress(id, bytes, 0)
             }
             check(!destination.exists() && partial.renameTo(destination)) { "Não foi possível finalizar a pasta descompilada" }
-            publish(current(id).copy(stage = "done", result = destination.path, detail = "ZIP extraído no projeto; arquivos disponíveis para ler, pesquisar e editar"))
+            publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = "ZIP extraído no projeto; arquivos disponíveis para ler, pesquisar e editar"))
         } finally { zip.delete(); if (partial.exists()) partial.deleteRecursively() }
     }
     companion object Key : DependencyKey<LocalApkLint> {

@@ -1,0 +1,11 @@
+<resources>
+    <string name="flow_title">Workflows</string>
+    <string name="flow_review">Review steps</string>
+    <string name="flow_run">Run once</string>
+    <string name="flow_save">Save for this project</string>
+    <string name="flow_clear">Clear workflow</string>
+    <string name="flow_scope">Read one project file. Steps run in sequence as the app user, with no network or elevated privileges. Each step times out after two minutes.</string>
+    <string name="flow_failure">Check the path, available command slots and time limit.</string>
+    <string name="flow_cancel">Cancelled</string>
+    <string name="flow_gradle">Copy a command for a compatible project. This does not install or run Gradle.</string>
+</resources>

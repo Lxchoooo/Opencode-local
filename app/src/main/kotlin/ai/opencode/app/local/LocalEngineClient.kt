@@ -148,7 +148,9 @@ private class EngineOwner(private val context: Context) {
             child = process
             val readyLine = readOutput(process)
             try {
-                val server = withTimeout(90_000) {
+                // Software-emulated x86 test devices may spend minutes decoding the bundle.
+                val emulatedTest = ai.opencode.app.BuildConfig.STANDALONE_ABI == "x86_64"
+                val server = withTimeout(if (emulatedTest) 480_000L else 90_000L) {
                     coroutineScope {
                         val ready = JSONObject(readyLine.await()).getString("url")
                         val url = URL(ready)
@@ -174,13 +176,13 @@ private class EngineOwner(private val context: Context) {
                         val registration = URL("${server.url}/api/experimental/mcp/android_device").openConnection(Proxy.NO_PROXY) as HttpURLConnection
                         try {
                             registration.requestMethod = "PUT"; registration.doOutput = true
-                            registration.connectTimeout = 5000; registration.readTimeout = 20000
+                            registration.connectTimeout = 5000; registration.readTimeout = if (emulatedTest) 120000 else 20000
                             registration.setRequestProperty("Authorization", auth)
                             registration.setRequestProperty("Content-Type", "application/json")
                             registration.outputStream.use { it.write(JSONObject().put("config", deviceConfig).toString().toByteArray()) }
                             check(registration.responseCode in 200..299) { "Android MCP registration failed" }
                         } finally { registration.disconnect() }
-                        if (hasManagedAgents) awaitAgentPlugin(server, auth)
+                        if (hasManagedAgents) awaitAgentPlugin(server, auth, emulatedTest)
                         server
                     }
                 }
@@ -201,16 +203,20 @@ private class EngineOwner(private val context: Context) {
     }
 
     /** Config plugins activate asynchronously after the location's HTTP services exist. */
-    private suspend fun awaitAgentPlugin(server: OpenCodeServer, authorization: String) = withTimeout(45000) {
+    private suspend fun awaitAgentPlugin(server: OpenCodeServer, authorization: String, emulatedTest: Boolean) = withTimeout(if (emulatedTest) 180000L else 45000L) {
         while (true) {
             val connection = URL("${server.url}/api/plugin").openConnection(Proxy.NO_PROXY) as HttpURLConnection
             val plugins = try {
-                connection.connectTimeout = 5000; connection.readTimeout = 15000
+                connection.connectTimeout = 5000; connection.readTimeout = if (emulatedTest) 90000 else 15000
                 connection.setRequestProperty("Authorization", authorization)
                 check(connection.responseCode == 200) { "Agent plugin inventory unavailable" }
                 val bytes = connection.inputStream.use { it.readNBytes(2 * 1024 * 1024 + 1) }
                 require(bytes.size <= 2 * 1024 * 1024)
                 JSONObject(bytes.toString(Charsets.UTF_8)).getJSONArray("data")
+            } catch (_: java.net.SocketTimeoutException) {
+                // GET is idempotent. A cold config plugin may take longer than one probe.
+                delay(500)
+                continue
             } finally { connection.disconnect() }
             for (i in 0 until plugins.length()) {
                 val plugin = plugins.getJSONObject(i)

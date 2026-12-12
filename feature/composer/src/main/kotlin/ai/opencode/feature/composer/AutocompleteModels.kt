@@ -113,6 +113,7 @@ data class AutocompleteItem(
     enum class Kind {
         @SerialName("skill") Skill,
         @SerialName("agent") Agent,
+        @SerialName("model") Model,
         @SerialName("file") File,
         @SerialName("session") Session,
         @SerialName("command") Command,
@@ -121,7 +122,7 @@ data class AutocompleteItem(
         val priority: Double
             get() = when (this) {
                 Skill -> 2.0
-                Agent -> 1.0
+                Model, Agent -> 1.0
                 Session -> 0.0
                 File -> 0.0
                 Command -> 2.0
@@ -132,6 +133,7 @@ data class AutocompleteItem(
     @Serializable
     sealed interface Payload {
         @Serializable @SerialName("skill") data class Skill(val skill: OpenCodeAutocompleteSkill) : Payload
+        @Serializable @SerialName("model") data class Model(val id: String) : Payload
         @Serializable @SerialName("agent") data class Agent(val agent: OpenCodeAutocompleteAgent) : Payload
         @Serializable @SerialName("file") data class File(val file: OpenCodeAutocompleteFile) : Payload
         @Serializable @SerialName("session") data class Session(val session: OpenCodeAutocompleteSession) : Payload
@@ -145,7 +147,7 @@ data class AutocompleteItem(
     val draftToken: String
         get() = when (kind) {
             Kind.Command -> if (title.startsWith("/")) title else "/$title"
-            Kind.Skill, Kind.Agent, Kind.File -> if (title.startsWith("@")) title else "@$title"
+            Kind.Model, Kind.Skill, Kind.Agent, Kind.File -> if (title.startsWith("@")) title else "@$title"
             Kind.Session -> "@$title"
             Kind.Empty -> ""
         }
@@ -153,6 +155,7 @@ data class AutocompleteItem(
     val accessibilityLabel: String
         get() = when (kind) {
             Kind.Skill -> localized(R.string.composer_autocomplete_skill_description, title)
+            Kind.Model -> "$title · $label"
             Kind.Agent -> localized(R.string.composer_autocomplete_subagent_description, title)
             Kind.File -> localized(R.string.composer_autocomplete_file_description, title, label)
             Kind.Session -> localized(R.string.composer_autocomplete_session_description, title, label)
@@ -605,7 +608,7 @@ sealed interface ComposerAutocompleteDraftResolution {
                             mention = mention,
                         )
                     }
-                    is AutocompleteItem.Payload.Session, is AutocompleteItem.Payload.Command, is AutocompleteItem.Payload.Empty -> Unit
+                    is AutocompleteItem.Payload.Model, is AutocompleteItem.Payload.Session, is AutocompleteItem.Payload.Command, is AutocompleteItem.Payload.Empty -> Unit
                 }
             }
             return OpenCodeAutocompleteMentions(fileMentions, agentMentions, skillMentions) to sent.toString()
