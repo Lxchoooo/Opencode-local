@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.RichLinkPreviewTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:56.188Z" hostname="6b86ab3b99be" time="0.099">
+  <properties/>
+  <testcase name="aPRIsOneCardEvenWithCachedAppendedBlocks" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.002"/>
+  <testcase name="aColdMissReadsTheDiskInsideTheLoadNotWhileDrawing" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.084"/>
+  <testcase name="githubUsesActualStateAndDiffRatherThanInferringFromURL" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.006"/>
+  <testcase name="githubCacheExpiresInMinutesAndRateLimitsAreRetryable" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.005"/>
+  <testcase name="unsupportedShapesNeverBecomeRequests" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.001"/>
+  <testcase name="richResponseCannotSupplyAnArbitraryImageFetch" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.001"/>
+  <testcase name="firstPartyRequestsCarryOnlyParsedIdentifiers" classname="ai.opencode.feature.media.RichLinkPreviewTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

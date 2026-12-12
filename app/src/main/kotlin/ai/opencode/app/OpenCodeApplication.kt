@@ -60,6 +60,11 @@ class OpenCodeApplication : Application(), Configuration.Provider {
         super.onCreate()
         // A WebView renderer can run this class in its isolated process, which has no storage.
         if (Process.isIsolated()) return
+        if (Application.getProcessName().endsWith(":browser")) {
+            DependencyValues.installRoot { this[AppContext] = applicationContext }
+            android.webkit.WebView.setDataDirectorySuffix("agent-browser")
+            return
+        }
         if (UserManagerCompat.isUserUnlocked(this)) {
             startUp()
             return

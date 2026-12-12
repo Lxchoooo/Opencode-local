@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.BrowserLinkPolicyTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:47.903Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="aTrailingDotAndPortsStillReachPublicPages" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.001"/>
+  <testcase name="downloadsAndUnshowableResponsesGoToTheSystem" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.001"/>
+  <testcase name="theLabCanAllowLoopbackPages" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.0"/>
+  <testcase name="filesStillOpenInTheViewer" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.001"/>
+  <testcase name="publicWebLinksOpenInTheBrowserOnlyWhileItsOn" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.001"/>
+  <testcase name="privateSignedAndOtherLinksKeepOpeningAsBefore" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.002"/>
+  <testcase name="pagesNeverLoadPrivateOrScriptedNavigations" classname="ai.opencode.feature.media.BrowserLinkPolicyTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

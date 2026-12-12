@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.RaiseToTalkRoutingTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:45.687Z" hostname="6b86ab3b99be" time="0.32">
+  <properties/>
+  <testcase name="externalRouteIgnoresTheEarAndLowering" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.097"/>
+  <testcase name="loweringRampsAndOverridesToSpeakerWithoutResettingCategory" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.045"/>
+  <testcase name="setAtEarBeforeRunningIsNotLost" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.009"/>
+  <testcase name="olderSetAtEarResumingAfterNewerSetAtEarDoesNotOverwritePending" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.03"/>
+  <testcase name="cancellingRampOrStartingANewRampIgnoresStaleQueuedSteps" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.073"/>
+  <testcase name="manualStartSpeakerOverrideIsReappliedAcrossRecoveryPaths" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.027"/>
+  <testcase name="oldDeviceUnavailableFallsBackToReceiverAtEarOrSpeakerWithRamp" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.007"/>
+  <testcase name="staleSetAtEarResumingAfterNewStartDoesNotWipeCurrentOrWritePending" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.028"/>
+  <testcase name="deadPreviousCoordinatorDoesNotReceiveSetAtEar" classname="ai.opencode.feature.voice.RaiseToTalkRoutingTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

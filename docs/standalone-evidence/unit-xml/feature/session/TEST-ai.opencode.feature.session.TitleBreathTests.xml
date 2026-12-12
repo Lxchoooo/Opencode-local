@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.TitleBreathTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.486Z" hostname="6b86ab3b99be" time="0.005">
+  <properties/>
+  <testcase name="resumingWhileEasingBackCarriesOn" classname="ai.opencode.feature.session.TitleBreathTests" time="0.002"/>
+  <testcase name="aBreathDimsToFortyFivePercentAndReturns" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <testcase name="reduceMotionFadesToASteadyDimAndBack" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <testcase name="endingMidBreathEasesBackToFullWithoutAJump" classname="ai.opencode.feature.session.TitleBreathTests" time="0.001"/>
+  <testcase name="renderServerPlanPreservesContinuityAcrossStartStopResumeAndReduceMotion" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <testcase name="todaysLookUsesTheShippedBreathing" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <testcase name="shaderEnvelopeEasesSmoothlyWithoutJumpingOnMidFlightRetarget" classname="ai.opencode.feature.session.TitleBreathTests" time="0.001"/>
+  <testcase name="breathingStartsAtFullAndStill" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <testcase name="flappingNeverJumps" classname="ai.opencode.feature.session.TitleBreathTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

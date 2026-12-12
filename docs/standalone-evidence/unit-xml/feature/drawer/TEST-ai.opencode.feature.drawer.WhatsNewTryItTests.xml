@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.WhatsNewTryItTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:25.161Z" hostname="6b86ab3b99be" time="0.019">
+  <properties/>
+  <testcase name="modelListFromCatchUpOpensTheCardAsTheSession" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.007"/>
+  <testcase name="settingsAskedForOverWhatsNewShowsSettings" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.002"/>
+  <testcase name="modelListAfterAllCaughtUpReturnsWhereCatchUpWouldHave" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.002"/>
+  <testcase name="aCallBeforeVoiceIsSetUpPushesVoiceSettingsOnThePage" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.002"/>
+  <testcase name="modelListWithNothingOpenStartsADraft" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.001"/>
+  <testcase name="aNewSessionWhileOfflineKeepsThePage" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.001"/>
+  <testcase name="modelListGoesToThePushedSubagentAndClosesItsPage" classname="ai.opencode.feature.drawer.WhatsNewTryItTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

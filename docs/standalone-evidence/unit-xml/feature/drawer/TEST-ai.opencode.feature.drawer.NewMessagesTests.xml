@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.NewMessagesTests" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:22.058Z" hostname="6b86ab3b99be" time="0.213">
+  <properties/>
+  <testcase name="theDrawerReadsLikelySessionsBeforeATap" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.007"/>
+  <testcase name="switchingBackMarksWhatArrivedSince" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.003"/>
+  <testcase name="leavingTheAppHoldsTheStreamUntilTheReturn" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.003"/>
+  <testcase name="desktopSessionViewedClearsDividerOnOpenSession" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.008"/>
+  <testcase name="coveredBySubagentOrBrowserMarksLeavingAndRestoresDividerOnPop" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.016"/>
+  <testcase name="firstOpenOfUnreadSessionSeedsBaselineFromViewedMilliseconds" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.008"/>
+  <testcase name="leavingOrSwitchingAwayWithUnreadDividerKeepsUnreadBoundary" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.009"/>
+  <testcase name="newerServerViewedWatermarkOverridesStalePersistedWatermarkOnRelaunch" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.031"/>
+  <testcase name="aReadBeforeTheFirstTapStillMarksWhatItBrought" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.007"/>
+  <testcase name="readAndUnreadActionsAlignWithNewMessagesDivider" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.023"/>
+  <testcase name="pickingAFamilySessionMarksWhatArrivedSinceItWasSeen" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.007"/>
+  <testcase name="relaunchingWithUnreadDividerPreservesBoundaryDespiteOpenReceipt" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.007"/>
+  <testcase name="changingShowThinkingReadsTheOpenSessionAgain" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.008"/>
+  <testcase name="persistedSeenWatermarksStoreCompactEntryAndEvictLRUAndDeletedSessions" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.017"/>
+  <testcase name="catchUpKeepUnreadWithoutPriorCacheStillMarksDividerOnLaterOpen" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.034"/>
+  <testcase name="catchUpKeepUnreadPreservesUnseenBaselineForLaterOpen" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.013"/>
+  <testcase name="coldLaunchMarksRepliesThatArrivedWhileTerminated" classname="ai.opencode.feature.drawer.NewMessagesTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

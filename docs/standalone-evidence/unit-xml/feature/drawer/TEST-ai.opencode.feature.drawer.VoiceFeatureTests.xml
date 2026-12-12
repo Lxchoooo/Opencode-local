@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.VoiceFeatureTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:24.386Z" hostname="6b86ab3b99be" time="0.178">
+  <properties/>
+  <testcase name="aSwitchMidDelegationStillDeliversToTheOriginalSession" classname="ai.opencode.feature.drawer.VoiceFeatureTests" time="0.015"/>
+  <testcase name="delegatorPinsUnpinsAndOpensADraft" classname="ai.opencode.feature.drawer.VoiceFeatureTests" time="0.085"/>
+  <testcase name="delegatorMovesTheScreenSendsAVoiceMessageAndReportsTheReply" classname="ai.opencode.feature.drawer.VoiceFeatureTests" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionTitleFallbackTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:57.607Z" hostname="6b86ab3b99be" time="0.074">
+  <properties/>
+  <testcase name="freshServerCopyKeepsTheFirstPrompt" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.058"/>
+  <testcase name="namedSessionKeepsItsTitle" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.007"/>
+  <testcase name="shortWindowFromTheServerNamesAnUnnamedSession" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.0"/>
+  <testcase name="windowThatDoesNotReachTheStartLearnsNothing" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.004"/>
+  <testcase name="transcriptFromTheStartNamesAnUnnamedSession" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.002"/>
+  <testcase name="serverTitleReplacesTheFirstPromptWhenItArrives" classname="ai.opencode.feature.session.SessionTitleFallbackTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

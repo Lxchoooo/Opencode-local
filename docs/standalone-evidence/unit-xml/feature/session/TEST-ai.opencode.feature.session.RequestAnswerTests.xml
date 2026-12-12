@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.RequestAnswerTests" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:38.375Z" hostname="6b86ab3b99be" time="0.143">
+  <properties/>
+  <testcase name="returnKeyWhenOffKeepsNewlineInAnswerBarAndCommandReturnSendsAnswer" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.009"/>
+  <testcase name="aFailedDismissalReadsAsOneAndLeavesSendAlone" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.005"/>
+  <testcase name="restoringASnapshotAnswersFromTheFirstFrame" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="anImportFinishingWhileAnsweringWaitsWithTheMessage" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="aShareWhileAnsweringWaitsWithTheMessageAndUploads" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="commandReturnAnswersRequestWhileParkedUploadIsLoading" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="theKeyboardsSwipeYieldsToTheDockedPanel" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.002"/>
+  <testcase name="aPreparedPhotoBatchFinishingWhileAnsweringWaitsWithTheMessage" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="returnAfterTypingSendsTheTypedAnswer" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="aMessageFinalizingToSendGoesAsAMessageBeforeTheRequestDocks" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.007"/>
+  <testcase name="aMessageRecordingCarriedOntoAnAnsweringScreenEndsTheAnswerFirst" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="denyingWithTheBarsWordsIsOneStep" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.005"/>
+  <testcase name="questionsPageAndEachPageKeepsItsWords" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.006"/>
+  <testcase name="aFoldedQuestionStaysFoldedAcrossASwitchUntilItSettles" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="shiftReturnThenBackspaceThenChoosingChipAndReturnKeepsTheChoice" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="aFailedAnswerTurnsSendIntoRetryAndTheBarSendsItAgain" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.006"/>
+  <testcase name="anAnswerTheServerHadAlreadySettledStaysUntilDismissedLocally" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.007"/>
+  <testcase name="closeDuringALockedRecordingSendsItsWordsAsTheReason" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="typingInTheBarAnswersAndTheMarkSetsItAside" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.004"/>
+  <testcase name="aFoldedFormsValidationErrorUnfoldsIt" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.002"/>
+  <testcase name="closeDismissesAtOnceWithTheBarsWords" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="aDictatedAnswerWhoseRequestWentSendsNothing" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.013"/>
+  <testcase name="wordsKeptAsADraftWhileAnsweringWaitWithTheMessage" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.001"/>
+  <testcase name="pagingDuringALockedRecordingKeepsItsWordsOnTheirPage" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.009"/>
+  <testcase name="aLocationAskedForTheMessageWaitsWithIt" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.007"/>
+  <testcase name="anAnswersRecordingNeverFollowsToAnotherSession" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.002"/>
+  <testcase name="anUploadFailingWhileParkedFailsThereAndStopsTheWaitingSend" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.001"/>
+  <testcase name="returnSendsTheChosenAnswerWithoutRewritingIt" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.002"/>
+  <testcase name="anUploadFinishingWhileParkedLandsAndItsMessageGoesAfter" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.006"/>
+  <testcase name="cancellingAHeldRecordingLeavesTheChoiceAsItWas" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.001"/>
+  <testcase name="dictatingInTheBarAnswersAndItsSendSends" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="shiftReturnThenTextThenReturnSubmitsMultiLineAnswer" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.002"/>
+  <testcase name="aRequestTakesTheComposerAndGivesItBackAsItWas" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.003"/>
+  <testcase name="aDictatedMessageOnItsWayIsNeverAnAnswer" classname="ai.opencode.feature.session.RequestAnswerTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

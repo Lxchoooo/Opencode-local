@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.MathAndMermaidTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.884Z" hostname="6b86ab3b99be" time="0.005">
+  <properties/>
+  <testcase name="onlyRejectedDiagramsAreCachedAsFailures" classname="ai.opencode.feature.media.MathAndMermaidTests" time="0.003"/>
+  <testcase name="mermaidSourcesHashOncePerSource" classname="ai.opencode.feature.media.MathAndMermaidTests" time="0.001"/>
+  <testcase name="mermaidCardFitsTheWidthAndHeightCap" classname="ai.opencode.feature.media.MathAndMermaidTests" time="0.001"/>
+  <testcase name="mermaidDiagramTypes" classname="ai.opencode.feature.media.MathAndMermaidTests" time="0.0"/>
+  <testcase name="mermaidCacheKeys" classname="ai.opencode.feature.media.MathAndMermaidTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

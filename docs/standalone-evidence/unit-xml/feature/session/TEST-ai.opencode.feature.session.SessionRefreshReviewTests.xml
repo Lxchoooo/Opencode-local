@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionRefreshReviewTests" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:56.972Z" hostname="6b86ab3b99be" time="0.157">
+  <properties/>
+  <testcase name="serverIdleSettlesAnAdmittedSendUnlessALocalPromptStillWaits" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.008"/>
+  <testcase name="racedEventsCannotRegressRESTTool" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.009"/>
+  <testcase name="wireDecodedLongSessionTransitionsDirectlyToPagingCursor" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.011"/>
+  <testcase name="composerFoldLayoutMatchesMainWhenNoLocationIsMountedIncludingPreparingDictationRow" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.001"/>
+  <testcase name="locationAttachesThenSendsAtTheTopOfThePrompt" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.016"/>
+  <testcase name="deniedLocationExplainsItself" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.002"/>
+  <testcase name="terminalExecutionQueuesAFullReadBehindAPartSettlement" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.01"/>
+  <testcase name="retainedTailFollowsItsPredecessorsNewSiblingsBeforeANewSteer" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.003"/>
+  <testcase name="wireDecodedShortSessionMarksEarlierHistoryExhaustedImmediately" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.005"/>
+  <testcase name="revertedMessageFromAnEarlierRunIsNotProtectedInTheNextRun" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.005"/>
+  <testcase name="explicitEchoOrCancellationReleasesTheLastIdlePrompt" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.009"/>
+  <testcase name="duplicateIdleSignalsShareTheInFlightTerminalRead" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.005"/>
+  <testcase name="mergeCostScalesWithHistoryRatherThanPastRunCount" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.005"/>
+  <testcase name="authoritativeRefreshStartsTranscriptBeforeGetSessionFinishes" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.005"/>
+  <testcase name="selectedTranscriptCarriesPageCursorThroughActionWithoutStaticSideChannel" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.001"/>
+  <testcase name="idleSnapshotDoesNotResurrectRacedParts" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.003"/>
+  <testcase name="failedIdleWaitDoesNotCompleteTheSendOrEraseItsProjection" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.015"/>
+  <testcase name="contentBeforeTheRunningEventSurvivesTheFirstRead" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.007"/>
+  <testcase name="restPageOverlappingOnlyProjectedTailResetsEarlierHistoryToUnknownEdge" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.003"/>
+  <testcase name="laterPromptEchoSettlesIdleAwaitingReply" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.01"/>
+  <testcase name="settlementWithNoProjectedRowReadsThePage" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.006"/>
+  <testcase name="userSendIsIdleBeforeItsFinalTranscriptIsAccepted" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.009"/>
+  <testcase name="inFlightInitialRefreshHoldsEarlierHistoryNetworkRequestBeforeFirstFrame" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.004"/>
+  <testcase name="oldProjectedHistoryStaysBeforeTheWindow" classname="ai.opencode.feature.session.SessionRefreshReviewTests" time="0.003"/>
+  <system-out><![CDATA[merge scaling: 300=4.3364E-5s 1200=9.2417E-5s ratio=2.1311917719767552
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

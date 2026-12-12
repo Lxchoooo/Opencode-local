@@ -237,6 +237,8 @@ internal data class ModelInfoPayload(
 
     val model: OpenCodeModel
         get() = OpenCodeModel(
+            catalogStatus = status,
+            catalogEnabled = enabled,
             modelID = modelID,
             providerID = providerID,
             name = name,

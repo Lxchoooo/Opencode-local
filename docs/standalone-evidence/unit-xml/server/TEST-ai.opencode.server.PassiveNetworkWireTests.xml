@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.PassiveNetworkWireTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:44.580Z" hostname="6b86ab3b99be" time="0.09">
+  <properties/>
+  <testcase name="explicitImageURLsStayExternalEvenOnTheServerOrigin" classname="ai.opencode.server.PassiveNetworkWireTests" time="0.011"/>
+  <testcase name="streamConnectionsHaveIndependentIdentityNotInventedRetryNumbers" classname="ai.opencode.server.PassiveNetworkWireTests" time="0.031"/>
+  <testcase name="anExternalImageWithAServerShapedPathGetsNoCorrelationHeaders" classname="ai.opencode.server.PassiveNetworkWireTests" time="0.026"/>
+  <testcase name="finalImageResponseOriginNeverEstablishesUnrelatedServerContact" classname="ai.opencode.server.PassiveNetworkWireTests" time="0.012"/>
+  <testcase name="serverMarkdownReadsCarryTaskIdentity" classname="ai.opencode.server.PassiveNetworkWireTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

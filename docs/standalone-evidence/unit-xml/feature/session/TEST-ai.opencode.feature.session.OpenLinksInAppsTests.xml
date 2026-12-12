@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.OpenLinksInAppsTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:38.116Z" hostname="6b86ab3b99be" time="0.044">
+  <properties/>
+  <testcase name="anAnswerForAnotherSessionOpensNothing" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.004"/>
+  <testcase name="excludedLinksAreNeverProbed" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.008"/>
+  <testcase name="openInAppBrowserSkipsTheApp" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.003"/>
+  <testcase name="withNoAppTheInAppBrowserOpensIt" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.004"/>
+  <testcase name="openInAppBrowserForAnotherLinkCancelsAWaitingTap" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.008"/>
+  <testcase name="aCoveredScreenRejectsItsAnswer" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.002"/>
+  <testcase name="withNoAppAndTheBrowserOffItOpensInTheSystemAsToday" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.002"/>
+  <testcase name="theMenuOffersTheAppBrowserOnlyWhenATapMightSkipIt" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.006"/>
+  <testcase name="anAppThatClaimsTheLinkOpensItAndNothingElseDoes" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.002"/>
+  <testcase name="aLaterTapSupersedesAWaitingOne" classname="ai.opencode.feature.session.OpenLinksInAppsTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

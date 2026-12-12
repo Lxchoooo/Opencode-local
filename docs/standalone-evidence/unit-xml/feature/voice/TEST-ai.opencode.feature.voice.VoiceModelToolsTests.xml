@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceModelToolsTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:58.360Z" hostname="6b86ab3b99be" time="0.041">
+  <properties/>
+  <testcase name="aPromptIntoTheViewedSessionAppliesTheScreensPick" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.018"/>
+  <testcase name="aDraftWhoseModelHasntLoadedStartsOnTheServersDefault" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.003"/>
+  <testcase name="listModelsMarksTheCurrentModelAndListsFavoritesFirst" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.003"/>
+  <testcase name="switchModelChangesTheViewedSessionAndKeepsItsVariant" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.002"/>
+  <testcase name="aQueuedPromptLeavesTheScreensPickWaiting" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.005"/>
+  <testcase name="onADraftTheModelWaitsForTheSessionItCreates" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.003"/>
+  <testcase name="spokenQueriesFindTheirModel" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.0"/>
+  <testcase name="schemasOfferModelTools" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.0"/>
+  <testcase name="aSessionCreatedFromASessionStartsOnTheServersDefaultModel" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.004"/>
+  <testcase name="switchModelRefusesUnknownModelsAndVariants" classname="ai.opencode.feature.voice.VoiceModelToolsTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

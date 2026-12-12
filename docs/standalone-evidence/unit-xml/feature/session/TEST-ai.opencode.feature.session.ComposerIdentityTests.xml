@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ComposerIdentityTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:26.893Z" hostname="6b86ab3b99be" time="190.01">
+  <properties/>
+  <testcase name="activityRecreationDoesNotRestartSessionTaskOrDropVisibility" classname="ai.opencode.feature.session.ComposerIdentityTests" time="0.712"/>
+  <testcase name="pushingAndPoppingSubagentKeepsComposerStructuralIdentity" classname="ai.opencode.feature.session.ComposerIdentityTests" time="189.294"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Exception in thread "SDK 35 Main Thread @coroutine#141" java.lang.OutOfMemoryError: Java heap space
+	at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+	at androidx.compose.runtime.PausableMonotonicFrameClock.withFrameNanos(PausableMonotonicFrameClock.kt:62)
+	at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2.invokeSuspend(Recomposer.kt:625)
+	at androidx.compose.runtime.Recomposer$recompositionRunner$2$2.invokeSuspend(Recomposer.kt:1118)
+	at androidx.compose.runtime.Recomposer$recompositionRunner$2.invokeSuspend(Recomposer.kt:1118)
+	at androidx.compose.ui.platform.WindowRecomposer_androidKt$createLifecycleAwareWindowRecomposer$2$onStateChanged$1.invokeSuspend(WindowRecomposer.android.kt:379)
+	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [androidx.compose.runtime.PausableMonotonicFrameClock@1c38559d, androidx.compose.ui.platform.MotionDurationScaleImpl@227d01ae, CoroutineId(141), "coroutine#141":StandaloneCoroutine{Cancelling}@46a73966, AndroidUiDispatcher@670116a7]
+Caused by: java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.Arrays.copyOf(Arrays.java:3481)
+	at java.base/java.util.ArrayDeque.grow(ArrayDeque.java:149)
+	at java.base/java.util.ArrayDeque.addLast(ArrayDeque.java:307)
+	at java.base/java.util.ArrayDeque.offerLast(ArrayDeque.java:352)
+	at java.base/java.util.ArrayDeque.offer(ArrayDeque.java:508)
+	at org.robolectric.shadows.ShadowTrace.endSection(ShadowTrace.java:75)
+	at java.base/java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(DirectMethodHandle$Holder)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c272c00.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.DelegatingMethodHandle$Holder.delegate(DelegatingMethodHandle$Holder)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c273c00.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c274000.linkToCallSite(LambdaForm$MH)
+	at android.os.Trace.endSection(Trace.java)
+	at androidx.compose.runtime.internal.Trace.endSection(Trace.android.kt:26)
+	at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2.invokeSuspend$lambda$2(Recomposer.kt:1991)
+	at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$$Lambda$1316/0x00007f736cd69c78.invoke(Unknown Source)
+	at androidx.compose.ui.platform.AndroidUiFrameClock$withFrameNanos$2$callback$1.doFrame(AndroidUiFrameClock.android.kt:38)
+	at androidx.compose.ui.platform.AndroidUiDispatcher.performFrameDispatch(AndroidUiDispatcher.android.kt:110)
+	at androidx.compose.ui.platform.AndroidUiDispatcher.access$performFrameDispatch(AndroidUiDispatcher.android.kt:41)
+	at androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.doFrame(AndroidUiDispatcher.android.kt:71)
+	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1404)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007f736c3cf800.invokeSpecial(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c3d0400.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c485400.delegate(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c3d2000.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c3d2400.linkToCallSite(LambdaForm$MH)
+	at android.view.Choreographer$CallbackRecord.run(Choreographer.java)
+	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1415)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007f736c24fc00.invokeSpecial(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c268800.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.DelegatingMethodHandle$Holder.delegate(DelegatingMethodHandle$Holder)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c26a000.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f736c26a400.linkToCallSite(LambdaForm$MH)
+]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceAudioRecoveryTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:47.113Z" hostname="6b86ab3b99be" time="0.069">
+  <properties/>
+  <testcase name="configurationChangeAfterCancellationCannotRestartAnUnheldSession" classname="ai.opencode.feature.voice.VoiceAudioRecoveryTests" time="0.003"/>
+  <testcase name="failedReactivationCanResumeAndDeactivate" classname="ai.opencode.feature.voice.VoiceAudioRecoveryTests" time="0.005"/>
+  <testcase name="configurationChangeAfterFailedReactivationRequiresSuccessfulActivation" classname="ai.opencode.feature.voice.VoiceAudioRecoveryTests" time="0.004"/>
+  <testcase name="configurationChangeAndAtEarFailuresNeverCrashEngineScope" classname="ai.opencode.feature.voice.VoiceAudioRecoveryTests" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -23,3 +23,9 @@ secrets.properties
 .externalNativeBuild/
 .cxx/
 __pycache__/
+
+.local/
+app/src/main/jniLibs/
+
+*.pyc
+/work/

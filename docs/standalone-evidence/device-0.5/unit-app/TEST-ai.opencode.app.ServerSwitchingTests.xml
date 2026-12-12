@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.ServerSwitchingTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:54.823Z" hostname="6b86ab3b99be" time="0.128">
+  <properties/>
+  <testcase name="aSwitchFromSettingsStaysInSettings" classname="ai.opencode.app.ServerSwitchingTests" time="0.025"/>
+  <testcase name="rePairingKeepsTheSavedNameAndHeaders" classname="ai.opencode.app.ServerSwitchingTests" time="0.02"/>
+  <testcase name="editingFromTheDrawerOpensTheFormOverHome" classname="ai.opencode.app.ServerSwitchingTests" time="0.003"/>
+  <testcase name="theFormDropsBlankHeaderRowsAndNamesAnInvalidOne" classname="ai.opencode.app.ServerSwitchingTests" time="0.001"/>
+  <testcase name="renamingInPlaceKeepsHomeAndPersistsTheName" classname="ai.opencode.app.ServerSwitchingTests" time="0.015"/>
+  <testcase name="cancellingAFailedNewServerKeepsTheServerInUse" classname="ai.opencode.app.ServerSwitchingTests" time="0.016"/>
+  <testcase name="aServerFormFromSettingsOpensOverIt" classname="ai.opencode.app.ServerSwitchingTests" time="0.007"/>
+  <testcase name="removingFromTheDrawerForgetsAnotherServerAndLeavesHomeForTheOneInUse" classname="ai.opencode.app.ServerSwitchingTests" time="0.004"/>
+  <testcase name="addingFromTheDrawerOpensTheFormOrScannerOverHome" classname="ai.opencode.app.ServerSwitchingTests" time="0.007"/>
+  <testcase name="editingTheServerInUseToANewAddressReconnectsInsteadOfKeepingItsHome" classname="ai.opencode.app.ServerSwitchingTests" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

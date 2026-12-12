@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.MediaDismissDragTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.891Z" hostname="6b86ab3b99be" time="0.003">
+  <properties/>
+  <testcase name="shrinksAndRevealsTheSessionAsItIsPulledDown" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.0"/>
+  <testcase name="letsGoPastTheDistanceOrWithAFlickDismisses" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.0"/>
+  <testcase name="aCaughtSpringBackContinuesFromItsScale" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.0"/>
+  <testcase name="roundsTowardTheThumbnailWithTheScale" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.001"/>
+  <testcase name="nonMediaViewerInheritsWindowAppearanceWhileMediaForcesDark" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.0"/>
+  <testcase name="viewerControlsHideFromAccessibilityUntilRevealedOrVoiceOverRuns" classname="ai.opencode.feature.media.MediaDismissDragTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

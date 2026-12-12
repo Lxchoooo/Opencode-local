@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SubagentStackTests" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.984Z" hostname="6b86ab3b99be" time="0.208">
+  <properties/>
+  <testcase name="openingAPushedSubagentAgainGoesBackToIt" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.007"/>
+  <testcase name="aPushedSubagentThatGoesAwayReturnsToItsParent" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.005"/>
+  <testcase name="switchingSessionsFromTheDrawerResetsTheStack" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.005"/>
+  <testcase name="lateChildActionsAfterFamilySwitchOrDismissalDoNotTrapIfLet" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.053"/>
+  <testcase name="aLinkToASubagentLandsWithItsParentUnderneath" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="aLiveCallFollowsPushesAndPops" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.021"/>
+  <testcase name="startingACallFromAPushedSubagentSyncsTheTopScreensVoiceInvariants" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.011"/>
+  <testcase name="goingBackWhileAnsweringParksTheMessageNotTheAnswer" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.01"/>
+  <testcase name="catchUpCardsStillSwapTheirFamilyInPlace" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="openingASubagentPushesItOverTheUntouchedParent" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="aCoveredParentKeepsReceivingItsLiveEvents" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="goingBackPopsInstantlyAndKeepsTheChildsWorkForNextTime" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="nestedSubagentsPushFurtherAndPopOneAtATime" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.004"/>
+  <testcase name="rePushingASubagentAfterApplyingOrChangingItsModelDoesNotRestoreStaleFamilyPendingModel" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.006"/>
+  <testcase name="rootOwnedCallAdmissionReachesOnlyTheMatchingSubagent" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.025"/>
+  <testcase name="switchingToARestoredSessionDuringACallSyncsPendingRequestsAndEndsAnswering" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.017"/>
+  <testcase name="lateElementActionsAfterPopOrSessionSwitchDoNotTrapForEach" classname="ai.opencode.feature.drawer.SubagentStackTests" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

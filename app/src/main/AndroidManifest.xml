@@ -6,16 +6,45 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <queries>
+        <package android:name="com.topjohnwu.magisk" />
+        <package android:name="com.cloudflare.onedotonedotonedotone" />
+    </queries>
     <application
         android:name=".OpenCodeApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/app_local_app_name"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.OpenCode">
+        <service android:name=".local.LocalBrowserService" android:exported="false" android:process=":browser" />
+        <provider android:name=".local.LocalBrowserFilesProvider" android:authorities="${applicationId}.agent.files" android:exported="false" android:grantUriPermissions="true" android:process=":browser" />
+        <activity android:name=".local.LocalBrowserActivity" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" android:exported="false" android:process=":browser" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".local.LocalTransfersActivity" android:exported="false" />
+        <activity android:name=".local.LocalAgentsActivity" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".local.LocalSettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" />
+        <provider android:name=".local.LocalDocumentsProvider" android:authorities="${applicationId}.local.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="true" android:label="@string/app_local_tools">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".local.LocalDeviceService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated persistent local debugging connection for AI development tools" />
+        </service>
+        <service android:name=".local.LocalEngineService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated local coding engine and terminal" />
+        </service>
         <activity
             android:name=".MainActivity"
             android:exported="true"

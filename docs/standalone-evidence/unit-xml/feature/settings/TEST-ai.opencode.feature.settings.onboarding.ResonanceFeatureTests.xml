@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:04.561Z" hostname="6b86ab3b99be" time="0.107">
+  <properties/>
+  <testcase name="resonanceScanAsksForTheCameraOnce" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.025"/>
+  <testcase name="resonanceFailureWaitsForPairingsBeat" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.016"/>
+  <testcase name="resonanceFoundCodeLocksWithOneConfirm" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.003"/>
+  <testcase name="resonanceSheetPasteTapsOrSaysWhy" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.003"/>
+  <testcase name="resonanceLandingHoldsPairingThenPlaysTheHandshake" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.005"/>
+  <testcase name="resonanceCancelBacksOutAndTryAgainTaps" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.005"/>
+  <testcase name="resonanceSlowComputerConnectsAtOnceAndAFailureEndsQuietly" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.005"/>
+  <testcase name="resonanceSheetSwitchesBetweenALinkAndAnAddress" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.003"/>
+  <testcase name="resonanceSheetCancelStopsItsOwnConnection" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.02"/>
+  <testcase name="resonanceModeChangeIsOneSelection" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.002"/>
+  <testcase name="resonanceDisappearCancelsEverythingItHeld" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.011"/>
+  <testcase name="resonanceSheetConnectionLandsOnConnectedAtOnce" classname="ai.opencode.feature.settings.onboarding.ResonanceFeatureTests" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ComposerPersistenceTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:19.388Z" hostname="6b86ab3b99be" time="0.413">
+  <properties/>
+  <testcase name="familySwitchDeduplicationSessionCreatedOutboxPromotionAndSubagentCatchUpParking" classname="ai.opencode.feature.drawer.ComposerPersistenceTests" time="0.316"/>
+  <testcase name="sessionDeletionServerDeletionAndStalenessCleanUpPersistedState" classname="ai.opencode.feature.drawer.ComposerPersistenceTests" time="0.04"/>
+  <testcase name="incomingShareAndKeepDraftMergeIntoPersistedDraftAndDisarmSendLater" classname="ai.opencode.feature.drawer.ComposerPersistenceTests" time="0.021"/>
+  <testcase name="parkDraftFamilyDraftsAndCatchUpPreserveAttachmentsAndNeverDuplicateOrResurrectDrafts" classname="ai.opencode.feature.drawer.ComposerPersistenceTests" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

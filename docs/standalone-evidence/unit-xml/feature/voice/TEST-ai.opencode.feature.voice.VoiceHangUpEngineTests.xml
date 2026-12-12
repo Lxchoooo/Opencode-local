@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceHangUpEngineTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:55.058Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="aHangUpDuringACallPlaysOnTheEngine" classname="ai.opencode.feature.voice.VoiceHangUpEngineTests" time="0.001"/>
+  <testcase name="aWaveformPlaysInStepsTheVibratorCanKeepUpWith" classname="ai.opencode.feature.voice.VoiceHangUpEngineTests" time="0.001"/>
+  <testcase name="aHangUpBeforeTheCallClockFallsBackWithoutStartingTheEngine" classname="ai.opencode.feature.voice.VoiceHangUpEngineTests" time="0.001"/>
+  <testcase name="aPressedHangUpLandsOnlyClearOfThePress" classname="ai.opencode.feature.voice.VoiceHangUpEngineTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

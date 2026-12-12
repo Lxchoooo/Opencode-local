@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceRouteTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:02.288Z" hostname="6b86ab3b99be" time="0.064">
+  <properties/>
+  <testcase name="serverEnabledStartupUsesResolvedModelAndCredentials" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.023"/>
+  <testcase name="serverBrokerRejectsWrongTransportAndPreservesRefusals" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.01"/>
+  <testcase name="completePrecedenceTable" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.0"/>
+  <testcase name="theServerBrokerSendsTheCallsSessionAndReturnsItsAnswer" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.004"/>
+  <testcase name="retargetUsesTheStartedRouteEvenAfterSettingsChange" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.006"/>
+  <testcase name="hangingUpDuringProbeOrPreflightNeverStartsTheCall" classname="ai.opencode.feature.voice.VoiceRouteTests" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

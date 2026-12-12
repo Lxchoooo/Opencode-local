@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:40.872Z" hostname="6b86ab3b99be" time="0.163">
+  <properties/>
+  <testcase name="inputATouchWakesTheField" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.003"/>
+  <testcase name="inputUnderReduceMotionLeavesNoRipples" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="rendererSettlesOnlyUnderReduceMotionWithTheFingerUp" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.035"/>
+  <testcase name="touchHapticsLiftSaysWhetherTheFingerTravelled" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="cellsKeepTheMarksMoatClear" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.036"/>
+  <testcase name="inputATapEndsInASmallerRipple" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="springRetargetsFromWhereItIsWithItsVelocity" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="touchHapticsCrossingACrestTicksNoFasterThanTheGap" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="touchHapticsLandWithTheFieldsStrength" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="rendererUnderReduceMotionHoldsTime" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="fieldMathTablesTrackTheExactFunctions" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.002"/>
+  <testcase name="probeIsSilentOutsideTheBand" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="probeCrestStepsOncePerWave" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="cellsLightNothingOutsideTheMask" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.016"/>
+  <testcase name="touchHapticsDragSpeedFloorsTheElapsedTime" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="touchHapticsMoveWithoutATouchIsSilent" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="inputPlaysTheTouchThroughTheHapticsClient" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="probeIsFullOnTheMarkAndFadesWithDistance" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="touchHapticsANewTouchForgetsTheLastCrossing" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="touchHapticsDragReportsSpeedAndStrength" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <testcase name="inputQueuesRipplesAndCombsTheDrag" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.001"/>
+  <testcase name="frameJoinsItsNeedlesInOneStripWithFlatSeams" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.061"/>
+  <testcase name="fieldMathHashIsPcg" classname="ai.opencode.feature.settings.onboarding.ResonanceFieldTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerKeyboardProgressTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:01.258Z" hostname="6b86ab3b99be" time="2.387">
+  <properties/>
+  <testcase name="shutControlsLetTheFieldUnderThemTakeTheTap" classname="ai.opencode.feature.composer.ComposerKeyboardProgressTests" time="1.654"/>
+  <testcase name="twoFieldsSurviveTheWindowGainingControlOfTheKeys" classname="ai.opencode.feature.composer.ComposerKeyboardProgressTests" time="0.691"/>
+  <testcase name="keysOnTheirWayAreAnimating" classname="ai.opencode.feature.composer.ComposerKeyboardProgressTests" time="0.014"/>
+  <testcase name="keysRestingOnTheirTargetAreNotAnimatingWhateverTheSourceSays" classname="ai.opencode.feature.composer.ComposerKeyboardProgressTests" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

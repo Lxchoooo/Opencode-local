@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LinkPreviewStoreTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.693Z" hostname="6b86ab3b99be" time="0.069">
+  <properties/>
+  <testcase name="cachedMetadataNeedsNoReloadAndWebLinksStayPlain" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.024"/>
+  <testcase name="suppliedMetadataIsTheSeamForServerPages" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.007"/>
+  <testcase name="expiredEntryKeepsLastGoodPreviewDuringAndAfterFailedRefresh" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.026"/>
+  <testcase name="aRowDrawnBeforeAnotherLoadedItRedrawsOnAppearance" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.002"/>
+  <testcase name="firstViewFetchesOnceAndReloadsEveryRowShowingIt" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.003"/>
+  <testcase name="anExpiredFailureStaysPlainWhileItsRetried" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.004"/>
+  <testcase name="staleMetadataShowsWhileItRevalidates" classname="ai.opencode.feature.media.LinkPreviewStoreTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

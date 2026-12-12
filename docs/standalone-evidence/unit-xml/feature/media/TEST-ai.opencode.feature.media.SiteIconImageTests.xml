@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.SiteIconImageTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:56.292Z" hostname="6b86ab3b99be" time="0.121">
+  <properties/>
+  <testcase name="tinyBlankAndFlatIconsAreRefused" classname="ai.opencode.feature.media.SiteIconImageTests" time="0.029"/>
+  <testcase name="marksThatWouldVanishGetATone" classname="ai.opencode.feature.media.SiteIconImageTests" time="0.023"/>
+  <testcase name="dataURLsDecode" classname="ai.opencode.feature.media.SiteIconImageTests" time="0.027"/>
+  <testcase name="aLargeEnoughMarkIsKept" classname="ai.opencode.feature.media.SiteIconImageTests" time="0.021"/>
+  <testcase name="theLargestFrameOfAnICOIsUsed" classname="ai.opencode.feature.media.SiteIconImageTests" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

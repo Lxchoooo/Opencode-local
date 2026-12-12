@@ -1,0 +1,17 @@
+<resources>
+    <string name="providers_title">Provedores</string>
+    <string name="providers_search">Buscar provedores por chave de API</string>
+    <string name="providers_note">O motor local guarda a chave. Adicionar uma chave não verifica o saldo nem seleciona um modelo.</string>
+    <string name="providers_key">Chave de API</string>
+    <string name="providers_add">Adicionar conta</string>
+    <string name="providers_activate">Ativar conta</string>
+    <string name="providers_delete">Remover conta</string>
+    <string name="providers_warning">Isso pode desconectar todas as integrações que usam esta conta.</string>
+    <string name="providers_confirm">Confirmar remoção</string>
+    <string name="providers_error">Falha na operação. Recarregue antes de tentar novamente.</string>
+    <string name="providers_updated">Conta atualizada</string>
+    <string name="providers_reload_needed">Conta atualizada. Recarregue a lista.</string>
+    <string name="providers_adb_root">Verificar root via ADB</string>
+    <string name="providers_adb_grant">Permitir root via ADB no chat</string>
+    <string name="providers_adb_note">Exige ADB já privilegiado ou autorização de su no ADB. Independente do root local.</string>
+</resources>

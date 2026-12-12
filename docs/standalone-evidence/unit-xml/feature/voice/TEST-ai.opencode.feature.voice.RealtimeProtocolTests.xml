@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.RealtimeProtocolTests" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.124Z" hostname="6b86ab3b99be" time="0.27">
+  <properties/>
+  <testcase name="renderedGapsCountSilenceInsideSpeechOnly" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.002"/>
+  <testcase name="sessionUpdateWaitsForAFinishedThoughtInEnglish" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="aFrameLateMidSpeechRestartsBehindALongerPreroll" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.001"/>
+  <testcase name="bargeInAfterGenerationEndedStillTruncatesWhatWasHeard" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.023"/>
+  <testcase name="aRestartedPlayerTimelineStartsANewRun" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="xaiPreflightReadsTheKeyCheck" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.003"/>
+  <testcase name="realtimeErrorsAreRacesExpiryOrFatal" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="grokSessionUpdateUsesXAIsShape" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.002"/>
+  <testcase name="bargeInFlushesTruncatesCancelsAndDropsLateAudio" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.055"/>
+  <testcase name="playbackTimeStartsAtEachNewItemEvenWhenAlreadyQueued" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="aPauseLongerThanTheHangoverPlaysAtItsRealLength" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.001"/>
+  <testcase name="aShortPauseQueuesStraightOn" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="sessionUpdateUsesGAShapeWithServerDrivenTurns" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.002"/>
+  <testcase name="preflightErrorsAreReadable" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.001"/>
+  <testcase name="decodesTheEventsTheCallDependsOn" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.005"/>
+  <testcase name="aDelegateResultNeverStartsAReplyWhileTheUserIsTalking" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.057"/>
+  <testcase name="playbackBufferScalesInt16ToFloat" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="aLateSilentFrameIsNotAnUnderrun" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="playbackTimeIsPerItemAndClampedToEnqueuedAudio" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="aResultThatArrivesMidReplyIsQueuedBehindIt" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.108"/>
+  <testcase name="abandonedEventStreamHangsUpTheCall" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.004"/>
+  <testcase name="pausesNewRepliesAndStallsAreNotUnderruns" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.0"/>
+  <testcase name="realTimeAudioStartsBehindAPrerollThatAbsorbsJitter" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.002"/>
+  <testcase name="bargeInRacesStaySilent" classname="ai.opencode.feature.voice.RealtimeProtocolTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

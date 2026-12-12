@@ -898,11 +898,19 @@ private fun SessionPendingAttachments(store: StoreOf<State, Action>, composerExp
         commentingQuoteID = host?.commentingQuoteID,
         onOpenQuote = { host?.commentingQuoteID = it },
         onOpenPastedText = { attachment ->
+            val pasteOwner = store.state.taskIdentity
             val text = attachment.pastedText
             val summary = attachment.pasted
             if (text != null && summary != null) {
                 presenter?.present(sourceID = null, isMedia = false, reducesMotion = reducedMotion, screenName = localized(R.string.session_pasted_text_screen_title)) { viewer ->
                     PastedTextViewer(
+                        onEdit = { value ->
+                            val updated = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                ai.opencode.server.model.PastedText.attachment(value, id = attachment.id)
+                            }
+                            store.send(Action.PasteEdited(pasteOwner, attachment, updated))
+                            store.state.pendingAttachments.any { it === updated }
+                        },
                         text = text,
                         summary = summary,
                         onCopy = { store.send(Action.CopyTextTapped(it)) },

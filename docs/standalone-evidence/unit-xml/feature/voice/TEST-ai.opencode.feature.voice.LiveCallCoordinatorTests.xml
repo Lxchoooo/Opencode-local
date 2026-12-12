@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.LiveCallCoordinatorTests" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:44.571Z" hostname="6b86ab3b99be" time="0.855">
+  <properties/>
+  <testcase name="aHeldAnswerWhoseFirstChunkFailsGoesWholeToTheNewSession" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.154"/>
+  <testcase name="aResultFinishingWhileALostSocketClosesIsKeptForTheNextSession" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.018"/>
+  <testcase name="anAnswerMidSendStopsWhenTheCallEnds" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.017"/>
+  <testcase name="replayedGymCallKeepsTheUsersWordsTheirOwnAcrossReconnects" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.019"/>
+  <testcase name="replayedKeanuCallSeedsRealResultsAndNeverAReplyToFinish" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.016"/>
+  <testcase name="responsesDelegationRoundFailsWhenTheCallEnds" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.009"/>
+  <testcase name="finishStopsAudioBeforeSocketCloseAndMultiChunkFallbackAndStandbyGuardsWork" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.021"/>
+  <testcase name="abandoningADelegationMidWaitDropsIt" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.103"/>
+  <testcase name="resultRecordKeepsResultsWithoutTheirDeliveryDirections" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.014"/>
+  <testcase name="theVoiceIsToldAClaimNeedsADelegationAndAnAnswerIsNoFragment" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.003"/>
+  <testcase name="rotationAndExpirySeedReplacementWithSessionInputAndDeliverOrphanCommentary" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.337"/>
+  <testcase name="answerDelayWaitsOnlyForSpeechAndCapsTheVoiceAgentOnceTheUserPresses" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.01"/>
+  <testcase name="clientDelegationIgnoresResponsesDelegations" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.007"/>
+  <testcase name="delegationGoesWithoutALabelWhenTheAcknowledgementIsLate" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.006"/>
+  <testcase name="lateTranscriptDeltasAfterDelegationSettleUpdateSameUserCaptionAndAudioInterruptionSuppressesPlayback" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.011"/>
+  <testcase name="responsesDelegationHandsToolRoundsToThePhoneAndTakesTheirResults" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.017"/>
+  <testcase name="waitersForTheSlotGiveUpWhenCancelledOrTheCallEnds" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.014"/>
+  <testcase name="delegationWaitsForTheSpokenAcknowledgementToLabelIt" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.006"/>
+  <testcase name="recognizesSpokenClaimsOfActing" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.004"/>
+  <testcase name="anAnswerCutOffByAReplacementFinishesOnTheNewSession" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.021"/>
+  <testcase name="replacementsThatFailBeforeConfirmingUseUpRetriesAndFirstSessionFailureFailsTheCall" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.009"/>
+  <testcase name="backToBackDelegationsKeepTheirOrderAndTheirOwnWords" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.004"/>
+  <testcase name="movingSessionsMidWaitKeepsTheDelegation" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.004"/>
+  <testcase name="anAnswerWaitingForTheSlotGoesAsAnEarlierResultWhenTheSessionIsReplaced" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.008"/>
+  <testcase name="accumulatesTranscriptDeltasFlushesOnBargeInAndForwardsDelegationUpdates" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.013"/>
+  <testcase name="everyEngineIsToldWhatItHearsIsTheUsersOwnAndNeverANote" classname="ai.opencode.feature.voice.LiveCallCoordinatorTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

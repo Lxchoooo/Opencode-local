@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.RealtimeRTCTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.396Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="speechIsWhatTheServiceSaysItIsSendingTaggedWithItsResponseAndItem" classname="ai.opencode.feature.voice.RealtimeRTCTests" time="0.001"/>
+  <testcase name="updatesOverWebRTCLeaveTheAudioFormatOut" classname="ai.opencode.feature.voice.RealtimeRTCTests" time="0.001"/>
+  <testcase name="callRequestIsMultipartWithTheSessionAndPreNegotiatedChannel" classname="ai.opencode.feature.voice.RealtimeRTCTests" time="0.003"/>
+  <testcase name="aClearedBufferStopsAtOnce" classname="ai.opencode.feature.voice.RealtimeRTCTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

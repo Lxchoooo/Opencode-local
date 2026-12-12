@@ -78,6 +78,8 @@ data class OpenCodeModel(
     val variants: List<String> = emptyList(),
     /** `canonical`: the provider this one stands for, for its icon. */
     val canonicalProviderID: String? = null,
+    val catalogStatus: String = "active",
+    val catalogEnabled: Boolean = true,
 ) {
     /** The catalog key: unique per provider, unlike [modelID]. */
     val key: String get() = catalogID ?: modelID

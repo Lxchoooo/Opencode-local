@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.FileAttachmentFeatureTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.359Z" hostname="6b86ab3b99be" time="0.057">
+  <properties/>
+  <testcase name="sendWaitsForUploadsAndCarriesTheirReferences" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.017"/>
+  <testcase name="missingRouteHidesFileOptionsForThatServer" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.005"/>
+  <testcase name="uploadReportsProgressThenBecomesAPathReference" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.004"/>
+  <testcase name="removingAnUploadingFileCancelsItAndReleasesAWaitingSend" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.013"/>
+  <testcase name="sharedFilesStartUploadingOnceAbsorbed" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.004"/>
+  <testcase name="pdfTravelsInlineWhenTheModelReadsPDFs" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.008"/>
+  <testcase name="failedUploadBlocksSendUntilRetried" classname="ai.opencode.feature.session.FileAttachmentFeatureTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

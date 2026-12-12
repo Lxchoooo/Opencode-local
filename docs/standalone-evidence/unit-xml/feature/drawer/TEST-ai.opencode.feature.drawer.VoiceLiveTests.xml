@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.VoiceLiveTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:24.850Z" hostname="6b86ab3b99be" time="0.162">
+  <properties/>
+  <testcase name="draftAdoptingCreatedSessionDoesNotRetargetAndRealRetargetSendsConciseDeltaAndSilentAbandon" classname="ai.opencode.feature.drawer.VoiceLiveTests" time="0.158"/>
+  <testcase name="aCallArrivingInASessionKnowsItsLatestCompaction" classname="ai.opencode.feature.drawer.VoiceLiveTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

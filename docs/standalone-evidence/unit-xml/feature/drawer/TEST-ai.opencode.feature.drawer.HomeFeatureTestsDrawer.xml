@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:20.975Z" hostname="6b86ab3b99be" time="0.278">
+  <properties/>
+  <testcase name="deletingOpenSessionReturnsToDraftAndStaleSnapshotCannotResurrectIt" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.008"/>
+  <testcase name="otherServersSessionsAreReadForTheSessionList" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.006"/>
+  <testcase name="scrolledDrawerDerivesPinAnchorsFromVisibleRowsAndSuppressesOffscreenEmptyZone" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.057"/>
+  <testcase name="indicatorsPrioritizeAttentionThenRunningThenUnread" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.004"/>
+  <testcase name="pinsRespectSearchAndAppendInOrder" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.006"/>
+  <testcase name="runningAndUnreadSessionsRemainInRecents" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.003"/>
+  <testcase name="draggingAnUnpinnedSessionIntoPinnedInsertsAtIndexAndDraggingOutUnpins" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.005"/>
+  <testcase name="staleSnapshotAndFailedReceiptDoNotResurrectOpenedUnreadSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <testcase name="pinningAndReadStateAreLocalReversibleChoices" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <testcase name="visibleRunningSessionStaysReadWhenItsIdleWatermarkArrives" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.011"/>
+  <testcase name="openedSessionsJoinOpenUntilClosed" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.009"/>
+  <testcase name="sendingMovesTheSessionToTheTopOfRecentsBeforeTheServerCatchesUp" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.009"/>
+  <testcase name="everySendPathMovesTheSessionToTheTopOfRecents" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.01"/>
+  <testcase name="mutesArePersistentServerScopedAndForgottenWithTheSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.032"/>
+  <testcase name="failedSessionDeletionRestoresTheRowAndBookkeeping" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.01"/>
+  <testcase name="pinnedSessionsCanMoveWithAccessibleAndDragActions" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.004"/>
+  <testcase name="serverViewedWatermarkWinsOverLegacyReadDatesAndDoesNotCoverNewerIdle" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.003"/>
+  <testcase name="cancelledPinDragLeavesPinsUnchangedAndStopsDisplayLinkAfterDismantle" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.006"/>
+  <testcase name="openAndPinnedSessionsSurviveFallingOffTheSnapshotPage" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.005"/>
+  <testcase name="aSessionThatFinishesWhileOpenAfterTheDrawerSwappedItInStaysRead" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <testcase name="hiddenSessionsLeaveTheListButStayInSearch" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.004"/>
+  <testcase name="pinnedChatStaysPinnedWhileItNeedsInput" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.004"/>
+  <testcase name="deletingSessionHidesTheRowThenPurgesLocalStateOnceConfirmed" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <testcase name="serverTimeBehindAFastPhoneClockStillSettlesTheLocalSend" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.005"/>
+  <testcase name="aSendWaitingOnUploadsMovesTheSessionOnceItGoes" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <testcase name="pinsArePersistentServerScopedAndReturnToRecentWhenUnpinned" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.004"/>
+  <testcase name="failedDeletionLeavesAReaderWhoMovedOnWhereTheyAre" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.023"/>
+  <testcase name="idleSnapshotRevalidatesOpenTranscriptEvenWhenAlreadyViewed" classname="ai.opencode.feature.drawer.HomeFeatureTestsDrawer" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

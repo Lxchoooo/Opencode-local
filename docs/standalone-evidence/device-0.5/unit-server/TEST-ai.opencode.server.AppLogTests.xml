@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.AppLogTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:28.506Z" hostname="6b86ab3b99be" time="0.014">
+  <properties/>
+  <testcase name="aPairingCodeNeverReachesTheLog" classname="ai.opencode.server.AppLogTests" time="0.003"/>
+  <testcase name="errorsReadAsStatusesNeverMessages" classname="ai.opencode.server.AppLogTests" time="0.007"/>
+  <testcase name="messagesAreBuiltAtMostOnce" classname="ai.opencode.server.AppLogTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

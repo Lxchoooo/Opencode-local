@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SendOutboxTests" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:38.763Z" hostname="6b86ab3b99be" time="0.69">
+  <properties/>
+  <testcase name="aSendAdmittedLateAfterStopIsntInterruptedAgain" classname="ai.opencode.feature.session.SendOutboxTests" time="0.014"/>
+  <testcase name="aRetriedSessionCreationUsesTheSameID" classname="ai.opencode.feature.session.SendOutboxTests" time="0.018"/>
+  <testcase name="theServerAnsweringEndsAConnectionBackoffAtOnce" classname="ai.opencode.feature.session.SendOutboxTests" time="0.008"/>
+  <testcase name="aFamilySwitchRoundTripKeepsSendsStillOnTheirWay" classname="ai.opencode.feature.session.SendOutboxTests" time="0.007"/>
+  <testcase name="anIdleSessionHeldByAFailedSendIsntWorkingAndRetryKeepsTheOrder" classname="ai.opencode.feature.session.SendOutboxTests" time="0.006"/>
+  <testcase name="aSendDeletedWhileBeingPostedStaysDeletedAcrossASwitchAndIsTakenBackOnAdmission" classname="ai.opencode.feature.session.SendOutboxTests" time="0.016"/>
+  <testcase name="stoppingASendWaitingForTheNetworkHoldsItAsStopped" classname="ai.opencode.feature.session.SendOutboxTests" time="0.007"/>
+  <testcase name="aDraftsSecondSendGoesToTheSessionItsFirstCreates" classname="ai.opencode.feature.session.SendOutboxTests" time="0.007"/>
+  <testcase name="stopWithNothingRunningOnTheServerClearsAtOnce" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="stopOnADraftCallsOffItsCreationAndReturnsTheWords" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="deletingASendBeingRetriedMeansItsNeverPostedAgain" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="aSendStoppedMidPostThatFailsIsAFailedSendAndTheLaneGoesOn" classname="ai.opencode.feature.session.SendOutboxTests" time="0.009"/>
+  <testcase name="aSendStillFailingAfterItsWindowIsOfferedForRetry" classname="ai.opencode.feature.session.SendOutboxTests" time="0.007"/>
+  <testcase name="offlinePastTheBudgetIsAFailedSendWithNoAttemptAfterIt" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="stopHoldsTheSendsNotYetPostedAndLetsThePostingOneFinish" classname="ai.opencode.feature.session.SendOutboxTests" time="0.008"/>
+  <testcase name="aRefusedMoveToQueueWhileAwayComesBackAsPosted" classname="ai.opencode.feature.session.SendOutboxTests" time="0.019"/>
+  <testcase name="stopOnADraftWhoseSessionExistsIsThatSessionsStop" classname="ai.opencode.feature.session.SendOutboxTests" time="0.008"/>
+  <testcase name="aTransientFailureRetriesQuietlyThenSucceeds" classname="ai.opencode.feature.session.SendOutboxTests" time="0.014"/>
+  <testcase name="theServerAnsweringDuringAnAttemptRetriesAtOnce" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="deletingASendWaitingForTheNetworkWithdrawsIt" classname="ai.opencode.feature.session.SendOutboxTests" time="0.003"/>
+  <testcase name="aRefusedDeleteKeepsTheMessageAndReadsTheInboxAgain" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="sendsStillOnTheirWayComeBackWithTheirSession" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="aSendAdmittedWhileAwayIsThereOnTheFirstFrameBack" classname="ai.opencode.feature.session.SendOutboxTests" time="0.016"/>
+  <testcase name="timeInTheBackgroundDoesNotSpendTheWindow" classname="ai.opencode.feature.session.SendOutboxTests" time="0.007"/>
+  <testcase name="anATSFailureOnAWorkingHTTPOriginRetriesSilentlyThroughTheLiveClient" classname="ai.opencode.feature.session.SendOutboxTests" time="0.028"/>
+  <testcase name="aReconnectDuringEveryAttemptStillBacksOff" classname="ai.opencode.feature.session.SendOutboxTests" time="0.408"/>
+  <testcase name="aTerminalFailureOffersRetryAndHoldsLaterSends" classname="ai.opencode.feature.session.SendOutboxTests" time="0.006"/>
+  <testcase name="aTooManyRequestsWaitsAsLongAsTheServerAsks" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="movingASendBeingRetriedToTheQueuePostsItQueued" classname="ai.opencode.feature.session.SendOutboxTests" time="0.003"/>
+  <testcase name="aFailureThatCantPassStillFailsAtOnce" classname="ai.opencode.feature.session.SendOutboxTests" time="0.008"/>
+  <testcase name="aSendOutlastsAnOutageLongerThanTheOldBudget" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <testcase name="deletingAFailedSendLetsTheLaterOnesGo" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="changesToWaitingSendsAreMadeBeforeTheyArePosted" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="twoQuickSendsWhileTheFirstPostIsSlowBothShowAndDeliverInOrder" classname="ai.opencode.feature.session.SendOutboxTests" time="0.004"/>
+  <testcase name="aSendStoppedWhileWaitingToRetryCanBeRetriedAtOnce" classname="ai.opencode.feature.session.SendOutboxTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

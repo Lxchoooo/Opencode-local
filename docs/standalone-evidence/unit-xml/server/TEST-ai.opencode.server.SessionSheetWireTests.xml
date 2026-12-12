@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.SessionSheetWireTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:49.352Z" hostname="6b86ab3b99be" time="0.044">
+  <properties/>
+  <testcase name="sheetRoutesMatchTheV2Contract" classname="ai.opencode.server.SessionSheetWireTests" time="0.026"/>
+  <testcase name="contextDecodingMatchesTheTUI" classname="ai.opencode.server.SessionSheetWireTests" time="0.001"/>
+  <testcase name="modelCatalogCarriesTheContextWindow" classname="ai.opencode.server.SessionSheetWireTests" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

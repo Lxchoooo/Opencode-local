@@ -1,0 +1,21 @@
+<resources>
+<string name="local_agents_title">Agentes personalizados</string>
+<string name="local_agents_note">Cada agente tem seu próprio Markdown, modelo e permissões. Aplique as alterações para reiniciar o motor local.</string>
+<string name="local_agents_new">Criar agente</string>
+<string name="local_agents_apply">Aplicar agentes e voltar ao chat</string>
+<string name="local_agents_duplicate">Duplicar</string>
+<string name="local_agents_up">Mover acima</string>
+<string name="local_agents_down">Mover abaixo</string>
+<string name="local_agents_delete">Excluir agente</string>
+<string name="local_agents_name">Nome</string>
+<string name="local_agents_description">Descrição</string>
+<string name="local_agents_permissions">Permissões (regras JSON: action, resource, effect)</string>
+<string name="local_agents_instructions">Instruções Markdown</string>
+<string name="local_agents_markdown">Editar arquivo Markdown completo</string>
+<string name="local_reload">Recarregar da origem</string>
+<string name="local_restore">Restaurar versão salva anterior</string>
+<string name="local_effective_config">Ver configuração real carregada no motor</string>
+<string name="local_config_files">Explorar arquivos existentes de configuração, MCP e skills</string>
+<string name="local_file_missing">Este arquivo ainda não existe. Salvar cria o arquivo.</string>
+<string name="local_restore_confirm">Descartar o rascunho e carregar a versão escolhida?</string>
+</resources>

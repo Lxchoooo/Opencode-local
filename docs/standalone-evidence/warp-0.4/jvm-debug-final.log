@@ -1,0 +1,330 @@
+Parallel Configuration Cache is an incubating feature.
+Calculating task graph as configuration cache cannot be reused because environment variable 'OC_VERSION_CODE' has changed.
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :prepareRobolectricSdks UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:mapDebugSourceSetPaths
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :app:extractDebugSupportedLocales
+> Task :devtools:preBuild UP-TO-DATE
+> Task :devtools:preDebugBuild UP-TO-DATE
+> Task :devtools:extractDebugSupportedLocales UP-TO-DATE
+> Task :server:preBuild UP-TO-DATE
+> Task :server:preDebugBuild UP-TO-DATE
+> Task :server:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:composer:preBuild UP-TO-DATE
+> Task :feature:composer:preDebugBuild UP-TO-DATE
+> Task :core:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:drawer:preBuild UP-TO-DATE
+> Task :feature:drawer:preDebugBuild UP-TO-DATE
+> Task :feature:composer:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:media:preBuild UP-TO-DATE
+> Task :feature:media:preDebugBuild UP-TO-DATE
+> Task :feature:drawer:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:session:preBuild UP-TO-DATE
+> Task :feature:session:preDebugBuild UP-TO-DATE
+> Task :feature:media:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:settings:preDebugBuild UP-TO-DATE
+> Task :feature:session:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:system:preBuild UP-TO-DATE
+> Task :feature:system:preDebugBuild UP-TO-DATE
+> Task :feature:settings:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:transcript:preBuild UP-TO-DATE
+> Task :feature:transcript:preDebugBuild UP-TO-DATE
+> Task :feature:transcript:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:system:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:voice:preBuild UP-TO-DATE
+> Task :feature:voice:preDebugBuild UP-TO-DATE
+> Task :feature:voice:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:generateDebugResources
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :devtools:processDebugNavigationResources UP-TO-DATE
+> Task :server:processDebugNavigationResources UP-TO-DATE
+> Task :feature:composer:processDebugNavigationResources UP-TO-DATE
+> Task :feature:drawer:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugLocaleConfig UP-TO-DATE
+> Task :feature:media:processDebugNavigationResources UP-TO-DATE
+> Task :feature:session:processDebugNavigationResources UP-TO-DATE
+> Task :feature:settings:processDebugNavigationResources UP-TO-DATE
+> Task :feature:system:processDebugNavigationResources UP-TO-DATE
+> Task :feature:transcript:processDebugNavigationResources UP-TO-DATE
+> Task :feature:voice:processDebugNavigationResources UP-TO-DATE
+> Task :app:processDebugNavigationResources
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :devtools:generateDebugResources UP-TO-DATE
+> Task :devtools:packageDebugResources UP-TO-DATE
+> Task :devtools:parseDebugLocalResources UP-TO-DATE
+> Task :devtools:generateDebugRFile UP-TO-DATE
+> Task :server:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources
+> Task :server:packageDebugResources UP-TO-DATE
+> Task :server:parseDebugLocalResources UP-TO-DATE
+> Task :server:generateDebugRFile UP-TO-DATE
+> Task :server:compileDebugKotlin UP-TO-DATE
+> Task :server:javaPreCompileDebug UP-TO-DATE
+> Task :server:compileDebugJavaWithJavac NO-SOURCE
+> Task :server:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :devtools:javaPreCompileDebug UP-TO-DATE
+> Task :feature:composer:generateDebugResources UP-TO-DATE
+> Task :feature:composer:packageDebugResources UP-TO-DATE
+> Task :devtools:compileDebugKotlin UP-TO-DATE
+> Task :feature:composer:parseDebugLocalResources UP-TO-DATE
+> Task :devtools:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:composer:generateDebugRFile UP-TO-DATE
+> Task :devtools:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:media:generateDebugResources UP-TO-DATE
+> Task :feature:media:javaPreCompileDebug UP-TO-DATE
+> Task :feature:voice:generateDebugResources UP-TO-DATE
+> Task :feature:voice:packageDebugResources UP-TO-DATE
+> Task :feature:voice:parseDebugLocalResources UP-TO-DATE
+> Task :feature:voice:generateDebugRFile UP-TO-DATE
+> Task :feature:media:packageDebugResources UP-TO-DATE
+> Task :feature:media:parseDebugLocalResources UP-TO-DATE
+> Task :feature:media:generateDebugRFile UP-TO-DATE
+> Task :feature:media:compileDebugKotlin UP-TO-DATE
+> Task :feature:media:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:media:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:voice:compileDebugKotlin UP-TO-DATE
+> Task :feature:voice:javaPreCompileDebug UP-TO-DATE
+> Task :feature:composer:javaPreCompileDebug UP-TO-DATE
+> Task :feature:drawer:generateDebugResources UP-TO-DATE
+> Task :feature:voice:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:voice:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:drawer:packageDebugResources UP-TO-DATE
+> Task :feature:drawer:parseDebugLocalResources UP-TO-DATE
+> Task :feature:drawer:generateDebugRFile UP-TO-DATE
+> Task :feature:session:generateDebugResources UP-TO-DATE
+> Task :feature:session:packageDebugResources UP-TO-DATE
+> Task :feature:session:parseDebugLocalResources UP-TO-DATE
+> Task :feature:composer:compileDebugKotlin UP-TO-DATE
+> Task :feature:session:generateDebugRFile UP-TO-DATE
+> Task :feature:composer:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:system:generateDebugResources UP-TO-DATE
+> Task :feature:composer:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:system:javaPreCompileDebug UP-TO-DATE
+> Task :feature:transcript:generateDebugResources UP-TO-DATE
+> Task :feature:transcript:packageDebugResources UP-TO-DATE
+> Task :feature:transcript:parseDebugLocalResources UP-TO-DATE
+> Task :feature:system:packageDebugResources UP-TO-DATE
+> Task :feature:transcript:generateDebugRFile UP-TO-DATE
+> Task :feature:system:parseDebugLocalResources UP-TO-DATE
+> Task :feature:system:generateDebugRFile UP-TO-DATE
+> Task :feature:transcript:compileDebugKotlin UP-TO-DATE
+> Task :feature:transcript:javaPreCompileDebug UP-TO-DATE
+> Task :feature:transcript:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:transcript:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:session:javaPreCompileDebug UP-TO-DATE
+> Task :feature:settings:generateDebugResources UP-TO-DATE
+> Task :feature:system:compileDebugKotlin UP-TO-DATE
+> Task :feature:system:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:system:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:settings:packageDebugResources UP-TO-DATE
+> Task :feature:settings:parseDebugLocalResources UP-TO-DATE
+> Task :feature:settings:generateDebugRFile UP-TO-DATE
+> Task :feature:session:compileDebugKotlin UP-TO-DATE
+> Task :feature:session:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:settings:compileDebugKotlin UP-TO-DATE
+> Task :feature:session:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:settings:javaPreCompileDebug UP-TO-DATE
+> Task :feature:drawer:javaPreCompileDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :feature:settings:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:settings:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :devtools:writeDebugAarMetadata UP-TO-DATE
+> Task :server:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:composer:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:drawer:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:media:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:session:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:settings:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:system:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:transcript:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:voice:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:drawer:compileDebugKotlin UP-TO-DATE
+> Task :feature:drawer:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :feature:drawer:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :devtools:extractDeepLinksDebug UP-TO-DATE
+> Task :devtools:processDebugManifest UP-TO-DATE
+> Task :server:extractDeepLinksDebug UP-TO-DATE
+> Task :server:processDebugManifest UP-TO-DATE
+> Task :feature:composer:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:composer:processDebugManifest UP-TO-DATE
+> Task :feature:drawer:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:drawer:processDebugManifest UP-TO-DATE
+> Task :feature:media:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:media:processDebugManifest UP-TO-DATE
+> Task :feature:session:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:session:processDebugManifest UP-TO-DATE
+> Task :feature:settings:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:settings:processDebugManifest UP-TO-DATE
+> Task :feature:system:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:system:processDebugManifest UP-TO-DATE
+> Task :feature:transcript:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:transcript:processDebugManifest UP-TO-DATE
+> Task :feature:voice:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:voice:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :devtools:mapDebugSourceSetPaths UP-TO-DATE
+> Task :devtools:compileDebugLibraryResources UP-TO-DATE
+> Task :server:mapDebugSourceSetPaths UP-TO-DATE
+> Task :server:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:composer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:composer:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:drawer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:drawer:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:media:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:media:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:session:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:session:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:settings:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:settings:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:system:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:system:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:transcript:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:transcript:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:voice:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:voice:compileDebugLibraryResources UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/AppFeature.kt:1079:40 Unnecessary safe call on a non-null receiver of type 'AppFeature.ConnectionAttempt'.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/AppView.kt:634:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/AppView.kt:748:69 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/AppView.kt:748:100 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalEngineClient.kt:197:96 Expression is unused.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalEngineClient.kt:210:86 Expression is unused.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalSettingsActivity.kt:328:156 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalSettingsActivity.kt:356:154 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalWarpManager.kt:147:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalWarpManager.kt:149:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalWarpManager.Slot'.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalWarpManager.kt:149:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalWarpManager.kt:161:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalWarpManager.Slot'.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalWarpManager.kt:181:42 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:preDebugTestFixturesBuild UP-TO-DATE
+> Task :core:compileDebugTestFixturesKotlin UP-TO-DATE
+> Task :core:javaPreCompileDebugTestFixtures UP-TO-DATE
+> Task :core:compileDebugTestFixturesJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarDebugTestFixtures UP-TO-DATE
+> Task :server:preDebugTestFixturesBuild UP-TO-DATE
+> Task :server:compileDebugTestFixturesKotlin UP-TO-DATE
+> Task :server:javaPreCompileDebugTestFixtures UP-TO-DATE
+> Task :server:compileDebugTestFixturesJavaWithJavac NO-SOURCE
+> Task :server:bundleLibCompileToJarDebugTestFixtures UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets
+> Task :devtools:generateDebugAssets UP-TO-DATE
+> Task :devtools:mergeDebugAssets UP-TO-DATE
+> Task :server:generateDebugAssets UP-TO-DATE
+> Task :server:mergeDebugAssets UP-TO-DATE
+> Task :feature:composer:generateDebugAssets UP-TO-DATE
+> Task :feature:composer:mergeDebugAssets UP-TO-DATE
+> Task :feature:drawer:generateDebugAssets UP-TO-DATE
+> Task :feature:drawer:mergeDebugAssets UP-TO-DATE
+> Task :feature:media:generateDebugAssets UP-TO-DATE
+> Task :feature:media:mergeDebugAssets UP-TO-DATE
+> Task :feature:session:generateDebugAssets UP-TO-DATE
+> Task :feature:session:mergeDebugAssets UP-TO-DATE
+> Task :feature:settings:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugAssets UP-TO-DATE
+> Task :feature:system:generateDebugAssets UP-TO-DATE
+> Task :feature:system:mergeDebugAssets UP-TO-DATE
+> Task :feature:transcript:generateDebugAssets UP-TO-DATE
+> Task :feature:transcript:mergeDebugAssets UP-TO-DATE
+> Task :feature:voice:generateDebugAssets UP-TO-DATE
+> Task :feature:voice:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :core:processDebugTestFixturesManifest UP-TO-DATE
+> Task :server:processDebugTestFixturesManifest UP-TO-DATE
+
+> Task :app:mergeDebugUnitTestManifest
+/workspace/work/android/opencode-android-dev/app/src/main/AndroidManifest.xml:89:13-91:39 Warning:
+	meta-data#androidx.work.WorkManagerInitializer was tagged at AndroidManifest.xml:89 to remove other declarations but no other declaration present
+
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebugTestFixtures UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :core:processDebugTestFixturesJavaRes UP-TO-DATE
+> Task :devtools:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :devtools:processDebugJavaRes UP-TO-DATE
+> Task :server:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :server:bundleLibRuntimeToJarDebugTestFixtures UP-TO-DATE
+> Task :server:processDebugJavaRes UP-TO-DATE
+> Task :server:processDebugTestFixturesJavaRes UP-TO-DATE
+> Task :feature:composer:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:composer:processDebugJavaRes UP-TO-DATE
+> Task :feature:drawer:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:drawer:processDebugJavaRes UP-TO-DATE
+> Task :feature:media:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:media:processDebugJavaRes UP-TO-DATE
+> Task :feature:session:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:session:processDebugJavaRes UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:settings:processDebugJavaRes UP-TO-DATE
+> Task :feature:system:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:system:processDebugJavaRes UP-TO-DATE
+> Task :feature:transcript:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:transcript:processDebugJavaRes UP-TO-DATE
+> Task :feature:voice:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:voice:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugResources
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+
+> Task :app:compileDebugUnitTestKotlin
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///workspace/work/android/opencode-android-dev/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 36s
+238 actionable tasks: 24 executed, 214 up-to-date
+Configuration cache entry stored.

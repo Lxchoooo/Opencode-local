@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.NewSessionDraftTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:22.273Z" hostname="6b86ab3b99be" time="0.084">
+  <properties/>
+  <testcase name="aDraftTheVoiceAgentOpensInAFolderStartsThere" classname="ai.opencode.feature.drawer.NewSessionDraftTests" time="0.001"/>
+  <testcase name="everyDraftFromADraftGetsAFreshTaskIdentityAndLoadsModels" classname="ai.opencode.feature.drawer.NewSessionDraftTests" time="0.04"/>
+  <testcase name="keepsIdentityMovesAdvanceVisitAndRunTask" classname="ai.opencode.feature.drawer.NewSessionDraftTests" time="0.038"/>
+  <testcase name="aNewDraftVisitRestoresCurrentProjectRecency" classname="ai.opencode.feature.drawer.NewSessionDraftTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

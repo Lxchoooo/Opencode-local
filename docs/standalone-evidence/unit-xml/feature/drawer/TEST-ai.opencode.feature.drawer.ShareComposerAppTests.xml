@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ShareComposerAppTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.847Z" hostname="6b86ab3b99be" time="0.067">
+  <properties/>
+  <testcase name="continueOpensTheSessionWithTheDraftAndTheKeyboard" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.006"/>
+  <testcase name="openingASessionOffersItInTheShareSheet" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.013"/>
+  <testcase name="sendLaterSendsWhenItsComposerHasItUnderTheTriedID" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.009"/>
+  <testcase name="sendLaterToANewSessionCreatesTheOneTheSheetTried" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.009"/>
+  <testcase name="sendLaterIntoAComposerWithWordsStaysADraft" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.004"/>
+  <testcase name="sharesForTheComposerOnScreenWaitWhileAnotherSessionOpens" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.02"/>
+  <testcase name="leavingTheAppSharesTheServersCredentials" classname="ai.opencode.feature.drawer.ShareComposerAppTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

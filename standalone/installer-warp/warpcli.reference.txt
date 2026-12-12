@@ -1,0 +1,222 @@
+#!/bin/bash
+set -u
+base="$HOME/.config/opencode-infinite/warp-wg"
+sb="$HOME/.config/opencode-infinite/bin/oc-switchboard.js"
+node_bin="$HOME/.local/bin/node"
+[ -x "$node_bin" ] || node_bin="$(command -v node 2>/dev/null || echo "$HOME/.local/bin/node")"
+wgcf_bin="$HOME/.local/bin/wgcf"
+wp_bin="$HOME/.local/bin/wireproxy"
+prof="$base/wgcf-profile.conf"
+backup_prof="$base/wgcf-profile.prev"
+backup_acc="$base/wgcf-account.prev"
+port_file="$base/proxy.port"
+cur_file="$base/backend.cur"
+front_pid="$base/switchboard.pid"
+front_log="$base/switchboard.log"
+mkdir -p "$base"
+args=()
+for a in "$@"; do [ "$a" = "--accept-tos" ] || args+=("$a"); done
+cmd="${args[0]:-status}"
+sub="${args[1]:-}"
+pub="$(cat "$port_file" 2>/dev/null || echo 40000)"
+port_a=40011
+port_b=40012
+slot_port(){ [ "$1" = b ] && echo "$port_b" || echo "$port_a"; }
+slot_conf(){ echo "$base/wireproxy.$1.conf"; }
+slot_pidf(){ echo "$base/wireproxy.$1.pid"; }
+cur_slot(){ local s; s=$(cat "$cur_file" 2>/dev/null); case "$s" in a|b) echo "$s";; *) echo "";; esac; }
+other_slot(){ [ "$1" = a ] && echo b || echo a; }
+used_file="$base/used64"
+used_add(){ # used_add <key>: remember for 24 h a /64 that already answered a limit
+  local now tmp
+  now=$(date +%s)
+  printf '%s %s\n' "$now" "$1" >> "$used_file"
+  tmp="$used_file.tmp"
+  awk -v now="$now" '$1 ~ /^[0-9]+$/ && now - $1 < 86400' "$used_file" > "$tmp" 2>/dev/null && mv -f "$tmp" "$used_file"
+  return 0
+}
+used_has(){ # used_has <key>: 0 when that /64 answered a limit in the last 24 h
+  local now t k
+  now=$(date +%s); [ -s "$used_file" ] || return 1
+  while read -r t k; do
+    [[ $t =~ ^[0-9]+$ ]] || continue
+    [ $(( now - t )) -lt 86400 ] || continue
+    [ "$k" = "$1" ] && return 0
+  done < "$used_file"
+  return 1
+}
+ep_file="$base/endpoints.conf"
+ep_idx_file="$base/endpoint.idx"
+[ -s "$ep_file" ] || cat > "$ep_file" <<'EPLIST'
+188.114.97.1:2408
+188.114.96.1:2408
+188.114.99.1:2408
+188.114.98.1:2408
+162.159.195.1:2408
+162.159.192.1:2408
+engage.cloudflareclient.com:2408
+EPLIST
+next_endpoint(){
+  local i ep n=0
+  local -a list=()
+  while IFS= read -r ep; do [ -n "$ep" ] && list+=("$ep"); done < "$ep_file"
+  n=${#list[@]}; [ "$n" -gt 0 ] || return 1
+  i=$(cat "$ep_idx_file" 2>/dev/null); [[ $i =~ ^[0-9]+$ ]] || i=0
+  printf '%s\n' $(( (i + 1) % n )) > "$ep_idx_file"
+  printf '%s' "${list[$((i % n))]}"
+}
+set_endpoint(){ sed -i "s|^Endpoint = .*|Endpoint = $2|" "$1" 2>/dev/null || true; grep -q '^Endpoint = ' "$1" 2>/dev/null || printf 'Endpoint = %s\n' "$2" >> "$1"; }
+slot_trace(){ curl -fsS -m 5 -x "http://127.0.0.1:$(slot_port "$1")" https://www.cloudflare.com/cdn-cgi/trace 2>/dev/null; }
+slot_ip(){ slot_trace "$1" | sed -n 's/^ip=//p'; }
+ip64(){ local ip=${1,,}; ip=${ip%%%*}; if [[ $ip == *:* ]]; then printf '%s' "$ip" | cut -d: -f1-4; else printf '%s' "$ip"; fi; }
+running_slot(){
+  local s=$1 p f; f=$(slot_pidf "$s"); [ -f "$f" ] || return 1
+  p=$(cat "$f" 2>/dev/null); [[ $p =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$p" 2>/dev/null && grep -qa wireproxy "/proc/$p/cmdline" 2>/dev/null && grep -qaF "$(slot_conf "$s")" "/proc/$p/cmdline" 2>/dev/null
+}
+probe_slot(){ slot_trace "$1" | grep -qE '^warp=(on|plus)'; }
+front_running(){
+  local p; [ -f "$front_pid" ] || return 1
+  p=$(cat "$front_pid" 2>/dev/null); [[ $p =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$p" 2>/dev/null && grep -qa oc-switchboard "/proc/$p/cmdline" 2>/dev/null
+}
+front_stop(){ front_running && kill "$(cat "$front_pid")" 2>/dev/null; rm -f "$front_pid"; }
+front_start(){ # the public port belongs to the front, never to wireproxy
+  front_running && return 0
+  pkill -f "wireproxy -c $base/wireproxy.conf" 2>/dev/null || true  # old layout held the public port
+  : > "$front_log"
+  nohup "$node_bin" "$sb" "$pub" "$port_a" "$port_b" "$cur_file" >>"$front_log" 2>&1 &
+  echo $! > "$front_pid"
+  local i; for i in 1 2 3 4 5 6 7 8 9 10; do front_running && return 0; sleep 0.2; done
+  return 1
+}
+generate(){ cd "$base" || return 1; rm -f "$base/wgcf-account.toml" "$prof"; "$wgcf_bin" register --accept-tos >>"$base/register.log" 2>&1 && "$wgcf_bin" generate >>"$base/register.log" 2>&1 && [ -f "$prof" ]; }
+register_new(){ # keep the previous profile until a new registration succeeds: a throttled attempt must not leave WARP dead
+  local n=0
+  [ -f "$prof" ] && cp -f "$prof" "$backup_prof"
+  [ -f "$base/wgcf-account.toml" ] && cp -f "$base/wgcf-account.toml" "$backup_acc"
+  while :; do
+    if generate; then chmod 600 "$prof" "$base/wgcf-account.toml" 2>/dev/null || true; rm -f "$backup_prof" "$backup_acc"; return 0; fi
+    n=$((n + 1))
+    [ "$n" -ge 3 ] && break
+    sleep 8
+  done
+  [ -f "$backup_prof" ] && mv -f "$backup_prof" "$prof"
+  [ -f "$backup_acc" ] && mv -f "$backup_acc" "$base/wgcf-account.toml"
+  chmod 600 "$prof" "$base/wgcf-account.toml" 2>/dev/null || true
+  return 1
+}
+launch_slot(){ # launch_slot <slot> [endpoint]: one wireproxy per slot, so the old tunnel keeps serving while the new one warms
+  local s=$1 ep=${2:-} c p
+  c=$(slot_conf "$s"); cp -f "$prof" "$c" || return 1
+  [ -n "$ep" ] && set_endpoint "$c" "$ep"
+  printf '\n[http]\nBindAddress = 127.0.0.1:%s\n' "$(slot_port "$s")" >> "$c"
+  nohup "$wp_bin" -c "$c" >"$base/wireproxy.$s.log" 2>&1 &
+  p=$!; echo "$p" > "$(slot_pidf "$s")"
+  return 0
+}
+stop_slot(){
+  local s=$1 p f i; f=$(slot_pidf "$s")
+  if [ -f "$f" ]; then
+    p=$(cat "$f" 2>/dev/null)
+    if [[ $p =~ ^[0-9]+$ ]] && kill -0 "$p" 2>/dev/null; then
+      kill "$p" 2>/dev/null
+      for i in 1 2 3 4 5; do kill -0 "$p" 2>/dev/null || break; sleep 1; done
+      kill -9 "$p" 2>/dev/null
+    fi
+    rm -f "$f"
+  fi
+  pkill -f "wireproxy -c $(slot_conf "$s")" 2>/dev/null || true
+}
+stop_all(){ stop_slot a; stop_slot b; pkill -f "wireproxy -c $base/wireproxy.conf" 2>/dev/null || true; }
+connect(){ # bring the current slot up, or rotate to a fresh /64: serialized, and a limit line queued during the last rotation does not rotate twice
+  local s t old="" i ep tr new_ip old_key="" key tries=0 rotate=0 got=0 fallback_ep="" now flip lp
+  lock_dir="$base/connect.lock"; lock_wait=0
+  while ! mkdir "$lock_dir" 2>/dev/null; do
+    lock_wait=$((lock_wait + 1))
+    lp=$(cat "$lock_dir/pid" 2>/dev/null)
+    if [ -n "$lp" ] && [[ $lp =~ ^[0-9]+$ ]] && ! kill -0 "$lp" 2>/dev/null; then rm -rf "$lock_dir"; continue; fi
+    if [ "$lock_wait" -gt 1 ] && [ -d "$lock_dir" ] && [ -z "$(find "$lock_dir" -maxdepth 0 -mmin -5 2>/dev/null)" ]; then rm -rf "$lock_dir"; continue; fi
+    if [ "$lock_wait" -ge 240 ]; then echo "another rotation is still running" >&2; return 1; fi
+    sleep 1
+  done
+  printf '%s\n' $$ > "$lock_dir/pid"
+  trap 'rm -rf "$lock_dir" 2>/dev/null' EXIT INT TERM
+  front_start || { echo "switchboard did not start on 127.0.0.1:$pub" >&2; return 1; }
+  [ -f "$base/rotate.request" ] && { rotate=1; rm -f "$base/rotate.request"; }
+  s=$(cur_slot)
+  if [ "$rotate" = 0 ] && [ -n "$s" ] && running_slot "$s" && [ ! "$prof" -nt "$(slot_pidf "$s")" ] && probe_slot "$s"; then return 0; fi
+  # a limit line that was already in the log while the previous rotation ran belongs to the old route
+  now=$(date +%s); flip=$(cat "$base/last.flip" 2>/dev/null || echo 0); [[ $flip =~ ^[0-9]+$ ]] || flip=0
+  if [ "$rotate" = 1 ] && [ -n "$s" ] && running_slot "$s" && probe_slot "$s" && [ $(( now - flip )) -lt 20 ]; then
+    echo "rotation just happened, ignoring a queued limit line" >&2
+    return 0
+  fi
+  if [ -n "$s" ] && running_slot "$s"; then old=$s; fi
+  if [ -n "$s" ]; then t=$(other_slot "$s"); else t=a; fi
+  stop_slot "$t"
+  [ -f "$prof" ] || register_new || return 1
+  if [ -n "$old" ]; then
+    old_key=$(ip64 "$(slot_ip "$old")")
+    [ -n "$old_key" ] && [ "${HOT_ROTATE:-0}" = 1 ] && used_add "$old_key"
+  fi
+  while [ "$tries" -lt 8 ]; do
+    tries=$((tries + 1))
+    ep=$(next_endpoint) || break
+    launch_slot "$t" "$ep" || return 1
+    new_ip=""
+    for ((i = 1; i <= 6; i++)); do
+      tr=$(slot_trace "$t")
+      new_ip=$(printf '%s' "$tr" | sed -n 's/^ip=//p')
+      printf '%s' "$tr" | grep -qE '^warp=(on|plus)' && [ -n "$new_ip" ] && break
+      new_ip=""
+      running_slot "$t" || break
+      sleep 1
+    done
+    if [ -z "$new_ip" ]; then stop_slot "$t"; echo "slot $t did not answer warp=on ($ep)" >&2; continue; fi
+    key=$(ip64 "$new_ip")
+    if [ -n "$old_key" ] && [ "$key" = "$old_key" ]; then
+      stop_slot "$t"; echo "slot $t same /64 on $ep, next endpoint" >&2; continue
+    fi
+    if used_has "$key"; then
+      fallback_ep=$ep; stop_slot "$t"; echo "slot $t burned /64 $key on $ep, next endpoint" >&2; continue
+    fi
+    got=1; break
+  done
+  if [ "$got" = 0 ] && [ -n "$fallback_ep" ]; then
+    # every fresh /64 is spent today: a working burned route beats a dead port
+    echo "no fresh /64 left, reusing $fallback_ep so the tunnel stays up" >&2
+    launch_slot "$t" "$fallback_ep" || return 1
+    new_ip=""
+    for ((i = 1; i <= 6; i++)); do
+      tr=$(slot_trace "$t")
+      new_ip=$(printf '%s' "$tr" | sed -n 's/^ip=//p')
+      printf '%s' "$tr" | grep -qE '^warp=(on|plus)' && [ -n "$new_ip" ] && break
+      new_ip=""
+      running_slot "$t" || break
+      sleep 1
+    done
+    if [ -n "$new_ip" ]; then got=1; else stop_slot "$t"; echo "fallback slot $t did not answer" >&2; fi
+  fi
+  if [ "$got" = 0 ]; then echo "no usable /64 after $tries endpoints" >&2; return 1; fi
+  printf '%s\n' "$t" > "$cur_file.tmp"; mv -f "$cur_file.tmp" "$cur_file"
+  date +%s > "$base/last.flip"
+  # the delayed cleanup must never kill a slot a later rotation promoted again
+  if [ -n "$old" ] && [ "$old" != "$t" ]; then ( sleep 15; [ "$(cat "$cur_file" 2>/dev/null)" = "$old" ] || stop_slot "$old" ) >/dev/null 2>&1 & fi
+  return 0
+}
+case "$cmd" in
+  registration)
+    case "$sub" in
+      show) [ -f "$prof" ] || exit 1; echo "Registration ID: wireguard" ;;
+      new) if [ -f "$prof" ]; then : > "$base/rotate.request"; exit 0; fi; register_new ;;  # same account, new endpoint: fast, no wgcf throttle
+      delete) exit 0 ;;  # keep the working profile: the endpoint rotates, the tunnel never goes dead
+      *) exit 1 ;;
+    esac ;;
+  mode) exit 0 ;;
+  proxy) if [ "$sub" = port ] && [ -n "${args[2]:-}" ]; then if [ "$(cat "$port_file" 2>/dev/null)" != "${args[2]}" ]; then printf '%s\n' "${args[2]}" > "$port_file"; front_stop; fi; fi; exit 0 ;;
+  connect) connect ;;
+  disconnect) stop_all; front_stop ;;
+  status) if [ -n "$(cur_slot)" ] && running_slot "$(cur_slot)"; then echo "Status update: Connected"; else echo "Status update: Disconnected"; exit 1; fi ;;
+  *) exit 0 ;;
+esac

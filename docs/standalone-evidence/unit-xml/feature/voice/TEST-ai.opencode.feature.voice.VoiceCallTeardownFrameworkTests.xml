@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:53.692Z" hostname="6b86ab3b99be" time="0.392">
+  <properties/>
+  <testcase name="endingACallReleasesItsHapticEngineAndANewCallKeepsIt" classname="ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests" time="0.102"/>
+  <testcase name="postGrantPromotionAndRejectedForegroundPromotionEndCallCleanly" classname="ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests" time="0.126"/>
+  <testcase name="liveRTCAudioDeviceSurvivesDisposedRemoteAudioTracks" classname="ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests" time="0.13"/>
+  <testcase name="rapidStartAndStopSatisfiesForegroundContractBeforeStopping" classname="ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: WebRtcAudioManagerExternal: Sample rate is set to 16000 Hz
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: WebRtcAudioManagerExternal: Sample rate is set to 16000 Hz
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: JavaAudioDeviceModule: Input/Output sample rate overridden to: 24000
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: JavaAudioDeviceModule: createAudioDeviceModule
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: JavaAudioDeviceModule: HW NS will not be used.
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: JavaAudioDeviceModule: HW AEC will not be used.
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: WebRtcAudioEffectsExternal: ctor@[name=SDK 35 Main Thread, id=61]
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: WebRtcAudioRecordExternal: ctor@[name=SDK 35 Main Thread, id=61]
+Dec 06, 2026 2:52:54 PM org.webrtc.Logging log
+INFO: WebRtcAudioTrackExternal: ctor@[name=SDK 35 Main Thread, id=61]
+]]></system-err>
+</testsuite>

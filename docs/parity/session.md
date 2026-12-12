@@ -183,3 +183,7 @@ their synchronous parts run immediately), caller context, dropped sends from can
 action's synchronous `Effect.send`s before other effect output (TCA's order). It still reduces
 received actions when asked rather than as they arrive (TCA reduces them on arrival); a few tests
 call `skipReceivedActions()`/`settle()` before moving a clock or opening a gate for that reason.
+
+## Android standalone · 0.7 recovery
+
+See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.list.NewMessagesTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:26.604Z" hostname="6b86ab3b99be" time="0.003">
+  <properties/>
+  <testcase name="placementSkipsRowsTheReaderHadAndKeepsATimeWithItsMessage" classname="ai.opencode.feature.transcript.list.NewMessagesTests" time="0.001"/>
+  <testcase name="firstUnseenSkipsWhatWasOnScreenAndClientNotices" classname="ai.opencode.feature.transcript.list.NewMessagesTests" time="0.001"/>
+  <testcase name="ownMessagesNeverCountAndReadWhatsAboveThem" classname="ai.opencode.feature.transcript.list.NewMessagesTests" time="0.001"/>
+  <testcase name="placementFallsToTheNextEntryWithNewItems" classname="ai.opencode.feature.transcript.list.NewMessagesTests" time="0.0"/>
+  <testcase name="olderRowsPagedInAboveWhatWasSeenArentNew" classname="ai.opencode.feature.transcript.list.NewMessagesTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

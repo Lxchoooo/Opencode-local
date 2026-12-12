@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.local.LocalV6FilesTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:07:28.367Z" hostname="6b86ab3b99be" time="0.171">
+  <properties/>
+  <testcase name="extractsJavaIntoFreshProjectAndReportsRealProgress" classname="ai.opencode.app.local.LocalV6FilesTests" time="0.032"/>
+  <testcase name="restoresActualPreviousTextAndKeepsCurrentAsNextBackup" classname="ai.opencode.app.local.LocalV6FilesTests" time="0.026"/>
+  <testcase name="agentsRoundTripInstructionsModelPermissionsAndOrder" classname="ai.opencode.app.local.LocalV6FilesTests" time="0.06"/>
+  <testcase name="rejectsTraversalAndDeletesAllPartialOutput" classname="ai.opencode.app.local.LocalV6FilesTests" time="0.025"/>
+  <testcase name="browserUrlPolicyRejectsLocalFileAndInsecureRemoteUrls" classname="ai.opencode.app.local.LocalV6FilesTests" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

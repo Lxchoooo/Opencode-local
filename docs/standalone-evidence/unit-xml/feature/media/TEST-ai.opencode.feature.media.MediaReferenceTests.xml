@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.MediaReferenceTests" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.900Z" hostname="6b86ab3b99be" time="5.266">
+  <properties/>
+  <testcase name="aFiveKThumbnailKeepsItsPointSizeDecodesOnceAndFitsTheCache" classname="ai.opencode.feature.media.MediaReferenceTests" time="1.13"/>
+  <testcase name="theDiskTierTrimsLeastRecentlyUsedBlobsPastItsBudget" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.037"/>
+  <testcase name="theViewerOpensOnTheThumbnailAndTakesTheOriginalOffTheMainActor" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.442"/>
+  <testcase name="aFreshFileShowsItsResidentPixelsWithoutAnyRequest" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.052"/>
+  <testcase name="sharedImageDiskCopiesKeepTheAppCacheWithinItsQuotaOldestFirst" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.033"/>
+  <testcase name="aFileImageOpensOnItsSharedPreviewWhileItsFullResolutionPixelsDecode" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.027"/>
+  <testcase name="failedOriginalKeepsThumbnailAndDoesNotAutomaticallyRetry" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.025"/>
+  <testcase name="aFileThatNeedsACheckShowsItsDiskCopyAndKeepsItWhenTheServerCantBeReached" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.509"/>
+  <testcase name="saveAndShareExportTheOriginalNeverTheThumbnail" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.025"/>
+  <testcase name="retryStateClearsTransientFailureAndImageViewerRetriesFailedPage" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.037"/>
+  <testcase name="selectionAndCloseCancelPendingLoadsAndIgnoreLateResults" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.026"/>
+  <testcase name="aTallThumbnailKeepsItsShortEdgeForASquareCrop" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.357"/>
+  <testcase name="streamedMediaAndMissingCopiesOpenAsBefore" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.525"/>
+  <testcase name="coldPagesLoadOnlyOnSelectionAndRemovalStartsTheReplacement" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.021"/>
+  <testcase name="aDownloadedImageOrDocumentOpensFromItsCopy" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.99"/>
+  <testcase name="aCopyLeftBeforeTheServerAnsweredIsCheckedAgainOnReturn" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.348"/>
+  <testcase name="memoryWarningPurgesTheMemoryTierAndKeepsDiskAnd404s" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.022"/>
+  <testcase name="loaderKeepsCachedDataInMemoryOnlyAndScopes404PerServerInMemory" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.016"/>
+  <testcase name="revisitedFileImagePagesComeBackDecodedFromABoundedCache" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.023"/>
+  <testcase name="aStaleCopyIsCheckedByOneConditionalGetAndA304KeepsItsPixels" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.465"/>
+  <testcase name="sharedImageFreshnessEndsOnlyOnInvalidationAndStaysPerServer" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.015"/>
+  <testcase name="sharedImageDecodesCoalesceAndAChangedFileReplacesThePixels" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.115"/>
+  <testcase name="selectingAPageDecodesItsNeighboursFromTheirDiskCopiesAhead" classname="ai.opencode.feature.media.MediaReferenceTests" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

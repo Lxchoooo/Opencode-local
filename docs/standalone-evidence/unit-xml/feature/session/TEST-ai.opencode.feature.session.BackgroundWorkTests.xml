@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.BackgroundWorkTests" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:25.585Z" hostname="6b86ab3b99be" time="0.897">
+  <properties/>
+  <testcase name="steeringWithNonShellToolDoesNotMoveToBackground" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.376"/>
+  <testcase name="sendNowToSteeringMovesBlockingWorkToBackgroundFirst" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.035"/>
+  <testcase name="firstReadShowsOnlyTheTailInPages" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.016"/>
+  <testcase name="queuingAMessageDoesNotMoveToBackground" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.011"/>
+  <testcase name="aFailedShellStopSaysSo" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.007"/>
+  <testcase name="steeringBeforeTheHintMovesTheWorkOnceForTwoSteers" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.054"/>
+  <testcase name="anIdleSubagentStaysListedWhileItsTreeRunsAJob" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.004"/>
+  <testcase name="steeringWithNothingRunningInTheForegroundMovesNothing" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.01"/>
+  <testcase name="retainedOutputDropsWholeLinesOffTheFront" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.025"/>
+  <testcase name="tailsGrowingOutputUntilTheCommandExits" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.03"/>
+  <testcase name="jobUpdatesDuringAListOutliveIt" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.006"/>
+  <testcase name="aSteerMovedToTheQueueBeforeItsPostReleasesItsClaim" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.085"/>
+  <testcase name="tappingAShellOpensItsOutput" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.006"/>
+  <testcase name="aFailedScriptStopSaysSo" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.016"/>
+  <testcase name="copyOutputWritesRetainedOutputAndPollingRecordsMeterSize" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.011"/>
+  <testcase name="exitingOrRemovedShellDismissesStopConfirmation" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.006"/>
+  <testcase name="failedMoveRestoresTheOffer" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.004"/>
+  <testcase name="manualMoveToBackgroundIsHiddenByDefault" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.01"/>
+  <testcase name="aSwitchSnapshotKeepsItsTreesJobsWhileAway" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.004"/>
+  <testcase name="blockingShellOffersMoveToBackgroundAfterThreeSecondsAndMovesIt" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.009"/>
+  <testcase name="steeringWithBlockingShellOverThreeSecondsMovesItToBackgroundThenSteersInOrder" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.025"/>
+  <testcase name="eventsDuringTheReconnectsListWinOverItsStaleResponse" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.009"/>
+  <testcase name="stoppingASubagentInterruptsItAndCancelsItsTreesJobs" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.009"/>
+  <testcase name="removedShellIsUnavailable" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.002"/>
+  <testcase name="aSubagentJobWhoseChildIsntListedYetIsKept" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.001"/>
+  <testcase name="backgroundScriptsAreTheSessionsOwnCodeModeJobsNamedByTheirFirstLine" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.002"/>
+  <testcase name="stopConfirmsReadsTheLastBytesThenEndsTheShell" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.008"/>
+  <testcase name="aNewSubagentsEarlyJobShowsOnceTheFamilyFindsIt" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.014"/>
+  <testcase name="aScriptStillBlockingTheTurnIsNotBackgroundWork" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.001"/>
+  <testcase name="serverStartTimeShortensTheWaitForAShell" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.003"/>
+  <testcase name="stoppingAShellFromItsRowEndsIt" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.003"/>
+  <testcase name="cachedBlockingWorkArmsItsHintOnActivation" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.01"/>
+  <testcase name="aSettleMissedWhileTheStreamWasDownIsGoneAfterTheReconnect" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.004"/>
+  <testcase name="loadEarlierPrependsTheBytesBeforeTheWindow" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.03"/>
+  <testcase name="quickToolsAndIdleSessionsNeverOfferIt" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.005"/>
+  <testcase name="backgroundFailureStillSendsTheSteerAndKeepsTheFallback" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.008"/>
+  <testcase name="failedStopKeepsTheShellRunning" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.003"/>
+  <testcase name="pollingStopsWhenTheViewGoesAway" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.002"/>
+  <testcase name="aSteerDeletedBeforeItsPostReleasesItsClaim" classname="ai.opencode.feature.session.BackgroundWorkTests" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.DictationAudioTests" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:04.227Z" hostname="6b86ab3b99be" time="0.087">
+  <properties/>
+  <testcase name="anInterruptionWhileRecordingRulesOutAHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.015"/>
+  <testcase name="leavingTheAppWhileFinishingRulesOutAHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="aRefusedSharedDeactivationLeavesHapticsOnAndRetries" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.01"/>
+  <testcase name="aHoldExpiresAndDeactivates" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.015"/>
+  <testcase name="eachEndHoldsForItsTime" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.002"/>
+  <testcase name="aRefusedDeactivationLeavesHapticsAndPreferencesOn" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="aNewPressTakesTheHeldSessionAsItIs" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="anInterruptedRecordingIsReleasedAsFailed" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.025"/>
+  <testcase name="thePolicy" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.003"/>
+  <testcase name="aMediaServicesResetWhileRecordingRulesOutAHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="anOlderPressesReleaseLeavesTheNewerRecording" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aSendWhileMediaPlaysLetsGoAtOnceUnlessItsASecondPress" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="capturingThatNeverStartedDeactivatesAtOnce" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aWiredOrUSBMicWinsOverTheBuiltInOne" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="activatesA2DPPlayAndRecordWithTheSpeakerAndNeverHFP" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aCallRecoversAndReleasesAfterNewerDictationComesAndGoes" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.002"/>
+  <testcase name="sendingWhileAnInsertFinishesRulesOutItsHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aMediaServicesResetDropsTheHoldAndTheHolder" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="leavingTheAppEndsTheHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="aCallDiscardsARecordingStillFinalizing" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.005"/>
+  <testcase name="withNothingPlayingNoStaleRateIsPinned" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="sendingOrLeavingEndsOnlyAnInsertsHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aCallEndsAnyHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="anotherAppStartingToPlayEndsTheHold" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="aCallClaimingTheSessionIsLeftAlone" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <testcase name="aCallWhileFinishingRulesOutAHoldAndClearsDictationsPreferences" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.0"/>
+  <testcase name="matchesWhatsPlayingAndKeepsItUntilTheSessionIsDeactivated" classname="ai.opencode.feature.composer.DictationAudioTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

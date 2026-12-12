@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.ServerLinkTests" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:48.008Z" hostname="6b86ab3b99be" time="1.289">
+  <properties/>
+  <testcase name="aRequestWaitsForTheRaceInFlightAndASingleAddressSkipsIt" classname="ai.opencode.server.ServerLinkTests" time="0.023"/>
+  <testcase name="noLineSinceTheRequestWentOrAnEndedStreamForgetsTheAddress" classname="ai.opencode.server.ServerLinkTests" time="0.026"/>
+  <testcase name="theFastestVerifiedAnswerWinsWhateverItsRoute" classname="ai.opencode.server.ServerLinkTests" time="0.004"/>
+  <testcase name="reportedAddressesAreTriedAtOnceWhenEveryPairedOneFails" classname="ai.opencode.server.ServerLinkTests" time="0.003"/>
+  <testcase name="reportedAddressesAreTriedOnceThePairedOneHasHadItsHeadStart" classname="ai.opencode.server.ServerLinkTests" time="0.005"/>
+  <testcase name="aPreferredAddressThatIsNoLongerSavedOrEveryAddressPreferredRacesAsBefore" classname="ai.opencode.server.ServerLinkTests" time="0.005"/>
+  <testcase name="aFailedAddressInUseIsForgottenAndTheNextRequestRaces" classname="ai.opencode.server.ServerLinkTests" time="0.006"/>
+  <testcase name="aForeignAnswerOnTheLANNeverBeatsTheRealServer" classname="ai.opencode.server.ServerLinkTests" time="0.007"/>
+  <testcase name="thePairedAddressWinsWhenItAnswersEvenIfAReportedOneIsFaster" classname="ai.opencode.server.ServerLinkTests" time="0.004"/>
+  <testcase name="identityNeedsAnOverlappingAddressOnlyWithoutAPassword" classname="ai.opencode.server.ServerLinkTests" time="0.002"/>
+  <testcase name="aRequestThatFailsOnTheAddressInUseRetriesOnTheOneThatAnswers" classname="ai.opencode.server.ServerLinkTests" time="0.026"/>
+  <testcase name="theEventStreamAdoptsTheAddressItConnectedThrough" classname="ai.opencode.server.ServerLinkTests" time="0.002"/>
+  <testcase name="anAnswerFromTheServerStartsTheCountAgain" classname="ai.opencode.server.ServerLinkTests" time="0.002"/>
+  <testcase name="aStoppedWatchdogNeverFires" classname="ai.opencode.server.ServerLinkTests" time="0.009"/>
+  <testcase name="rememberingTheWinnerKeepsTheSavedAddressOrder" classname="ai.opencode.server.ServerLinkTests" time="0.017"/>
+  <testcase name="streamSilenceCountsFromTheLastLine" classname="ai.opencode.server.ServerLinkTests" time="0.005"/>
+  <testcase name="aRouteChangeForgetsTheAddressWhateverItWas" classname="ai.opencode.server.ServerLinkTests" time="0.002"/>
+  <testcase name="aRefusedSignInBeatsAnUnreachableAddressWhenNothingAnswers" classname="ai.opencode.server.ServerLinkTests" time="0.008"/>
+  <testcase name="aStreamThatNeverAnswersEndsAtTheConnectDeadline" classname="ai.opencode.server.ServerLinkTests" time="0.24"/>
+  <testcase name="aStreamStrandedOnADeadRouteEndsAsATimeout" classname="ai.opencode.server.ServerLinkTests" time="0.142"/>
+  <testcase name="originsMatchAcrossSpellings" classname="ai.opencode.server.ServerLinkTests" time="0.001"/>
+  <testcase name="heartbeatsKeepAStreamAliveAndSilenceEndsIt" classname="ai.opencode.server.ServerLinkTests" time="0.021"/>
+  <testcase name="concurrentCallersShareOneRace" classname="ai.opencode.server.ServerLinkTests" time="0.01"/>
+  <testcase name="preferredAddressesAreSavedAndAServerSavedWithoutThemStillLoads" classname="ai.opencode.server.ServerLinkTests" time="0.006"/>
+  <testcase name="aSavedLANPrimaryThatDoesNotAnswerLosesToTheTailnetAtOnce" classname="ai.opencode.server.ServerLinkTests" time="0.009"/>
+  <testcase name="aPathThatNeedsAConnectionIsTriedNotWaitedOn" classname="ai.opencode.server.ServerLinkTests" time="0.019"/>
+  <testcase name="aSplitTunnelComingUpRestartingOrGoingDownIsAReroute" classname="ai.opencode.server.ServerLinkTests" time="0.001"/>
+  <testcase name="aBurstOfPathChangesIsOneReroute" classname="ai.opencode.server.ServerLinkTests" time="0.629"/>
+  <testcase name="aStreamThatNeverOpensExpiresAtItsConnectDeadline" classname="ai.opencode.server.ServerLinkTests" time="0.003"/>
+  <testcase name="silenceCountsFromTheLastLineNotTheLastCheck" classname="ai.opencode.server.ServerLinkTests" time="0.004"/>
+  <testcase name="aRaceNothingAnswersForgetsTheAddressItReplaced" classname="ai.opencode.server.ServerLinkTests" time="0.005"/>
+  <testcase name="aCodeWithOnlyTheTunnelStillLetsADirectAddressWinAtHome" classname="ai.opencode.server.ServerLinkTests" time="0.006"/>
+  <testcase name="callersWithOtherCredentialsGetTheirOwnRaceAndKeepTheirServer" classname="ai.opencode.server.ServerLinkTests" time="0.013"/>
+  <testcase name="adoptingAnAddressStartsItsCountOver" classname="ai.opencode.server.ServerLinkTests" time="0.007"/>
+  <testcase name="aFailureWhileTheStreamKeepsTalkingKeepsTheAddressOnce" classname="ai.opencode.server.ServerLinkTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceCallAudioTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:47.896Z" hostname="6b86ab3b99be" time="0.062">
+  <properties/>
+  <testcase name="aTrackThatFinishesClearsTheRow" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.017"/>
+  <testcase name="aCancelledLoadThatNobodyAnsweredStillReplies" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.005"/>
+  <testcase name="callEndStopsItAndRefusesADownloadInFlightOnce" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="duckAndUnduckFollowThePlayer" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="aBadURLIsRefusedWithoutDownloading" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.002"/>
+  <testcase name="pauseAndResumeFromTheRowAndFromTheAgent" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.003"/>
+  <testcase name="aFailedDownloadKeepsWhatWasPlaying" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="leakWindowSummarisesTheMicWhileMusicPlays" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.0"/>
+  <testcase name="stopFromTheAgent" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="stopFromTheRowClearsIt" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.002"/>
+  <testcase name="duckingRampsDownOnSpeechHoldsThenComesBack" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.003"/>
+  <testcase name="playStartsAndRepliesWithTheTrack" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="aPlayWhoseSocketWentFirstStopsItsTrack" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.002"/>
+  <testcase name="aSecondPlayReplacesTheFirst" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <testcase name="aSecondPlayWhileTheFirstDownloadsRefusesTheFirstOnce" classname="ai.opencode.feature.voice.VoiceCallAudioTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

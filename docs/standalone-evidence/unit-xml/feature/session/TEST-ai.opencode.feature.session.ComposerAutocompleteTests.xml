@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ComposerAutocompleteTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:26.674Z" hostname="6b86ab3b99be" time="0.2">
+  <properties/>
+  <testcase name="typingAtLoadsCatalogFiltersAndCancelsStaleFileSearches" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.047"/>
+  <testcase name="sendingSlashCommandChipCallsSendCommandEndpoint" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.015"/>
+  <testcase name="mentionSpansMatchTrimmedLocationPrefixedSentText" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.011"/>
+  <testcase name="midDraftChipInsertAndChipDeletePreserveCaretOffset" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.007"/>
+  <testcase name="catalogAndCommandLoadsUseSeparateCancelIDsWithoutWedgingLoadingFlags" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.008"/>
+  <testcase name="commandFailureRestoresDraftChipsAndAttachmentsAndUsesClientSessionID" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.016"/>
+  <testcase name="sendingComposerWithChipsForwardsMentionsWithoutDuplicateFileAttachment" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.006"/>
+  <testcase name="caretAwareTriggerDetectionAndAutoRunCancellationWorkCleanly" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.01"/>
+  <testcase name="sessionSwitchRoundTripsChipsAndFailedSendRetryKeepsMentions" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.063"/>
+  <testcase name="hardwareKeyboardNavigationChoosingRowAndDismissalWorkCleanly" classname="ai.opencode.feature.session.ComposerAutocompleteTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.SessionFeatureTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:05.308Z" hostname="6b86ab3b99be" time="0.04">
+  <properties/>
+  <testcase name="imageImportDecodesImagesAndRejectsOversizedSources" classname="ai.opencode.feature.composer.SessionFeatureTests" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

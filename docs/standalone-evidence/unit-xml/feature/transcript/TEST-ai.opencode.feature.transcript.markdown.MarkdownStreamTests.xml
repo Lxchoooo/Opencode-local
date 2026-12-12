@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:27.558Z" hostname="6b86ab3b99be" time="2.401">
+  <properties/>
+  <testcase name="healedTailDrawsFormattingNotMarkers" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.005"/>
+  <testcase name="markdownStreamsGoOnAMemoryWarning" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.007"/>
+  <testcase name="healsTheTailLikeRemend" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.001"/>
+  <testcase name="storeKeepsABoundedNumberOfParts" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.001"/>
+  <testcase name="streamingEqualsAFullParseAtEveryBoundary" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.741"/>
+  <testcase name="aSessionOpenedMidReplyKeepsItsOwnStream" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.084"/>
+  <testcase name="completedBlocksParseOnceAndDeltasParseOnlyTheTail" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.208"/>
+  <testcase name="storeAnswersPreparedTextsWithoutParsing" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.002"/>
+  <testcase name="partialMarkersNeverFlashWhileStreaming" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.003"/>
+  <testcase name="healsOnlyTheLastBlock" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="0.001"/>
+  <testcase name="chunkedDeltasEndInAFullParse" classname="ai.opencode.feature.transcript.markdown.MarkdownStreamTests" time="1.346"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

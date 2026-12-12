@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:30.872Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="everyImageKeepsItsShapeAndFullRowsFillTheWidth" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.001"/>
+  <testcase name="aMediaTileWithoutDimensionsTakesItsShapeOnceLoaded" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.002"/>
+  <testcase name="aPanoramaTakesARowToItself" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.0"/>
+  <testcase name="aMarkdownImageOutsideTheFolderWaitsForATap" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.002"/>
+  <testcase name="aTilesNewShapeRevisesItsRowOnlyWhenTheLayoutChanges" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.0"/>
+  <testcase name="aLoneImageFillsTheWidthAtItsOwnShape" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.0"/>
+  <testcase name="markdownImageAndMermaidDiagramReviseRowsOnAsyncHeightChanges" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.0"/>
+  <testcase name="aLoneTallScreenshotStopsAtTheCapWithoutCropping" classname="ai.opencode.feature.transcript.rows.JustifiedImageRowsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.retry.NetworkCorrelationTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:51.223Z" hostname="6b86ab3b99be" time="0.033">
+  <properties/>
+  <testcase name="retriesKeepOperationButNotTaskIdentity" classname="ai.opencode.server.retry.NetworkCorrelationTests" time="0.025"/>
+  <testcase name="onceInheritsOwnerButIndependentCallsAndEscapedWorkDoNot" classname="ai.opencode.server.retry.NetworkCorrelationTests" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

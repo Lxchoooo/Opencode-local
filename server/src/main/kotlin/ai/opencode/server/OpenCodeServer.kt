@@ -63,7 +63,12 @@ data class OpenCodeServer(
     val id: String get() = url
 
     /** Stable across whichever LAN/tailnet address won the latest connection. */
-    val persistenceID: String get() = (listOf(username) + candidateURLs.sorted()).joinToString("|")
+    val persistenceID: String get() {
+        val local = runCatching { URI(url) }.getOrNull()
+        if (local?.scheme == "http" && local.host == "127.0.0.1" && username == "opencode" && alternateURLs.isEmpty() &&
+            headers.any { it.name.equals("X-OpenCode-Managed-Local", ignoreCase = true) && it.value == "1" }) return "opencode-standalone-local-v1"
+        return (listOf(username) + candidateURLs.sorted()).joinToString("|")
+    }
 
     /** The same server under a changed address set or username still replaces its old entry. */
     fun supersedes(saved: OpenCodeServer): Boolean = saved.persistenceID == persistenceID || saved.url == url

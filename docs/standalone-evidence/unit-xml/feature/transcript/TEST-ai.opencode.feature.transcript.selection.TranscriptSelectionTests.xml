@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:32.251Z" hostname="6b86ab3b99be" time="0.165">
+  <properties/>
+  <testcase name="selectionsNeverSplitAnEmoji" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.031"/>
+  <testcase name="codeCopiesExactlyAndProseDropsDrawingCharacters" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.019"/>
+  <testcase name="drawnImagesMapToWholePiecesOfText" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.025"/>
+  <testcase name="theReplySelectsAcrossBlocksAsOneDocument" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.011"/>
+  <testcase name="aReplySpansItsRowsAcrossToolGroupsAndEndsWithItsTurn" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.011"/>
+  <testcase name="copyJoinsBlocksListsTablesAndCodeLikeTheirMarkdown" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.019"/>
+  <testcase name="quoteFencesCodeAndCopyLeavesItBare" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.019"/>
+  <testcase name="autoscrollRunsOnlyNearTheVisibleEdgesAndEasesIn" classname="ai.opencode.feature.transcript.selection.TranscriptSelectionTests" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,61 @@
+name: Standalone ARM64 (manual, no publication)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+      - uses: android-actions/setup-android@v3
+      - name: SDK and sources
+        shell: bash
+        run: |
+          sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+          git clone --depth 1 --branch v2.4.4 https://github.com/anomalyco/opencode.git work/engine
+          git clone --depth 1 --branch v2.52.0 https://github.com/git/git.git work/git
+          git clone --depth 1 --branch 15.1.0 https://github.com/BurntSushi/ripgrep.git work/ripgrep
+          git clone --depth 1 --branch android-13.0.0_r1 https://android.googlesource.com/platform/external/boringssl work/boringssl
+          git clone --depth 1 --branch release-1.11.0 https://github.com/google/googletest.git work/googletest
+          python3 -m pip install cmake==3.31.6 ninja==1.11.1.3
+          rustup toolchain install 1.91.1 --profile minimal
+          rustup target add aarch64-linux-android --toolchain 1.91.1
+          bash standalone/scripts/download-bun.sh "$PWD/work/bun"
+      - name: Native runtime and tools
+        shell: bash
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export OPENCODE_SOURCE="$PWD/work/engine"
+          export GIT_SOURCE="$PWD/work/git"
+          export RIPGREP_SOURCE="$PWD/work/ripgrep"
+          export ANDROID_BUN="$PWD/work/bun/bun-linux-aarch64-android/bun"
+          export PATH="$PWD/work/bun/bun-linux-x64:$PATH"
+          bash standalone/scripts/build-engine.sh
+          bash standalone/scripts/build-pty.sh
+          bash standalone/scripts/build-tools.sh
+          export BORINGSSL_SOURCE="$PWD/work/boringssl" GOOGLETEST_SOURCE="$PWD/work/googletest"
+          export GO_EXECUTABLE="$(command -v go)"
+          bash standalone/scripts/build-spake.sh
+          python3 standalone/scripts/stage-manifest.py
+          cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o work/libocpty-host.so
+          python3 standalone/tests/test_pty.py "$PWD/work/libocpty-host.so"
+      - name: Build and unit checks
+        run: |
+          mkdir -p .local
+          keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
+          ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone-arm64-review
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html

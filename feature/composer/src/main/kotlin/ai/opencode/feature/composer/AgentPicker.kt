@@ -15,6 +15,12 @@ import ai.opencode.feature.composer.modelpicker.OnePickerChipRoll
 import ai.opencode.feature.composer.plusmenu.findActivity
 import ai.opencode.server.model.AgentDisplayName
 import ai.opencode.server.model.OpenCodeAutocompleteAgent
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.runtime.key
+import ai.opencode.server.model.LocalAgentOrdering
 import android.os.SystemClock
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -65,6 +71,8 @@ import androidx.compose.ui.unit.dp
 
 // Agent Selection (`SharedKeys.agentSelection`): choose the primary agent (Build, Plan,
 // or a custom one) from the composer.
+
+val LocalAgentManagerAction = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
 object AgentPickerSharedKeys {
     /** The agent new sessions start with (an agent ID); empty is the server's default. Declared in `:core` (Settings writes it). */
@@ -181,8 +189,16 @@ private fun AgentMenu(
     onDismiss: () -> Unit,
     onPick: (String) -> Unit,
 ) {
+    val manager = LocalAgentManagerAction.current
     val density = LocalDensity.current
-    val currentIndex = agents.indexOfFirst { it.id == currentID }
+    val order = remember { shared(LocalAgentOrdering.manual) }
+    val preferred by order.flow.collectAsState()
+    val custom by remember { shared(LocalAgentOrdering.order) }.flow.collectAsState()
+    val rows = remember(agents, custom, preferred, manager != null) {
+        if (manager == null) agents else LocalAgentOrdering.ordered(agents, custom, preferred)
+    }
+    var arranging by remember(open) { mutableStateOf(false) }
+    val currentIndex = rows.indexOfFirst { it.id == currentID }
     OpenCodeButtonMenu(
         expanded = open,
         onDismissRequest = onDismiss,
@@ -196,11 +212,51 @@ private fun AgentMenu(
         if (agents.isEmpty()) {
             AgentMenuRow(stringResource(R.string.composer_agent_loading), isOn = false, enabled = false) {}
         }
-        for (agent in agents) {
-            AgentMenuRow(agent.displayName, isOn = agent.id == currentID, enabled = true) {
-                onPick(agent.id)
+        if (manager != null && rows.size > 1) {
+            AgentMenuRow(stringResource(if (arranging) ai.opencode.core.R.string.common_done else R.string.order_modes), false, true) { arranging = !arranging }
+        }
+        for (agent in rows) key(agent.id) {
+            if (!arranging) AgentMenuRow(agent.displayName, isOn = agent.id == currentID, enabled = true) { onPick(agent.id) }
+            else {
+                val move by rememberUpdatedState<(Int) -> Boolean> { delta ->
+                    val ids = rows.map { it.id }.toMutableList()
+                    val from = ids.indexOf(agent.id)
+                    val to = from + delta
+                    if (from < 0 || to !in ids.indices) false else {
+                        ids.add(to, ids.removeAt(from))
+                        order.set(ids)
+                        true
+                    }
+                }
+                val up = stringResource(R.string.order_up)
+                val down = stringResource(R.string.order_down)
+                val threshold = with(density) { OpenCodeMinTapTarget.toPx() }
+                var moving by remember { mutableStateOf(false) }
+                Row(Modifier.fillMaxWidth().heightIn(min = OpenCodeMinTapTarget).padding(horizontal = 12.dp)
+                    .semantics { customActions = listOf(CustomAccessibilityAction(up) { move(-1) }, CustomAccessibilityAction(down) { move(1) }) }
+                    .pointerInput(agent.id) {
+                        var distance = 0f
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { moving = true; distance = 0f },
+                            onDragEnd = { moving = false }, onDragCancel = { moving = false },
+                        ) { change, amount ->
+                            change.consume()
+                            distance += amount.y
+                            if (kotlin.math.abs(distance) >= threshold) {
+                                move(if (distance < 0) -1 else 1)
+                                distance = 0f
+                            }
+                        }
+                    }, verticalAlignment = Alignment.CenterVertically) {
+                    OpenCodeIcon(SFSymbol.Line3Horizontal, null, size = OpenCodeIconSize.small)
+                    Text(agent.displayName, modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                        color = if (moving) OpenCodeTheme.colors.text else OpenCodeTheme.colors.secondaryText, maxLines = 1)
+                    androidx.compose.material3.IconButton(onClick = { move(-1) }, enabled = agent.id != rows.first().id) { OpenCodeIcon(SFSymbol.ArrowUp, up) }
+                    androidx.compose.material3.IconButton(onClick = { move(1) }, enabled = agent.id != rows.last().id) { OpenCodeIcon(SFSymbol.ArrowDown, down) }
+                }
             }
         }
+        if (manager != null) AgentMenuRow(stringResource(R.string.composer_manage_local_agents), isOn = false, enabled = true) { onDismiss(); manager() }
     }
 }
 

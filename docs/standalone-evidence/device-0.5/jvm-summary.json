@@ -1,0 +1,26 @@
+{
+  "app": {
+    "tests": 208,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "server": {
+    "tests": 369,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "feature/settings": {
+    "tests": 122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "feature/composer": {
+    "tests": 215,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

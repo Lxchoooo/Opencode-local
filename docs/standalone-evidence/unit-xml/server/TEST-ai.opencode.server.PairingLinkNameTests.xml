@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.PairingLinkNameTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:44.402Z" hostname="6b86ab3b99be" time="0.029">
+  <properties/>
+  <testcase name="theLinksNameWinsOverTheComputersButNotTheUsers" classname="ai.opencode.server.PairingLinkNameTests" time="0.026"/>
+  <testcase name="withoutANameNothingChanges" classname="ai.opencode.server.PairingLinkNameTests" time="0.001"/>
+  <testcase name="theQRPayloadAndDeepLinkCarryAName" classname="ai.opencode.server.PairingLinkNameTests" time="0.0"/>
+  <testcase name="otherAndRepeatedParametersAreStillRejected" classname="ai.opencode.server.PairingLinkNameTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

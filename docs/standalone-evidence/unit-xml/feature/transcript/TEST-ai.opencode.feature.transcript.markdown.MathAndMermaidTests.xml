@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:29.964Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="inlineMathInHeadingsListsAndTables" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.001"/>
+  <testcase name="displayMathBlocks" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.001"/>
+  <testcase name="copyingKeepsTheOriginalDelimiters" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="codeSpansAndBlocksAreNeverMath" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.001"/>
+  <testcase name="streamingInlineMathIsTextUntilItCloses" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="displayMathWithTextAfterItIsInline" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="markdownNeverReadsInsideMath" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.001"/>
+  <testcase name="closedMermaidFencesAreDiagrams" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.001"/>
+  <testcase name="currencyIsNotMath" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="streamingMermaidShowsCodeUntilTheFenceCloses" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="streamingDisplayMathShowsTextUntilItCloses" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="escapedDollarsAreText" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <testcase name="inlineMathInEachDelimiter" classname="ai.opencode.feature.transcript.markdown.MathAndMermaidTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

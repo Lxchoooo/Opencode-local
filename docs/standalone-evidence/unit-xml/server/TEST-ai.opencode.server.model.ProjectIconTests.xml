@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.ProjectIconTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:51.163Z" hostname="6b86ab3b99be" time="0.016">
+  <properties/>
+  <testcase name="decodesProjectIconSchemaAndFollowsDesktopPrecedence" classname="ai.opencode.server.model.ProjectIconTests" time="0.01"/>
+  <testcase name="decodesProjectUpdatedStreamFrame" classname="ai.opencode.server.model.ProjectIconTests" time="0.003"/>
+  <testcase name="derivesDisplayNameAndDisambiguatedInitials" classname="ai.opencode.server.model.ProjectIconTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

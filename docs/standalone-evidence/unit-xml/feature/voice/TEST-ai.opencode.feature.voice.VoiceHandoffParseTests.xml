@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceHandoffParseTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:55.050Z" hostname="6b86ab3b99be" time="0.007">
+  <properties/>
+  <testcase name="parseToleratesTrailingAttachedFileReferencesAndDetectsCallLogAttachment" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.002"/>
+  <testcase name="aContinuedDelegationIsShortAndStillAVoiceMessage" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.003"/>
+  <testcase name="toleratesARewordedHeaderAndAMissingDelta" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="theHeaderSaysTheRequestIsTheUsersOwnWords" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.001"/>
+  <testcase name="recentMessagesExtractUserWordsFromStoredVoiceDelegationPrompts" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="recentMessagesGiveTheVoiceAgentTheWordsNotThePrompt" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="roundTripsTheVoiceAgentsFraming" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="readsBackWhatFormatWrote" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.001"/>
+  <testcase name="withoutFramingTheSessionShowsTheUsersWords" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="malformedPromptsStayAsTheyAre" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <testcase name="plainTextAboutVoiceDelegationIsNotOne" classname="ai.opencode.feature.voice.VoiceHandoffParseTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

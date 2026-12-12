@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.RequestAnswerTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:05.227Z" hostname="6b86ab3b99be" time="0.028">
+  <properties/>
+  <testcase name="thePanelGestureResets" classname="ai.opencode.feature.composer.RequestAnswerTests" time="0.002"/>
+  <testcase name="aFailedSendsReasonFitsItsOneLine" classname="ai.opencode.feature.composer.RequestAnswerTests" time="0.002"/>
+  <testcase name="aDockedQuestionFoldsToItsBarAndBackExhaustively" classname="ai.opencode.feature.composer.RequestAnswerTests" time="0.017"/>
+  <testcase name="requestDockFeatureReducesSelectionPagingAndAnswerEditsExhaustively" classname="ai.opencode.feature.composer.RequestAnswerTests" time="0.005"/>
+  <testcase name="theFoldFollowsTheFingerAndSettlesPastItsThreshold" classname="ai.opencode.feature.composer.RequestAnswerTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

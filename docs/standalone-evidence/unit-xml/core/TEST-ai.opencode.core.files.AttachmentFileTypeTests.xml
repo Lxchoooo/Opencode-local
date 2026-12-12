@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.files.AttachmentFileTypeTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:17:58.259Z" hostname="6b86ab3b99be" time="0.015">
+  <properties/>
+  <testcase name="labelsMatchDesktopCards" classname="ai.opencode.core.files.AttachmentFileTypeTests" time="0.014"/>
+  <testcase name="namesStayASinglePathComponent" classname="ai.opencode.core.files.AttachmentFileTypeTests" time="0.0"/>
+  <testcase name="mimeMirrorsDesktopNormalization" classname="ai.opencode.core.files.AttachmentFileTypeTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

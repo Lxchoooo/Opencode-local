@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.ServerVoiceTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.425Z" hostname="6b86ab3b99be" time="0.277">
+  <properties/>
+  <testcase name="serverVoiceFallsBackToPhoneKeyWhenServerDoesNotSupportEndpoint" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.014"/>
+  <testcase name="serverVoiceStartsOpenAIAndGeminiCallsWithoutPhoneKey" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.011"/>
+  <testcase name="serverVoiceReprobesOnceWhenUnsupportedAndClearsCacheOnReconnect" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.008"/>
+  <testcase name="openAPIDetectsWhetherServerSupportsVoiceSessionEndpoint" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.128"/>
+  <testcase name="serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.058"/>
+  <testcase name="phoneKeyCallsKeepClientDelegationAndThePhoneDelegator" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.008"/>
+  <testcase name="responsesDelegationEncodesTheDocumentedShapes" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.001"/>
+  <testcase name="serverVoiceRequestAndResponseShapesMatchServerContract" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.003"/>
+  <testcase name="serverVoiceErrorMappingFormatsMissingServerKeyAnd404Fallback" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.001"/>
+  <testcase name="geminiLiveProtocolEncodesSetupAudioAndToolResponsesAndDecodesFixtures" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.015"/>
+  <testcase name="serverVoiceSurfacesReadableMissingServerKeyError" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.007"/>
+  <testcase name="responsesDelegationDecodesNestedBackendEvents" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.001"/>
+  <testcase name="phoneKeyDelegationRunsThePhoneDelegator" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.008"/>
+  <testcase name="geminiPCMResamplerDownsamples24kHzTo16kHzAcrossChunkBoundaries" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.0"/>
+  <testcase name="geminiCallCoordinatorStreamsAudioTranscriptsToolCallsAndInterruptions" classname="ai.opencode.feature.voice.ServerVoiceTests" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -150,6 +150,18 @@ private fun BlockContent(kind: Kind, grown: List<TranscriptTextReveal.Arrival>, 
                 )
             }
             val source = kind.code.source
+            if (kind.code.language == "opencode-ui" && selection != null && !isGrowingTail && source.length <= 65536) {
+                val server = context.server
+                val session = context.sessionID
+                val directory = context.directory
+                if (server != null && !session.isNullOrBlank() && !directory.isNullOrBlank()) {
+                    androidx.compose.runtime.key(selection, source) {
+                        CardBlock(source, server.persistenceID, directory, session, selection.itemID, selection.blockID) {
+                            send(TranscriptAction.CopyTextTapped(it))
+                        }
+                    }
+                }
+            }
             // The copy button covers the first line, which scrolls out from under it.
             val firstLineEnd = remember { mutableIntStateOf(0) }
             val firstLineBottom = remember { mutableFloatStateOf(Float.MAX_VALUE) }

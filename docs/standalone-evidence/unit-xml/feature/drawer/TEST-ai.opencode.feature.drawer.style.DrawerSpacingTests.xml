@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.style.DrawerSpacingTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:36.988Z" hostname="6b86ab3b99be" time="0.019">
+  <properties/>
+  <testcase name="topAndBottomBackdropsCoverToTheScreenEdgesWithoutHardSteps" classname="ai.opencode.feature.drawer.style.DrawerSpacingTests" time="0.002"/>
+  <testcase name="defaultsAreWhatShipped" classname="ai.opencode.feature.drawer.style.DrawerSpacingTests" time="0.015"/>
+  <testcase name="drawerRowsReadSelectedThenActiveThenReadThenMuted" classname="ai.opencode.feature.drawer.style.DrawerSpacingTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

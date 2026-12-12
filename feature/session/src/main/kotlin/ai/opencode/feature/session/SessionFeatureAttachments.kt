@@ -30,6 +30,17 @@ private fun SessionFeature.appendAttachment(state: State, attachment: OpenCodeOu
 
 /** Attachments, uploads, and Location. Null: the action passes on. */
 internal fun SessionFeature.reduceAttachments(state: State, action: Action): Reduced<State, Action>? {
+    if (action is Action.PasteEdited) {
+        if (!state.takesPasteAttachments || state.taskIdentity != action.from ||
+            action.original.pastedText == null || action.updated.pastedText.isNullOrEmpty() ||
+            action.updated.id != action.original.id || action.updated.mediaHash != null) return Reduced(state)
+        val index = state.pendingAttachments.indexOfFirst { it === action.original }
+        if (index < 0) return Reduced(state)
+        val next = state.pendingAttachments.toMutableList()
+        next[index] = action.updated
+        haptics.play(Haptic.selection)
+        return Reduced(state.withPendingAttachments(next))
+    }
     if (action is Action.DrawingAdded) {
         if (state.taskIdentity != action.from || !state.takesPasteAttachments) return Reduced(state)
         val index = state.pendingAttachments.indexOfFirst { it.id == action.replacing }

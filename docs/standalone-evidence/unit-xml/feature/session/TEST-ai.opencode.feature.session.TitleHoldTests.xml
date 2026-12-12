@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.TitleHoldTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.492Z" hostname="6b86ab3b99be" time="0.0">
+  <properties/>
+  <testcase name="switchingWhileTheBreathEasesBackShowsTheNewTitle" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <testcase name="aTitleChangingMidBreathWaitsForItsEnd" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <testcase name="aTitleWithoutABreathShowsAtOnce" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <testcase name="switchingMidBreathShowsTheNewTitleAtOnce" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <testcase name="aTitleArrivingAsTheBreathEndsWaitsForTheEaseBack" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <testcase name="aSessionBreathingRightAfterTheSwitchShowsItsOwnTitle" classname="ai.opencode.feature.session.TitleHoldTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

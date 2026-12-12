@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.AllExperimentsTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:03.305Z" hostname="6b86ab3b99be" time="0.315">
+  <properties/>
+  <testcase name="aSwitchTurnedOffWhileAllIsOnIsSkipped" classname="ai.opencode.feature.settings.AllExperimentsTests" time="0.289"/>
+  <testcase name="launchLeavesSwitchesAloneWhileAllIsOff" classname="ai.opencode.feature.settings.AllExperimentsTests" time="0.001"/>
+  <testcase name="aNewExperimentStartsOnWhileAllIsOn" classname="ai.opencode.feature.settings.AllExperimentsTests" time="0.015"/>
+  <testcase name="offRestoresEachEarlierSwitch" classname="ai.opencode.feature.settings.AllExperimentsTests" time="0.004"/>
+  <testcase name="onTurnsOnEveryExperimentThatJoinsAll" classname="ai.opencode.feature.settings.AllExperimentsTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

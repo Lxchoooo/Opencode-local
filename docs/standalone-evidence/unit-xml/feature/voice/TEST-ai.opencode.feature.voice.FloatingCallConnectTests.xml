@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.FloatingCallConnectTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:35.159Z" hostname="6b86ab3b99be" time="0.115">
+  <properties/>
+  <testcase name="hangingUpMidLiftLandsExactlyInTheButtonWithTheSpeedItHas" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.093"/>
+  <testcase name="theGlyphStartsTheSpinThatSpeedsUpAndCarriesOnIntoTheSwirl" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.008"/>
+  <testcase name="aLandingFollowsTheButtonAsTheKeyboardMovesIt" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.004"/>
+  <testcase name="connectingAtRestSwellsAndSettlesBackExactly" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.002"/>
+  <testcase name="hangingUpWindsTheSpinDownOntoAnUprightGlyph" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.002"/>
+  <testcase name="theOrbStartsAsTheCallButtonAndLiftsPastItsRestIntoIt" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.003"/>
+  <testcase name="aHangUpFromTheCardNeverPassesTheButton" classname="ai.opencode.feature.voice.FloatingCallConnectTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

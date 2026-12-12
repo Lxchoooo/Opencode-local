@@ -1,5 +1,6 @@
 package ai.opencode.app
 
+import ai.opencode.app.local.isManagedLocalEngine
 import ai.opencode.feature.system.LeftToRight
 import ai.opencode.feature.system.NotificationDestination
 import ai.opencode.feature.system.SystemAction
@@ -96,6 +97,14 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    private var engineReceiverRegistered = false
+    private val engineRecoveredReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: Intent?) {
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) && intent?.action == ai.opencode.app.local.LocalEngineService.RECOVERED && store.state.savedServer.value?.isManagedLocalEngine() == true) {
+                store.send(AppFeature.Action.ForegroundChanged(true))
+            }
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         // A process started for a backup or restore runs a plain Application, so nothing is installed.
         if (application !is OpenCodeApplication) {
@@ -114,6 +123,11 @@ class MainActivity : ComponentActivity() {
         splash.setKeepOnScreenCondition { LaunchBloomController.keepsCover(store.state.isColdLaunchContentReady) }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (!ai.opencode.core.dependencies.DependencyValues.isProcessTesting) {
+            androidx.core.content.ContextCompat.registerReceiver(this, engineRecoveredReceiver, android.content.IntentFilter(ai.opencode.app.local.LocalEngineService.RECOVERED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+            engineReceiverRegistered = true
+            androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, ai.opencode.app.local.LocalEngineService::class.java))
+        }
         lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 when (event) {
@@ -251,6 +265,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (engineReceiverRegistered) unregisterReceiver(engineRecoveredReceiver)
         if (isFinishing) root.activityFinished()
         super.onDestroy()
     }

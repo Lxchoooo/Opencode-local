@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.liveactivity.DictationLiveActivityTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:16.109Z" hostname="6b86ab3b99be" time="0.148">
+  <properties/>
+  <testcase name="theStopIntentSendsItsCommand" classname="ai.opencode.feature.system.liveactivity.DictationLiveActivityTests" time="0.146"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=ai.opencode.mobilecode.live.STOP_DICTATION pkg=ai.opencode.feature.system.test }; Matching wrappers: [Wrapper[receiver=[ai.opencode.feature.system.liveactivity.LiveActivityActionReceiver@54e4df23], context=[android.app.ContextImpl@13198eac], intentFilter=[android.content.IntentFilter@71ce5822]]]
+]]></system-err>
+</testsuite>

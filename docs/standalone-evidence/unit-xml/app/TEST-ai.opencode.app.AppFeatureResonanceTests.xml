@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.AppFeatureResonanceTests" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:33.317Z" hostname="6b86ab3b99be" time="1.042">
+  <properties/>
+  <testcase name="resonanceScreenFollowsTheFlow" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.556"/>
+  <testcase name="resonanceScanOpensTheRealScanner" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.147"/>
+  <testcase name="resonanceSheetSaysWhatAnAddressNeeds" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.005"/>
+  <testcase name="resonanceServerAddressAcceptsOnlyAHost" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.001"/>
+  <testcase name="resonanceManualAddressFailureStaysInTheSheet" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.071"/>
+  <testcase name="resonanceAppearsAsTheFirstRunWithoutASavedServer" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.003"/>
+  <testcase name="resonanceShowsUntilItsFirstPairingHasLanded" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.013"/>
+  <testcase name="resonanceSlowHomeConnectsAsSoonAsItLoads" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.179"/>
+  <testcase name="resonancePairingDuringALandingStartsItsBeatsOver" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.012"/>
+  <testcase name="resonanceTryAgainReconnectsAsTheSamePairing" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.01"/>
+  <testcase name="resonanceScannedPairingPlaysLockThenOneHandshake" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.01"/>
+  <testcase name="resonanceLocalNetworkDenialLandsOnTheFailurePage" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.005"/>
+  <testcase name="resonanceTryAgainRedeemsTheSameLinkAgain" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.008"/>
+  <testcase name="resonanceSheetPastesAndSaysWhyALinkCantConnect" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.002"/>
+  <testcase name="resonanceCancelPairingGoesBackToTheOnboarding" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.007"/>
+  <testcase name="resonanceOffScreenLeavesThePairingFlowAlone" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.005"/>
+  <testcase name="resonanceSheetHoldsConnectForABadHeaderOnlyWithAnAddress" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.001"/>
+  <testcase name="resonanceScreenTitlesEachFailure" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.001"/>
+  <testcase name="resonanceScreenCarriesTheDeepLinkAndTheSheet" classname="ai.opencode.app.AppFeatureResonanceTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

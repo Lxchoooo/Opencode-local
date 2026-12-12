@@ -36,6 +36,12 @@ robolectric = "4.18.1"
 androidxJunit = "1.3.0"
 
 [libraries]
+androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
+conscrypt-jvm = { module = "org.conscrypt:conscrypt-openjdk-uber", version = "2.10.0" }
+conscrypt-android = { module = "org.conscrypt:conscrypt-android", version = "2.10.0" }
+bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.81" }
+bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version = "1.81" }
+
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }

@@ -1,0 +1,61 @@
+--- a/io/github/muntashirakon/crypto/ed25519/GroupElement.java
++++ b/io/github/muntashirakon/crypto/ed25519/GroupElement.java
+@@ -4,6 +4,7 @@
+  * Licensed according to the LICENSE file in this repository.
+  */
+ 
++// Modified: removed diagnostic disclosure of cryptographic material.
+ package io.github.muntashirakon.crypto.ed25519;
+ 
+ import java.io.Serializable;
+@@ -793,7 +794,6 @@
+         trT = q.T.multiply(T); // q->2dT
+         trX = Z.multiply(q.Z);
+         D = trX.add(trX);
+-        System.out.println("===> " + D.toString());
+         return p1p1(curve, trZ.subtract(trY), trZ.add(trY), D.subtract(trT), D.add(trT));
+     }
+ 
+--- a/io/github/muntashirakon/crypto/spake2/Spake2Context.java
++++ b/io/github/muntashirakon/crypto/spake2/Spake2Context.java
+@@ -4,6 +4,7 @@
+  * Licensed according to the LICENSE file in this repository.
+  */
+ 
++// Modified: removed diagnostic disclosure of cryptographic material.
+ package io.github.muntashirakon.crypto.spake2;
+ 
+ import java.security.MessageDigest;
+@@ -346,7 +347,6 @@
+     public byte[] generateMessage(final byte[] password) throws IllegalArgumentException, IllegalStateException {
+         byte[] privateKey = new byte[64];
+         new SecureRandom().nextBytes(privateKey);
+-        System.out.printf("PVKEY(%s): %s%n", mMyRole, Utils.bytesToHex(privateKey));
+         return generateMessage(password, privateKey);
+     }
+ 
+@@ -444,24 +444,20 @@
+             throw new IllegalArgumentException("Point received from peer was not on the curve.");
+         }
+ 
+-        System.out.printf("Q*(%s): %s%n", mMyRole, Utils.bytesToHex(QStar.toByteArray()));
+ 
+         // Unmask peer's value.
+         GroupElement peersMask = geScalarMultiplySmallPrecomp(mCurveSpec.getCurve(), mPasswordScalar,
+                 mMyRole == Spake2Role.Alice ? SPAKE_N_SMALL_PRECOMP : SPAKE_M_SMALL_PRECOMP);
+ 
+-        System.out.printf("PEER'S MASK(%s): %s%n", mMyRole, Utils.bytesToHex(peersMask.toByteArray()));
+ 
+         GroupElement QExt = QStar.sub(peersMask.toCached()).toP3();
+         // FIXME: Create a single precomp converter or fix generating single precompute
+         GroupElement QPrecomp = new GroupElement(QExt.getCurve(), GroupElement.Representation.P3, QExt.getX(),
+                 QExt.getY(), QExt.getZ(), QExt.getT(), true, true);
+ 
+-        System.out.printf("QExt(%s): %s%n", mMyRole, Utils.bytesToHex(QExt.toByteArray()));
+ 
+         byte[] dhShared = QPrecomp.scalarMultiply(mPrivateKey).toByteArray();
+ 
+-        System.out.printf("DH(%s): %s%n", mMyRole, Utils.bytesToHex(dhShared));
+ 
+         MessageDigest sha;
+         try {

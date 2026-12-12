@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:39.599Z" hostname="6b86ab3b99be" time="0.08">
+  <properties/>
+  <testcase name="aSavedLevelWinsOverTheAgentsLevel" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.002"/>
+  <testcase name="aDraftStartsOnItsAgentsModel" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.009"/>
+  <testcase name="onlyVisiblePrimaryAgentsAreChoosable" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.0"/>
+  <testcase name="agentSelectionOffStartsADraftOnTheServersDefaultAgentsModel" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="sendNowAppliesAndMoveToQueueKeepsTheQueuedAgent" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.01"/>
+  <testcase name="anAgentsLevelTheModelDoesNotOfferIsDropped" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.002"/>
+  <testcase name="aQueuedSendAppliesItsAgentWhenItStarts" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.006"/>
+  <testcase name="aFailedAgentsRequestRetries" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="agentsRequestGivesUpAfterTheLastTry" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.002"/>
+  <testcase name="aPickedAgentIsAppliedOnceBeforeThePrompt" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.005"/>
+  <testcase name="expandingTheComposerAgainDoesNotListAgentsAgain" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.002"/>
+  <testcase name="switchingBackToTheInitialAgentAppliesIt" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="aRefusedAgentFailsTheSendWithoutPostingIt" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.005"/>
+  <testcase name="aDraftStartsWithTheDefaultAgent" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.007"/>
+  <testcase name="anAgentsModelTheServerDoesNotOfferFallsBackToTheDefault" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.002"/>
+  <testcase name="switchingADraftsAgentSwitchesItsModelAndKeepsAHandPick" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="agentSelectionOffSendsNoAgent" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="aPickIsRememberedForItsSession" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="aDraftMovedToAnotherProjectListsThatProjectsAgents" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <testcase name="anAgentsChangeListsAgentsAgain" classname="ai.opencode.feature.session.SessionFeatureTestsAgentSelection" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

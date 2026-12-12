@@ -1,0 +1,24 @@
+{
+  "installerSha256": "6fdd58aa1a868f8ff574d1ac5d6b081582d25625715dbe913002b7f3961978e2",
+  "decodedInstallerSha256": "94df65906910fbcb2f9aad93ca9310fe60dddcfadb7c669da4da5f86014a2cfe",
+  "launcherSha256": "891378b476fb70ebbb37b168feb02f94d5d7bb685210fc5d237a0984978b672d",
+  "wgcf": {
+    "version": "2.3.1",
+    "commit": "de6bba7147dc965a1b8e4de113a709750697ccea",
+    "repository": "https://github.com/ViRb3/wgcf"
+  },
+  "wireproxy": {
+    "version": "1.1.3",
+    "commit": "31a9a34498267d7fb8aeff05aba79d929b15eb39",
+    "repository": "https://github.com/windtf/wireproxy"
+  },
+  "build": {
+    "go": "1.26.4",
+    "ndk": "27.2.12479018",
+    "minApi": 33,
+    "loadAlignment": 16384,
+    "goToolchainZipHash": "h1:wAoHYF9gHXZdyCyZT4yuWhbjdIC/Iv5dpQsE+H3FgGU="
+  },
+  "installerExecuted": false,
+  "liveQuotaExhaustionTested": false
+}

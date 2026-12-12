@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LinkPreviewTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.763Z" hostname="6b86ab3b99be" time="0.016">
+  <properties/>
+  <testcase name="oEmbedGivesAuthorHandleAndPlainText" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.001"/>
+  <testcase name="editorialSummaryShowsWhatTheURLAndMetadataSay" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.002"/>
+  <testcase name="privateAndSignedLinksAreNeverPreviewed" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.001"/>
+  <testcase name="xPostsAreRecognisedInEveryShareForm" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.001"/>
+  <testcase name="normalisationFoldsXHostsAndDropsTracking" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.0"/>
+  <testcase name="otherLinksArePlainWebTargets" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.0"/>
+  <testcase name="plainLinksAreNamedFromTheirPathWhenItReads" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.003"/>
+  <testcase name="pendingLinksSayWhatTheyAre" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.001"/>
+  <testcase name="displayFollowsWhatIsKnown" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.0"/>
+  <testcase name="hostsOkHttpCantReadBackAreNotPreviewed" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.005"/>
+  <testcase name="oEmbedRequestCarriesOnlyTheHandleAndPostID" classname="ai.opencode.feature.media.LinkPreviewTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

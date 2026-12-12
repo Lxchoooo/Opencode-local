@@ -1,0 +1,17 @@
+<resources>
+    <string name="providers_title">Providers</string>
+    <string name="providers_search">Search API key providers</string>
+    <string name="providers_note">The local engine stores the key. Adding a key does not verify its balance or select a model.</string>
+    <string name="providers_key">API key</string>
+    <string name="providers_add">Add account</string>
+    <string name="providers_activate">Activate account</string>
+    <string name="providers_delete">Remove account</string>
+    <string name="providers_warning">This may sign out all integrations sharing this account.</string>
+    <string name="providers_confirm">Confirm removal</string>
+    <string name="providers_error">Could not complete the operation. Refresh before retrying.</string>
+    <string name="providers_updated">Account updated</string>
+    <string name="providers_reload_needed">Account updated. Reload the list.</string>
+    <string name="providers_adb_root">Verify root via ADB</string>
+    <string name="providers_adb_grant">Allow ADB root in chat</string>
+    <string name="providers_adb_note">Requires an already privileged ADB session or permission for su in ADB. Independent of local root.</string>
+</resources>

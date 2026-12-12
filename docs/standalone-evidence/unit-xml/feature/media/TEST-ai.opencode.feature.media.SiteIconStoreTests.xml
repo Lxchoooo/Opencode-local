@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.SiteIconStoreTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:57.131Z" hostname="6b86ab3b99be" time="0.028">
+  <properties/>
+  <testcase name="inlineLinksAskOnceByRegistrableDomainAndPrivateOnesNever" classname="ai.opencode.feature.media.SiteIconStoreTests" time="0.007"/>
+  <testcase name="aMissingIconLeavesTheGlobeWithoutAReload" classname="ai.opencode.feature.media.SiteIconStoreTests" time="0.003"/>
+  <testcase name="anArrivingIconReloadsEveryRowShowingItsDomain" classname="ai.opencode.feature.media.SiteIconStoreTests" time="0.006"/>
+  <testcase name="aCachedIconDrawsAtOnce" classname="ai.opencode.feature.media.SiteIconStoreTests" time="0.004"/>
+  <testcase name="postsAndPrivateLinksAskForNoIcon" classname="ai.opencode.feature.media.SiteIconStoreTests" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

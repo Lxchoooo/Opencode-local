@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.VoiceLiveActivityTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:42.348Z" hostname="6b86ab3b99be" time="0.014">
+  <properties/>
+  <testcase name="leavingHomeMidCallEndsTheActivity" classname="ai.opencode.app.VoiceLiveActivityTests" time="0.009"/>
+  <testcase name="leavingHomeWithoutACallLeavesActivitiesAlone" classname="ai.opencode.app.VoiceLiveActivityTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

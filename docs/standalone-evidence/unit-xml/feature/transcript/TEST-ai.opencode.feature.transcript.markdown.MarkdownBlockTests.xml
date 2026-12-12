@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:26.952Z" hostname="6b86ab3b99be" time="0.569">
+  <properties/>
+  <testcase name="refinedStandardTypographyDefaultsAndIncreaseContrast" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.066"/>
+  <testcase name="inlineCodeInHeadingsUsesTheHeadingsSizeMonospacedAndSemibold" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="thematicBreaksRenderAsDividersNotText" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="blockquoteSeparatesProseAndPreservesInlineFormatting" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <testcase name="fenceScanPreservesTheOriginalUTF8Segments" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.017"/>
+  <testcase name="cachedCodeBlocksPersistSourceOnlyAndRehighlight" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="longJoinerRunsShapeAsWordJoinersAtTheSameLength" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="inlineReuseDistinguishesCanonicallyEquivalentSourceBytes" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.002"/>
+  <testcase name="blankLinesAndListItemsSplitBlocks" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <testcase name="quotesAndTablesKeepMainColourPolicyAcrossContrastModes" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="aTabAfterTheHashesStillMakesAHeading" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <testcase name="concurrentInlineCacheMissesKeepResultsAndAccountingConsistent" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.056"/>
+  <testcase name="filePathInlineCodeKeepsItsBackgroundPillAndLink" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.005"/>
+  <testcase name="hashesWithoutASpaceStayProse" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="parsingManyStrayClosingBracketsStaysLinear" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.051"/>
+  <testcase name="standaloneMarkdownImagesBecomeViewableBlocks" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.002"/>
+  <testcase name="accessibilityDynamicTypeScalesH3MarkersAndLeading" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="escapedPipesStayInsideTheirTableCell" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <testcase name="codeReuseTracksLanguageSourceAndReplacement" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.006"/>
+  <testcase name="nestedListItemsKeepTheirLevel" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.004"/>
+  <testcase name="streamingTextHoldsABlockMarkerUntilItsFirstWord" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.015"/>
+  <testcase name="paragraphGapSurvivesBakeAndExplicitInheritFollowsFlowHalf" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.028"/>
+  <testcase name="plainTextIsASingleParagraph" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="splitsParagraphsAndFencedCode" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="consecutiveHeadingsUseHeadingBelowGapAndTabularDigitsAreApplied" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="inlineCacheEmptiesEveryTableOnAMemoryWarning" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="numberedMarkersAreSeparateFromWrappedContent" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="codeFencesRespectUnicodeGraphemeBoundaries" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.002"/>
+  <testcase name="tableCellBreakTagsBecomeLineBreaks" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="extractsPullRequestCards" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.003"/>
+  <testcase name="extractsHeadings" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <testcase name="coalescingManyAdjacentRunsStaysLinear" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.094"/>
+  <testcase name="pipeTableAppearsAndAddsRowsBeforeTheStreamEnds" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="inlineReuseHasHardEntryAndUTF8SourceBounds" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.008"/>
+  <testcase name="parsesPipeTables" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="markdownQuoteFormatsABlockquoteAndAppendsItToTheDraft" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.003"/>
+  <testcase name="inlineReuseMatchesFreshParsingAtEveryStreamingBoundary" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.169"/>
+  <testcase name="tableColumnsAlignAndCellsPastTheHeaderAreDropped" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.001"/>
+  <testcase name="breakTagsOutsideTablesStayLiteral" classname="ai.opencode.feature.transcript.markdown.MarkdownBlockTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

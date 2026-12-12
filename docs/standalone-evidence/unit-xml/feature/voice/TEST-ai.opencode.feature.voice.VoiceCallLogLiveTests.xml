@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceCallLogLiveTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:48.047Z" hostname="6b86ab3b99be" time="0.06">
+  <properties/>
+  <testcase name="beginSavesAStrandedCall" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.01"/>
+  <testcase name="failedSaveOrProtectedReadKeepsTheInProgressFile" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.011"/>
+  <testcase name="launchRecoversAnInterruptedCallAndUploadsOnce" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.006"/>
+  <testcase name="liveCopiesAreWrittenAtMostEveryTenSeconds" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.001"/>
+  <testcase name="cleanHangUpLeavesNothingToRecoverAndUploadsOnce" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.003"/>
+  <testcase name="launchReadsNothingItDoesNotNeed" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.003"/>
+  <testcase name="protectedDataErrorsAreRecognised" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.0"/>
+  <testcase name="recoveryLeavesThisLaunchsCallsAlone" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.015"/>
+  <testcase name="midCallLogIsPersistedWithoutHangUp" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.002"/>
+  <testcase name="developerModeOffSavesRecoveredLogButNeverUploads" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.004"/>
+  <testcase name="throttleCoalescesBurstsAndBackgroundFlushWritesNow" classname="ai.opencode.feature.voice.VoiceCallLogLiveTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

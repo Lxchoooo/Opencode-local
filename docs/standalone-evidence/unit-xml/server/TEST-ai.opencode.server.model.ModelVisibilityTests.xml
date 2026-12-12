@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.ModelVisibilityTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:50.913Z" hostname="6b86ab3b99be" time="0.007">
+  <properties/>
+  <testcase name="theCurrentModelStaysListed" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.004"/>
+  <testcase name="onlyShowListsJustTheChosenModelsAndKeepsEachList" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.0"/>
+  <testcase name="onlyShowIgnoresChosenModelsTheCatalogNoLongerOffers" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.001"/>
+  <testcase name="staleEntriesNameWhatTheCatalogDroppedAndCanBeForgotten" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.0"/>
+  <testcase name="hideListsEverythingButTheHiddenModelsAndProviders" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.0"/>
+  <testcase name="aHiddenProviderWinsOverOnlyShow" classname="ai.opencode.server.model.ModelVisibilityTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

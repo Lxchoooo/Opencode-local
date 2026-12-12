@@ -187,7 +187,18 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
                 val covered = if (showsResonance) Modifier.clearAndSetSemantics {} else Modifier
                 Box(covered) {
                     // The app's one media root: the fullscreen viewer covers the whole Home.
-                    MediaView { HomeView(home) }
+                    val localContext = androidx.compose.ui.platform.LocalContext.current
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        ai.opencode.feature.composer.LocalAgentManagerAction provides {
+                            localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalAgentsActivity::class.java))
+                        },
+                        ai.opencode.feature.settings.LocalProvidersAction provides {
+                            localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalSettingsActivity::class.java).putExtra("localPage", 8))
+                        },
+                        ai.opencode.feature.settings.LocalDeviceSettingsAction provides {
+                            localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalSettingsActivity::class.java))
+                        },
+                    ) { MediaView { HomeView(home) } }
                 }
             } else if (!showsResonance) {
                 ConnectionView(store)

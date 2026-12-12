@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionReconciliationScanTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:56.904Z" hostname="6b86ab3b99be" time="0.061">
+  <properties/>
+  <testcase name="mergeWithNoOverlapStillPlacesHeldParts" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.001"/>
+  <testcase name="anUnchangedRefreshOfALongSessionScansAFewRows" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.025"/>
+  <testcase name="messageRowsMatchesWhatBelongsToTheMessage" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.001"/>
+  <testcase name="mergePlacesAHeldPartAfterItsMessagesOlderRows" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.0"/>
+  <testcase name="anOlderPageAboveTheNewestRowsIsNotPublished" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.007"/>
+  <testcase name="anOlderPageUnderTheCachedRowsIsPublished" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.003"/>
+  <testcase name="switchSnapshotKeepsOnlyTheNewestSeenRows" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.006"/>
+  <testcase name="firstUnseenReadsOnlyTheTailAfterTheLastSeenRow" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.011"/>
+  <testcase name="mergeWithAStreamedPartLinksOnlyTheWindow" classname="ai.opencode.feature.session.SessionReconciliationScanTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

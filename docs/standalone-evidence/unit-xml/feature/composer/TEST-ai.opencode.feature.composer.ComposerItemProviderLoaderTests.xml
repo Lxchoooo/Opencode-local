@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:30.488Z" hostname="6b86ab3b99be" time="11.676">
+  <properties/>
+  <testcase name="loadsFileBackedAndUIImageProviders" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="10.754"/>
+  <testcase name="failedImportSettlesSoTheNextImportCanStart" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.246"/>
+  <testcase name="cancelledImportStopsLoadingAndNeverCompletes" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.089"/>
+  <testcase name="secondImageImportCancelsFirst" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.075"/>
+  <testcase name="imageImportPreservesMixedSourceOrder" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.027"/>
+  <testcase name="libraryMovieAttachesOnlyTheEncodedPoster" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.102"/>
+  <testcase name="partialImageImportFailureKeepsSuccessfulImages" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.094"/>
+  <testcase name="attachmentCallbackCanEndTheImport" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.082"/>
+  <testcase name="imageImportEnforcesSelectionLimitOnce" classname="ai.opencode.feature.composer.ComposerItemProviderLoaderTests" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

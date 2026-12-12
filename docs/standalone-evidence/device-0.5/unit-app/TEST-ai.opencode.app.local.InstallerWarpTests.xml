@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.local.InstallerWarpTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:59.286Z" hostname="6b86ab3b99be" time="12.746">
+  <properties/>
+  <testcase name="switchboardChangesNewConnectionsAndKeepsExistingOnes" classname="ai.opencode.app.local.InstallerWarpTests" time="0.087"/>
+  <testcase name="rotationBudgetStopsRecovery" classname="ai.opencode.app.local.InstallerWarpTests" time="1.816"/>
+  <testcase name="userStartingAnotherTurnCancelsAutomaticRecovery" classname="ai.opencode.app.local.InstallerWarpTests" time="1.299"/>
+  <testcase name="freeZenQuotaRotatesAndResumesOnceAcrossDuplicateEvents" classname="ai.opencode.app.local.InstallerWarpTests" time="1.492"/>
+  <testcase name="explicitQuotaOverridesGeneric429ButContextAndRateDoNotRotate" classname="ai.opencode.app.local.InstallerWarpTests" time="0.032"/>
+  <testcase name="uncertainResumeIsNotAutomaticallyPostedAgain" classname="ai.opencode.app.local.InstallerWarpTests" time="1.459"/>
+  <testcase name="paidProviderDoesNotTriggerFreeZenRecovery" classname="ai.opencode.app.local.InstallerWarpTests" time="1.275"/>
+  <testcase name="genericRateLimitDoesNotRotateOrResume" classname="ai.opencode.app.local.InstallerWarpTests" time="5.239"/>
+  <testcase name="profileRejectsCommandsAndPublicListenersAndCanonicalizesIpv6" classname="ai.opencode.app.local.InstallerWarpTests" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

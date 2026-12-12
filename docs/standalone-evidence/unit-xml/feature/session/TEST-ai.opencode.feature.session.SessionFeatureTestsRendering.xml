@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsRendering" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:42.131Z" hostname="6b86ab3b99be" time="0.093">
+  <properties/>
+  <testcase name="resumeAndWatchdogReconcileStaleSubagentsAndShellsAndCancelOnLeave" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.029"/>
+  <testcase name="mergeRetiresEchoedOptimisticRowsAndKeepsInfoRows" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.0"/>
+  <testcase name="watchdogTicksMakeZeroFamilyShellOrPendingWorkRequestsWhenIdleOrInvisible" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.009"/>
+  <testcase name="quotingSelectionAddsQuoteCardsAndFocusesComposer" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.005"/>
+  <testcase name="familyResponseDoesNotRestartPendingWorkPollWhenFamilyIDsAreUnchanged" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.006"/>
+  <testcase name="mergeAppendsAWindowThatJumpedPastWhatWeHold" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.0"/>
+  <testcase name="androidDivergenceEmptyCompletePageKeepsOnlyPendingAndProtectedRows" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.001"/>
+  <testcase name="resumeDuringInFlightRefreshStillReconcilesSubagentsAndShells" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.005"/>
+  <testcase name="becomingVisibleAfterInvisibleReconnectReconcilesAndStartsPendingWorkPoll" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.007"/>
+  <testcase name="watchdogClearsStaleSingleSessionExternallyActivePill" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.01"/>
+  <testcase name="androidDivergenceOnlyAnExplicitlyCompletePageReplacesDisjointCachedRows" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.014"/>
+  <testcase name="quotingWhileRequestBarIsShowingOrAttachmentIsStagedUpdatesDraftCleanly" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.004"/>
+  <testcase name="restPageDuringStreamPreservesUnsettledAssistantRowsWithoutDuplicatingEchoes" classname="ai.opencode.feature.session.SessionFeatureTestsRendering" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

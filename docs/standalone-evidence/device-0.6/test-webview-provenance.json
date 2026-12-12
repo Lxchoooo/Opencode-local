@@ -1,0 +1,7 @@
+{
+  "source": "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1763971/chrome-android-desktop.zip",
+  "member": "chrome-android-desktop/apks/SystemWebView.apk",
+  "bytes": 419188593,
+  "sha256": "d05206bed39d0c34af098572eda367e719f774ec48767eb6cb8cceeb70261d29",
+  "purpose": "emulator System WebView only; not included in application"
+}

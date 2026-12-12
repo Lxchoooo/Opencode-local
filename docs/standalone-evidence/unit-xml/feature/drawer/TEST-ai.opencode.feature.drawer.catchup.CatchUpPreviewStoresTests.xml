@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:25.417Z" hostname="6b86ab3b99be" time="8.313">
+  <properties/>
+  <testcase name="previewStoresPreserveFirstFrameFlagAcrossSameSessionRefreshesAndResetOnNewSession" classname="ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests" time="4.16"/>
+  <testcase name="catchUpPreviewRefreshesWhenPreviewTranscriptIsPrefetchedOrRefreshed" classname="ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests" time="0.301"/>
+  <testcase name="catchUpPreviewMarksWhatArrivedLikeTheOpenCard" classname="ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests" time="0.049"/>
+  <testcase name="activityRecreationKeepsLiveStreamAndContinuesStreamingReply" classname="ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests" time="2.976"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

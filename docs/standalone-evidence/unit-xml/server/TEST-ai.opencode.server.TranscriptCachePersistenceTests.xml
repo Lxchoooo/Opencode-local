@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.TranscriptCachePersistenceTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:49.398Z" hostname="6b86ab3b99be" time="0.633">
+  <properties/>
+  <testcase name="aPrefetchedReadMatchesADirectOneAndIsTakenOnce" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.016"/>
+  <testcase name="transcriptPersistenceSkipsAnOversizedImageWithoutEncodingIt" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.43"/>
+  <testcase name="splicedEnvelopeMatchesASingleFullEncode" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.003"/>
+  <testcase name="transcriptPersistenceBoundsLargeSnapshotsBeforeItsSingleFinalEncode" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.091"/>
+  <testcase name="transcriptPersistenceSkipsAnOversizedEntryWithoutEncodingAllOfIt" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.068"/>
+  <testcase name="transcriptSnapshotRoundTripsAndInvalidatesWhenSessionChanges" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.001"/>
+  <testcase name="aPrefetchNeverHandsBackAnOlderOrEmptierCache" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.006"/>
+  <testcase name="transcriptPersistenceCoalescesAndKeepsProtectedFormat" classname="ai.opencode.server.TranscriptCachePersistenceTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

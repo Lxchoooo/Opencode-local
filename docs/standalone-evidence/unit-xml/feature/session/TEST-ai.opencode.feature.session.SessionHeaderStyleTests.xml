@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionHeaderStyleTests" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:53.033Z" hostname="6b86ab3b99be" time="0.012">
+  <properties/>
+  <testcase name="scrollUnderHeaderIsTrackedWhileTheSystemEdgeDraws" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.003"/>
+  <testcase name="strengthHoldsThenEases" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.001"/>
+  <testcase name="stopsSpanTheScreenTopToTheFadeEnd" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="increaseContrastMakesTheWashOpaqueThroughTheHeader" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.005"/>
+  <testcase name="onlyTheLabOverridesTheShippedStyle" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.001"/>
+  <testcase name="appBlurIsRevealedOnScroll" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="reduceTransparencyHasNoBlurOnAnyOS" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.001"/>
+  <testcase name="appBlurBeforeIOS27OrWhenForced" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="reduceTransparencyIsAnOpaqueFadeWithoutEdgeOrMaterial" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="headerBlurTunablesRegisterAndResolveLive" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="theOSPicksOnlyWhereTheBlurComesFrom" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="shippedStyleIsTheSoftEdgeOverTheHeader" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="scrollUnderTheHeaderIsCappedWhereTheBackdropIsRevealed" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="distancesFollowTheMeasuredHeader" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="presetValues" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="appearanceSelectsTheStops" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.001"/>
+  <testcase name="contentRestsBelowTheMeasuredHeader" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <testcase name="fadeInFollowsScrollDistance" classname="ai.opencode.feature.session.SessionHeaderStyleTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.live.MultipleWindowsTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:50.313Z" hostname="6b86ab3b99be" time="0.358">
+  <properties/>
+  <testcase name="aLaterReadSendsItsOwnRequest" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.002"/>
+  <testcase name="aLateWindowHearsConnectedAtOnce" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.032"/>
+  <testcase name="aStalledWindowOverflowsWithoutDroppingTheOtherWindow" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.04"/>
+  <testcase name="windowsShareOneUpstream" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.055"/>
+  <testcase name="windowsReadingTogetherShareOneRequest" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.053"/>
+  <testcase name="theLastWindowLeavingCancelsTheUpstream" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.007"/>
+  <testcase name="anEndedUpstreamEndsEveryWindowAndReopensOnTheNextSubscribe" classname="ai.opencode.server.live.MultipleWindowsTests" time="0.157"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

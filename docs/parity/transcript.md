@@ -160,3 +160,7 @@ Total (`./gradlew :feature:transcript:testDebugUnitTest`): 230 tests, 1 skipped 
 Bugs the ported tests found, fixed: inline code drawn at body size instead of `.subheadline`
 (`inlineCodeInHeadingsUses…`); bare URLs not linked like Foundation's Markdown (InlineLinkIcons);
 German stamps writing “08:24” for iOS's “8:24” (`followsTheLocale`).
+
+## Android standalone · 0.7 recovery
+
+See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.

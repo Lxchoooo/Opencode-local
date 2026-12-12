@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LinkPreviewStoreFrameworkTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.273Z" hostname="6b86ab3b99be" time="0.416">
+  <properties/>
+  <testcase name="aMemoryWarningKeepsWhatRowsShow" classname="ai.opencode.feature.media.LinkPreviewStoreFrameworkTests" time="0.341"/>
+  <testcase name="rememberedRepliesAreBounded" classname="ai.opencode.feature.media.LinkPreviewStoreFrameworkTests" time="0.055"/>
+  <testcase name="targetsAreExtractedOncePerReply" classname="ai.opencode.feature.media.LinkPreviewStoreFrameworkTests" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

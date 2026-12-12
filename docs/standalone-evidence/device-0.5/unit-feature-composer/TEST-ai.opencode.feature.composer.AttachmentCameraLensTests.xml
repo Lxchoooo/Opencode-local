@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.AttachmentCameraLensTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:49.418Z" hostname="6b86ab3b99be" time="0.233">
+  <properties/>
+  <testcase name="pinchMultipliesTheStartingZoomAndClamps" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.007"/>
+  <testcase name="voiceOverStepsThroughLensesAndWholeZooms" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.001"/>
+  <testcase name="reduceMotionAndRepeatTapsSetTheZoomWithoutARamp" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.002"/>
+  <testcase name="resettingEndsAPinchAndARamp" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="frontCameraZoomsToTwoTimesWithoutUltraWide" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.002"/>
+  <testcase name="lensOrderDoesNotDependOnConstituentOrder" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="liftingAPinchKeepsItsLastZoomDespiteLateReports" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="aTappedLensShowsAsChosenThroughoutItsRamp" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.001"/>
+  <testcase name="singleWideCameraClampsToTheDevicesMaximum" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="activePresetIsTheNarrowestLensAtOrBelowTheZoom" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="fiveTimesTelephotoLabelsFromItsSwitchOver" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.19"/>
+  <testcase name="voiceOverStepsFromATappedLensAndCancelsItsRamp" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.022"/>
+  <testcase name="dualCameraHasWideAndTwoTimesTelephoto" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.001"/>
+  <testcase name="pinchingMidRampTakesOverFromWhereTheRampIs" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="labelsShowTheLiveValueOnTheActiveLens" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.003"/>
+  <testcase name="flashCyclesOffAutoOn" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="dualWideCameraHasUltraWideAndWide" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="tripleCameraShowsUltraWideWideCropAndTelephoto" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <testcase name="cropsDuplicatingALensOrPastTheNextLensAreDropped" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.001"/>
+  <testcase name="mismatchedSwitchOverFactorsKeepOnlyKnownLenses" classname="ai.opencode.feature.composer.AttachmentCameraLensTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

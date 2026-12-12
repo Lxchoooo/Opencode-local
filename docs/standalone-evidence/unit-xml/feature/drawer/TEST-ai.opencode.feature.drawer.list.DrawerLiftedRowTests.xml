@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.list.DrawerLiftedRowTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:36.775Z" hostname="6b86ab3b99be" time="0.008">
+  <properties/>
+  <testcase name="anyOtherCancelSpringsBack" classname="ai.opencode.feature.drawer.list.DrawerLiftedRowTests" time="0.001"/>
+  <testcase name="aCancelledReleaseOverTheHeaderOrFooterLands" classname="ai.opencode.feature.drawer.list.DrawerLiftedRowTests" time="0.0"/>
+  <testcase name="theShadowFollowsItsTunables" classname="ai.opencode.feature.drawer.list.DrawerLiftedRowTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

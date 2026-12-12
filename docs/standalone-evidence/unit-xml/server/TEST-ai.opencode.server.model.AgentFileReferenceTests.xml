@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.AgentFileReferenceTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:50.752Z" hostname="6b86ab3b99be" time="0.019">
+  <properties/>
+  <testcase name="machinePathsAreFilesWhereverTheSessionIs" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.001"/>
+  <testcase name="machineReadsAndListsUseTheMachineEndpoints" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.002"/>
+  <testcase name="machinePathsMatchTheSharedCases" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.004"/>
+  <testcase name="localLinksAreFilesAndWebLinksAreNot" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.001"/>
+  <testcase name="linkURLsRoundTrip" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <testcase name="readRequestScopesToTheLocation" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <testcase name="lineSuffixesAreSplitOff" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <testcase name="targetsReadInsideTheSessionOrFromTheFilesOwnFolder" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.001"/>
+  <testcase name="inlineCodePathsNeedARecognizableFileName" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <testcase name="kindsChooseTheViewer" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.009"/>
+  <testcase name="machinePathsQueryDriveAndHomePathsWithForwardSlashes" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <testcase name="windowsServersResolveDriveAndBackslashPaths" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.001"/>
+  <testcase name="machinePathsFollowTheServersRules" classname="ai.opencode.server.model.AgentFileReferenceTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

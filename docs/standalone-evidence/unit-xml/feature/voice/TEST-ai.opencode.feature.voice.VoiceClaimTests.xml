@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceClaimTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:54.104Z" hostname="6b86ab3b99be" time="0.354">
+  <properties/>
+  <testcase name="packingOutcomeClaimVerifiesOnceAndSuppressesOnlyExactVerified" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.008"/>
+  <testcase name="builtInDelegatorExecutesClientClaimWhenCaptureIsEmpty" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.01"/>
+  <testcase name="openDelegationDoesNotSkipOutcomeCheck" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.003"/>
+  <testcase name="anAcknowledgementTheUserTalksOverIsNotDelegatedAgain" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.025"/>
+  <testcase name="ordinaryCapitalisedPrepositionalAnswersDoNotTriggerVerify" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.012"/>
+  <testcase name="unboundAnswerUnderSessionDelegatorCarriesExplicitSpeakDirective" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.024"/>
+  <testcase name="sessionDelegatorVerifiedSettlesSilentlyAndPreservesTailWatermark" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.247"/>
+  <testcase name="outcomeClaimDetectorMatchesFirstPersonActionsAndDoneClauses" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.0"/>
+  <testcase name="aClaimOnWordsTranscribedLateIsStillDelegated" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.01"/>
+  <testcase name="outcomeVerifyCancelsOnNewerUserWordsAndPreservesWatermarks" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.004"/>
+  <testcase name="oliveCallPastVoiceLinesAreNotReplayedAcrossCallsOrRetarget" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.001"/>
+  <testcase name="aBackedClaimIsNotDelegatedAgain" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.003"/>
+  <testcase name="aClaimWithoutADelegationIsDelegatedByTheCall" classname="ai.opencode.feature.voice.VoiceClaimTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

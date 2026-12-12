@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.DrawerSessionPagesTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:20.267Z" hostname="6b86ab3b99be" time="0.066">
+  <properties/>
+  <testcase name="aSessionAlreadyListedKeepsItsFresherCopy" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.005"/>
+  <testcase name="olderPagesSurviveASnapshotAndOnlyTheFirstPageSetsTheCursor" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.007"/>
+  <testcase name="tryAgainPlaysATap" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.004"/>
+  <testcase name="searchResultsPageAndEnd" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.005"/>
+  <testcase name="searchingAListThatHoldsEverySessionStaysLocal" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.001"/>
+  <testcase name="aPageBeingReadIsNotAskedForTwice" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.001"/>
+  <testcase name="searchAsksTheServerAfterAPauseAndCancelsWhatTypingReplaced" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.004"/>
+  <testcase name="scrollingToTheEndReadsOlderPagesUntilTheListEnds" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.006"/>
+  <testcase name="olderPagesStartRead" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.005"/>
+  <testcase name="aFailedPageKeepsTheListAndWaitsForTryAgain" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.006"/>
+  <testcase name="openingASearchResultBringsItIntoTheList" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.008"/>
+  <testcase name="aLateAnswerForAnEndedSearchIsDropped" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.001"/>
+  <testcase name="deletedAndArchivedResultsLeaveTheSearch" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.003"/>
+  <testcase name="aFailedSearchKeepsWhatItShowsAndOffersTryAgain" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.005"/>
+  <testcase name="aServersSearchMatchesNeverListSubagents" classname="ai.opencode.feature.drawer.DrawerSessionPagesTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

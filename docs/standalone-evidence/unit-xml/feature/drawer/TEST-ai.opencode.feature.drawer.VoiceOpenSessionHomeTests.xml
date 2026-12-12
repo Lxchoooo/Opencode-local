@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:25.014Z" hostname="6b86ab3b99be" time="0.026">
+  <properties/>
+  <testcase name="voiceOpenOutsideRecentsClosesTheDrawerAndKeepsTheCallFromTheCall" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.006"/>
+  <testcase name="voiceOpenOutsideRecentsClosesTheDrawerAndKeepsTheCallFromCatchUp" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.003"/>
+  <testcase name="subagentMovesKeepTheAgentReasonAndDeduplicateAlreadyPushedSubagent" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.004"/>
+  <testcase name="voiceOpenOutsideRecentsClosesTheDrawerAndKeepsTheCallFromASubagent" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.004"/>
+  <testcase name="subagentMovesKeepTheAgentReasonAndDeduplicateRootFromSubagent" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.005"/>
+  <testcase name="voiceOpenOutsideRecentsClosesTheDrawerAndKeepsTheCallFromTheDrawer" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.002"/>
+  <testcase name="subagentMovesKeepTheAgentReasonAndDeduplicateNewSubagent" classname="ai.opencode.feature.drawer.VoiceOpenSessionHomeTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

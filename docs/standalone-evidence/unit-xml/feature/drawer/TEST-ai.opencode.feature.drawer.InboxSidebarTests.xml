@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.InboxSidebarTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:21.489Z" hostname="6b86ab3b99be" time="0.1">
+  <properties/>
+  <testcase name="theArchivedPageListsTheServersArchivedSessionsAndUnarchiveRestoresOne" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.01"/>
+  <testcase name="theServersSnapshotDecidesOnceTheArchiveLands" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.012"/>
+  <testcase name="aSnapshotMidArchiveDoesNotBringItBack" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.01"/>
+  <testcase name="archiveHidesTheSessionAndPatchesTheServer" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.026"/>
+  <testcase name="markAsReadMovesTheSessionAmongTheReadOnes" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.004"/>
+  <testcase name="searchingArchivedAsksTheServerAndListsItsMatches" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.004"/>
+  <testcase name="aSecondSwipeWhileArchivingDoesNothing" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.004"/>
+  <testcase name="aFailedUnarchiveKeepsTheSessionArchivedWithAnError" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.005"/>
+  <testcase name="needsYourInputThenUnreadThenNewestAndArchivedLeftOut" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.002"/>
+  <testcase name="ageIsShort" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.001"/>
+  <testcase name="aFailedArchiveBringsTheSessionBackWithAnError" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.005"/>
+  <testcase name="archivesThatFailTogetherShareOneError" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.009"/>
+  <testcase name="archivingAnUnreadSessionTakesItOutOfCatchUp" classname="ai.opencode.feature.drawer.InboxSidebarTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

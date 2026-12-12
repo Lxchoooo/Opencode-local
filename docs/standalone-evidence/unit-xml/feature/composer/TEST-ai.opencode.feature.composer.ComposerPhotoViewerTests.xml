@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerPhotoViewerTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:54.771Z" hostname="6b86ab3b99be" time="2.437">
+  <properties/>
+  <testcase name="pendingPostersLocalVideosAndUploadedVideosKeepDistinctSources" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="0.879"/>
+  <testcase name="mediaIDsNeverMatchTheAttachmentAndRoundTrip" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="0.089"/>
+  <testcase name="aVideoFramesPageIsMarkedAsVideo" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="0.127"/>
+  <testcase name="transcriptViewersCannotRemove" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="0.192"/>
+  <testcase name="removeHandsThePhotoBackAndPagesOnThenDiscardsTheLast" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="1.027"/>
+  <testcase name="previewPagesThroughEveryPendingPhotoOpenedOnTheTappedOne" classname="ai.opencode.feature.composer.ComposerPhotoViewerTests" time="0.106"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

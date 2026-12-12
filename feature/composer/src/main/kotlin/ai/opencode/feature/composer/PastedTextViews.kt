@@ -1,5 +1,9 @@
 package ai.opencode.feature.composer
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import ai.opencode.core.ui.OpenCodeTextField
 import ai.opencode.core.R as CoreR
 import androidx.compose.foundation.lazy.rememberLazyListState
 import ai.opencode.core.ui.rememberOverscrollIfContentScrolls
@@ -176,8 +180,16 @@ fun PastedTextViewer(
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
     onDone: () -> Unit,
+    onEdit: (suspend (String) -> Boolean)? = null,
     modifier: Modifier = Modifier,
 ) {
+    var editing by remember(text) { mutableStateOf(false) }
+    var draft by remember(text) { mutableStateOf(text) }
+    var saving by remember { mutableStateOf(false) }
+    var stale by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    fun cancel() { editing = false; draft = text; stale = false }
+    androidx.activity.compose.BackHandler(enabled = editing) { if (!saving) cancel() }
     var document by remember(text) { mutableStateOf<PastedTextDocument?>(null) }
     var wrapsLines by remember { mutableStateOf(true) }
     var copied by remember { mutableStateOf(false) }
@@ -196,20 +208,34 @@ fun PastedTextViewer(
         containerColor = OpenCodeTheme.colors.canvas,
         topBar = {
             OpenCodeTopBar(
-                centerTitle = true,
+                centerTitle = onEdit == null,
                 title = {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.semantics(mergeDescendants = true) { heading() },
                     ) {
-                        Text(PastedText.title, style = OpenCodeTextStyles.headline)
-                        Text(summary.summary, style = OpenCodeTextStyles.caption1, color = OpenCodeTheme.colors.secondaryText)
+                        Text(PastedText.title, style = OpenCodeTextStyles.headline, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        if (!editing) Text(summary.summary, style = OpenCodeTextStyles.caption1, color = OpenCodeTheme.colors.secondaryText)
                     }
                 },
                 navigation = {
-                    TextButton(onClick = onDone, modifier = Modifier.semantics { testTag = "pasted-text-done" }) { Text(stringResource(CoreR.string.common_done)) }
+                    if (editing) TextButton(enabled = !saving, onClick = { cancel() }) { Text(stringResource(CoreR.string.common_cancel)) }
+                    else if (onEdit != null) ai.opencode.core.ui.OpenCodeTopBarBackButton(onClick = onDone)
+                    else TextButton(onClick = onDone, modifier = Modifier.semantics { testTag = "pasted-text-done" }) { Text(stringResource(CoreR.string.common_done)) }
                 },
                 actions = {
+                    if (editing && onEdit != null) {
+                        TextButton(enabled = !saving && !stale && draft.isNotEmpty() && draft != text, onClick = {
+                            saving = true
+                            scope.launch {
+                                try { if (onEdit(draft)) onDone() else stale = true }
+                                finally { saving = false }
+                            }
+                        }) { Text(stringResource(CoreR.string.common_save)) }
+                    } else {
+                    if (onEdit != null) IconButton(onClick = { editing = true }, modifier = Modifier.semantics { testTag = "pasted-text-edit" }) {
+                        OpenCodeIcon(SFSymbol.Pencil, contentDescription = stringResource(CoreR.string.common_edit))
+                    }
                     if (!summary.opensAsPlainText) {
                         IconButton(onClick = { wrapsLines = !wrapsLines }) {
                             OpenCodeIcon(
@@ -234,6 +260,7 @@ fun PastedTextViewer(
                     IconButton(onClick = { onShare(text) }) {
                         OpenCodeIcon(SFSymbol.SquareAndArrowUp, contentDescription = stringResource(CoreR.string.common_share))
                     }
+                    }
                 },
             )
         },
@@ -241,6 +268,12 @@ fun PastedTextViewer(
         val current = document
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
+                editing -> OpenCodeTextField(
+                    value = draft, onValueChange = { draft = it }, enabled = !saving,
+                    textStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace),
+                    isError = stale, supportingText = if (stale) stringResource(R.string.paste_changed) else null,
+                    modifier = Modifier.fillMaxSize().imePadding().padding(12.dp),
+                )
                 current == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 summary.opensAsPlainText -> Box(Modifier.semantics { testTag = "pasted-text-plain" }) { PlainTextContent(current) }
                 else -> NumberedTextContent(current, wrapsLines)

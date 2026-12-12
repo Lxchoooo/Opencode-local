@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:22.675Z" hostname="6b86ab3b99be" time="0.496">
+  <properties/>
+  <testcase name="pressingARowJoinsTheReadTheDrawerStarted" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.007"/>
+  <testcase name="activeAncestryRetriggersOnceWhenForegroundLoadingEnds" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.016"/>
+  <testcase name="speculativeReadsWaitForTheServer" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.004"/>
+  <testcase name="catchUpEndsTheRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.011"/>
+  <testcase name="aVoiceDraftEndsTheRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.005"/>
+  <testcase name="losingTheConnectionCancelsSpeculativeReads" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.004"/>
+  <testcase name="foregroundStartCancelsPrefetchRefreshAndAncestryWithoutAutoResume" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.046"/>
+  <testcase name="newSessionEndsTheRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.005"/>
+  <testcase name="dirtyCachedRefreshesSettledWhileReconnectingDrainWhenSnapshotRestoresConnection" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.013"/>
+  <testcase name="inFlightFlagClearsAcrossSuccessFailureCancelVisibilityAndDeletion" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.282"/>
+  <testcase name="anotherSessionEndsTheRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.006"/>
+  <testcase name="anInvalidatedCopyIsMarkedDirty" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.003"/>
+  <testcase name="theReadStillLandsOnTheSessionItOpened" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.005"/>
+  <testcase name="snapshotPublishesBeforeAncestryAndRetriesTransientAncestryFailures" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.011"/>
+  <testcase name="deletingTheSessionEndsTheRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.007"/>
+  <testcase name="pressingARowStillReplacesADelayedRead" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.005"/>
+  <testcase name="cancelledAndSkippedCachedRefreshesDrainOnceAfterSettleAndStayBounded" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.05"/>
+  <testcase name="reopeningAlreadyOpenSessionDoesNotCancelAncestryOrCachedRefreshes" classname="ai.opencode.feature.drawer.SelectedTranscriptCancellationTests" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

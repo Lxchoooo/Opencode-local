@@ -1,0 +1,12 @@
+JUnit version 4.13.2
+.E
+Time: 0.194
+There was 1 failure:
+1) exchangeAgreesWithoutLoggingKeyMaterial(ai.opencode.app.local.Spake2PrivacyTests)
+java.lang.IllegalArgumentException: Point received from peer was not on the curve.
+	at io.github.muntashirakon.crypto.spake2.Spake2Context.processMessage(Spake2Context.java:444)
+	at ai.opencode.app.local.Spake2PrivacyTests.exchangeAgreesWithoutLoggingKeyMaterial(Spake2PrivacyTests.java:27)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

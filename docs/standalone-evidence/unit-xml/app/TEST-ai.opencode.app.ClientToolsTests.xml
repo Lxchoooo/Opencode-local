@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.ClientToolsTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:39.374Z" hostname="6b86ab3b99be" time="0.194">
+  <properties/>
+  <testcase name="aRequestNobodyCanSeeIsRefusedAtOnce" classname="ai.opencode.app.ClientToolsTests" time="0.052"/>
+  <testcase name="onlyADelegatorSessionInAnotherDirectoryIsLocated" classname="ai.opencode.app.ClientToolsTests" time="0.025"/>
+  <testcase name="aPushedSubagentTakesARequestUnlessSomethingIsOpenOnIt" classname="ai.opencode.app.ClientToolsTests" time="0.002"/>
+  <testcase name="aDelegatorSessionElsewhereGetsItsOwnSocketForTheCall" classname="ai.opencode.app.ClientToolsTests" time="0.037"/>
+  <testcase name="theOnCallSocketUsesHomesServer" classname="ai.opencode.app.ClientToolsTests" time="0.002"/>
+  <testcase name="theSocketOpensForACallAndClosesWhenItEnds" classname="ai.opencode.app.ClientToolsTests" time="0.054"/>
+  <testcase name="onlyAVisibleCallsComposerTakesARequest" classname="ai.opencode.app.ClientToolsTests" time="0.02"/>
+  <testcase name="nothingIsOfferedWhileTheExperimentIsOff" classname="ai.opencode.app.ClientToolsTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

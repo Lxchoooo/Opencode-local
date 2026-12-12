@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceTurnTakingTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:04.529Z" hostname="6b86ab3b99be" time="0.002">
+  <properties/>
+  <testcase name="aRejectedRequestStaysOwed" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.001"/>
+  <testcase name="mutingMidSentenceEndsTheTurn" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="aRequestedReplyCreatedAfterTheUserStartsTalkingIsCancelled" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.001"/>
+  <testcase name="backToBackResultsSendOneRequest" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="theOwedReplyGoesOutIfTheServerDoesNotAnswerTheTurn" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="aToolResultWaitsWhileTheUserIsTalking" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="aFreeFloorRepliesAtOnce" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="bargeInTruncatesTheItemStillPlayingAfterItsResponseFinished" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="aResultArrivingMidReplyWaitsForThePlaybackToFinish" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="aResultBetweenTheTurnEndingAndTheServerReplyIsSpokenAfterIt" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <testcase name="bargeInCancelsAResponseThatHasNotSpokenYet" classname="ai.opencode.feature.voice.VoiceTurnTakingTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -96,3 +96,24 @@ routes for a given roster, and `AppWideWork` follows the store, not the window, 
 has its own store, so live behaviour is unchanged). No behaviour bugs found.
 
 Total: 158 `:app` tests (`./gradlew :app:testDebugUnitTest`), all passing.
+
+Standalone diverges intentionally: local engine is the default, process-lifetime loopback credentials are never restored, optional local tools have a separate native activity. See docs/IMPLEMENTACAO.md.
+
+### Standalone 0.3 (Android only)
+
+`local/LocalSettingsActivity.kt` reuses the official settings grouped rows, typography and large top bar, with native subpages and virtualized project/file lists. `local/LocalMemorySnapshot.kt` provides an explicit bounded PSS/RSS snapshot, without polling. `WirelessAdb.kt` separates SPAKE pairing from first-use confirmation and SPKI pinning of adbd's distinct connection key; recreates destroyed key objects after disconnect. `optimized` enables the existing release shrinkers for the standalone package/signature. These additions have no iOS counterpart. Automatic WARP rotation remains unimplemented; see `docs/VERSAO_0_3.md`.
+
+### Installer WARP port 0.4 (Android only)
+
+`InstallerWarpPolicy`, `LocalWarpManager`, `WarpSwitchboard` and `LocalQuotaWatcher` port the installer-provided wgcf/wireproxy adapter to the standalone Android UID. The official engine stays native; the loopback proxy and structured SSE recovery replace the Linux/Node launcher layer. Recovery is limited to explicit free Zen/DeepSeek quota failures and rechecks the failed execution before posting a deterministic resume message. Android child binaries and notices are shipped; no Termux/PRoot or installer prompts are activated. See `docs/WARP_INSTALADOR.md` and `standalone/installer-warp/PROVENANCE.json`.
+
+### Standalone 0.5 (Android only)
+
+`LocalDeviceService` owns the shared `WirelessAdb` connection beyond Activity destruction. `LocalDeviceBridge` exposes authenticated, bounded local MCP tools to the engine, with independent chat ADB/root gates. `LocalDeviceSettings` overlays editable native configuration without replacing original global configuration files. Local terminal/settings reuse the official grouped settings components; terminal output is batched. These Android-specific additions have no iOS counterpart. See `docs/VERSAO_0_5.md` for lifecycle limits and validation evidence.
+
+
+Android standalone 0.6: separate lazy System WebView process with authenticated automatic MCP bridge; native manual takeover, tab metadata/history/cookies, per-origin arbitrary-script gate, per-file upload approval, streaming project downloads, process release on close/idle. Foreground local engine watchdog uses bounded restart backoff and authenticated endpoint reconnection; no automatic replay of interrupted shell actions. Real observable-process PSS, optional screen-only sampling and low-memory idle policy. See docs/VERSAO_0_6.md.
+
+## Android standalone · 0.7 recovery
+
+See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.

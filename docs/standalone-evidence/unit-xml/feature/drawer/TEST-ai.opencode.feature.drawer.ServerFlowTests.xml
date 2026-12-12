@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ServerFlowTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.174Z" hostname="6b86ab3b99be" time="0.007">
+  <properties/>
+  <testcase name="ghostRowsHoldTheListUntilTheServerAnswers" classname="ai.opencode.feature.drawer.ServerFlowTests" time="0.002"/>
+  <testcase name="thePillSaysWhatTheConnectionIsDoing" classname="ai.opencode.feature.drawer.ServerFlowTests" time="0.002"/>
+  <testcase name="theNoteIsSeenOnceWithTheDrawer" classname="ai.opencode.feature.drawer.ServerFlowTests" time="0.002"/>
+  <testcase name="theMenuShowsEachServersStatusAsAGlyphAndAWord" classname="ai.opencode.feature.drawer.ServerFlowTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

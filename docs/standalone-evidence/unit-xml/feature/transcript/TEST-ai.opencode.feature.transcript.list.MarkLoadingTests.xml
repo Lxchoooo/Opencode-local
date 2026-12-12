@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.list.MarkLoadingTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:26.556Z" hostname="6b86ab3b99be" time="0.046">
+  <properties/>
+  <testcase name="loadingGlyphPulsesFromFullAndHoldsStillUnderReduceMotion" classname="ai.opencode.feature.transcript.list.MarkLoadingTests" time="0.033"/>
+  <testcase name="pulseTimelineRunsOnlyWhileALoadShowsOnScreen" classname="ai.opencode.feature.transcript.list.MarkLoadingTests" time="0.005"/>
+  <testcase name="cachedSwitchNeverStartsIndicatorEvenDuringRefresh" classname="ai.opencode.feature.transcript.list.MarkLoadingTests" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

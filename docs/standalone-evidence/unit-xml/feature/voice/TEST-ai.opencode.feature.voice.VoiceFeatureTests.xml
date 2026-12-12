@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceFeatureTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:54.490Z" hostname="6b86ab3b99be" time="0.073">
+  <properties/>
+  <testcase name="wordsSpokenBeforeASwitchDelegateAfterIt" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.006"/>
+  <testcase name="aRepeatedRequestDelegatesAgain" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.004"/>
+  <testcase name="wordsSpokenBeforeMovingToADraftDelegateAfterIt" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.003"/>
+  <testcase name="delegatorAnswersRequestsSteersQueuedWorkAndEndsTheCall" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.036"/>
+  <testcase name="oliveHexRetargetNeverReplaysPastVoiceClaimsOrPreviousCallTail" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.005"/>
+  <testcase name="aSelfInitiatedDelegationAfterASwitchIsRefused" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.002"/>
+  <testcase name="aTopicFromOneSessionFollowsTheCallAndIsNeverReplayed" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.005"/>
+  <testcase name="aDelegationWithNoNewUserWordsFailsInsteadOfMakingUpARequest" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.007"/>
+  <testcase name="aSwitchKeepsTheConversationWithoutReplayingIt" classname="ai.opencode.feature.voice.VoiceFeatureTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

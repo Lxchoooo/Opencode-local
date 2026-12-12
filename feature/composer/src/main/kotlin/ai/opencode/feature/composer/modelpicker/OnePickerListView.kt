@@ -399,7 +399,7 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                         Spacer(Modifier.size(12.dp))
                         Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                item.shortName,
+                                item.shortName + if (item.model.catalogStatus != "active" || !item.model.catalogEnabled) " · ${item.model.catalogStatus}${if (!item.model.catalogEnabled) " · off" else ""}" else "",
                                 style = OpenCodeTextStyles.body,
                                 fontWeight = if (item.isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                                 color = colors.text,

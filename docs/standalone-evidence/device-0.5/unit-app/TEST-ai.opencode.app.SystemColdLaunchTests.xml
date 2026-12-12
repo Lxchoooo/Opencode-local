@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.SystemColdLaunchTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:55.030Z" hostname="6b86ab3b99be" time="0.078">
+  <properties/>
+  <testcase name="aRememberedSessionThatsGoneFallsBackToTheNewest" classname="ai.opencode.app.SystemColdLaunchTests" time="0.034"/>
+  <testcase name="aRememberedSessionOutsideTheListIsFetched" classname="ai.opencode.app.SystemColdLaunchTests" time="0.02"/>
+  <testcase name="actionsWaitForTheFirstSnapshotThenOpenTheRememberedSession" classname="ai.opencode.app.SystemColdLaunchTests" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

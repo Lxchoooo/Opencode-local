@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.user.TranscriptDragTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:32.725Z" hostname="6b86ab3b99be" time="0.261">
+  <properties/>
+  <testcase name="pastedTextURLAndMessagePayloadsProvideExpectedRepresentations" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.024"/>
+  <testcase name="pastedTextURLAndMessagePayloadsProvideExpectedRepresentationsFramework" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.093"/>
+  <testcase name="codeLanguageMappingCoversCommonFenceTags" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.02"/>
+  <testcase name="imageAttachmentSniffsMagicBytesAndLoadsOffMainThread" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.016"/>
+  <testcase name="imageAttachmentSniffsMagicBytesAndLoadsOffMainThreadFramework" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.02"/>
+  <testcase name="codePayloadRegistersLanguageUTTypeAndPlainTextOffMainThread" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.015"/>
+  <testcase name="codeLanguageMappingCoversCommonFenceTagsFramework" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.05"/>
+  <testcase name="codePayloadRegistersLanguageUTTypeAndPlainTextOffMainThreadFramework" classname="ai.opencode.feature.transcript.user.TranscriptDragTests" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -316,7 +316,7 @@ fun ModelVisibilityProviderView(store: SettingsStore, providerID: String) {
                 list.forEachIndexed { index, model ->
                     if (index > 0) SettingsDivider()
                     SettingsToggleRow(
-                        model.name,
+                        model.name + if (model.catalogStatus != "active" || !model.catalogEnabled) " · ${model.catalogStatus}${if (!model.catalogEnabled) " · off" else ""}" else "",
                         checked = visibility.isModelOn(model),
                         onCheckedChange = { models.send(ModelVisibilityFeature.Action.ModelToggled(model, it)) },
                         modifier = Modifier.testTag("model-visibility-model-${model.id}"),

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceReconnectReplyTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:58.887Z" hostname="6b86ab3b99be" time="0.124">
+  <properties/>
+  <testcase name="aReconnectMidWaitNeverHandsTheSteerTheEarlierReply" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.004"/>
+  <testcase name="postReconnectOutboundDrainRespectsQuietGateAndAnswerProtection" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.011"/>
+  <testcase name="aRequestReplacedAfterItsSendStillReportsTheSend" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.007"/>
+  <testcase name="standbyRotationWaitsForOpenAndServerDelegations" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.008"/>
+  <testcase name="aRequestReplacedBeforeAnySendStillFails" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.002"/>
+  <testcase name="aSteersReadNeverReturnsTheReplyWrittenBeforeIt" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.026"/>
+  <testcase name="theNextDelegationAfterARecoveredSendHasNoDanglingFunctionCalls" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.025"/>
+  <testcase name="reconnectDetachesOpenDelegationWithAnswerPriorityAndSeedsUnreadResults" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.01"/>
+  <testcase name="aReconnectMidWaitGivesTheSteerItsOwnReply" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.003"/>
+  <testcase name="theCallKeepsWatchingARequestSentBeforeTheConnectionWasReplaced" classname="ai.opencode.feature.voice.VoiceReconnectReplyTests" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

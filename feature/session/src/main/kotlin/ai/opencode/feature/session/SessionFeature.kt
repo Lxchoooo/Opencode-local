@@ -744,6 +744,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
          * ([replacing], an attachment ID). A session action, since [State.TaskIdentity] is this
          * module's, above the composer's.
          */
+        data class PasteEdited(val from: State.TaskIdentity, val original: OpenCodeOutgoingAttachment, val updated: OpenCodeOutgoingAttachment) : Action
         data class DrawingAdded(val attachment: OpenCodeOutgoingAttachment, val from: State.TaskIdentity, val replacing: String? = null) : Action
         /** An upward swipe on the unfocused composer asks for the keyboard. */
         data object ComposerSwipedUp : Action

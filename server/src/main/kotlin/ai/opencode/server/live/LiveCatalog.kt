@@ -45,10 +45,27 @@ internal suspend fun requestAgents(server: OpenCodeServer, directory: String?): 
     request<DataPayload<List<OpenCodeAutocompleteAgent>>>("/api/agent", query = locationQuery(directory), timeout = 20.seconds, server = server)
         .data.filter { !it.hidden && it.mode != "primary" }
 
-internal suspend fun requestPrimaryAgents(server: OpenCodeServer, directory: String?): List<OpenCodeAutocompleteAgent> =
-    OpenCodeAutocompleteAgent.choosable(
-        request<DataPayload<List<OpenCodeAutocompleteAgent>>>("/api/agent", query = locationQuery(directory), timeout = 20.seconds, server = server).data,
-    )
+@Serializable private data class ManagedAgentPluginState(val status: String)
+@Serializable private data class ManagedAgentPlugin(val id: String? = null, val state: ManagedAgentPluginState)
+
+internal suspend fun requestPrimaryAgents(server: OpenCodeServer, directory: String?): List<OpenCodeAutocompleteAgent> {
+    val managed = server.headers.any { it.name.equals("X-OpenCode-Managed-Local", true) && it.value == "1" }
+    val order = if (managed) ai.opencode.core.sharing.shared(ai.opencode.server.model.LocalAgentOrdering.order).value else emptyList()
+    // Each newly loaded project can expose HTTP before its config plugins have activated.
+    if (order.isNotEmpty()) kotlinx.coroutines.withTimeout(45000) {
+        while (true) {
+            val plugin = request<DataPayload<List<ManagedAgentPlugin>>>("/api/plugin", query = locationQuery(directory), timeout = 20.seconds, server = server)
+                .data.firstOrNull { it.id == "opencode.config.agent" }
+            if (plugin != null) {
+                check(plugin.state.status == "active") { "Native agent configuration plugin failed" }
+                break
+            }
+            kotlinx.coroutines.delay(250)
+        }
+    }
+    val agents = OpenCodeAutocompleteAgent.choosable(request<DataPayload<List<OpenCodeAutocompleteAgent>>>("/api/agent", query = locationQuery(directory), timeout = 20.seconds, server = server).data)
+    return if (!managed) agents else ai.opencode.server.model.LocalAgentOrdering.ordered(agents, order, ai.opencode.core.sharing.shared(ai.opencode.server.model.LocalAgentOrdering.manual).value)
+}
 
 @Serializable private data class AgentBody(val agent: String)
 @Serializable private data class ModelBody(val model: OpenCodeModelRef)
@@ -111,6 +128,12 @@ internal suspend fun requestSendCommand(
     )
 }
 
+/** A manual reload must bypass the time-based cache even on the same endpoint. */
+suspend fun reloadModelCatalog(server: OpenCodeServer, directory: String?): OpenCodeModelCatalog {
+    OpenCodeReadCache.shared.forgetModelCatalogs(server.persistenceID)
+    return requestModelCatalog(server, directory)
+}
+
 internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: String?): OpenCodeModelCatalog {
     // Catalogs are directory-sensitive and large: share decoded results between features.
     val key = "${server.persistenceID}|${directory ?: ""}"
@@ -125,7 +148,7 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
             } catch (_: OpenCodeClientError) { null }
         }
         val payload = request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
-        val models = payload.data.filter { it.enabled && it.status == "active" }.map { it.model }
+        val models = payload.data.map { it.model }
         OpenCodeModelCatalog(models, defaultPayload.await()?.data?.model)
     }
     OpenCodeReadCache.shared.storeModelCatalog(catalog, key)

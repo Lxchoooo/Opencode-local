@@ -298,3 +298,12 @@ left to that module's port ("skipped"); "dropped" tests can't exist on Android.
 Production bugs the ported tests found: none (every ported test passed against the existing port).
 
 Total: 101 settings tests, all passing. Robolectric (test-only, `isIncludeAndroidResources`) runs only `WhatsNewDotSymbolTests`.
+
+Standalone 0.2: optional LocalDeviceSettingsAction supplied by app adds a device settings entry. Native Android storage/SAF, private files, AGENTS/config editor, manual wireless ADB/root and engine controls have no iOS counterpart. No upward module dependency.
+
+
+Android standalone 0.6: real-file editor no longer seeds missing JSON with {}; reload/restore previous real text with discard confirmation, effective backend configuration inspection, custom-agent CRUD and low-memory/PSS controls reuse native settings components. Browser and APKLint native consent screens integrate with actual tools. Android-only; see docs/VERSAO_0_6.md.
+
+## Android standalone · 0.7 recovery
+
+See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceAudioStuckStopTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:47.184Z" hostname="6b86ab3b99be" time="0.595">
+  <properties/>
+  <testcase name="discardedSessionReleasesItsPayloadAndHolderWhileStopIsStuck" classname="ai.opencode.feature.voice.VoiceAudioStuckStopTests" time="0.434"/>
+  <testcase name="aNewEngineTakesTheSessionWithoutWaitingAndTheStuckOnesTeardownCantTouchIt" classname="ai.opencode.feature.voice.VoiceAudioStuckStopTests" time="0.021"/>
+  <testcase name="theNextCallsStartAtOnceAndNothingWaitsOnTheStuckStop" classname="ai.opencode.feature.voice.VoiceAudioStuckStopTests" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

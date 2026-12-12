@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.share.ShareSenderTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:17.408Z" hostname="6b86ab3b99be" time="0.047">
+  <properties/>
+  <testcase name="promptBodyMatchesTheApps" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.012"/>
+  <testcase name="unreachableEndsWithinTheBudget" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.019"/>
+  <testcase name="busyAnswersAreRetriedUnderTheSameID" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.007"/>
+  <testcase name="newIDsHaveTheServersShape" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.001"/>
+  <testcase name="refusalsAreNotRetried" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.001"/>
+  <testcase name="newSessionIsCreatedWithItsOwnIDFirst" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.004"/>
+  <testcase name="anotherAddressTakesOverWhenTheFirstIsUnreachable" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.002"/>
+  <testcase name="sendsToASessionInOneRequest" classname="ai.opencode.feature.system.share.ShareSenderTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

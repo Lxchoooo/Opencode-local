@@ -1,0 +1,4386 @@
+{
+  "totals": {
+    "tests": 3846,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "suites": [
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ScreenAwakeTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.VoiceOpenSessionReviewTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.local.Spake2PrivacyTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.WindowRosterTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ComposerPersistenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.local.WorkspaceRootTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.AppFeatureResonanceTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.FirstComputerPairingTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.LabVoiceKeysTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.VoiceOpenSessionRaceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.SystemRoutingTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.SessionLiveActivityTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ClientToolsTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.AppIconBadgeTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.local.LocalFilesTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ConnectionErrorReportTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.LaunchBloomTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.VoiceLiveActivityTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.VoiceOpenLinkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.DrawerDotTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.VoiceCallLogLiveTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.SystemColdLaunchTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ShareHandoffTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.PairingPasteTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.AppWideWorkTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.MultipleWindowsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.DrawerActivityTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ServerFlowTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.AppFeatureTests",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.NewSessionDraftTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.MultipleWindowsFrameworkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.PairingOpensDrawerAppTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.WhatsNewTryItTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.AppFeatureTestsMigrations",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "suite": "ai.opencode.app.ServerSwitchingTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.sound.SoundEffectsTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.haptics.AudioSessionHapticsTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.experiments.ExperimentalFeatureTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.haptics.LiveHapticsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.sound.SoundEffectsPlaybackTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.capture.ScreenCaptureFeedbackTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.files.AttachmentFileTypeTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.motion.MotionSystemTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.CrashReportTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.tuning.AnimationTimeScaleTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.ProblemReportBundleTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.tuning.TuningStoreTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.InternalBuildTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.DiagnosticsPrivacyTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.testing.TestIsolationGuardTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.VoiceScreenshotToolTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.PerfFrameWindowTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.PrivacyManifestTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.haptics.LiveHapticsFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.tuning.TuningPanelGroupTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.store.NavigationCancellationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.experiments.LiveSharedStorageTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.haptics.FieldHapticsTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.tuning.TuningSummonTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.ui.ThemePaletteTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.ui.RollingNumberTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.PerfFreshTrackerTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.DiagnosticsJournalWriteTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.ui.SubagentStackTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.DiagnosticsRecorderTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core",
+      "suite": "ai.opencode.core.diagnostics.DiagnosticsJournalTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.MediaFileOriginalTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.FirstComputerPairingTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.clienttools.VoiceOpenLinkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ParsedMessageCacheTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.PassiveNetworkWireTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.SubagentStackTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.SessionLinkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.PairingLinkNameTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.testing.ServerTestIsolationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.retry.NetworkRetryWireTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.OpenCodeClientFamilyTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.PairingOpensDrawerAppTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.clienttools.ClientToolsTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.ModelVisibilityTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.live.ServerDetailsTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.FileAttachmentWireTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ConnectionHealthTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.AppLogTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.NewMessagesReceiptTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.WireRequestTests",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ServerSwitchingTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.TaskListAndExecuteTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.AgentFileReferenceTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.SessionSheetWireTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.clienttools.VoiceOpenSessionAcknowledgementTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.ProjectIconTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.NewSessionDraftTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.OpenCodeClientDecodingTests",
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.MarkdownBlockTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.MediaReferenceTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.live.ComposerAutocompleteTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.OpenCodeEventDecodingTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ServerIDTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ServerLinkPoolTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.TranscriptCachePersistenceTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.AppFeatureTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.retry.LowDataModeTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.PastedTextThresholdTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.PromptPresentationTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.PairPageLinkTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ServerLinkTests",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.retry.RetryPolicyTests",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.PastedTextRoundTripTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.retry.NetworkCorrelationTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.retry.NetworkRetryFormTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.PairingDeviceNameTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.SessionTitleTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.AgentFileMarkdownTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.EventBatcherTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.live.PagePromptBodyTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.live.MultipleWindowsTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.model.RequestReviewTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "server",
+      "suite": "ai.opencode.server.ConnectionErrorReportTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "devtools",
+      "suite": "ai.opencode.devtools.tuning.SessionHeaderStyleTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "devtools",
+      "suite": "ai.opencode.devtools.traces.DiagnosticsPrivacyTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "devtools",
+      "suite": "ai.opencode.devtools.tuning.SlowMotionTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "devtools",
+      "suite": "ai.opencode.devtools.tuning.TuningMotionGroupTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "devtools",
+      "suite": "ai.opencode.devtools.traces.TraceUploadsTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.SessionStatePersistenceTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerPhotoViewerTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerFileChipTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.RequestAnswerTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerAutocompleteTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.SessionHeaderStyleTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.MicPressTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.DictationLiveActivityTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.MotionSystemTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.DictationInputTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ShareCompositionTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.SendOutboxTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.modelpicker.OnePickerTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerSessionMentionTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.DictationAudioTests",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.RequestReviewTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerAttachmentPersistenceTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.InlinePhotoSelectionTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.AttachmentMenuPressTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerPersistenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerTextSelectionSwipeTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerItemProviderLoaderTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.SessionFeatureTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.FileAttachmentFeatureTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerKeyboardStepTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.SharedLocationTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.ComposerKeyboardProgressTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.LiveDictationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.DictationHoldReportingTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.TuningTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.AttachmentCameraActivityTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.RequestPanelFitTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.DictationHoldTrackerTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.WorkingOrderTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.modelpicker.ModelPickerTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/composer",
+      "suite": "ai.opencode.feature.composer.AttachmentCameraLensTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.FirstSendSurvivesNavigationTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ThemePaletteTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.NewSessionDraftTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.catchup.CatchUpFinishTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerSessionPagesReviewTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ServerLinkResetTriggerTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionSheetTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SelectedTranscriptCancellationTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.list.DrawerLiftedRowTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerHoldTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerTimeRevealTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceLiveTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.list.DrawerTitleFadeTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionLiveActivityTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.icons.ProjectIconRenderTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SubagentStackTests",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.EventStreamPressureTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerActivityTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.EventStreamReconnectTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.BrowserLifetimeTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.SessionDrawerSettleTests",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionFeatureTestsQuietPolling",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.icons.ProjectIconTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTestsNavigation",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerCallTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTestsUnread",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ShareInboxFeatureTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.WhatsNewTryItTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ServerVoiceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DirectionalPanGestureRecognizerTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.OpenLinksInAppsTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HapticsAuditTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerPerfGateTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ServerSwitchingTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.TranscriptCachePersistenceTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTestsDrawer",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DictationLiveActivityTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.NewMessagesTests",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.catchup.CatchUpTests",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.style.TuningStoreTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.WhatsNewTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTestsMovedSessions",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceSessionToolsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.RequestAnswerTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerTouchStateTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.MultipleWindowsTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionStatePersistenceTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.AppFeatureTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ShareComposerAppTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.NewMessagesReceiptTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SystemIntegrationTests",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionFeatureTestsSending",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerKeyboardTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerSessionPagesTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.catchup.CatchUpFinishHomeTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceFeatureTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceOpenSessionHomeTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.PairedComputerOpensDrawerTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.DrawerSpringTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ServerLinkConnectionTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.catchup.CatchUpPreviewStoresTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionLinkTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceServerPickerTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceFeatureTestsCallLog",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SoundEffectsTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceLiveActivityTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.InboxSidebarTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.VoiceProviderTestsHome",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.motion.CatchUpTransitionTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.LiveDelegationFeatureTestsSession",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.SessionSwitchTests",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ServerFlowTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.DrawerDotTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.style.DrawerSpacingTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.TranscriptBenchmarkTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.TraceUploadsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.HomeChildFeatureTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.ComposerPersistenceTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/drawer",
+      "suite": "ai.opencode.feature.drawer.WorkingOrderTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.MarkdownBlockTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.BrowserObscuredInsetsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentImagePreviewTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.BrowserFeatureTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkPreviewLoaderTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentImagePreviewReadTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.FullscreenViewerFeatureTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.SiteIconDomainTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentFileLoadingTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.SiteIconStoreTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkPreviewTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkPreviewFrameworkTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.RichLinkPreviewTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.MediaDismissDragTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.ImageDrawingFeatureTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.SiteIconImageTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentImageProbeTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkPreviewStoreFrameworkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentImageGrowthAndMarkerTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.SiteIconStoreFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.MediaReferenceTests",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LowDataModeTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.BrowserLinkPolicyTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.ImageLinkPreviewTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.SiteIconLoaderTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentImagePreviewFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentMovieRangeTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.MediaZoomGeometryTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkMenuTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.PastedTextThresholdTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.MathAndMermaidTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.OpenLinksInAppsTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.ImageDrawingTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.LinkPreviewStoreTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/media",
+      "suite": "ai.opencode.feature.media.AgentFileCheckTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceSessionToolsTestsSession",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptEntryTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.IdleVoiceSensorsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.OpenLinksInAppsTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.MarkdownBlockTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.MediaReferenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionRefreshReviewTests",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.OnePickerTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionReconciliationScanTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ModelDisplayNameTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerItemProviderLoaderTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.FirstComputerPairingTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ModelPickerTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.NewSessionDraftTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SoundEffectsTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.UserBubbleFoldTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.DictationHoldTrackerTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.RunErrorTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsResume",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerIdentityTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.FloatingCallStageTestsSession",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptAssistiveScrollTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ModelVisibilityTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerAutocompleteTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsLoading",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceRequestDockTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionMediaTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionVisualMediaTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceFeatureTestsScreenSession",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.AgentRevealAndOrbModelTests",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsSending",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SyncReconciliationTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureStackBudgetTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.LinkMenuTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptStreamWorkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TitleBreathTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionWindowTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SendOutboxTests",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BrowserVoiceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.DictationHoldReportingTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BackgroundWorkPanelViewTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptDragTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionStatePersistenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ShellGlyphTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceFeatureTestsSession",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.RequestAnswerTests",
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.RaiseToTalkTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.CallTriggerTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsFailedSends",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptRowGrowthTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsStop",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerAutocompleteTestsTextEdits",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BackgroundWorkTests",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionVoiceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.WorkingOrderTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsRendering",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BrowserLifetimeTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.FileAttachmentFeatureTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsModelPicks",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BrowserPeekEndTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsSubagents",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceRouteTestsSession",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TranscriptBenchmarkTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsComposer",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsInbox",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.AgentSelectionComposerTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionSheetTests",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsRecordingLock",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.PastedTextOutboxTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionLinkTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.TitleHoldTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerTextSyncTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsDictation",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerSessionMentionTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionSheetFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.PastedTextRoundTripTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsAgentSelection",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.BrowserSendTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.HapticsAuditTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureStoreTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTests",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.PastedTextOnceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.RequestReviewTests",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionTitleFallbackTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SharedImageEncoderTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.ComposerPersistenceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.NewMessagesTests",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionHeaderStyleTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.VoiceLiveTestsSession",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/session",
+      "suite": "ai.opencode.feature.session.SessionFeatureTestsQuietPolling",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.SoundEffectsTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.connection.ConnectionHealthTests",
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.CallVoiceTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.AllExperimentsTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.VoiceRouteTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.HomeChildFeatureTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.VoiceProviderTestsSettings",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.whatsnew.WhatsNewTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.ThemePaletteTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.AppFeatureTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.VoiceServerPickerTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.serverdetails.ServerDetailsTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.whatsnew.WhatsNewTryItTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.onboarding.ResonanceFieldTests",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.VoiceRoutingBaselineTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.whatsnew.WhatsNewDotSymbolTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.TranscriptCoverPauseTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.ModelVisibilityTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/settings",
+      "suite": "ai.opencode.feature.settings.onboarding.ResonanceFeatureTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareSenderFrameworkTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.widgets.home.HomeWidgetDataTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.notifications.PushNotificationTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareHandoffFileTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.QuickActionTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareHandoffStoreTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareCredentialsFrameworkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareHandoffDeliveryTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemEntityQueryTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.liveactivity.VoiceLiveActivityFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SessionDirectoryTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemPromptSenderTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.clienttools.ClientToolsTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemCallerTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemEntityQueryFrameworkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.SharedItemLoaderAndActivationFrameworkTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.liveactivity.SessionLiveActivityTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.SharedImageEncoderTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemPublisherTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.SharedItemLoaderAndActivationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.notifications.AppIconBadgeTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SessionControlTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareSendMotionTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.notifications.WireRequestTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ServerIDTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareCredentialsTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareSenderTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.share.ShareCompositionTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.liveactivity.DictationLiveActivityTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/system",
+      "suite": "ai.opencode.feature.system.SystemActionTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.MathAndMermaidTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.PromptPresentationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.list.MarkLoadingTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.TextRevealTuningTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.TranscriptDragTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.MarkdownBlockTests",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.SharedLocationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.MarkdownStreamCostTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.AgentRevealAndOrbModelTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.links.LinkPreviewMotionTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.LineHoldTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.MediaReferenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.NewMessagesListTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.JustifiedImageRowsTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.ModelSwitchRuleTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.list.TranscriptCoverPauseTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.InlineRowsTests",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.list.BorrowedDragVerdictTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.RunErrorTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.selection.TranscriptSelectionTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.ToolSummaryTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.SessionFeatureTestsFailedSends",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.SessionLinkTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.list.TranscriptRenderWorkTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.TranscriptEntryTests",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.ComposerSessionMentionTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.RequestReviewTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.markdown.MarkdownStreamTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.AgentImagePreviewTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.VoiceHandoffParseTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.OpenCodeClientDecodingTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.PastedTextTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.user.UserMessageRunTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.links.ImageLinkPreviewTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.list.NewMessagesTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.rows.TranscriptTimeStampsTests",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/transcript",
+      "suite": "ai.opencode.feature.transcript.AgentFileMarkdownTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceReconnectReplyTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceLatencyBudgetTests",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.FloatingOrbTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceClaimTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.ReplyWatchCoreTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioRecoveryTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceScreenshotToolTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceHapticTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceHandoffParseTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.CallAudioTeardownTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceTurnTakingTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.RealtimeRTCTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceTickRaceTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallStartupTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceOpenSessionTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.NetworkRetryTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioPrestartTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCaptureGateTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.BrowserVoiceTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceFeatureTestsCallLog",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.RealtimeProtocolTests",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceProviderTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSharedWaitTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceFeatureTestsScreen",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceTurnStampTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.LiveDelegationFeatureTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioFailedStartTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.AudioSessionOwnerTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.FloatingCallConnectTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionDelegatorServerVoiceTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceRouteTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioQualityTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionToolsTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.LiveProtocolTests",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionDelegatorTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceBackgroundResultTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceFeatureTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionDelegatorEdgeTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceResumeFeatureTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.IdleVoiceSensorsTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceDelegatorRoundTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.ServerLinkPoolTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.FloatingCallWindowTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallLogLiveTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceWaitYieldTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallAudioTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceModelToolsTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallRowsTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSteeringInstructionsTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceResumeTests",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoicePendingRequestTests",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioStuckStopTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioEngineGuardTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionMoveTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceScreenRequestTests",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.LiveRTCTests",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.LiveCallCoordinatorTests",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallCueTests",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceServerPickerTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceHangUpEngineTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceRequestDockTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAudioGenerationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceFeatureTestsDelegation",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceFramingTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.FloatingCallStageTests",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.ServerVoiceTests",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallReplayViewTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceAnswerHoldTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.RaiseToTalkRoutingTests",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.RaiseToTalkTests",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceResultHoldTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceProgressLineTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSessionDelegatorTestsProgress",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.CallVoiceTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceUplinkWatchTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.CaptionRevealTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.ScreenCaptureFeedbackTestsVoice",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallTeardownTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceEnginePersistenceTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceLayLowTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceContextHoldTests",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.WispOrbTests",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.DotScopeSimulationTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceLateResultTests",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceTranscriptTests",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.HapticsAuditTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceOpenLinkTests",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceCallTeardownFrameworkTests",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.FloatingCallTranscriptTests",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "feature/voice",
+      "suite": "ai.opencode.feature.voice.VoiceSuppressionTests",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

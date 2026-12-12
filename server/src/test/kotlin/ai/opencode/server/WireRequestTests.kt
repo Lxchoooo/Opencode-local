@@ -531,7 +531,7 @@ class WireRequestTests {
             when (request.method to request.path) {
                 "GET" to "/api/model" -> Reply.Json(
                     200,
-                    """{"data":[{"id":"gpt-5.4","modelID":"gpt-5.4","providerID":"openai","name":"GPT-5.4","enabled":true,"status":"active"}]}""",
+                    """{"data":[{"id":"gpt-5.4","modelID":"gpt-5.4","providerID":"openai","name":"GPT-5.4","enabled":true,"status":"active"},{"id":"preview","modelID":"preview","providerID":"openai","name":"Preview","enabled":false,"status":"beta"},{"id":"old","modelID":"old","providerID":"openai","name":"Old","enabled":true,"status":"deprecated"}]}""",
                 )
                 "GET" to "/api/model/default" -> Reply.Json(
                     200,
@@ -542,7 +542,10 @@ class WireRequestTests {
         }
         withFixture(fixture) {
             val catalog = OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/cold-boot")
-            assertEquals(listOf("gpt-5.4"), catalog.models.map { it.modelID })
+            assertEquals(listOf("gpt-5.4", "preview", "old"), catalog.models.map { it.modelID })
+            assertFalse(catalog.models[1].catalogEnabled)
+            assertEquals("beta", catalog.models[1].catalogStatus)
+            assertEquals("deprecated", catalog.models[2].catalogStatus)
             assertEquals("gpt-5.4", catalog.defaultModel?.modelID)
             assertEquals(listOf("GET /api/model", "GET /api/model/default"), fixture.requests.map { it.route }.sorted())
             assertTrue(fixture.requests.all { it.queryValue("location[directory]") == "/work/cold-boot" })

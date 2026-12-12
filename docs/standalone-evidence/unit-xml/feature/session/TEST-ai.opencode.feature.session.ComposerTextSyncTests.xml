@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ComposerTextSyncTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.255Z" hostname="6b86ab3b99be" time="0.034">
+  <properties/>
+  <testcase name="replacingAMiddleWordSurvivesALaggingLayoutSnapshotWithAutocomplete" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.024"/>
+  <testcase name="layoutReenteringBeforeTheBindingCommitsCannotOverwriteTheEdit" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.001"/>
+  <testcase name="choosingASuggestionAtTheEndPlacesTheCaretAfterTheChip" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.004"/>
+  <testcase name="replacingAMiddleWordSurvivesALaggingLayoutSnapshotWithoutAutocomplete" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.0"/>
+  <testcase name="focusedProgrammaticChangesPreserveAndClampSelectionUnlessFocusWasRequested" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.001"/>
+  <testcase name="dictationIntoAFocusedComposerPlacesTheCaretAfterTheInsertedWords" classname="ai.opencode.feature.session.ComposerTextSyncTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

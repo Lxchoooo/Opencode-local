@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.VoiceOpenSessionRaceTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:42.430Z" hostname="6b86ab3b99be" time="3.264">
+  <properties/>
+  <testcase name="timedOutMCPThenManualMoveNeverOpensALateSSELookup" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="0.064"/>
+  <testcase name="backgroundRefusalAlsoRefusesTheSSEPath" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="0.009"/>
+  <testcase name="busyIsTerminalForBothTransports" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="1.059"/>
+  <testcase name="navigationToolNeedsNoExperimentAndPinsBothReplySockets" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="0.002"/>
+  <testcase name="MCPJoiningSSEKeepsBothSocketsUntilItsReplyIsSent" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="1.05"/>
+  <testcase name="SSEOpenPinsSocketsUntilTheDrawerArrives" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="1.029"/>
+  <testcase name="aManualMoveInvalidatesAnUnattachedSSELookup" classname="ai.opencode.app.VoiceOpenSessionRaceTests" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

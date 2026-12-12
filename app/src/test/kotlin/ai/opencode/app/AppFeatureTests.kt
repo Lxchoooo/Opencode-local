@@ -374,6 +374,34 @@ class AppFeatureTests {
     }
 
     @Test
+    fun renamedManagedLocalServerDoesNotRestoreExpiredLease() {
+        shared.run {
+            shared(ServerSharedKeys.savedServer).set(OpenCodeServer(
+                url = "http://127.0.0.1:49152", username = "opencode", password = "expired-fixture-lease",
+                name = "My renamed server", headers = listOf(OpenCodeServer.Header("X-OpenCode-Managed-Local", "1")),
+            ))
+            val restored = AppFeature.State.initial()
+            assertNull(restored.home)
+            assertEquals("", restored.serverURL)
+        }
+    }
+
+    @Test
+    fun packagedLocalEngineFailureIsVisibleWithoutRemoteProbe() = runTest {
+        val error = IllegalStateException("fixture-startup-failure")
+        val store = store(shared.appState(), dependencies = {
+            this[ai.opencode.app.local.LocalEngineClient] = ai.opencode.app.local.LocalEngineClient(
+                start = { throw error }, stop = {}, pid = { null }, available = true,
+            )
+        })
+        store.send(AppFeature.Action.Task) { it.copy(connection = AppFeature.State.Connection.Connecting) }
+        store.receive(AppFeature.Action.LocalEngineReady(Result.failure(error))) {
+            it.copy(connection = AppFeature.State.Connection.Failed(message = "The local engine could not start. Open local tools to retry."))
+        }
+        store.finish()
+    }
+
+    @Test
     fun reportsConnectionFailure() = runTest {
         val store = store(shared.appState(), OpenCodeClient.testValue.copy(health = { throw OpenCodeClientError("Offline") }))
 

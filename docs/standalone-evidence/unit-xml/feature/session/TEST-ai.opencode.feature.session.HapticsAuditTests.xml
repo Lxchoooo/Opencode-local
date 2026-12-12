@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.HapticsAuditTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.435Z" hostname="6b86ab3b99be" time="0.094">
+  <properties/>
+  <testcase name="pickingAModelIsASelection" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.006"/>
+  <testcase name="pickingAnotherRecentProjectIsASelectionAndTheChosenOneIsQuiet" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.004"/>
+  <testcase name="aCoveredScreenLeavesTheArrivalToTheScreenOnTop" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.003"/>
+  <testcase name="aSystemActionMovingTheDraftIsQuiet" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.002"/>
+  <testcase name="pickingTheChosenProjectInTheSheetIsQuiet" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.001"/>
+  <testcase name="allProjectsOpensQuietlyAndAPickInsideItIsASelection" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.003"/>
+  <testcase name="sendingSteeredOrQueuedIsOneTap" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.003"/>
+  <testcase name="answeringARequestIsOneSuccessNotATapAndASuccess" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.01"/>
+  <testcase name="reChoosingTheCurrentModelOrLevelIsQuiet" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.002"/>
+  <testcase name="armingAHeldMicCrossesAThresholdAndDisarmingTicks" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.004"/>
+  <testcase name="quotingSelectedTextPlaysOneTap" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.003"/>
+  <testcase name="dictationStartsWithATapAndLocksWithASelection" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.003"/>
+  <testcase name="cancellingDictationBacksOut" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.004"/>
+  <testcase name="anIncompleteFormIsAnError" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.013"/>
+  <testcase name="aDictatedSendTapsOnceAtThePress" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.006"/>
+  <testcase name="stopBacksOut" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.004"/>
+  <testcase name="compactingCompletesWithSuccessAndForkingNavigatesQuietly" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.006"/>
+  <testcase name="copyingPlaysATapWhileOpeningLocationSettingsStaysQuiet" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.013"/>
+  <testcase name="aFailedSendIsAnError" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.001"/>
+  <testcase name="swipingUpOnTheComposerTapsAndRequestsFocusUnlessDictating" classname="ai.opencode.feature.session.HapticsAuditTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

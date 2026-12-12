@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoicePendingRequestTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:58.475Z" hostname="6b86ab3b99be" time="0.032">
+  <properties/>
+  <testcase name="aSpokenApprovalIsHeldEvenWhenHomeHasntSeenTheRequest" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.006"/>
+  <testcase name="anUnflaggedSessionWhoseRequestsCantBeReadIsStillSent" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.004"/>
+  <testcase name="aSteerIntoASessionWaitingOnAQuestionIsntSent" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.007"/>
+  <testcase name="dismissingAQuestionOrRejectingAPermissionCarriesTheUsersNote" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.004"/>
+  <testcase name="aGlobalFormDoesntHoldASteer" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.004"/>
+  <testcase name="aSessionWithNoRequestsIsSentAfterOneRead" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.004"/>
+  <testcase name="aSessionHomeFlagsStaysHeldWhenItsRequestsCantBeRead" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.003"/>
+  <testcase name="theDelegatorIsToldAnApprovalIsAnAnswerNeverAMessage" classname="ai.opencode.feature.voice.VoicePendingRequestTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

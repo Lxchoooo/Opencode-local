@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.VoiceOpenLinkTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:42.366Z" hostname="6b86ab3b99be" time="0.057">
+  <properties/>
+  <testcase name="aBackgroundedPhoneOrABadLinkIsRefusedAtOnce" classname="ai.opencode.app.VoiceOpenLinkTests" time="0.026"/>
+  <testcase name="aLinkWaitsForNoOtherCardAndNeedsALiveCall" classname="ai.opencode.app.VoiceOpenLinkTests" time="0.002"/>
+  <testcase name="bothSocketsOfferTheLinkAndPutItOnTheCallsCard" classname="ai.opencode.app.VoiceOpenLinkTests" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

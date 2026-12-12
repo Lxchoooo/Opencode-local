@@ -1,0 +1,9 @@
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_RESULT: appUid=10128
+INSTRUMENTATION_RESULT: result=PASS
+INSTRUMENTATION_RESULT: ui=PASS: optimized native settings, ADB, models and WARP pages
+INSTRUMENTATION_RESULT: wgcf=PASS: Android executable --help
+INSTRUMENTATION_RESULT: wireproxy=PASS: config, app-UID listener and HTTP 407 without authentication
+INSTRUMENTATION_CODE: -1

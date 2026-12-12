@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceHapticTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:55.066Z" hostname="6b86ab3b99be" time="0.015">
+  <properties/>
+  <testcase name="connectStrikesWithItsCueAndTapsAsEachFrontArrives" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.009"/>
+  <testcase name="aLatePatternPlaysWhatIsLeft" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <testcase name="connectSwellFollowsItsCuesEnvelope" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <testcase name="controlsAreDistinct" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <testcase name="envelopeFindsEachCuesAttack" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.001"/>
+  <testcase name="ticksLandAtEachTurnaroundAsItsHeard" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <testcase name="hangUpLandsAsTheSweepReachesEnd" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.001"/>
+  <testcase name="ticksAreScheduledAPassAheadForEveryPingAtTheBeamsTurnaround" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.003"/>
+  <testcase name="glideRumblesWithItsSoundAndDullsAsItFalls" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.001"/>
+  <testcase name="bloomArrivalsMatchTheSweepPositions" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <testcase name="connectAndHangUpRingAsLongAsTheirSounds" classname="ai.opencode.feature.voice.VoiceHapticTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

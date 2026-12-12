@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.DictationHoldTrackerTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.322Z" hostname="6b86ab3b99be" time="0.035">
+  <properties/>
+  <testcase name="dictationHoldRetentionDropsLeavingHoldAcrossSessionAndDraftSwitches" classname="ai.opencode.feature.session.DictationHoldTrackerTests" time="0.001"/>
+  <testcase name="heldDictationWordsRedrawNeitherSessionNorComposer" classname="ai.opencode.feature.session.DictationHoldTrackerTests" time="0.031"/>
+  <testcase name="aSecondDictationStartsWithNoCircleOrGuides" classname="ai.opencode.feature.session.DictationHoldTrackerTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

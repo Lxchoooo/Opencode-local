@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:20.611Z" hostname="6b86ab3b99be" time="0.009">
+  <properties/>
+  <testcase name="appListKeepsARequestOnlyWhileItsSessionWaitsAndAFailedRunStaysFailed" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.007"/>
+  <testcase name="answeringMarksOnlyThatRequestUntilItIsClearedOrFails" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.0"/>
+  <testcase name="permissionPushAddsItsSessionAndWaitsForAnAnswer" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.0"/>
+  <testcase name="finishedPushIsUnreadUntilItsClear" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.001"/>
+  <testcase name="listsWhatNeedsYouFirstThenWorkingThenNewest" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.0"/>
+  <testcase name="refreshKeepsWhatItCantSeeAndClearsAFailedRefresh" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.001"/>
+  <testcase name="clearingAnAnsweredRequestLeavesItsSessionWorking" classname="ai.opencode.feature.system.widgets.home.HomeWidgetDataTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

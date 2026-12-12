@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:21.317Z" hostname="6b86ab3b99be" time="0.107">
+  <properties/>
+  <testcase name="switchingSessionsCarriesTheRecordingAndSendsItThere" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.038"/>
+  <testcase name="alternateAddressPropagatesIntoSelectedSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.007"/>
+  <testcase name="unauthorizedEventStreamPausesWithCredentialError" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.003"/>
+  <testcase name="reopeningSessionStartsFromCachedTranscript" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.003"/>
+  <testcase name="offlineHomeOpensCachedSessionsAndOnlyAnOutageBlocksNewSessions" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.005"/>
+  <testcase name="attentionEventsReconcileFromAuthoritativePendingRequests" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.003"/>
+  <testcase name="serverEventsDriveActivityTitlesAndDeletes" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.006"/>
+  <testcase name="requestSettledElsewhereRefreshesTheOpenSessionWithoutWaitingForItsPoll" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.005"/>
+  <testcase name="tappingSessionOpensDetailAndLoadsTranscript" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.018"/>
+  <testcase name="newSessionOpensDraftWithMostRecentProject" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.01"/>
+  <testcase name="draftOpenedBeforeTheFirstSnapshotLearnsItsProjects" classname="ai.opencode.feature.drawer.HomeFeatureTestsNavigation" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

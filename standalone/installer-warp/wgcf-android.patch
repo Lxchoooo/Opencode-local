@@ -1,0 +1,27 @@
+--- a/main.go
++++ b/main.go
+@@ -3,6 +3,9 @@
+ package main
+ 
+ import (
++	"time"
++	"os"
++	"runtime"
+ 	"log"
+ 
+ 	"github.com/ViRb3/wgcf/v2/cmd"
+@@ -13,3 +16,14 @@
+ 		log.Fatalf("%+v\n", err)
+ 	}
+ }
++
++// Android child processes must not outlive the owning application process.
++func init() {
++    if runtime.GOOS != "android" { return }
++    parent := os.Getppid()
++    go func() {
++        ticker := time.NewTicker(10 * time.Second)
++        defer ticker.Stop()
++        for range ticker.C { if os.Getppid() != parent || parent == 1 { os.Exit(0) } }
++    }()
++}

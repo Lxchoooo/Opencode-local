@@ -1,0 +1,50 @@
+--- a/cmd/wireproxy/main.go
++++ b/cmd/wireproxy/main.go
+@@ -1,6 +1,7 @@
+ package main
+ 
+ import (
++	"time"
+ 	"context"
+ 	"fmt"
+ 	"log"
+@@ -9,6 +10,7 @@
+ 	"os"
+ 	"os/exec"
+ 	"os/signal"
++	"runtime"
+ 	"strconv"
+ 	"syscall"
+ 
+@@ -87,6 +89,8 @@
+ }
+ 
+ func lock(stage string, roFilles ...string) {
++	// Android supplies the app UID/SELinux sandbox; Landlock paths and glibc DNS do not apply.
++	if runtime.GOOS == "android" { return }
+ 	switch stage {
+ 	case "boot":
+ 		exePath := executablePath()
+@@ -164,6 +168,7 @@
+ }
+ 
+ func lockNetwork(sections []wireproxy.RoutineSpawner, infoAddr *string) {
++	if runtime.GOOS == "android" { return }
+ 	var rules []landlock.Rule
+ 	if infoAddr != nil && *infoAddr != "" {
+ 		rules = append(rules, landlock.BindTCP(extractPort(*infoAddr)))
+@@ -301,3 +306,14 @@
+ 
+ 	<-ctx.Done()
+ }
++
++// Android child processes must not outlive the owning application process.
++func init() {
++    if runtime.GOOS != "android" { return }
++    parent := os.Getppid()
++    go func() {
++        ticker := time.NewTicker(10 * time.Second)
++        defer ticker.Stop()
++        for range ticker.C { if os.Getppid() != parent || parent == 1 { os.Exit(0) } }
++    }()
++}

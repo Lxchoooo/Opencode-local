@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SyncReconciliationTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.417Z" hostname="6b86ab3b99be" time="0.067">
+  <properties/>
+  <testcase name="contentBatchesKeepOneSleeperAndExactInactivityDeadline" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.018"/>
+  <testcase name="staleWatchdogWakeCannotRefreshAnotherSession" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.002"/>
+  <testcase name="historyMergeHasLinearIDWork" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.007"/>
+  <testcase name="unchangedWindowRetainsStorageAndWritesNoTranscript" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.002"/>
+  <testcase name="changedMessageAndInterleavedRowsKeepReplacementSemantics" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.002"/>
+  <testcase name="equalPromptStillSettlesEchoBookkeeping" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.001"/>
+  <testcase name="historyMergeMatchesReverseScanAcrossGapsAndReorderedAnchors" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.031"/>
+  <testcase name="unchangedMessageAndNoticeDoNotWriteTranscript" classname="ai.opencode.feature.session.SyncReconciliationTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

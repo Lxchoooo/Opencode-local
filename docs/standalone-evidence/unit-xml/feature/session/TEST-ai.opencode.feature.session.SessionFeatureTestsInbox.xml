@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsInbox" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:40.352Z" hostname="6b86ab3b99be" time="1.128">
+  <properties/>
+  <testcase name="anInboxReadFromBeforeADeliveryChangeDoesNotBounceIt" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.007"/>
+  <testcase name="pendingPromotionSurvivesInboxBeforeHistory" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.013"/>
+  <testcase name="oneMissingPendingPromptDoesNotReorderItsSiblings" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.004"/>
+  <testcase name="pendingCompletionNoticeFoldsIntoTheTurn" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.004"/>
+  <testcase name="steeringMessageDeletes" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.003"/>
+  <testcase name="updatesGroupKeepsItsRowIdentityWhenAToolJoinsAhead" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.002"/>
+  <testcase name="typedSteeringOvertakesAQueuedPrompt" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.006"/>
+  <testcase name="noticeInsideAToolGroupStaysThereWhenItsMessageSettles" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.006"/>
+  <testcase name="newerInboxFetchWinsOverALateEmptyRead" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.005"/>
+  <testcase name="staleInboxNeverReaddsADeliveredNotice" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.002"/>
+  <testcase name="remotePromptLookupOnlyRetiresAuthoritativeAbsence" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.003"/>
+  <testcase name="lateFirstPromptEchoRespectsInboxOrder" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.004"/>
+  <testcase name="pendingFailureNoticeKeepsItsCueWhileCollapsed" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.001"/>
+  <testcase name="deliveredNoticeStaysWhenTheInboxEmptiesBeforeHistory" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.003"/>
+  <testcase name="promotionDoesNotDependOnAnUndeliveredPredecessor" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.006"/>
+  <testcase name="deliveredPromptOutsideNewestWindowLeavesQueueWithoutMovingToTail" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.004"/>
+  <testcase name="changesWhileTheSendIsInFlightReachTheServerOnAdmission" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.005"/>
+  <testcase name="cancelledPendingNoticeLeavesTheTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.001"/>
+  <testcase name="sendingWhileBrowsingALongSessionReturnsTheWindowToTheEndAtOnce" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.006"/>
+  <testcase name="deliveredPromptBehindANewerAssistantWindowDoesNotBecomeTheTail" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.001"/>
+  <testcase name="steeringMessageMovesToTheQueue" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.007"/>
+  <testcase name="nextStepStreamedBeforeRESTStaysBelowTheNotice" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.002"/>
+  <testcase name="switchingSessionsCancelsPromptLookupAndRejectsItsLateEcho" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.006"/>
+  <testcase name="promotionSurvivesATransientLastRow" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.004"/>
+  <testcase name="failedTranscriptDoesNotAcknowledgeViewedState" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="1.009"/>
+  <testcase name="cancelledPromotionRejectsItsLateEcho" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.011"/>
+  <testcase name="failedPromptLookupKeepsQueueAndLateInboxCannotDuplicateRemotePrompt" classname="ai.opencode.feature.session.SessionFeatureTestsInbox" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

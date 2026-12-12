@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.SessionLinkTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.654Z" hostname="6b86ab3b99be" time="0.003">
+  <properties/>
+  <testcase name="linkURLRoundTripsItsIDAndTitle" classname="ai.opencode.server.model.SessionLinkTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

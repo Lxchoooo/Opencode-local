@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.VoiceRequestDockTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.996Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="aFloatingCallDocksTheRequestAndOnlyTheServerClearsIt" classname="ai.opencode.feature.session.VoiceRequestDockTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

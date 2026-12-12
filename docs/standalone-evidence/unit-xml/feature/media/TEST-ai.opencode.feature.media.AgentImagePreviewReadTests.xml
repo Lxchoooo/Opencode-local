@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.AgentImagePreviewReadTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:44.105Z" hostname="6b86ab3b99be" time="1.066">
+  <properties/>
+  <testcase name="showingTheSameSightingAgainAsksOnce" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.196"/>
+  <testcase name="pixelsOwedAfterEvictionSurviveLeavingTheQueue" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.087"/>
+  <testcase name="aReplacementMarkerWaitsForTheBackoff" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.05"/>
+  <testcase name="neverMoreThanThreeReadsAtOnce" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.029"/>
+  <testcase name="aNewPlaceGetsItsOwnRetries" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.041"/>
+  <testcase name="fullScreenNeverShowsAFileSinceGone" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.047"/>
+  <testcase name="aMissingFileIsTriedAgainWhereItsNamedNext" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.05"/>
+  <testcase name="onlyVisibleSightingsHoldPixels" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.038"/>
+  <testcase name="theReadsSessionKeepsNothing" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.136"/>
+  <testcase name="pixelsOnScreenSurviveTheCacheLettingGo" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.024"/>
+  <testcase name="readsInViewGoBeforeTheMargins" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.039"/>
+  <testcase name="aCancelledReadNeverClearsItsReplacement" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.04"/>
+  <testcase name="onScreenMeansWithinHalfAScreenOfWhatsVisible" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.018"/>
+  <testcase name="aRemountedMarkerKeepsTheRetryBudget" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.075"/>
+  <testcase name="pixelsOwedAfterEvictionSurviveACancelledRead" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.031"/>
+  <testcase name="aNewPlaceRechecksWhileThePixelsStayUp" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.057"/>
+  <testcase name="aReadThatFailedOnTheWayIsRetriedWhileOnScreen" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.022"/>
+  <testcase name="aTooLargeImageIsNotRetried" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.021"/>
+  <testcase name="aRecheckThatFailsKeepsThePixelsButStaysUnconfirmed" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.032"/>
+  <testcase name="aNotModifiedAnswerRestoresPixelsTheCacheLetGo" classname="ai.opencode.feature.media.AgentImagePreviewReadTests" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

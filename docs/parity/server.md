@@ -140,3 +140,16 @@ queries encoded `/` as `%2F`; transport failures recorded no failure phase
 (`DiagnosticsNetworkPhases`, found by the core `DiagnosticsRecorderTests`).
 
 Total: 321 `:server` tests (`./gradlew :server:testDebugUnitTest`; 2 skipped: opt-in live checks), all passing.
+
+The transport contract remains upstream REST/SSE/WebSocket. Android Bionic process ownership is in :app/local; no engine logic is reimplemented here.
+
+Standalone 0.2: managed authenticated loopback engine has a stable persistenceID across dynamic ports/leases; remote server identity rules remain unchanged. Regression covered in ServerSwitchingTests.
+
+Standalone 0.5 intentionally retains all `/api/model` entries and their `enabled`/`status` metadata instead of filtering to active/enabled. Settings and composer show non-active/off state. Provider availability and model-switch errors remain authoritative; no entitlement is inferred from catalog inclusion.
+
+
+Android standalone 0.6: managed-local primary-agent picker follows persisted custom ordering; external server ordering stays native. Engine-provided agent/model catalogs remain authoritative. Browser/APKLint tools register through existing authenticated Android MCP, not a manual external MCP configuration.
+
+## Android standalone · 0.7 recovery
+
+See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.

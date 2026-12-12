@@ -76,6 +76,9 @@ import kotlinx.coroutines.delay
 /** Every Settings store page composables take (pages, not list rows, may hold a store). */
 typealias SettingsStore = StoreOf<SettingsFeature.State, SettingsFeature.Action>
 
+val LocalProvidersAction = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalDeviceSettingsAction = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
 private sealed interface SettingsRoute {
     data object Root : SettingsRoute
     data class Page(val index: Int, val page: SettingsPage) : SettingsRoute
@@ -245,6 +248,8 @@ fun SettingsPageScaffold(
 /** Settings' root page. */
 @Composable
 private fun SettingsRootPage(store: SettingsStore) {
+    val providers = LocalProvidersAction.current
+    val deviceSettings = LocalDeviceSettingsAction.current
     val voiceModeEnabled by remember { shared(SharedKeys.voiceModeEnabled).flow }.collectAsState()
     val developerMode by remember { shared(SharedKeys.developerMode).flow }.collectAsState()
     val hideModels by remember { shared(ExperimentalFeature.hideModels.key).flow }.collectAsState()
@@ -266,7 +271,16 @@ private fun SettingsRootPage(store: SettingsStore) {
                 )
             }
             // Preferences: Appearance, Language, Sessions, Models, Voice and Notifications.
+            if (deviceSettings != null) {
+                settingsSection(key = "local-device") {
+                    SettingsRow(stringResource(R.string.settings_local_device), "folder.fill", SettingsTint.Teal) { deviceSettings() }
+                }
+            }
             settingsSection(key = "preferences") {
+                if (providers != null) {
+                    SettingsRow(stringResource(R.string.local_providers_title), "key.fill", SettingsTint.Indigo) { providers() }
+                    SettingsDivider(inset = true)
+                }
                 SettingsRow(stringResource(R.string.settings_appearance_title), "paintpalette.fill", SettingsTint.Purple, modifier = returnFocus.on(SettingsPage.Appearance)) {
                     push(SettingsPage.Appearance)
                 }

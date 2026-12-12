@@ -1,0 +1,18 @@
+<resources>
+<string name="local_apklint_title">APKLint transfers</string>
+<string name="local_apklint_note">Authorized APKs only, up to 1 GiB. jadx Java source and Download ZIP. Files are sent only after approval. No automatic local fallback.</string>
+<string name="local_apklint_preparing">Preparing file snapshot</string>
+<string name="local_apklint_awaiting">Waiting for your authorization</string>
+<string name="local_apklint_uploading">Uploading to APKLint</string>
+<string name="local_apklint_processing">APKLint processing</string>
+<string name="local_apklint_downloading">Downloading Java ZIP</string>
+<string name="local_apklint_extracting">Extracting into project</string>
+<string name="local_apklint_done">Completed</string>
+<string name="local_apklint_denied">Upload denied</string>
+<string name="local_apklint_interrupted">Interrupted; request a new task to retry</string>
+<string name="local_apklint_failed">Failed; original files preserved</string>
+<string name="local_apklint_consent">Send %1$s (%2$d bytes) to APKLint servers? SHA-256: %3$s. Confirm you own or may inspect this APK. The service states that files are removed by an hourly cleanup after analysis. Terms: https://apklint.com/terms</string>
+<string name="local_apklint_allow">Authorize this upload</string>
+<string name="local_apklint_deny">Do not send</string>
+<string name="local_apklint_cancel">Cancel this task</string>
+</resources>

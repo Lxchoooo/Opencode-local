@@ -1,0 +1,19 @@
+# Privacidade e limites
+
+O motor, ferramentas, sessões e workspaces ficam no UID privado do app. Inferência vai ao provedor escolhido pelo usuário, com sua autenticação e limites. Este build não oferece cotas gratuitas/ilimitadas, rotação de IP ou contas. Nenhum segredo do ambiente antigo foi importado.
+
+O listener interno usa somente 127.0.0.1, porta dinâmica e senha efêmera de 256 bits. Loopback sozinho não isola apps: a autenticação é obrigatória e o teste confirmou 401 sem senha. A senha é passada por ambiente ao motor, não por argv, e o modo stdio oficial a remove antes de subprocessos de ferramentas. A UI pode salvar um endpoint no keychain criptografado, mas sua porta/senha são substituídas na próxima execução. Rejeição de outro UID Android ainda exige teste em dispositivo.
+
+Credenciais ADB e URL de proxy são cifradas pelo Android Keystore usando o mecanismo SharedKey.keychain da UI; backup do app está desabilitado. Os logs de stdout/stderr do engine são drenados sem persistência. O código ADB teve seus logs diretos desativados, inclusive metadados do peer. O port Java de SPAKE2 foi descartado; a ponte JNI entregue usa AOSP BoringSSL e não imprime material criptográfico. A tela de ferramentas usa FLAG_SECURE. Nenhuma chave privada, conta real ou assinatura de release é distribuída.
+
+Credenciais de provedores manipuladas pelo engine seguem o armazenamento upstream, dentro do sandbox privado. Não foi adicionada uma ponte Keystore ao banco do motor: não se alega criptografia Keystore para cada segredo upstream em repouso. Ferramentas no mesmo UID e código que o usuário mandar executar podem acessar dados desse UID. Proxy configurado pode ser herdado por ferramentas. Não abra projetos/comandos não confiáveis supondo isolamento por chat.
+
+SAF importa uma cópia para um diretório novo; o original não é alterado e não se retém autorização permanente da árvore. O limite de cópia é 256 MiB/10000 entradas. Symlinks/traversal de caminhos gerenciados são verificados; isso não contém subprocessos, ferramentas arbitrárias ou acesso entre chats no mesmo UID. ADB tem escopo separado, acionado manualmente e normalmente uid 2000. Não há root, escalada de privilégio ou ativação clandestina de debugging.
+
+Rede TLS dos provedores não é relaxada. ADB usa TLS/pareamento SPAKE2, com pinagem do certificado do peer; o trust manager de ADB não é usado para HTTP de provedores. Pinagem e revogação ainda precisam ser verificadas com adbd real.
+
+Na 0.2, a permissão especial de armazenamento depende da autorização no Android. O DocumentsProvider compartilha somente roots de projetos e configuração mediante seleção/grant de URI; não compartilha o banco/Keystore. Arquivos JSON podem conter segredos escritos pelo próprio usuário: o editor protege a janela e não reproduz conteúdo em mensagens de erro. Backups do editor permanecem no sandbox privado. Root/Magisk vale para todo o UID do app; os botões separados não contêm código no mesmo UID capaz de chamar su. ADB/root não são usados para iniciar automaticamente o motor com privilégios.
+
+## WARP opcional (0.4)
+
+A ativação usa wgcf e wireproxy compilados no APK. O cadastro opcional envia os dados de registro necessários à Cloudflare depois da confirmação de termos no aparelho. Chaves/perfil ficam em armazenamento privado sem backup automático, fora dos roots do DocumentsProvider. A checagem de rota consulta o trace HTTPS da Cloudflare pelo túnel. O monitor de cota lê somente eventos de erro da API local autenticada; não envia esses erros a um serviço de telemetria. A retomada automática envia `Continue.` à própria sessão pelo motor, podendo gerar uma nova requisição normal ao provedor de IA. O proxy tem autenticação aleatória e listeners somente em loopback. Arquivos privados continuam acessíveis a ferramentas no mesmo UID; não existe sandbox por chat.

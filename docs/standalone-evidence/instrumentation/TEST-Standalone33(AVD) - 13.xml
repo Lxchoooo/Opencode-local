@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-06T16:15:27" hostname="localhost">
+  <testsuite name="ai.opencode.app.local.EngineInstrumentedTest" tests="2" failures="0" errors="0" skipped="0" time="26.845" timestamp="2026-12-06T16:15:27" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="nativeSpakePeersAgree" classname="ai.opencode.app.local.EngineInstrumentedTest" time="0.096" />
+    <testcase name="packagedEngineAuthenticatesAndCreatesSession" classname="ai.opencode.app.local.EngineInstrumentedTest" time="26.749" />
+  </testsuite>
+</testsuites>

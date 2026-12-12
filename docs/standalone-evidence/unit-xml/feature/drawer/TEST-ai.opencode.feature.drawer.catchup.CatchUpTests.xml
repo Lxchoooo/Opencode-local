@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.catchup.CatchUpTests" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:33.734Z" hostname="6b86ab3b99be" time="0.167">
+  <properties/>
+  <testcase name="markAllAsReadEmptiesCatchUpWhenNothingIsWaiting" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.013"/>
+  <testcase name="leavingReturnsToThePreviousSessionWithItsComposer" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="subagentSessionsNeverJoinCatchUp" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.001"/>
+  <testcase name="cardsBehindTheOpenOneFollowReadsAndAnswersFromOtherDevices" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.01"/>
+  <testcase name="markAllAsReadLeavesMutedSessionsAlone" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="markReadMovesAlongAndUndoBringsTheCardBackUnread" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="catchUpFeatureReducesUndoExitAndReceiptsExhaustively" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="mutedSessionsCanStillBeOpened" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.008"/>
+  <testcase name="aFailedMarkAllReceiptPutsThatSessionBackUnread" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.01"/>
+  <testcase name="stacksWaitingThenUnreadSessionsAndOpensTheFirstWithoutReadingIt" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="swipingThroughTwelveCardsAvoidsRedundantPublicationsAndMeasuresMainThreadWork" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.011"/>
+  <testcase name="mutedSessionsStayListedButNeverJoinCatchUpOrBadges" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="theCardCatchUpOpensAfterADeletionIsStreamFocused" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.004"/>
+  <testcase name="markAsUnreadWinsOverALateMarkAllReceipt" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.004"/>
+  <testcase name="mutingDuringCatchUpDropsQueuedCardsButKeepsTheOpenOne" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="catchUpCardsLeaveQuietlyAndUndoTicks" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.004"/>
+  <testcase name="aHandledCardReturnsWhenItsSessionHasNewActivity" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.01"/>
+  <testcase name="notificationForTheOpenCardRestoresAutomaticReadsWithoutLosingItsDraft" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="openingASessionFromANotificationLeavesTheStack" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.007"/>
+  <testcase name="tappingTheCardTitleOpensTheSessionAndLeavesCatchUp" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="undoCancelsTheInFlightReadReceipt" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.005"/>
+  <testcase name="keepUnreadLeavesTheSessionUnreadAndFinishesTheStack" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <testcase name="markAllAsReadReadsUnreadSessionsAndLeavesWaitingAndRunningOnes" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="projectedLandingDecidesFastShortFlicksAndSlowDrags" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="markAllAsReadDuringCatchUpKeepsTheOpenCard" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.002"/>
+  <testcase name="markAllAsReadSendsAFewReceiptsAtATime" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.006"/>
+  <testcase name="aSubagentsPendingRequestWaitsInItsParentsCatchUpCard" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.0"/>
+  <testcase name="browsingAChildAndReturningDoesNotReadTheCatchUpCard" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.005"/>
+  <testcase name="openingFromTheTitleOnASubagentReadsItAndItsSession" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.004"/>
+  <testcase name="openingFromTheTitleReadsTheNewestIdleTheCardSaw" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.01"/>
+  <testcase name="markAsUnreadCancelsARowsReceiptInFlight" classname="ai.opencode.feature.drawer.catchup.CatchUpTests" time="0.003"/>
+  <system-out><![CDATA[[CatchUpPerf:Reducer] open=0.51ms swipe_p50=0.42ms swipe_p95=1.00ms swipe_max=1.00ms exit=0.20ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

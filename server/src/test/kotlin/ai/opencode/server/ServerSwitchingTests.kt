@@ -4,6 +4,7 @@ import ai.opencode.core.testing.TestIsolationRule
 import kotlinx.serialization.json.Json
 import okhttp3.Request
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,6 +100,15 @@ class ServerSwitchingTests {
         assertEquals(named, roundTrip)
         // Neither changes which saved entry this is.
         assertEquals(server.persistenceID, named.persistenceID)
+    }
+
+    @Test
+    fun managedLocalEngineKeepsIdentityAcrossPortsAndLeases() {
+        val server = OpenCodeServer(url = "http://127.0.0.1:41001", username = "opencode", password = "fixture-old",
+            headers = listOf(OpenCodeServer.Header("X-OpenCode-Managed-Local", "1")))
+        assertEquals(server.persistenceID, server.copy(url = "http://127.0.0.1:42002", password = "fixture-new", name = "Renamed").persistenceID)
+        assertNotEquals(server.persistenceID, server.copy(url = "https://remote.example").persistenceID)
+        assertNotEquals(server.persistenceID, server.copy(headers = emptyList()).persistenceID)
     }
 
     @Test

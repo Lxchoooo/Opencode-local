@@ -78,6 +78,22 @@ class PastedTextOutboxTests {
         return store
     }
 
+    @Test fun editReplacesOnlyOriginalAndSendsNewBytes() = sessionTest { h ->
+        val sent = LockIsolated(listOf<List<OpenCodeOutgoingAttachment>>())
+        val state = h.state { SessionFeature.State.session(server = pasteServer, session = pasteSession, cachedItems = emptyList()).withDraft("Test") }
+        val store = h.store(state, sent)
+        val original = PastedText.attachment(log)
+        val updated = PastedText.attachment("Edited\r\n✓", original.id)
+        store.send(Action.attachmentAdded(original))
+        store.send(Action.PasteEdited(state.taskIdentity, original, updated))
+        store.send(Action.PasteEdited(state.taskIdentity, original, PastedText.attachment("stale", original.id)))
+        assertTrue(store.state.pendingAttachments.single() === updated)
+        store.send(Action.SendTapped)
+        store.receive(Action.PromptAdmitted::class, timeout = 2.seconds)
+        assertEquals("Edited\n✓", sent.value.single().single().data.decodeToString())
+        h.skipInFlightEffects()
+    }
+
     @Test fun anIdleSendShowsTheCardAndPostsTheWholeText() = sessionTest { h ->
         val sent = LockIsolated(listOf<List<OpenCodeOutgoingAttachment>>())
         val state = h.state { SessionFeature.State.session(server = pasteServer, session = pasteSession, cachedItems = emptyList()).withDraft("Why?") }

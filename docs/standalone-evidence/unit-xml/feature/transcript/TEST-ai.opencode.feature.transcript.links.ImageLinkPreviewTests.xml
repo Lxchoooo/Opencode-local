@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.links.ImageLinkPreviewTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:22.323Z" hostname="6b86ab3b99be" time="4.17">
+  <properties/>
+  <testcase name="imageLinkSettingsArePartOfTheEquatableLayoutSnapshot" classname="ai.opencode.feature.transcript.links.ImageLinkPreviewTests" time="3.318"/>
+  <testcase name="completedLinkAndBlockIdentitySurviveEveryLaterDelta" classname="ai.opencode.feature.transcript.links.ImageLinkPreviewTests" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

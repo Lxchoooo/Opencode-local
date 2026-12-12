@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LinkPreviewFrameworkTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:49.748Z" hostname="6b86ab3b99be" time="0.058">
+  <properties/>
+  <testcase name="extractionFindsLinksInOrderOnceAndSkipsPrivateOnes" classname="ai.opencode.feature.media.LinkPreviewFrameworkTests" time="0.041"/>
+  <testcase name="labeledTargetsKeepEachLinksFirstWholeLabel" classname="ai.opencode.feature.media.LinkPreviewFrameworkTests" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

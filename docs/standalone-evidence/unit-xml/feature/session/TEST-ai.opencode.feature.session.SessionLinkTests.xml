@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionLinkTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:53.046Z" hostname="6b86ab3b99be" time="0.013">
+  <properties/>
+  <testcase name="tappingALinkAsksHomeToOpenItAndCopyIDCopies" classname="ai.opencode.feature.session.SessionLinkTests" time="0.006"/>
+  <testcase name="anOlderPageResolvesOnlyTheLinksItAdds" classname="ai.opencode.feature.session.SessionLinkTests" time="0.004"/>
+  <testcase name="aRESTWindowResolvesItsLinksBeforeItsRowsDraw" classname="ai.opencode.feature.session.SessionLinkTests" time="0.002"/>
+  <testcase name="appearingIDsResolveFromTheFamilyAndAskHomeForTheRest" classname="ai.opencode.feature.session.SessionLinkTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

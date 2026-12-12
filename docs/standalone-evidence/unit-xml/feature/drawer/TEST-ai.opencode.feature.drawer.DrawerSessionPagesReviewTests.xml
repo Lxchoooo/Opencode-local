@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:20.182Z" hostname="6b86ab3b99be" time="0.083">
+  <properties/>
+  <testcase name="unhidingAServerResultFromTheSelectionUnhidesIt" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.012"/>
+  <testcase name="aSearchResultMarkedUnreadSurvivesARefresh" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.009"/>
+  <testcase name="aRefreshWhileTheFirstOlderPageIsReadKeepsTheBoundaryRow" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.006"/>
+  <testcase name="aNewQueryDropsResultsThatDontMatchIt" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.004"/>
+  <testcase name="droppingAServerResultIntoPinnedPinsIt" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.004"/>
+  <testcase name="aFreshReadBringsBackASessionUnarchivedElsewhere" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.011"/>
+  <testcase name="tryAgainRepeatsAFailedFirstSearch" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.022"/>
+  <testcase name="aPageThatAddsNoRowStillChangesTheList" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.004"/>
+  <testcase name="aPageReadBeforeADeletionDoesntBringItBack" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.008"/>
+  <testcase name="theFirstSnapshotsCursorPagesAtOnce" classname="ai.opencode.feature.drawer.DrawerSessionPagesReviewTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

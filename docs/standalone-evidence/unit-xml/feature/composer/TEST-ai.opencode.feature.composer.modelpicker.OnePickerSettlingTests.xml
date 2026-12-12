@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:02.161Z" hostname="6b86ab3b99be" time="0.511">
+  <properties/>
+  <testcase name="cancelledPullDownSettlesThroughTheLatestCallbacks" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.321"/>
+  <testcase name="keyboardChangingMidCloseRetargetsTheFoldOntoTheComposer" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.077"/>
+  <testcase name="reopeningMidCloseDropsTheLastClosesState" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.007"/>
+  <testcase name="lateKeyboardDuringTheCloseSyncWaitStillRidesToTheKeyboardComposer" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.049"/>
+  <testcase name="keyboardRisingAfterTheComposerRestedFollowsTheLiveComposer" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.035"/>
+  <testcase name="cancelledDragSettlesAtItsDetentAndStopsTheDisplayLink" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.017"/>
+  <testcase name="externallySettledDragIgnoresItsGestureUntilRelease" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.002"/>
+  <testcase name="closePinnedToComposerRestingOffTargetLandsBothEdgesOnIt" classname="ai.opencode.feature.composer.modelpicker.OnePickerSettlingTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

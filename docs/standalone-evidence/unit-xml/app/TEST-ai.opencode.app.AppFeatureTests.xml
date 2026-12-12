@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.AppFeatureTests" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:34.364Z" hostname="6b86ab3b99be" time="0.516">
+  <properties/>
+  <testcase name="failedEditKeepsTheSavedServerAndCancelDoesNotChangeIt" classname="ai.opencode.app.AppFeatureTests" time="0.008"/>
+  <testcase name="invalidOrLoopbackPairingLinksPreserveHomeInFlightSwitchAndEditorState" classname="ai.opencode.app.AppFeatureTests" time="0.096"/>
+  <testcase name="lateHealthCannotReplaceTheSelectedServerOrItsCredentials" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="abandonedOrMalformedNotificationsOpenNothing" classname="ai.opencode.app.AppFeatureTests" time="0.008"/>
+  <testcase name="restoresCachedHomeBeforeLaunchTaskWithoutProbing" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="unsolicitedPairingLinksRequireConfirmationFreezeIdentityDiscloseAllOriginsAndCancelDoesNothing" classname="ai.opencode.app.AppFeatureTests" time="0.019"/>
+  <testcase name="pairingLinkRedeemsATokenThenConnects" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="notificationOpensCachedSessionWithoutRebuildingAReconnectingHome" classname="ai.opencode.app.AppFeatureTests" time="0.163"/>
+  <testcase name="retryingTheSameAddressUsesANewAttempt" classname="ai.opencode.app.AppFeatureTests" time="0.008"/>
+  <testcase name="thePickerConnectsAnotherServer" classname="ai.opencode.app.AppFeatureTests" time="0.007"/>
+  <testcase name="credentialBearingPairingDeepLinkFailsInPairPhaseWithoutProbingOrSaving" classname="ai.opencode.app.AppFeatureTests" time="0.003"/>
+  <testcase name="savedServerKeepsOneEntryWhicheverAddressWins" classname="ai.opencode.app.AppFeatureTests" time="0.011"/>
+  <testcase name="reconnectingTheSameAddressWithNewCredentialsReplacesTheSavedEntry" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="packagedLocalEngineFailureIsVisibleWithoutRemoteProbe" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="reportsConnectionFailure" classname="ai.opencode.app.AppFeatureTests" time="0.003"/>
+  <testcase name="launchWithoutMatchingCacheShowsEmptyReconnectingHome" classname="ai.opencode.app.AppFeatureTests" time="0.003"/>
+  <testcase name="connectUsesTheFastestHealthyAddress" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="encodedHomeCacheDoesNotPersistServerPassword" classname="ai.opencode.app.AppFeatureTests" time="0.011"/>
+  <testcase name="connectUsesTheFasterLANWithoutReorderingTheSavedAddresses" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="malformedLinkShowsAnErrorWithoutSavingCredentials" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <testcase name="lateFieldFlushAfterConnectRetriesWithTheCompletedEntry" classname="ai.opencode.app.AppFeatureTests" time="0.004"/>
+  <testcase name="unchangedFormBindingsDoNotCancelConnection" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="notificationForRemovedServerDoesNotConnect" classname="ai.opencode.app.AppFeatureTests" time="0.001"/>
+  <testcase name="pairingPayloadRedeemsAcrossEveryAddress" classname="ai.opencode.app.AppFeatureTests" time="0.008"/>
+  <testcase name="waitsForPairingWithoutSavedServer" classname="ai.opencode.app.AppFeatureTests" time="0.003"/>
+  <testcase name="editingSavedLANAddressReplacesItOnlyAfterSessionsLoad" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="autoConnectsToSavedServerOnLaunch" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="aPairingLinkEnteredAsANewServerAddressPairs" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <testcase name="connectFallsBackToAnAlternateAddressAndAdoptsIt" classname="ai.opencode.app.AppFeatureTests" time="0.004"/>
+  <testcase name="cancellingEditingOrScanningInvalidatesBothPhases" classname="ai.opencode.app.AppFeatureTests" time="0.028"/>
+  <testcase name="lateHomeCannotMixServersOrEndTheCurrentLoadingPhase" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="notificationLoadsSessionOutsideTheRecentList" classname="ai.opencode.app.AppFeatureTests" time="0.014"/>
+  <testcase name="connectsToServer" classname="ai.opencode.app.AppFeatureTests" time="0.004"/>
+  <testcase name="serverListOffersAWayBackToTheServerThatWasOpen" classname="ai.opencode.app.AppFeatureTests" time="0.005"/>
+  <testcase name="credentialFieldFocusOrderAndNamePromptUsesFriendlyName" classname="ai.opencode.app.AppFeatureTests" time="0.001"/>
+  <testcase name="aPairingCodeWithAnUnusableAddressSaysWhichAndWhy" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <testcase name="loopbackPairingLinkFailsWithoutSpendingTheCode" classname="ai.opencode.app.AppFeatureTests" time="0.001"/>
+  <testcase name="blankUsernameConnectsAsTheDefaultUser" classname="ai.opencode.app.AppFeatureTests" time="0.004"/>
+  <testcase name="connectionProgressRemainsVisibleUntilHomeArrives" classname="ai.opencode.app.AppFeatureTests" time="0.006"/>
+  <testcase name="failedManualEntryKeepsFormOpenWithValuesAndClosesOnSuccess" classname="ai.opencode.app.AppFeatureTests" time="0.007"/>
+  <testcase name="expiredPairingLinkExplainsHowToRetry" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <testcase name="manualEntryWithoutASchemeConnectsOverHTTP" classname="ai.opencode.app.AppFeatureTests" time="0.004"/>
+  <testcase name="renamedManagedLocalServerDoesNotRestoreExpiredLease" classname="ai.opencode.app.AppFeatureTests" time="0.001"/>
+  <testcase name="anAddressThatIsNotAPairingLinkStillConnectsAsAnAddress" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <testcase name="reopeningManualEntryRestoresTheFailedAttempt" classname="ai.opencode.app.AppFeatureTests" time="0.003"/>
+  <testcase name="editedAddressWithUnloadedSessionsKeepsTheOriginalEntry" classname="ai.opencode.app.AppFeatureTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

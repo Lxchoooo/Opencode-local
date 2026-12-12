@@ -1,0 +1,355 @@
+[
+  {
+    "module": "github.com/MakeNowJust/heredoc/v2",
+    "version": "v2.0.1",
+    "moduleHash": "h1:rlCHh70XXXv7toz95ajQWOWQnN4WNLt0TdpZYIR/J6A=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/akamensky/argparse",
+    "version": "v1.4.0",
+    "moduleHash": "h1:YGzvsTqCvbEZhL8zZu2AiA5nq805NZh75JNj4ajn1xc=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/andybalholm/brotli",
+    "version": "v1.0.6",
+    "moduleHash": "h1:Yf9fFpf49Zrxb9NlQaluyE92/+X7UVHlhMNJN2sxfOI=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/chzyer/readline",
+    "version": "v0.0.0-20180603132655-2972be24d48e",
+    "moduleHash": "h1:fY5BOSpyZCqRo5OhCuC+XN+r/bBCmeuuJtjz+bCNIf8=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/cockroachdb/errors",
+    "version": "v1.14.0",
+    "moduleHash": "h1:EfdVEJpN3z8rPMo43Yit59LxoiIa470fSXpZXuEs+ZI=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/cockroachdb/logtags",
+    "version": "v0.0.0-20230118201751-21c54148d20b",
+    "moduleHash": "h1:r6VH0faHjZeQy818SGhaone5OnYfxFR/+AzdY3sf5aE=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/cockroachdb/redact",
+    "version": "v1.1.5",
+    "moduleHash": "h1:u1PMllDkdFfPWaNGMyLD1+so+aq3uUItthCFqzwPJ30=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/dustin/go-humanize",
+    "version": "v1.1.0",
+    "moduleHash": "h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/fsnotify/fsnotify",
+    "version": "v1.9.0",
+    "moduleHash": "h1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S9k=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/getsentry/sentry-go",
+    "version": "v0.46.0",
+    "moduleHash": "h1:mbdDaarbUdOt9X+dx6kDdntkShLEX3/+KyOsVDTPDj0=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/go-ini/ini",
+    "version": "v1.67.0",
+    "moduleHash": "h1:z6ZrTEZqSWOTyH2FlglNbNgARyHG8oLW9gMELqKr06A=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/go-viper/mapstructure/v2",
+    "version": "v2.4.0",
+    "moduleHash": "h1:EBsztssimR/CONLSZZ04E8qAkxNYq4Qp9LvH92wZUgs=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/gogo/protobuf",
+    "version": "v1.3.2",
+    "moduleHash": "h1:Ov1cvc58UF3b5XjBnZv7+opcTcQFZebYjWzi34vdm4Q=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/google/btree",
+    "version": "v1.1.2",
+    "moduleHash": "h1:xf4v41cLI2Z6FxbKm+8Bu+m8ifhj15JuZ9sa0jZCMUU=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/klauspost/compress",
+    "version": "v1.17.4",
+    "moduleHash": "h1:Ej5ixsIri7BrIjBkRZLTo6ghwrEtHFk7ijlczPW4fZ4=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/kr/pretty",
+    "version": "v0.3.1",
+    "moduleHash": "h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=",
+    "licenses": [
+      "License"
+    ]
+  },
+  {
+    "module": "github.com/kr/text",
+    "version": "v0.2.0",
+    "moduleHash": "h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=",
+    "licenses": [
+      "License"
+    ]
+  },
+  {
+    "module": "github.com/landlock-lsm/go-landlock",
+    "version": "v0.6.0",
+    "moduleHash": "h1:KwHctSfiTmEw12jeCBK0lryabdlFR7YvH3uteLsfvpM=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/manifoldco/promptui",
+    "version": "v0.9.0",
+    "moduleHash": "h1:3V4HzJk1TtXW1MTZMP7mdlwbBpIinw3HztaIlYthEiA=",
+    "licenses": [
+      "LICENSE.md"
+    ]
+  },
+  {
+    "module": "github.com/pelletier/go-toml/v2",
+    "version": "v2.2.4",
+    "moduleHash": "h1:mye9XuhQ6gvn5h28+VilKrrPoQVanw5PMw/TB0t5Ec4=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/pkg/errors",
+    "version": "v0.9.1",
+    "moduleHash": "h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/refraction-networking/utls",
+    "version": "v1.8.2",
+    "moduleHash": "h1:j4Q1gJj0xngdeH+Ox/qND11aEfhpgoEvV+S9iJ2IdQo=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/rogpeppe/go-internal",
+    "version": "v1.12.0",
+    "moduleHash": "h1:exVL4IDcn6na9z1rAb56Vxr+CgyK3nn3O+epU5NdKM8=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/sagikazarmark/locafero",
+    "version": "v0.11.0",
+    "moduleHash": "h1:1iurJgmM9G3PA/I+wWYIOw/5SyBtxapeHDcg+AAIFXc=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/sourcegraph/conc",
+    "version": "v0.3.1-0.20240121214520-5f936abd7ae8",
+    "moduleHash": "h1:+jumHNA0Wrelhe64i8F6HNlS8pkoyMv5sreGx2Ry5Rw=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/spf13/afero",
+    "version": "v1.15.0",
+    "moduleHash": "h1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=",
+    "licenses": [
+      "LICENSE.txt"
+    ]
+  },
+  {
+    "module": "github.com/spf13/cast",
+    "version": "v1.10.0",
+    "moduleHash": "h1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/spf13/cobra",
+    "version": "v1.10.2",
+    "moduleHash": "h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=",
+    "licenses": [
+      "LICENSE.txt"
+    ]
+  },
+  {
+    "module": "github.com/spf13/pflag",
+    "version": "v1.0.10",
+    "moduleHash": "h1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/spf13/viper",
+    "version": "v1.21.0",
+    "moduleHash": "h1:x5S+0EU27Lbphp4UKm1C+1oQO+rKx36vfCoaVebLFSU=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/subosito/gotenv",
+    "version": "v1.6.0",
+    "moduleHash": "h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/things-go/go-socks5",
+    "version": "v0.0.5",
+    "moduleHash": "h1:qvKaGcBkfDrUL33SchHN93srAmYGzb4CxSM2DPYufe8=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "go.yaml.in/yaml/v3",
+    "version": "v3.0.4",
+    "moduleHash": "h1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=",
+    "licenses": [
+      "NOTICE",
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/crypto",
+    "version": "v0.52.0",
+    "moduleHash": "h1:RMs7fP2rXdep0CftQlK8Uf+kibLm7qkCcradZWYz988=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/crypto",
+    "version": "v0.58.0",
+    "moduleHash": "h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/net",
+    "version": "v0.55.0",
+    "moduleHash": "h1:bcvxaJn3e1U6InsFWt1JUq1aSjnRxLzT2rtD2KfkDF8=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/sys",
+    "version": "v0.45.0",
+    "moduleHash": "h1:dO4czNzziLiiXplLQgBCEpCvXQ3dnkn0SdaZSYdQ+FY=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/sys",
+    "version": "v0.49.0",
+    "moduleHash": "h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/text",
+    "version": "v0.43.0",
+    "moduleHash": "h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/time",
+    "version": "v0.7.0",
+    "moduleHash": "h1:ntUhktv3OPE6TgYxXWv9vKvUSJyIFJlyohwbkEwPrKQ=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.zx2c4.com/wireguard",
+    "version": "v0.0.0-20250521234502-f333402bd9cb",
+    "moduleHash": "h1:whnFRlWMcXI9d+ZbWg+4sHnLp52d5yiIPUxMBSt4X9A=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "gvisor.dev/gvisor",
+    "version": "v0.0.0-20250503011706-39ed1f5ac29c",
+    "moduleHash": "h1:m/r7OM+Y2Ty1sgBQ7Qb27VgIMBW8ZZhT4gLnUyDIhzI=",
+    "licenses": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "kernel.org/pub/linux/libs/security/libcap/psx",
+    "version": "v1.2.77",
+    "moduleHash": "h1:Z06sMOzc0GNCwp6efaVrIrz4ywGJ1v+DP0pjVkOfDuA=",
+    "licenses": [
+      "License"
+    ]
+  },
+  {
+    "module": "suah.dev/protect",
+    "version": "v1.2.3",
+    "moduleHash": "h1:aHeoNwZ9YPp64hrYaN0g0djNE1eRujgH63CrfRrUKdc=",
+    "licenses": [
+      "LICENSE"
+    ]
+  }
+]

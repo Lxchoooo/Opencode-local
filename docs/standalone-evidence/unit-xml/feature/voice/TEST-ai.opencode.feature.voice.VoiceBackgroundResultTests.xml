@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceBackgroundResultTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:47.784Z" hostname="6b86ab3b99be" time="0.107">
+  <properties/>
+  <testcase name="runMessagesDecodeLaunchesAndCompletions" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.011"/>
+  <testcase name="onlyACompletionBeforeTheReadReplyCoversTheWork" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.0"/>
+  <testcase name="aReadOfTheParentSessionHoldsTheResult" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.003"/>
+  <testcase name="backgroundWorkIsSpokenOnceWhenItLands" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.028"/>
+  <testcase name="discoveryPagesBackToTheRunsPrompt" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.017"/>
+  <testcase name="workThatFinishedAfterTheReplyWasReadIsSpokenOnce" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.01"/>
+  <testcase name="backgroundLaunchesAreTheRunsOwn" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.0"/>
+  <testcase name="sessionDelegatorRelaysParentSubagentCorrectionWithoutRawChildOrDoubleDelivery" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.023"/>
+  <testcase name="workTheReadReplyCoveredIsNotSpokenAgain" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.002"/>
+  <testcase name="sessionDelegatorBackgroundWatchRetriesUntilSyntheticArrivesAndParentSettles" classname="ai.opencode.feature.voice.VoiceBackgroundResultTests" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

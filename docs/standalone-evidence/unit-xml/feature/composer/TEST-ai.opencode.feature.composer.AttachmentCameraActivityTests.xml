@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.AttachmentCameraActivityTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:39:39.769Z" hostname="6b86ab3b99be" time="0.043">
+  <properties/>
+  <testcase name="expandedCameraMayRequestPermission" classname="ai.opencode.feature.composer.AttachmentCameraActivityTests" time="0.003"/>
+  <testcase name="hiddenAndBackgroundCamerasNeverActivate" classname="ai.opencode.feature.composer.AttachmentCameraActivityTests" time="0.032"/>
+  <testcase name="tileOnlyStartsWithExistingPermission" classname="ai.opencode.feature.composer.AttachmentCameraActivityTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

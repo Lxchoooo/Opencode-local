@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.NewMessagesTests" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.869Z" hostname="6b86ab3b99be" time="0.142">
+  <properties/>
+  <testcase name="streamingWhileWaitingForReturnSnapshotTracksWatchedInOBatch" classname="ai.opencode.feature.session.NewMessagesTests" time="0.015"/>
+  <testcase name="passingTheDividerClearsOnlyItsOwnMark" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="theArrivalsDecisionHoldsWhileStreaming" classname="ai.opencode.feature.session.NewMessagesTests" time="0.006"/>
+  <testcase name="midActivityGroupUnseenSettledDoesNotTriggerDividerOnNextLiveReply" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="liveStreamedRowsWhileOpenRefreshInFlightAreNotMarkedNew" classname="ai.opencode.feature.session.NewMessagesTests" time="0.003"/>
+  <testcase name="voicePromptAdmittedClearsNewMessagesDivider" classname="ai.opencode.feature.session.NewMessagesTests" time="0.008"/>
+  <testcase name="streamingWhileAwayMovesTheMarksEndAndFoldsIntoAGroupOnScreen" classname="ai.opencode.feature.session.NewMessagesTests" time="0.013"/>
+  <testcase name="inactiveSceneDoesNotAbsorbStreamedRowsAsSeen" classname="ai.opencode.feature.session.NewMessagesTests" time="0.004"/>
+  <testcase name="aFailedReadAfterTheReturnForgetsTheBaseline" classname="ai.opencode.feature.session.NewMessagesTests" time="0.001"/>
+  <testcase name="theDividersWindowStopsShortOfEveryLoadedRow" classname="ai.opencode.feature.session.NewMessagesTests" time="0.001"/>
+  <testcase name="openingFromAFresherCopyPlacesTheDividerInTheFirstFrame" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="backgroundingFreezesWatermarkForForegroundReturn" classname="ai.opencode.feature.session.NewMessagesTests" time="0.006"/>
+  <testcase name="earlierHistoryResponseRecomputesMarkWhenSeenBoundaryPagesIn" classname="ai.opencode.feature.session.NewMessagesTests" time="0.007"/>
+  <testcase name="theReadAfterAReturnPlacesTheDividerThenClearsIt" classname="ai.opencode.feature.session.NewMessagesTests" time="0.011"/>
+  <testcase name="messagesThatFitAreReadOnceShown" classname="ai.opencode.feature.session.NewMessagesTests" time="0.003"/>
+  <testcase name="aQuestionAnsweredWhileAwayIsMarkedOnceItJoinsTheTranscript" classname="ai.opencode.feature.session.NewMessagesTests" time="0.006"/>
+  <testcase name="streamingWhileAwayReadsNoTurnPerDelta" classname="ai.opencode.feature.session.NewMessagesTests" time="0.027"/>
+  <testcase name="aGlanceAtControlCenterIsntLeaving" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="fittingMarkAbsorbedInFrontOfReaderDoesNotReappearOnSubsequentStreamRead" classname="ai.opencode.feature.session.NewMessagesTests" time="0.003"/>
+  <testcase name="settlementRefreshDoesNotClobberPendingResumePageRefresh" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="theReturnAlwaysReadsThePage" classname="ai.opencode.feature.session.NewMessagesTests" time="0.004"/>
+  <testcase name="theDividersWindowReachesTheFirstRowOnceHistoryIsExhausted" classname="ai.opencode.feature.session.NewMessagesTests" time="0.002"/>
+  <testcase name="whatFitsWhileAwayIsMeasuredAgainAsMoreArrives" classname="ai.opencode.feature.session.NewMessagesTests" time="0.003"/>
+  <testcase name="moreRowsUnderAnEarlyMarkMakeANewMark" classname="ai.opencode.feature.session.NewMessagesTests" time="0.001"/>
+  <testcase name="sendingClearsTheDivider" classname="ai.opencode.feature.session.NewMessagesTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

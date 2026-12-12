@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.DictationHoldReportingTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.291Z" hostname="6b86ab3b99be" time="0.03">
+  <properties/>
+  <testcase name="aCallStartsOnlyOnceDictationHasLetGo" classname="ai.opencode.feature.session.DictationHoldReportingTests" time="0.006"/>
+  <testcase name="raiseToTalkWaitsForDictationToo" classname="ai.opencode.feature.session.DictationHoldReportingTests" time="0.018"/>
+  <testcase name="theComposerLetsAHeldSessionGo" classname="ai.opencode.feature.session.DictationHoldReportingTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

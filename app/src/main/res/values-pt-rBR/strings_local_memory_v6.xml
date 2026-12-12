@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_low_memory">Modo de baixo consumo de memória</string>
+    <string name="local_low_memory_note">Mantém só uma aba ativa, libera o navegador após 15 segundos em segundo plano (2 minutos se desligado) e usa disco para transferências grandes. O motor já usa Bun smol. Não impõe limite de heap nem encerra comandos. A meta de 300 MB depende do modelo, da conversa e das ferramentas ativas. Desativa keep-alive do modelo e descarrega locais inativos do motor após 2 minutos; preserva sessões e tarefas em execução. Aplique/reinicie o motor para ativar estas opções do motor.</string>
+    <string name="local_memory_monitor">Monitorar PSS real a cada 10 segundos nesta tela</string>
+    <string name="local_memory_cleanup">Remover temporários expirados do navegador</string>
+    <string name="local_memory_cleaned">Temporários expirados removidos; projetos e conversas preservados.</string>
+</resources>

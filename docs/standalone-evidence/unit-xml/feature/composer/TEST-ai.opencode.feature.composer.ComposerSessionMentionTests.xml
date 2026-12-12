@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerSessionMentionTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.248Z" hostname="6b86ab3b99be" time="0.345">
+  <properties/>
+  <testcase name="sessionRowsSitBetweenSubagentsAndFilesWithDesktopLimits" classname="ai.opencode.feature.composer.ComposerSessionMentionTests" time="0.059"/>
+  <testcase name="draftTextMapsSentTokensBackToChipTitles" classname="ai.opencode.feature.composer.ComposerSessionMentionTests" time="0.004"/>
+  <testcase name="sessionTitleMatchingAndServerSearchFollowDesktop" classname="ai.opencode.feature.composer.ComposerSessionMentionTests" time="0.033"/>
+  <testcase name="typingAtListsRecentRootSessionsSearchesAsYouTypeAndPicksAChip" classname="ai.opencode.feature.composer.ComposerSessionMentionTests" time="0.243"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

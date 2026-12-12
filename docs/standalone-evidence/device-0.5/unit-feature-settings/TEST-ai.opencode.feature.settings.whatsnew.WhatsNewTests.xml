@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.whatsnew.WhatsNewTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:46.485Z" hostname="6b86ab3b99be" time="0.125">
+  <properties/>
+  <testcase name="shippedEntriesAreWellFormed" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.069"/>
+  <testcase name="whatsNewStaysMarkedWhileReadingAndIsSeenOnClosing" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.006"/>
+  <testcase name="homePushesWhatsNewFromTheDrawerAndClosingMarksItSeen" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.019"/>
+  <testcase name="splitDayAdditionsEachNameAnEntry" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.0"/>
+  <testcase name="readingItInSettingsMarksItSeenWhenSettingsCloses" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.006"/>
+  <testcase name="anUpdatesNewFeatureBringsTheButtonBackButASmallerChangeDoesNot" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.001"/>
+  <testcase name="shippedFeaturesAndSmallerChangesGroupIntoUniqueDays" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.001"/>
+  <testcase name="eachDayIsOneSectionHoldingExactlyItsEntries" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.001"/>
+  <testcase name="onlyUnseenFeaturesShowTheButton" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.0"/>
+  <testcase name="openPushesItsSettingsPageOverTheEntrysPage" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.012"/>
+  <testcase name="closingWithoutReadingMarksNothing" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.003"/>
+  <testcase name="seenIDsCarryOverFromTheEntriesBeforeTheSplit" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.002"/>
+  <testcase name="hidingTurnsTheButtonOffUntilSettingsBringsItBack" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.004"/>
+  <testcase name="developerFeaturesStayOutOfTheMainListAndUnseenBadge" classname="ai.opencode.feature.settings.whatsnew.WhatsNewTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

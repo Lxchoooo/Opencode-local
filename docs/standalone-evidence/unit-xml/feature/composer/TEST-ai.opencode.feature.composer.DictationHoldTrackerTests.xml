@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.DictationHoldTrackerTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.851Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="oneDragSwingsFromCancelToLock" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.002"/>
+  <testcase name="slidingUpArmsLockAt56Points" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="jitterAtABoundaryNeverFlickers" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="onlyShortStillPressesAreTaps" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="aCancelledTouchIsNeverATapOrARelease" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.007"/>
+  <testcase name="eachDisarmsNinePointsShortOfItsLine" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.001"/>
+  <testcase name="theLeadingTargetWinsADiagonal" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="andBackFromLockToCancel" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="slidingLeftArmsCancelAt96Points" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="reversingDisarmsAndReArms" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <testcase name="feedbackBlendsAroundTheDiagonal" classname="ai.opencode.feature.composer.DictationHoldTrackerTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

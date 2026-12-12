@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.WorkingOrderTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:04.015Z" hostname="6b86ab3b99be" time="0.05">
+  <properties/>
+  <testcase name="aVoiceSendWaitingOffScreenShowsOnEntry" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.003"/>
+  <testcase name="anOutsideSendOfOnlyAPastedCardShowsItsCard" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.004"/>
+  <testcase name="anEventForThisScreensOwnSendAddsNothing" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.002"/>
+  <testcase name="aVoiceSendDeliveredOffScreenShowsAsSentOnEntry" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.002"/>
+  <testcase name="mountedVoiceAdmissionIgnoresOtherSessions" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.0"/>
+  <testcase name="anEarlierPageReadKeepsTheDeliveredMessage" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.005"/>
+  <testcase name="anOutsideSendShowsAboveWorkingBeforeThePageRead" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.012"/>
+  <testcase name="anIdleAdmissionCancelledBeforeDeliveryLeaves" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.003"/>
+  <testcase name="mountedVoiceAdmissionPreservesEarlyDeliveryAndDeduplicates" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.015"/>
+  <testcase name="aSteerIntoABusySessionWaitsAsSteeringUntilDelivered" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.003"/>
+  <testcase name="anEchoIntoALoadingSessionStaysAfterTheHistory" classname="ai.opencode.feature.session.WorkingOrderTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+READY {"url":"http://127.0.0.1:46557"}
+
+UNAUTHORIZED 401
+INFO (200, '{"version":"2.4.4","pid":3245,"hostname":"localhost","urls":["http://127.0.0.1:46557"],"paths":{"tmp":"/data/local/tmp/opencode-smoke/tmp/opencode"},"capabilities":{"persistentPty":false}}')
+SESSION (200, '{"data":{"id":"ses_db41a798bfferUm5QGzOcCPIBt","projectID":"89aa19e450ef25454b5cc984270cc66d4f739165","cost":0,"tokens":{"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}},"time":{"created":1796569664164,"updated":1796569664164},"location":{"directory":"/data/local/tmp/opencode-smoke"}}}')
+PTY CREATE 200 {"location":{"directory":"/data/local/tmp/opencode-smoke"},"data":{"id":"pty_24be5ae1f0011tZY0VoSzstNXH","title":"Terminal tNXH","command":"/system/bin/sh","args":["-c","printf 'android-bionic-file' > actual-android.txt; test -t 0; exit 7","-l"],"cwd":"/data/local/tmp/opencode-smoke","status":"running","pid":3270}}
+PTY RESULT {'id': 'pty_24be5ae1f0011tZY0VoSzstNXH', 'title': 'Terminal tNXH', 'command': '/system/bin/sh', 'args': ['-c', "printf 'android-bionic-file' > actual-android.txt; test -t 0; exit 7", '-l'], 'cwd': '/data/local/tmp/opencode-smoke', 'status': 'exited', 'pid': 3270, 'exitCode': 7}
+FILE android-bionic-file
+ANDROID_EMULATOR_ENGINE_PASS
+EXIT -9

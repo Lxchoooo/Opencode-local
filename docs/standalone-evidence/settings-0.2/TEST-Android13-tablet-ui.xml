@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="Android13-tablet-ui" tests="1" failures="0" errors="0" skipped="0"><testcase name="settingsActivityIsReachableAndHasStorageControls" classname="ai.opencode.app.local.DeviceSettingsInstrumentedTest" /></testsuite>

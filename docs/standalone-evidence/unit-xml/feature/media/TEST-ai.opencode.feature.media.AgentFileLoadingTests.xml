@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.AgentFileLoadingTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:38.420Z" hostname="6b86ab3b99be" time="1.084">
+  <properties/>
+  <testcase name="errorsReadAsUserFacingCopy" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.197"/>
+  <testcase name="jsonFormattingAndLineFoldingKeepParagraphsBoundedAndUTF8Safe" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.082"/>
+  <testcase name="cacheKeysSeparateServersAndPaths" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.004"/>
+  <testcase name="streamingAsksForExactlyTheBytesAVFoundationWants" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.006"/>
+  <testcase name="singleLine200KBJSONAndLongLinesStayWithinHighlightBudget" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.086"/>
+  <testcase name="foreignOriginRequestsExcludeServerAuthAndCustomHeaders" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.02"/>
+  <testcase name="oversizedChunkedOriginalDoesNotReplaceCachedFile" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.033"/>
+  <testcase name="hashOriginalIsNeverAWorkspacePath" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.023"/>
+  <testcase name="probeReadsRangeSupportAndSize" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.001"/>
+  <testcase name="textDocumentsSplitLinesAndClampTheFocus" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.002"/>
+  <testcase name="largeFilesFormatAndHighlightOffMainActorAndRenderWithinBudget" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.615"/>
+  <testcase name="probeAndDownloadAttachCustomServerHeadersAndRecordContact" classname="ai.opencode.feature.media.AgentFileLoadingTests" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

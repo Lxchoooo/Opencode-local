@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.VoiceLiveActivityTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:24.775Z" hostname="6b86ab3b99be" time="0.074">
+  <properties/>
+  <testcase name="aDroppedOrFailedCallIgnoresTheButtons" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="anObservedTitleRenamesTheCall" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="homeForwardsCommandsToTheCall" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.014"/>
+  <testcase name="renamingTheCallsSessionRenamesTheCallButPushesNothing" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.005"/>
+  <testcase name="homeWithoutACallEndsAStrayActivity" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.003"/>
+  <testcase name="theAttributesNameTheCallsSession" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="theTimerStartsWhenTheCallConnectsAndSurvivesReconnects" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="homePushesOnlyWhenWhatTheActivityShowsChanges" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.009"/>
+  <testcase name="whatTheCallIsDoingDoesNotShow" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.001"/>
+  <testcase name="muteIsCarried" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.021"/>
+  <testcase name="noCallAndHangUpShowNothing" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.001"/>
+  <testcase name="phasesMapToTheActivityPhase" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="onlyAVisibleReconnectReadsAsReconnecting" classname="ai.opencode.feature.drawer.VoiceLiveActivityTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ModelDisplayNameTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.735Z" hostname="6b86ab3b99be" time="0.055">
+  <properties/>
+  <testcase name="catalogKeysAndServersKeepTheirOwnNames" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.007"/>
+  <testcase name="coldStartNamesTheModelBeforeTheCatalogArrives" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.008"/>
+  <testcase name="successfulLoadPersistsNamesForANewSessionWithNoCatalog" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.004"/>
+  <testcase name="failureAfterSSEConnectedRetriesOnceOnContactOrForeground" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.009"/>
+  <testcase name="failedReadRetriesOnReconnectAndKeepsRememberedName" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.009"/>
+  <testcase name="chipIdentitySurvivesCatalogArrivalWithTheSameNameAndIcon" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.005"/>
+  <testcase name="emptyAndRawCatalogNamesCannotEraseAKnownLabel" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.003"/>
+  <testcase name="absentProviderBorrowsOnlyAnUnambiguousLabel" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.001"/>
+  <testcase name="reorderedCatalogDoesNotRewriteRememberedNames" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.004"/>
+  <testcase name="reconnectDoesNotDropALoadedNameOrFetchAgain" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.001"/>
+  <testcase name="siblingModesNeverNameTheBaseModel" classname="ai.opencode.feature.session.ModelDisplayNameTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

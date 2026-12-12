@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsSending" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:51.361Z" hostname="6b86ab3b99be" time="0.482">
+  <properties/>
+  <testcase name="queuedSendWithImagesKeepsImagesThroughEchoAndPromotion" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.004"/>
+  <testcase name="aDraftsFirstRunKeepsItsStartAndOrbWhenItsSessionArrives" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.01"/>
+  <testcase name="aPickWaitsUntilASendCarryingItIsAdmitted" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.006"/>
+  <testcase name="queueIsOneShotAndTheNextSendSteers" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.007"/>
+  <testcase name="sendingWhileRunningQueuesOptimisticallyAndSurvivesStalePolls" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.408"/>
+  <testcase name="acceptedPromptWithLostResponseReconcilesSameClientID" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.006"/>
+  <testcase name="sendingMessageDeliversPromptAndLoadsReply" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.007"/>
+  <testcase name="stoppingARunLeavesNoFinale" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.003"/>
+  <testcase name="aRunThatFailsBeforeStreamingFlashesFailedAfterTheRefresh" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.002"/>
+  <testcase name="aRunsStartAndEndReachTheWorkingLineInTheSameAction" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.004"/>
+  <testcase name="pickingAModelWaitsForTheNextSend" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.008"/>
+  <testcase name="firstSendInDraftCreatesSessionThenDelivers" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.008"/>
+  <testcase name="aFailedOrCancelledSendLeavesNoFinale" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.002"/>
+  <testcase name="aNewMessageDuringTheFlashStartsItsRun" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.004"/>
+  <testcase name="aQueuedMessageDeliveredDuringTheFinaleStartsANewWorkingLine" classname="ai.opencode.feature.session.SessionFeatureTestsSending" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

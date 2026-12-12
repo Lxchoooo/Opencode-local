@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.live.PagePromptBodyTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.494Z" hostname="6b86ab3b99be" time="0.013">
+  <properties/>
+  <testcase name="aScreenshotIsAnImageFile" classname="ai.opencode.server.live.PagePromptBodyTests" time="0.009"/>
+  <testcase name="aPageRidesInTheTextWithTheUsersWordsAsDisplayText" classname="ai.opencode.server.live.PagePromptBodyTests" time="0.0"/>
+  <testcase name="clientsShowOnlyTheUsersWords" classname="ai.opencode.server.live.PagePromptBodyTests" time="0.001"/>
+  <testcase name="aPlainPromptCarriesNoMetadata" classname="ai.opencode.server.live.PagePromptBodyTests" time="0.0"/>
+  <testcase name="visibleTextIsCappedAndQuotedSafely" classname="ai.opencode.server.live.PagePromptBodyTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,5 +1,7 @@
 package ai.opencode.app
 
+import ai.opencode.app.local.isManagedLocalEngine
+
 import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.PasteboardClient
 import ai.opencode.core.dependencies.dependency
@@ -295,6 +297,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     lastViewedSessionIDs = shared(SharedKeys.lastViewedSessionIDs),
                 )
                 val server = saved.value ?: return state
+                if (server.isManagedLocalEngine()) return state
                 state = state.load(server)
                 val cache = cached.value[server.persistenceID]
                 state = state.withHome(server, cache?.snapshot)
@@ -460,6 +463,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
 
     sealed interface Action {
         data object Task : Action
+        data class LocalEngineReady(val result: Result<OpenCodeServer>) : Action
         data class ForegroundChanged(val isInForeground: Boolean) : Action
         data class ServerURLChanged(val value: String) : Action
         data class UsernameChanged(val value: String) : Action
@@ -604,14 +608,31 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             if (dependency(ExperimentalFeatures).isEnabled(ExperimentalFeature.soundEffects)) dependency(SoundEffectsClient).prepare()
             // Restored home owns revalidation; never replace its cached list with setup.
             val saved = state.savedServer.value
-            if (state.connection != State.Connection.Idle || state.home != null) Reduced(state)
-            else if (saved != null) connect(state.load(saved))
-            // With no last-used server, wait for a scan or an explicit selection.
-            else Reduced(state)
+            if (saved?.isManagedLocalEngine() == true && state.connection == State.Connection.Connecting) Reduced(state)
+            else if (saved?.isManagedLocalEngine() == true && state.home != null && state.connection == State.Connection.Connected) {
+                Reduced(state, Effect.run { send -> send(Action.LocalEngineReady(runCatching { dependency(ai.opencode.app.local.LocalEngineClient).start() })) })
+            }
+            else if (saved?.isManagedLocalEngine() != true && (state.connection != State.Connection.Idle || state.home != null)) Reduced(state)
+            else if (saved != null && !saved.isManagedLocalEngine()) connect(state.load(saved))
+            else if (!dependency(ai.opencode.app.local.LocalEngineClient).available) Reduced(state)
+            else Reduced(state.copy(connection = State.Connection.Connecting), Effect.run { send ->
+                send(Action.LocalEngineReady(runCatching { dependency(ai.opencode.app.local.LocalEngineClient).start() }))
+            })
         }
+        is Action.LocalEngineReady -> action.result.fold(
+            onSuccess = {
+                if ((state.homeServer == it && state.connection == State.Connection.Connected) ||
+                    (state.connection as? State.Connection.LoadingHome)?.server == it) Reduced(state)
+                else connect(state.copy(connection = State.Connection.Idle).load(it))
+            },
+            onFailure = { Reduced(state.copy(connection = State.Connection.Failed(message = localized(R.string.app_local_engine_failed)))) },
+        )
         is Action.ForegroundChanged -> {
             if (state.isInForeground != action.isInForeground) AppLog.app.info { if (action.isInForeground) "Foreground" else "Background" }
-            Reduced(state.copy(isInForeground = action.isInForeground))
+            val next = state.copy(isInForeground = action.isInForeground)
+            if (action.isInForeground && state.savedServer.value?.isManagedLocalEngine() == true) {
+                Reduced(next, Effect.run { send -> send(Action.LocalEngineReady(runCatching { dependency(ai.opencode.app.local.LocalEngineClient).start() })) })
+            } else Reduced(next)
         }
         is Action.ServerURLChanged -> serverEdited(state, state.copy(serverURL = action.value))
         is Action.UsernameChanged -> serverEdited(state, state.copy(username = action.value))

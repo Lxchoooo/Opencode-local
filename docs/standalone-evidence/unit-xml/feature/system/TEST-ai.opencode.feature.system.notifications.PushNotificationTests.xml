@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.notifications.PushNotificationTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:16.590Z" hostname="6b86ab3b99be" time="0.031">
+  <properties/>
+  <testcase name="shortQuestionOffersItsFirstOptionsAsRowsAndATypedAnswer" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.013"/>
+  <testcase name="ledgerForgetsAClearAfterADay" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="messageThisAppDoesNotKnowShowsItsTitleAndBodyWithoutActions" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="truncatedPermissionCanOnlyBeOpened" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="failedTurnSaysWhy" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.002"/>
+  <testcase name="ledgerKeepsANotificationNewerThanTheClear" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.0"/>
+  <testcase name="ledgerKeepsTheNewerOfTwoMessagesWithOneID" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.0"/>
+  <testcase name="finishedTurnShowsTheEndOfTheAnswerAsPlainText" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="ledgerHidesAMessageThatArrivesAfterItsClear" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.0"/>
+  <testcase name="permissionWithoutAlwaysOffersOnlyDenyAndAllow" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="questionThatCannotBeAnsweredFromTheNotificationCanOnlyBeOpened" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.0"/>
+  <testcase name="parsingIgnoresWhatIsNotAPushMessage" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.002"/>
+  <testcase name="finishedTurnKeepsOnlyTheLastLinesThatFit" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.002"/>
+  <testcase name="permissionTooLongToShowInFullCanOnlyBeOpened" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.001"/>
+  <testcase name="permissionShowsItsCommandsAndTheDecisionsTheServerListed" classname="ai.opencode.feature.system.notifications.PushNotificationTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.FileAttachmentWireTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:50.772Z" hostname="6b86ab3b99be" time="0.132">
+  <properties/>
+  <testcase name="uploadStreamsTheFileIntoTheServerTemporaryDirectory" classname="ai.opencode.server.model.FileAttachmentWireTests" time="0.054"/>
+  <testcase name="promptWithFilesMatchesDesktopWireFormat" classname="ai.opencode.server.model.FileAttachmentWireTests" time="0.032"/>
+  <testcase name="uploadFailuresDistinguishAMissingRoute" classname="ai.opencode.server.model.FileAttachmentWireTests" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

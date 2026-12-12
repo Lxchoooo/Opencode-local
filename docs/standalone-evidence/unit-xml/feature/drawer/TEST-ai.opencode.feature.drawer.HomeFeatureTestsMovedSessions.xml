@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.HomeFeatureTestsMovedSessions" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:21.256Z" hostname="6b86ab3b99be" time="0.059">
+  <properties/>
+  <testcase name="projectsReachEveryOpenScreen" classname="ai.opencode.feature.drawer.HomeFeatureTestsMovedSessions" time="0.012"/>
+  <testcase name="aMovedSessionFollowsEverywhereHomeHoldsIt" classname="ai.opencode.feature.drawer.HomeFeatureTestsMovedSessions" time="0.007"/>
+  <testcase name="aCallStaysOnItsSessionWhenTheSessionMoves" classname="ai.opencode.feature.drawer.HomeFeatureTestsMovedSessions" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

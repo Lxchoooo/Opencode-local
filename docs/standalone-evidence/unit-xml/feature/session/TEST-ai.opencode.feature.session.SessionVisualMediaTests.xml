@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionVisualMediaTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:57.684Z" hostname="6b86ab3b99be" time="0.051">
+  <properties/>
+  <testcase name="videoBlobToolResultDoesNotMasqueradeAsAMosaicImage" classname="ai.opencode.feature.session.SessionVisualMediaTests" time="0.018"/>
+  <testcase name="collectsAcrossRowsPreservingTappedPixelsAndFileAliases" classname="ai.opencode.feature.session.SessionVisualMediaTests" time="0.017"/>
+  <testcase name="resolvesLinksAgainstTheDocumentWithoutRedirectingSiblingFiles" classname="ai.opencode.feature.session.SessionVisualMediaTests" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

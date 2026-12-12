@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.VoiceServerPickerTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:04.167Z" hostname="6b86ab3b99be" time="0.08">
+  <properties/>
+  <testcase name="thisIPhoneUsesThePhonesOwnKey" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.003"/>
+  <testcase name="everyEntryPointRoutesByTheChosenServersSupport" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.005"/>
+  <testcase name="aPickBrokersAndAStaleOneChoosesAutomatically" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.007"/>
+  <testcase name="theKeyRowNamesOpenCodeWhenTheBrokerHostsTheCallThroughIt" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.006"/>
+  <testcase name="settingsAsksTheConnectedServerAndTheProviderPageAsksTheOthers" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.039"/>
+  <testcase name="homeSavesTheChoiceAndAsksTheServerItNames" classname="ai.opencode.feature.settings.VoiceServerPickerTests" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

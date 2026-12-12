@@ -12,8 +12,11 @@ val appLanguages = listOf(
 
 android {
     namespace = "ai.opencode.app"
+    testBuildType = providers.gradleProperty("standaloneTestBuildType").getOrElse("debug")
     defaultConfig {
-        applicationId = "ai.opencode.mobilecode"
+        applicationId = "ai.opencode.standalone"
+        buildConfigField("String", "STANDALONE_ABI", "\"${providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a")}\"")
+        ndk { abiFilters += providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") }
         // CI stamps builds so testers can tell them apart: the version code (each build installs
         // over the last), the release's version (OC_VERSION_NAME) for releases, else the short
         // commit SHA in the name.
@@ -22,10 +25,12 @@ android {
             ?: ("0.1.0" + (providers.environmentVariable("OC_VERSION_SUFFIX").orNull?.let { "-$it" } ?: ""))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/*.so" } }
     // The release bundle is built unsigned; release.yml signs it with the Play upload key.
+    signingConfigs.getByName("debug") { storeFile = rootProject.file(".local/debug.keystore") }
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = ".recovery"
         }
         release {
             // R8 is what makes Compose fast in release: it strips the debug-only paths, inlines
@@ -39,6 +44,14 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            isProfileable = true
+        }
+        create("optimized") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".recovery"
             signingConfig = signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = true
@@ -57,6 +70,14 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.conscrypt.jvm)
+    testImplementation(libs.okhttp.mockwebserver)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    implementation(libs.okhttp)
+    implementation(libs.conscrypt.android)
+    implementation(libs.bcprov)
+    implementation(libs.bcpkix)
     implementation(project(":core"))
     implementation(project(":server"))
     implementation(project(":feature:session"))
@@ -90,4 +111,12 @@ dependencies {
             because("1.1.x throws when a popup closes during a predictive back gesture")
         }
     }
+}
+
+configurations.configureEach {
+    if (name.contains("UnitTest")) exclude(group = "org.conscrypt", module = "conscrypt-android")
+}
+
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    systemProperty("java.library.path", rootProject.file(".local/native-host").absolutePath + System.getProperty("path.separator") + System.getProperty("java.library.path"))
 }

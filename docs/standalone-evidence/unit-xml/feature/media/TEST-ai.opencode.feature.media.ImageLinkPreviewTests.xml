@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.ImageLinkPreviewTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:48.689Z" hostname="6b86ab3b99be" time="0.932">
+  <properties/>
+  <testcase name="cancellingOneCoalescedWaiterKeepsTheOtherAndReplaysHeader" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.109"/>
+  <testcase name="rejectsMissingOrNonImageMIMEBeforeReceivingTheBody" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.016"/>
+  <testcase name="constrainedRefusalRetriesOnTheNextAppearance" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.037"/>
+  <testcase name="optInAllowsTailnetHTTPSButKeepsMetadataPolicyUnchanged" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.013"/>
+  <testcase name="cachesCoalescesAndKeepsFailuresFromRefetchingOnDeltas" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.024"/>
+  <testcase name="boundsAndDeduplicatesLinksAcrossTheMessage" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.022"/>
+  <testcase name="offscreenCancellationStopsTransportAndUnblocksNextURL" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.05"/>
+  <testcase name="detectsBareMarkdownQueryAndUppercaseImages" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.022"/>
+  <testcase name="downsamplesBeforePuttingLargeImagesInTheCache" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.579"/>
+  <testcase name="cancellingAQueuedReadReturnsBeforeTheActiveReadFinishes" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.02"/>
+  <testcase name="deferralWhileQueuedDoesNotCacheAFailure" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.025"/>
+  <testcase name="completedLinkAndBlockIdentitySurviveEveryLaterDelta" classname="ai.opencode.feature.media.ImageLinkPreviewTests" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

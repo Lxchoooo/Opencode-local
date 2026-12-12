@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.VoiceOpenSessionReviewTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:45.698Z" hostname="6b86ab3b99be" time="0.037">
+  <properties/>
+  <testcase name="aPushedSubagentsPendingDockAllowsAcknowledgement" classname="ai.opencode.app.VoiceOpenSessionReviewTests" time="0.007"/>
+  <testcase name="opensUnderSettingsAndAcknowledgesThePendingRequestDock" classname="ai.opencode.app.VoiceOpenSessionReviewTests" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

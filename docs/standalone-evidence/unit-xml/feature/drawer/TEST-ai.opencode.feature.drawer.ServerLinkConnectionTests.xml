@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ServerLinkConnectionTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.183Z" hostname="6b86ab3b99be" time="0.132">
+  <properties/>
+  <testcase name="becomingActiveAfterABriefInterruptionLeavesALiveStreamAlone" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.001"/>
+  <testcase name="becomingActiveWhileOfflineStartsAQuietReconnect" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.002"/>
+  <testcase name="aRejectedSignInIsShownAtOnce" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.001"/>
+  <testcase name="retryReplacesCachedHomeWithAuthoritativeSnapshotAndReconnects" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.008"/>
+  <testcase name="aDroppedStreamForgetsTheAddressItWasOn" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.006"/>
+  <testcase name="aLongOutageBacksOffAndARerouteStartsItOver" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.073"/>
+  <testcase name="aLiveStreamEndsOffline" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.002"/>
+  <testcase name="aRerouteInTheBackgroundStopsTheStream" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.002"/>
+  <testcase name="lostConnectionAndFailedRetryRetainCachedSessions" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.01"/>
+  <testcase name="aStreamThatDropsInTheBackgroundIsNotRetriedThere" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.006"/>
+  <testcase name="withNoNetworkPathOfflineComesSooner" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.003"/>
+  <testcase name="aChangedRouteForgetsTheAddressInUse" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.004"/>
+  <testcase name="aColdLaunchAwayFromHomeConnectsThroughTheTailnetWithoutShowingAnything" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.008"/>
+  <testcase name="becomingActiveAfterTheBackgroundOrALongSilenceResyncs" classname="ai.opencode.feature.drawer.ServerLinkConnectionTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

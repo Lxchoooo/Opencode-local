@@ -34,18 +34,21 @@ internal class OpenCodeReadCache {
 
     private class CatalogEntry(val catalog: OpenCodeModelCatalog, val storedAt: Duration)
 
-    private val modelCatalogs = HashMap<String, CatalogEntry>()
+    private val modelCatalogs = LinkedHashMap<String, CatalogEntry>(4, 0.75f, true)
 
     fun modelCatalog(key: String): OpenCodeModelCatalog? = synchronized(lock) {
         val entry = modelCatalogs[key] ?: return null
-        if (now() - entry.storedAt >= MODEL_CATALOG_LIFETIME) return null
+        if (now() - entry.storedAt >= MODEL_CATALOG_LIFETIME) { modelCatalogs.remove(key); return null }
         entry.catalog
     }
 
     /** An empty catalog is not kept, so "No Models … then try again" can succeed once a provider connects. */
     fun storeModelCatalog(catalog: OpenCodeModelCatalog, key: String) {
         synchronized(lock) {
-            if (catalog.models.isEmpty()) modelCatalogs.remove(key) else modelCatalogs[key] = CatalogEntry(catalog, now())
+            val timestamp = now()
+            modelCatalogs.values.removeAll { timestamp - it.storedAt >= MODEL_CATALOG_LIFETIME }
+            if (catalog.models.isEmpty()) modelCatalogs.remove(key) else modelCatalogs[key] = CatalogEntry(catalog, timestamp)
+            while (modelCatalogs.size > 3) modelCatalogs.remove(modelCatalogs.keys.first())
         }
     }
 
