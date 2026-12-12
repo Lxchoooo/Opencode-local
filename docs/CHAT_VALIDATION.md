@@ -1,8 +1,8 @@
 # Registro de validação de desenvolvimento
 
-O APK ARM64 privado da revisão 656ecc7 tem SHA-256 560470e13acc5e2dade93b2b31adf6af66dae09f69b3da0b2d7b616154441208. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
+O APK ARM64 privado da revisão 2391657 tem SHA-256 e05936f99f3b3a97ef9f28d091941ec48e69a553f0390323f358e3fee25909ed. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
 
-Foram aprovados 133 testes JVM selecionados, sendo 40 em app, 64 em session, 8 em transcript, 11 em composer, 1 em drawer e 9 em server. Não corresponde à suíte completa do upstream.
+Foram aprovados 136 testes JVM selecionados, sendo 40 em app, 67 em session, 8 em transcript, 11 em composer, 1 em drawer e 9 em server. Não corresponde à suíte completa do upstream.
 
 No emulador x86_64 com Android 13, os ensaios instrumentados passaram em rodadas distintas para autenticação e criação de sessão, registro MCP, SPAKE2, execução por 33 segundos, agente Markdown real e seleção dos 11 modelos de conversa disponíveis sem chave. Os testes instrumentados não comprovam o desempenho de um dispositivo ARM64.
 
