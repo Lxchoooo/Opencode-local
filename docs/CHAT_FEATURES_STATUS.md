@@ -5,7 +5,7 @@ Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações 
 |ID|Recurso|Situação|
 |---|---|---|
 |01|Chat dentro do chat|Parcial · Sessão real e citação editável sem envio. Teste de isolamento do rascunho passou. Falta validar restauração de posição|
-|02|Mapa da conversa|Parcial · Relações de família e vínculos locais com ID de origem. Falta árvore multinível e limpeza de excluídas|
+|02|Mapa da conversa|Parcial · Relações de família e vínculos locais com ID de origem. Árvore multinível com teste de 10 mil sessões. Falta limpeza de excluídas|
 |03|Mensagens fixadas e favoritas|Parcial · Fixação e favoritos por ID nas mensagens carregadas. Falta atalho no menu de mensagem|
 |04|Pesquisa e navegação no chat|Parcial · Busca com realce e salto em resultados carregados. Falta paginação do histórico remoto|
 |05|Prompts favoritos|Parcial · Biblioteca de prompts por escopo com edição, duplicação e inserção. Falta teste de UI|

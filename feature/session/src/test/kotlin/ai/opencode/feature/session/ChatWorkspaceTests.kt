@@ -6,6 +6,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatWorkspaceTests {
+    @Test fun outlineJoinsOnlyRelatedBranches() {
+        val rows = ChatWorkspace.outline(mapOf("b" to null, "c" to "b"),
+            mapOf("b" to "a", "d" to "c", "other" to "unrelated"))
+        assertEquals(listOf("a" to 0, "b" to 1, "c" to 2, "d" to 3), rows)
+    }
+    @Test fun outlineSurvivesCyclesAndOrphans() {
+        val rows = ChatWorkspace.outline(mapOf("x" to "y", "y" to "x", "z" to "absent"),emptyMap())
+        assertEquals(3,rows.size)
+        assertTrue("z" to 0 in rows)
+        assertEquals(setOf("x","y","z"),rows.map { it.first }.toSet())
+    }
+    @Test fun deepOutlineUsesIterativeTraversal() {
+        val rows = ChatWorkspace.outline((1..10000).associate { it.toString() to (it-1).toString() },emptyMap())
+        assertEquals("10000" to 9999, rows.last())
+    }
+
     @Test fun termsAreBoundedAndNeverCommands() {
         assertEquals(listOf("LazyColumn","API"),ChatWorkspace.terms("Use `LazyColumn` and `API` or `API`, never `rm -rf`."))
     }

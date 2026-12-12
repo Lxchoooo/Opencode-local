@@ -31,6 +31,46 @@ import java.security.MessageDigest
 import java.util.UUID
 
 internal object ChatWorkspace {
+    fun outline(family: Map<String,String?>, local: Map<String,String>): List<Pair<String,Int>> {
+        val parents = family.toMutableMap()
+        val byParent = local.keys.groupBy { local[it] }
+        val queue = ArrayDeque(family.keys)
+        // Include only branches connected to the currently loaded family.
+        while (queue.isNotEmpty()) {
+            val id = queue.removeFirst()
+            val parent = parents[id] ?: local[id]
+            if (parent != null && parent != id && local[id] == parent) {
+                parents[id] = parent
+                if (parent !in parents) {
+                    parents[parent] = null
+                    queue.addLast(parent)
+                }
+            }
+            for (child in byParent[id].orEmpty()) {
+                if (child !in parents) {
+                    parents[child] = id
+                    queue.addLast(child)
+                }
+            }
+        }
+        val children = parents.keys.groupBy { parents[it] }
+        val result = mutableListOf<Pair<String,Int>>()
+        val stack = ArrayDeque<Pair<String,Int>>()
+        val seen = hashSetOf<String>()
+        // Second pass covers cycles without recursion or duplicate rows.
+        for (root in parents.keys.filter { parents[it] !in parents } + parents.keys) {
+            if (root in seen) continue
+            stack.addLast(root to 0)
+            while (stack.isNotEmpty()) {
+                val (id, depth) = stack.removeLast()
+                if (!seen.add(id)) continue
+                result.add(id to depth)
+                children[id].orEmpty().asReversed().forEach { stack.addLast(it to depth + 1) }
+            }
+        }
+        return result
+    }
+
     val branches = SharedKey.fileStorage<Map<String,List<String>>>(FileDirectory.Documents,"chat-branches-v1.json",emptyMap())
     val marks = SharedKey.fileStorage<Map<String,Int>>(FileDirectory.Documents,"chat-marks-v1.json",emptyMap())
     val prompts = SharedKey.fileStorage<Map<String,List<String>>>(FileDirectory.Documents,"chat-prompts-v1.json",emptyMap())
@@ -248,20 +288,29 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, close: () -> Unit)
                     val family = (state.familySessions + session).distinctBy { it.id }
                     val tree = family.associateBy { it.id }
                     val branchMap by links.flow.collectAsState()
-                    val related = branchMap.filter { (child,row) -> row.size==5 && row[4]==project && (row[0]==chat || child==chat) }
+                    val local = remember(branchMap,project) {
+                        branchMap.values.filter { it.size == 5 && it[4] == project && it[1] != it[3] }.associateBy { it[3] }
+                    }
+                    val outline = remember(family,local) {
+                        ChatWorkspace.outline(family.associate { it.id to it.parentID }, local.mapValues { it.value[1] })
+                    }
                     LazyColumn {
-                        items(related.values.toList()) { row ->
-                            val target = if (row[0]==chat) row[3] else row[1]
-                            TextButton(onClick = { store.send(Action.Delegate(SessionFeature.Delegate.OpenSessionLink(target)));close() }) {
-                                Text((if (row[0]==chat) "↳ " else "↑ ") + row[2].takeLast(12) + " · " + target)
-                            }
-                        }
-                        items(family,key={ it.id }) { member ->
-                            val parent = tree[member.parentID]
-                            val active = member.id in state.activeFamilySessionIDs
-                            TextButton(enabled = member.id != session.id, onClick = { store.send(Action.FamilyPicked(member.id)); close() }) {
-                                Text(listOfNotNull(parent?.title, member.title, member.agent,member.model?.id,
-                                    if (active) stringResource(R.string.lab_running) else null).joinToString(" › "))
+                        items(outline,key={ it.first }) { (id,depth) ->
+                            val member = tree[id]
+                            val source = local[id]?.takeIf { member?.parentID == null || member.parentID == it[1] }
+                            TextButton(
+                                modifier = Modifier.padding(start = (depth.coerceAtMost(6)*12).dp),
+                                enabled = id != session.id,
+                                onClick = {
+                                    if (member != null) store.send(Action.FamilyPicked(id))
+                                    else store.send(Action.Delegate(SessionFeature.Delegate.OpenSessionLink(id)))
+                                    close()
+                                }
+                            ) {
+                                val label = listOfNotNull(member?.title ?: id, source?.get(2)?.takeLast(12),
+                                    member?.agent, member?.model?.id,
+                                    if (id in state.activeFamilySessionIDs) stringResource(R.string.lab_running) else null)
+                                Text((if (depth > 0) "↳ " else "") + label.joinToString(" · "))
                             }
                         }
                     }
