@@ -1,0 +1,10 @@
+New Android integration, command PTY and portability build adapters: MIT (same terms as project LICENSE).
+Engine: anomalyco/opencode v2.4.4, MIT, unchanged agent logic. Build adapters replace platform bindings only.
+UI: supplied anomalyco/opencode-android snapshot, MIT; see root LICENSE.
+Git 2.52.0: GPL-2.0-only; source archive and complete build command provided with distribution.
+ripgrep 15.1.0: MIT OR Unlicense; source and Cargo.lock provided.
+Bun 1.4.4: MIT; JavaScriptCore and bundled third party notices apply. Bun upstream source and notices must accompany any redistribution.
+ADB: Muntashir Al-Islam/libadb-android, chosen Apache-2.0 option (source SPDX dual license). Modified logging and peer trust; original source and patch included.
+SPAKE2: own MIT compatibility/JNI bridge linked to AOSP BoringSSL android-13.0.0_r1 (8e53732cc1f8491dd242e52048bcf40d162e43a0). See BoringSSL.txt for ISC/BSD/OpenSSL/SSLeay/MIT notices. Full source and build recipe supplied. The investigated Java/C ports are not shipped in the APK.
+Conscrypt: Apache-2.0, Bouncy Castle: MIT. Dependency versions in gradle/libs.versions.toml.
+Yhoanes reference and Infinite launcher were studied only. No code, binaries or artwork from them is included in the APK.
