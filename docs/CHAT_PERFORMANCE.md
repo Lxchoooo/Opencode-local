@@ -17,3 +17,8 @@ Os três processos locais de teste em paralelo completaram em 32,023 s no host c
 ## Monitor em primeiro plano
 
 O monitor opcional coleta uma leitura a cada 10 segundos enquanto o aplicativo está visível. Mantém as 60 últimas amostras na memória do processo e pausa em segundo plano. O pico considera somente leituras com PSS do motor e de todos os processos observados. Processos invisíveis ao Android por restrições de acesso ainda podem ficar fora da soma. O monitor não inicializa o motor nem impõe limites de memória.
+
+
+Na 0.7.2 debug instrumentada em Android 13 x86_64, após selecionar os 11 modelos sem enviar prompts, três leituras completas de app e motor registraram 291815, 292659 e 291523 KiB de PSS agregado. O maior valor foi 285,80 MiB. Na maior amostra, UI teve 126754 KiB e motor 165905 KiB. Não havia conversa em streaming nem navegador ativo. Inclui instrumentação e não estabelece um teto de consumo em conversas, compilação ou ARM64. Não existe baseline comparável da 0.6 para calcular redução percentual.
+
+O cancelamento do shell normal usa uma sessão separada quando setsid está disponível. Um teste no Android verificou o encerramento de um sleep filho pelo cancelamento da central. Um comando de 33 s continuou funcionando. Comandos concluídos normalmente não têm seus processos de fundo redirecionados encerrados por esse mecanismo. As rotas su/ADB mantêm suas regras próprias.

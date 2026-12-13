@@ -1,8 +1,12 @@
 # Registro de validação de desenvolvimento
 
-O APK ARM64 privado da revisão 5b4d4db tem SHA-256 fdc18beded694e6483ccb6946dd19fb94dd2d2a4df589b16ecbc2603ecb47bfc. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
+O APK ARM64 0.7.2-recovery da revisão 175def3 tem SHA-256 f204f09a3a1c900d93c62a0b663978a080d676bb21a2a82dafd2e87f7b38fd26. O identificador ai.opencode.standalone.recovery e a assinatura de desenvolvimento permitem atualizar as prévias 0.7 e 0.7.1. Não substitui a 0.6 nem migra suas conversas. Assinatura v2, alinhamento de 16 KiB, ABI ARM64 exclusiva e sete hashes do manifesto standalone foram verificados. O arquivo de fontes exclui chaves privadas e binários de teste x86.
 
-Foram aprovados 213 testes JVM selecionados, sendo 45 em app, 107 em session, 15 em transcript, 11 em composer, 9 em drawer, 16 em media e 10 em server. Não corresponde à suíte completa do upstream.
+Foram aprovados 225 testes JVM selecionados em rodadas de regressão, sendo 50 em app.local, 4 na biblioteca ADB, 110 em session, 15 em transcript, 11 em composer, 9 em drawer, 16 em media e 10 em server. Não corresponde à suíte completa do upstream.
+
+Na rodada de desenvolvimento da 0.7.2 passaram dez testes instrumentados distintos no Android 13 x86_64, em séries separadas. Cinco cobrem a nova interface de MCP, shell real, comando de 33 s, cancelamento de um subprocesso e o Worker com aprovação por hash. Três cobrem WebView e comparador/isolamento. Um verifica seleção dos 11 modelos oferecidos, sem inferência. Um realiza pareamento Wi-Fi real e chamadas MCP com UID 0, com su local desativado, fechamento da Activity, três chamadas concorrentes de 33 s e revogação.
+
+A primeira tentativa de interface foi bloqueada por um ANR de com.android.systemui durante a inicialização emulada. Após recuperar o System UI, a série passou. O teste de ADB revelou BufferOverflowException no pacote OPEN com texto UTF-8. O buffer usava caracteres em vez de bytes, afetando a própria mensagem Root indisponível. O defeito foi corrigido e a regressão verifica ASCII, acentos, caracteres chineses e emoji. O teste real de pareamento/root passou depois da correção. O adbd do emulador foi configurado temporariamente como root sem Magisk e restaurado ao modo não root ao final. Não há certificação de comportamento em aparelhos ARM64 reais.
 
 No emulador x86_64 com Android 13, os ensaios instrumentados passaram em rodadas distintas para autenticação e criação de sessão, registro MCP, SPAKE2, execução por 33 segundos, agente Markdown real e seleção dos 11 modelos de conversa disponíveis sem chave. Os testes instrumentados não comprovam o desempenho de um dispositivo ARM64.
 
