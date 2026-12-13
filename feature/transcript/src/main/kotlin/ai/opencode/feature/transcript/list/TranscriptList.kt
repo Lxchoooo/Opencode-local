@@ -296,6 +296,20 @@ private fun TranscriptListContent(
     val snapshot = builder.build(configuration, newDivider.fitGeneration, dividerDecision)
     val items = snapshot.items.asReversed()
     val jumpItems by rememberUpdatedState(items)
+    LaunchedEffect(saveKey,builder) {
+        TranscriptJump.pending.collect { queued ->
+            if(queued!=null && queued.target.server==configuration.server?.persistenceID && queued.target.chat==configuration.sessionID) {
+                val index=kotlinx.coroutines.withTimeoutOrNull(30_000) {
+                    androidx.compose.runtime.snapshotFlow {
+                        val rows=jumpItems
+                        val key=builder.messageItemKey(queued.target.message)
+                        rows.indexOfFirst { it.key==key }
+                    }.first { it>=0 }
+                }
+                if(TranscriptJump.claim(queued) && index!=null) listState.scrollToItem(index)
+            }
+        }
+    }
     LaunchedEffect(saveKey) {
         TranscriptJump.events.collect { target ->
             if (target.server == configuration.server?.persistenceID && target.chat == configuration.sessionID) {

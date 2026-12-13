@@ -72,6 +72,17 @@ class NativeCardTest {
             assertEquals(type,CardParser.parse(source.replace("form",type))?.type)
     }
 
+    @Test fun jumpCanOnlyBeClaimedOnce() {
+        val queue = ai.opencode.feature.transcript.list.TranscriptJump
+        queue.onOpen("server","chat","one")
+        val stale=queue.pending.value!!
+        queue.onOpen("server","chat","two")
+        val latest=queue.pending.value!!
+        assertFalse(queue.claim(stale))
+        assertTrue(queue.claim(latest))
+        assertFalse(queue.claim(latest))
+    }
+
     @Test fun namespacesKeys() {
         assertNotEquals(cardKey("ab","c"),cardKey("a","bc"))
         assertNotEquals(cardKey("project","x"),cardKey("project","y"))

@@ -292,6 +292,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                         })
                     }
                     val results by produceState<List<Pair<String,String>>>(emptyList(),query,state.items,flags,markedOnly,chat,headingsOnly) {
+                        value = emptyList()
                         delay(180)
                         value = withContext(Dispatchers.Default) {
                             state.items.asReversed().asSequence().mapNotNull { item ->
@@ -328,7 +329,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                             Text(stringResource(R.string.lab_other),style=OpenCodeTextStyles.headline)
                             LazyRow {
                                 items(other) { row ->
-                                    TextButton(onClick={store.send(Action.Delegate(SessionFeature.Delegate.OpenSessionLink(row[1])));close()}) {
+                                    TextButton(onClick={TranscriptJump.onOpen(server,row[1],row[2]); store.send(Action.Delegate(SessionFeature.Delegate.OpenSessionLink(row[1])));close()}) {
                                         Text(row[1].takeLast(12)+" · "+row[2].takeLast(12))
                                     }
                                 }
@@ -695,7 +696,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
 }
 
 @Composable
-private fun ColumnScope.PromptLibrary(project: String, query: String, insert: (String) -> Unit) {
+internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (String) -> Unit) {
     val store = remember { shared(ChatWorkspace.prompts) }
     val saved by store.flow.collectAsState()
     var id by remember { mutableStateOf("") }
