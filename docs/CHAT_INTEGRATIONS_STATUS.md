@@ -21,3 +21,9 @@ A pesquisa pública via Brave Search é opcional, exige uma chave da API e envia
 ## Comparação e isolamento
 
 No Android 13 x86_64, WorkspaceInstrumentedTest recebeu os caminhos dos dois pacotes instalados pelo ambiente de teste, copiou ambos para uma pasta temporária do projeto, leu pacote, assinatura, ABI e tamanho com o comparador, rejeitou o arquivo inválido e removeu as cópias. Um segundo teste verificou que apagar as referências de uma sessão preserva as marcas de outra com o mesmo ID de mensagem. A execução durou 38,12 segundos e passou nos dois testes. Não houve upload de nenhum APK nesse ensaio.
+
+## Plugins, GitHub e fluxos personalizados
+
+A seção Plugins e MCP grava servidores remotos no campo mcp.servers e pacotes no campo plugins do arquivo real de configuração, preservando os demais campos. Exige HTTPS para servidores, protege o nome reservado android_device e recusa substituir um servidor existente. Se há opencode.jsonc, a edição deve usar o arquivo existente para respeitar sua precedência e preservar comentários. O preset GitHub usa https://api.githubcopilot.com/mcp/x/all e autenticação PAT. O token fica no arquivo privado de configuração e a tela desabilita capturas do Android. OAuth do GitHub não foi integrado, pois exige registro próprio do cliente. Nenhuma conta GitHub foi conectada neste teste e nenhum pacote externo foi instalado.
+
+Fluxos personalizados são persistidos por projeto, com edição, duplicação, exclusão e ordenação. Executam comandos de shell normal após revisão explícita, param na primeira falha e podem ser cancelados pela tela ou pela central de tarefas. A saída exibida é limitada e filtrada. O cancelamento não desfaz efeitos de comandos anteriores. A execução requer manter a tela e depende das ferramentas existentes no dispositivo. Os testes cobrem persistência, isolamento, diretório de execução, parada na falha e liberação de vaga após cancelamento pela central.

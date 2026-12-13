@@ -2,7 +2,7 @@ package ai.opencode.app.local
 
 import android.app.Application
 import java.nio.file.Files
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,4 +43,24 @@ class ProjectWorkflowsTests {
             assertEquals(permits,commandSlots.availablePermits())
         } finally {root.deleteRecursively()}
     }
+    @Test fun centralCancellationReleasesCommandSlot() = runBlocking {
+        val root=Files.createTempDirectory("workflow-cancel").toFile()
+        try {
+            val store=ProjectWorkflows(LocalFiles(root),"fixture")
+            val entered=CompletableDeferred<Unit>()
+            val permits=commandSlots.availablePermits()
+            val job=launch {
+                store.run(ProjectWorkflows.Plan("one","Wait",listOf("sleep 60")),
+                    { _,_ -> entered.complete(Unit);awaitCancellation() },{})
+            }
+            withTimeout(3000) { entered.await() }
+            val entry=LocalTaskHistory.tasks.value.first {it.name=="workflow" && it.completed==null}
+            LocalTaskHistory.cancel(entry.id)
+            withTimeout(3000) {job.join()}
+            assertTrue(job.isCancelled)
+            assertEquals(permits,commandSlots.availablePermits())
+            assertTrue(LocalTaskHistory.tasks.value.first {it.id==entry.id}.cancelled)
+        } finally {root.deleteRecursively()}
+    }
+
 }
