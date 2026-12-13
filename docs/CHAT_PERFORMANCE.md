@@ -13,3 +13,7 @@ Não há linha de base Android comparável da versão 0.6 neste ambiente. Essa m
 ## Comandos
 
 Os três processos locais de teste em paralelo completaram em 32,023 s no host com os códigos de saída 1, 2 e 3. Um processo de espera longa foi cancelado separadamente. No Android, um comando do shell normal terminou após 33 s com saída e código 7 esperados. O teste de acordo de chaves SPAKE2 no Android passou. Falta uma sessão de ADB Wi-Fi com concessão real de UID 0 para testar a duração nessa rota.
+
+## Monitor em primeiro plano
+
+O monitor opcional coleta uma leitura a cada 10 segundos enquanto o aplicativo está visível. Mantém as 60 últimas amostras na memória do processo e pausa em segundo plano. O pico considera somente leituras com PSS do motor e de todos os processos observados. Processos invisíveis ao Android por restrições de acesso ainda podem ficar fora da soma. O monitor não inicializa o motor nem impõe limites de memória.

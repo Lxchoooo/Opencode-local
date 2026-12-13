@@ -1,8 +1,8 @@
 # Registro de validação de desenvolvimento
 
-O APK ARM64 privado da revisão fea0a02 tem SHA-256 d6b902f901f9dc3db79c24101850431b6aceba8c2386ba2c37d4ac01eac3706e. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
+O APK ARM64 privado da revisão 5b4d4db tem SHA-256 fdc18beded694e6483ccb6946dd19fb94dd2d2a4df589b16ecbc2603ecb47bfc. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
 
-Foram aprovados 206 testes JVM selecionados, sendo 42 em app, 103 em session, 15 em transcript, 11 em composer, 9 em drawer, 16 em media e 10 em server. Não corresponde à suíte completa do upstream.
+Foram aprovados 213 testes JVM selecionados, sendo 45 em app, 107 em session, 15 em transcript, 11 em composer, 9 em drawer, 16 em media e 10 em server. Não corresponde à suíte completa do upstream.
 
 No emulador x86_64 com Android 13, os ensaios instrumentados passaram em rodadas distintas para autenticação e criação de sessão, registro MCP, SPAKE2, execução por 33 segundos, agente Markdown real e seleção dos 11 modelos de conversa disponíveis sem chave. Os testes instrumentados não comprovam o desempenho de um dispositivo ARM64.
 
@@ -29,5 +29,5 @@ CardRenderTests e PromptRenderTests usaram Android simulado com Robolectric e Co
 Comando Gradle da seleção de testes, após configurar o SDK e a JDK do projeto
 
 ```bash
-./gradlew :feature:media:testDebugUnitTest --tests '*ImageDrawing*Tests' :feature:session:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*ChatWorkspaceTests' --tests '*PromptRenderTests' --tests '*PastedText*' --tests '*SendOutboxTests' --tests '*Autocomplete*' :feature:composer:testDebugUnitTest --tests '*Autocomplete*' :feature:transcript:testDebugUnitTest --tests '*NativeCardTest' --tests '*CardRenderTests' :app:testDebugUnitTest --tests 'ai.opencode.app.local.*' :feature:drawer:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*HomeFeatureTestsMovedSessions.passageDraftIsIsolated' :server:testDebugUnitTest --tests '*AgentOrderTest' --tests '*ResponseMetadataTest' --tests '*TranscriptCachePersistenceTests' --continue
+./gradlew :feature:media:testDebugUnitTest --tests '*ImageDrawing*Tests' :feature:session:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*ChatPersistenceTests' --tests '*ChatWorkspaceTests' --tests '*PromptRenderTests' --tests '*PastedText*' --tests '*SendOutboxTests' --tests '*Autocomplete*' :feature:composer:testDebugUnitTest --tests '*Autocomplete*' :feature:transcript:testDebugUnitTest --tests '*NativeCardTest' --tests '*CardRenderTests' :app:testDebugUnitTest --tests 'ai.opencode.app.local.*' :feature:drawer:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*HomeFeatureTestsMovedSessions.passageDraftIsIsolated' :server:testDebugUnitTest --tests '*AgentOrderTest' --tests '*ResponseMetadataTest' --tests '*TranscriptCachePersistenceTests' --continue
 ```

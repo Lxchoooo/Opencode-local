@@ -17,7 +17,7 @@ A referência é a 0.6 recuperada e a base Android a700677. Não há histórico 
 |11|Questionários interativos|Ausente|NativeCard|Teste local · Gabarito oculto até correção, detalhes e pontuação. Testes de respostas ausentes e inválidas.|
 |12|Simuladores e calculadoras|Ausente|NativeCard|Teste local · Soma, produto, razão e tempo de transferência com teste de divisor zero|
 |13|Comparadores visuais|Ausente|NativeCard|Teste local · Campos comparáveis. Diferenças destacadas e variação relativa com unidade. Teste de interface com Compose em 360 dp.|
-|14|Miniaplicativos fixáveis|Ausente|CardLibrary|Parcial · Fixação por sessão, persistência e remoção. Fixação mantida ao alternar cartões em Compose. Falta reinício do processo.|
+|14|Miniaplicativos fixáveis|Ausente|CardLibrary|Parcial · Fixação por sessão, persistência e remoção. Fixação mantida ao alternar cartões em Compose. Reabertura do armazenamento em disco testada. Falta reinício do processo Android.|
 |15|Cartões atualizáveis e sincronizados|Ausente|NativeCard|Parcial · Compartilhamento voluntário na mesma sessão. Testes das chaves de isolamento. Calculadora e gráfico validados em Compose, com e sem adesão. Falta execução simultânea em duas telas.|
 |16|Componentes personalizados|Ausente|CardLibrary|Parcial · Importação JSON com validação e descarte, falta teste de acessibilidade|
 |17|Organizador interativo|Ausente|NativeCard|Parcial · Arraste, setas e agrupamento por prioridade. Troca por botão verificada em Compose. Falta gesto de arrastar.|
@@ -37,12 +37,12 @@ A referência é a 0.6 recuperada e a base Android a700677. Não há histórico 
 |31|Replay de execução|Ausente|ChatWorkspace|Parcial · Replay por cursor, anterior e próximo. Não reexecuta chamadas. Limitado às 256 chamadas carregadas mais recentes.|
 |32|Fluxos de trabalho reutilizáveis|Ausente|Workflow|Parcial · Quatro sequências por projeto com revisão e cancelamento. Apenas comandos locais de leitura permitidos.|
 |33|Comparador de APKs|Ausente|ProjectArchive|Teste local · Comparação de metadados reais e assinatura. Dois APKs instalados comparados no Android 13. Arquivo inválido rejeitado.|
-|34|Inspetor de permissões|Parcial|LocalDeviceBridge|Parcial · Painel por sessão com requisições e revogação de permissões globais ADB, ADB root e su. Falta aparelho com root.|
+|34|Inspetor de permissões|Parcial|LocalDeviceBridge|Parcial · Painel por sessão com requisições e revogação de permissões globais ADB, ADB root e su. Independência das autorizações e recusa sem conexão testadas. Falta aparelho com root.|
 |35|Equipe multiagente|Parcial|SessionFeatureModels|Parcial · Equipe derivada das chamadas task e subagent, estado, tempo, resultado e sessão quando disponíveis. Falta ensaio com agentes simultâneos.|
-|36|Menções @modelo e @agente|Parcial|SessionFeatureBindings + AutocompleteModels|Parcial · Seleção por catálogo e menções herdadas de agente. Teste de catálogo e persistência pelo motor. Falta validação de toque da menção.|
+|36|Menções @modelo e @agente|Parcial|SessionFeatureBindings + AutocompleteModels|Parcial · Seleção por catálogo e menções herdadas de agente. Seleção de modelo beta com emoji no rascunho testada no redutor. Teste de catálogo e persistência pelo motor. Falta validação de toque da menção.|
 |37|Raio-X da resposta|Parcial|ChatWorkspace|Teste local · Modelo, tokens e duração registrados por mensagem. Ferramentas por ID. Teste de ausência de métricas|
 |38|Visualizador de contexto|Parcial|ChatWorkspace + SessionContextRing|Parcial · Barra de uso, saldo, janela e custo com verificação de modelo. Não estima categorias ausentes.|
-|39|Monitor de desempenho|Parcial|LocalPerformance|Parcial · PSS e RSS por processo, CPU por intervalo e modo econômico. Falta ensaio ARM64|
+|39|Monitor de desempenho|Parcial|LocalPerformance|Parcial · PSS e RSS por processo, CPU por intervalo, modo econômico e histórico opcional de 60 amostras em primeiro plano. Falta ensaio ARM64|
 |40|Animações nativas refinadas|Existente|OpenCodeMotionScheme|Parcial · Movimento herdado, entrada de gráfico com movimento reduzido e expansão de detalhes. Sem medição de frames em ARM64.|
 |41|Ícones com estados animados|Existente|OpenCodeIcon|Parcial · Ícones de estado, transição e indicador de progresso nas chamadas visíveis. Falta conferir acessibilidade.|
 |42|Feedback visual e tátil|Existente|HomeSettingsFeature|Parcial · HapticsClient nos cartões, gestos e marcações. Falta aparelho físico.|
@@ -50,6 +50,6 @@ A referência é a 0.6 recuperada e a base Android a700677. Não há histórico 
 |44|Pesquisa web com fontes inteligentes|Parcial|Research|Parcial · Wikipédia e Brave Search opcional. Fontes numeradas e teste de filtragem. Chave externa não usada.|
 |45|Memória inteligente e chat temporário|Ausente|ChatWorkspace + SessionFeatureDelivery|Parcial · Memória opt-in, conversa temporária sem injeção de notas e exclusão explícita pelo motor. Fechar a tela não exclui. Falta ensaio de retenção após reinício.|
 |46|Biblioteca de arquivos|Parcial|ProjectArchive|Parcial · Biblioteca por projeto com origem por sessão para arquivos adicionados pelo histórico. Testes de isolamento e exportação.|
-|47|Automações agendadas|Ausente|ScheduledMaintenance|Parcial · Manutenção periódica opcional com WorkManager. Falta validar após reboot|
+|47|Automações agendadas|Ausente|ScheduledMaintenance|Parcial · Manutenção periódica opcional com WorkManager, horário inicial configurável e cálculo testado na virada do dia e em transições de horário de verão. Falta validar após reboot|
 |48|Geração e edição de imagens|Ausente|RemotePictures|Parcial · Geração e edição remotas com confirmação. Decodificação em fluxo testada sem faturar chamadas|
 |49|Leitura e interação por voz|Parcial|ChatReader|Parcial · TTS local e ditado existente. Falta ensaio com voz instalada|
