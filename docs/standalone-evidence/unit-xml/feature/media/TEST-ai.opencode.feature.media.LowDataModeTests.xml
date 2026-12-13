@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LowDataModeTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:50.780Z" hostname="6b86ab3b99be" time="0.083">
+  <properties/>
+  <testcase name="agentImagePreviewsDeferInLowDataModeRecoverWhenUnconstrainedAndKeepRefusedRechecksUnconfirmed" classname="ai.opencode.feature.media.LowDataModeTests" time="0.037"/>
+  <testcase name="linkPreviewStoreDoesNotPermanentlyCacheDeferredIconsAndRetriesWhenPathBecomesUnconstrained" classname="ai.opencode.feature.media.LowDataModeTests" time="0.007"/>
+  <testcase name="linkPreviewsAndSiteIconsDisallowConstrainedNetworkAccessAndDeferWhenConstrained" classname="ai.opencode.feature.media.LowDataModeTests" time="0.032"/>
+  <testcase name="agentImagePreviewsReadOnDemandSightingsOnAConstrainedPathAndKeepBackgroundOnesDeferred" classname="ai.opencode.feature.media.LowDataModeTests" time="0.005"/>
+  <testcase name="mediaPostersReadOnlyADiskCopyWhileLargePrefetchesAreDeferred" classname="ai.opencode.feature.media.LowDataModeTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.SessionTitleTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:51.211Z" hostname="6b86ab3b99be" time="0.007">
+  <properties/>
+  <testcase name="previewKeepsSixtyCharactersUncut" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <testcase name="longPreviewCutsAtWordBoundaryWithEllipsis" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="cachedSnapshotsKeepTheTitleKeyAndTheFirstPrompt" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <testcase name="placeholderOrMissingTitleShowsFirstPrompt" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="cutDropsTrailingPunctuationAndNeverSplitsSurrogates" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <testcase name="nothingKnownShowsPlaceholder" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="realTitleWinsOverFirstPrompt" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="onlyAnUnnamedSessionLearnsItsFirstPromptOnce" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <testcase name="freshServerCopiesKeepTheKnownFirstPrompt" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="longWordCutsMidWord" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <testcase name="firstPromptNeedsTranscriptFromTheStart" classname="ai.opencode.server.model.SessionTitleTests" time="0.0"/>
+  <testcase name="previewCollapsesWhitespaceToOneLine" classname="ai.opencode.server.model.SessionTitleTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

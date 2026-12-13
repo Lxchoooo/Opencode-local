@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsLoading" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:41.482Z" hostname="6b86ab3b99be" time="0.163">
+  <properties/>
+  <testcase name="failedSendDeletedDuringInitialLoadSettlesWithoutPermanentSpinner" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.068"/>
+  <testcase name="failedRefreshPreservesEmptyOrActiveSessionAndSendOrContentClearsError" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.012"/>
+  <testcase name="draftSessionHasNoEarlierHistory" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.001"/>
+  <testcase name="draftBecomingSessionMarksTranscriptFreshAndShowsEmptyStateWhenCleared" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.002"/>
+  <testcase name="failedInitialLoadHealsWhenTheConnectionReturns" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.007"/>
+  <testcase name="draftCreatedSessionHiddenAndShownAgainKeepsEmptyState" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.003"/>
+  <testcase name="slowLoadAndFailedLoadNeverShowEmptyState" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.006"/>
+  <testcase name="inboxReadDoesNotWaitForLocationScopedPendingRequests" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.003"/>
+  <testcase name="emptyStateWaitsForFreshSnapshotAndHistoryLoad" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.01"/>
+  <testcase name="failedInitialLoadWhileRunningOrQueuedFiresFirstContentFrameRendered" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.007"/>
+  <testcase name="unreachableEarlierHistoryStaysQuietAndPagesAgainOnReconnect" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.005"/>
+  <testcase name="earlierHistoryAllowsOnlyOneInFlightPage" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.003"/>
+  <testcase name="earlierHistoryPagesBeyondTwoHundredMessages" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.005"/>
+  <testcase name="refreshedVisibleSessionSnapshotReobservesItsIdleWatermark" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.004"/>
+  <testcase name="failedSendDeletedAfterClearingLoadErrorRestoresErrorWithoutSpinner" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.006"/>
+  <testcase name="latestSnapshotDoesNotFinishEarlierHistoryRequest" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.002"/>
+  <testcase name="failedEarlierHistoryFetchRemainsRetryable" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.003"/>
+  <testcase name="restoredCacheWaitsForFreshOverlapBeforeStartingCursorHistory" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.001"/>
+  <testcase name="cancellingQueuedInputAfterFailedLoadShowsErrorWithoutSpinner" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.002"/>
+  <testcase name="firstPendingRequestReadWaitsForFamilyDiscovery" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.006"/>
+  <testcase name="openingRunningSessionFromCacheReadsTranscriptImmediately" classname="ai.opencode.feature.session.SessionFeatureTestsLoading" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

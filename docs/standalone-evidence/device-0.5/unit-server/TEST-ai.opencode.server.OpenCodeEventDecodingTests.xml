@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.OpenCodeEventDecodingTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:30.319Z" hostname="6b86ab3b99be" time="0.136">
+  <properties/>
+  <testcase name="streamFramesDecodeOnceAndThrowOnServerFailure" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="jobUpdatedFramesDecodeEveryKind" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.003"/>
+  <testcase name="liveToolPayloadsAreBoundedLikeTheSettledRead" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.092"/>
+  <testcase name="catalogUpdatesDecodeAsCatalogChanges" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.004"/>
+  <testcase name="shellLifecycleFramesNameTheOwnerAndEnd" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.026"/>
+  <testcase name="sessionLifecycleFramesCarryAncestryAndTheViewedWatermark" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="sessionMovedFramesCarryTheNewFolder" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="reasoningFramesCarryTheirTextWhileThinkingIsShown" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.002"/>
+  <testcase name="reasoningFramesDecodeWithoutTheirText" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="decodesInboxEvents" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.0"/>
+  <testcase name="compactionLifecycleInvalidatesOnlyOnStartEndAndFailure" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="enqueuedEventCarriesTheAdmittedMessage" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.001"/>
+  <testcase name="decodesSanitizedLiveSessionContract" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.003"/>
+  <testcase name="adjacentDeltasForOnePartCoalesceWithoutReordering" classname="ai.opencode.server.OpenCodeEventDecodingTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

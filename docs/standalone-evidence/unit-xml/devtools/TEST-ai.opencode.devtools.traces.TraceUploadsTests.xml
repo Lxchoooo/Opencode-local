@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.devtools.traces.TraceUploadsTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:37:35.270Z" hostname="6b86ab3b99be" time="0.775">
+  <properties/>
+  <testcase name="aSessionThatCantBeReachedSaysSo" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.441"/>
+  <testcase name="noReportOutputCarriesTheServerAddressOrUsername" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.019"/>
+  <testcase name="failedSendShowsErrorAndRetriesOnTryAgainWithOptionalScreenshot" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.015"/>
+  <testcase name="closingWhileTheSummaryIsStillSendingCancelsItAndTryAgainWaits" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.017"/>
+  <testcase name="noAutomaticTriggerUploadsAnythingAndACrashIsSavedForTheNextReport" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.04"/>
+  <testcase name="nothingOpensOrUploadsWithDeveloperModeOff" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.002"/>
+  <testcase name="aFailedUploadStillSendsTheSummaryInlineWhereFilesArentSupported" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.157"/>
+  <testcase name="theTraceBodyMatchesTheWorker" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.002"/>
+  <testcase name="aFailedAttachmentUploadSendsTheReportInline" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.007"/>
+  <testcase name="traceUploadRidesSendRetryPolicy" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.048"/>
+  <testcase name="aSentReportReachesItsSessionWithTheReportAttached" classname="ai.opencode.devtools.traces.TraceUploadsTests" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

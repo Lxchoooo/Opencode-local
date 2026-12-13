@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:30.880Z" hostname="6b86ab3b99be" time="0.011">
+  <properties/>
+  <testcase name="aSessionsFirstModelIsNoSwitch" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.003"/>
+  <testcase name="readsLikeTheDesktopDivider" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.002"/>
+  <testcase name="persistsInTheTranscriptCache" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.002"/>
+  <testcase name="decodesTheServersModelSwitchedMessage" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.003"/>
+  <testcase name="aSwitchInsideARunningTurnLeavesItsReplyWhole" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.0"/>
+  <testcase name="showsWhereTheSwitchLandedAndEndsTheReplyBefore" classname="ai.opencode.feature.transcript.rows.ModelSwitchRuleTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

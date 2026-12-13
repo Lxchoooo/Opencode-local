@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsResume" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:42.226Z" hostname="6b86ab3b99be" time="9.134">
+  <properties/>
+  <testcase name="slowResumeRefreshHoldsCueForItsMinimum" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.009"/>
+  <testcase name="catchUpCardShowsTheSessionWithoutSendingAReadReceipt" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.011"/>
+  <testcase name="returningToAlreadyViewedSessionStillLoadsLatestTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.008"/>
+  <testcase name="streamGapRejectsPreGapReadAndReconnectRefetchesWithoutDuplicatingText" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.014"/>
+  <testcase name="switchingSessionsCancelsHistoryAndRejectsOldVisitResponses" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.011"/>
+  <testcase name="historyGapRepairRejectsCursorResponsesFromBeforeTheGap" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.005"/>
+  <testcase name="quickResumeRefreshNeverShowsSyncCue" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.01"/>
+  <testcase name="newestWindowJumpReopensExhaustedHistoryAndCursorFillsInteriorGap" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.005"/>
+  <testcase name="mergeDropsHeldRowsThatTheWindowAlsoContains" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.0"/>
+  <testcase name="reconnectMidReplyKeepsTheRowUntilItsTextEnds" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.006"/>
+  <testcase name="backToBackReadsKeepOneContinuousCue" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.007"/>
+  <testcase name="visibleSessionAcknowledgesOnlyObservedIdleAfterLoadingItsTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.012"/>
+  <testcase name="longResumeRefreshShowsCueUntilItsResponse" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.006"/>
+  <testcase name="replayedOlderPageNeverDuplicatesTranscriptIDs" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.002"/>
+  <testcase name="cachedReplySurvivesAnOmittingOpenReadBeforeItsFirstDelta" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.008"/>
+  <testcase name="aQuickReadAfterTheCueEndsStaysHidden" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.006"/>
+  <testcase name="failedResumeKeepsCachedRowsAndSettlesIntoLastKnownState" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="1.005"/>
+  <testcase name="duplicateVisibleNotificationDoesNotRestartFreshness" classname="ai.opencode.feature.session.SessionFeatureTestsResume" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

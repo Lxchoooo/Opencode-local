@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:30.187Z" hostname="6b86ab3b99be" time="0.617">
+  <properties/>
+  <testcase name="iconBeforeLinksKeepsEveryCharacter" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.361"/>
+  <testcase name="streamedArrivalsMapPastAFoldedURL" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.032"/>
+  <testcase name="aChipFoldsABareURLToItsDomainAndAShortPath" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.05"/>
+  <testcase name="aURLStillArrivingKeepsItsTextAndAsksForNothing" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.027"/>
+  <testcase name="todayAndTextWithoutWebLinksAreUntouched" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.038"/>
+  <testcase name="privateLinksGetANeutralSlotAndNoDomain" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.038"/>
+  <testcase name="aCleanAddressDropsOnlyHTTPS" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.024"/>
+  <testcase name="linksWithTheirOwnTextKeepIt" classname="ai.opencode.feature.transcript.markdown.ui.InlineLinkIconsTests" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

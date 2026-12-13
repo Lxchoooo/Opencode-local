@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTests" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:39.492Z" hostname="6b86ab3b99be" time="0.105">
+  <properties/>
+  <testcase name="runChangesDuringAFamilyReadSurviveItsOlderActiveStatus" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <testcase name="watchdogCadenceFollowsStreamHealth" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <testcase name="reconnectKeepsLiveRowsUntilRESTCanEchoThem" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="staleMessageResponseCannotOverwriteNewerPageGeneration" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="pendingWorkPollSlowsOnceAnAlreadyConnectedStreamProvesHealthy" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="aRunningMessagesNewPartsStayAheadOfAModelSwitchRecordedMidStep" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="pastedAttachmentCanBeAddedAndRemoved" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="messageSettlementKeepsTheTitleReceivedDuringItsRead" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="backgroundShellsAreThoseThatOutliveTheirToolCall" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="disconnectCancelsThePendingAutomaticRetry" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="settlementOutsideCurrentWindowFallsBackToPage" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="retainedToolDoesNotReplayItsInputDeltaTwice" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="aThoughtStreamsIntoItsRowUntilItEnds" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="onlyTheLastQueuedFamilyAnswerMakesItFresh" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.005"/>
+  <testcase name="shellEventsAndListingsTrackOnlyTheSelectedSession" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="failedReconnectRetryBecomesVisibleOnlyAfterItSettles" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.004"/>
+  <testcase name="openingMidReplyProjectsThePrefixIncludingShedDeltas" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <testcase name="messageSettlementKeepsLaterRowsAndRacedLiveContent" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <testcase name="refreshKeepsProjectedPartsBeforeLaterSteeringEchoes" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="completedReadToolImageSettlesIntoTheOpenTranscript" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="streamReconnectCoalescesWithResumeRead" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <testcase name="leavingTheScreenForgetsTheFamilyWalk" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="aFinishedThoughtJoinsItsMessagesRows" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="aNewStreamRelistsShells" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="siblingSettlementDoesNotEraseAnUnfinishedTool" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="nearbySettlementsForOneMessageCoalesceIntoOneRead" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="laterRequestSnapshotClearsSettledFailure" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="workingDescendantsRemainVisibleAfterParentSettles" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="requestFailureWaitsForReconnectRetryBeforeBecomingVisible" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="invalidationDuringRefreshQueuesExactlyOneFollowup" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="textDeltaBatchProjectsWithoutREST" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.002"/>
+  <testcase name="aBurstOfSubagentsWalksTheFamilyTwice" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="queuedSendRefreshKeepsCurrentLiveToolUntilRestEchoesIt" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.001"/>
+  <testcase name="endedBoundaryReplacesDeltaTextAndSettlesOnce" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.003"/>
+  <testcase name="initialContentOwnsTheCriticalLaneUntilItsFirstFrame" classname="ai.opencode.feature.session.SessionFeatureTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

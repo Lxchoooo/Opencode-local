@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.SystemActionTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:11.013Z" hostname="6b86ab3b99be" time="0.079">
+  <properties/>
+  <testcase name="linksNameServersByAddress" classname="ai.opencode.feature.system.SystemActionTests" time="0.001"/>
+  <testcase name="spotlightIdentifiersAreScopedSessions" classname="ai.opencode.feature.system.SystemActionTests" time="0.001"/>
+  <testcase name="linksOpenSessionsAndDrafts" classname="ai.opencode.feature.system.SystemActionTests" time="0.001"/>
+  <testcase name="aNewListenerReplacesTheOld" classname="ai.opencode.feature.system.SystemActionTests" time="0.07"/>
+  <testcase name="theInboxHoldsActionsUntilSomeoneListens" classname="ai.opencode.feature.system.SystemActionTests" time="0.003"/>
+  <testcase name="linksNeverStartCalls" classname="ai.opencode.feature.system.SystemActionTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

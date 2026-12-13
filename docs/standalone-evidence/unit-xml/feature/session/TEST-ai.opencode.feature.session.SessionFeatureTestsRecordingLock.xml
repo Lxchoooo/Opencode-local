@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:41.937Z" hostname="6b86ab3b99be" time="0.192">
+  <properties/>
+  <testcase name="lockedRecordingIgnoresReleaseAndInsertsIntoDraftOnStop" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.005"/>
+  <testcase name="shorterWindowSplicesInsteadOfFreezingTheTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.0"/>
+  <testcase name="backgroundingMidHoldNeverSends" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.006"/>
+  <testcase name="failedDictationFinalizationDoesNotSendAnEmptyTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.004"/>
+  <testcase name="lockedBarSendSendsTheWordsWithTheDraftAndAttachments" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.016"/>
+  <testcase name="aStolenTouchLocksTheRecordingInsteadOfSending" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.007"/>
+  <testcase name="lockedBarSendDuringARunSteersAndItsMenuQueues" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.039"/>
+  <testcase name="tappedRecordingCancelDiscardsWordsAndKeepsTypedDraft" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.006"/>
+  <testcase name="aPressWhileTheLastMessageFinalizesRecordsTheNext" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.019"/>
+  <testcase name="sendWhileFinishingAfterStopSendsTheWords" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.017"/>
+  <testcase name="dictationFailureSurfacesTheReason" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.004"/>
+  <testcase name="slidingLeftCancelsAHeldMicWithoutSending" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.006"/>
+  <testcase name="aStolenTouchWhilePreparingLocks" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.01"/>
+  <testcase name="slidingArmsAndReleasingCommits" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.034"/>
+  <testcase name="lockedBarSendBeforeAnyWordsSendsOnlyAnExistingDraft" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.016"/>
+  <testcase name="returnKeyOnEmptyDraftJustClearsTheNewline" classname="ai.opencode.feature.session.SessionFeatureTestsRecordingLock" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

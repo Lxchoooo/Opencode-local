@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.ScreenAwakeTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:54.449Z" hostname="6b86ab3b99be" time="0.176">
+  <properties/>
+  <testcase name="aCallThatFailsAsItStartsLeavesTheScreenFreeToSleep" classname="ai.opencode.app.ScreenAwakeTests" time="0.024"/>
+  <testcase name="theBackgroundLetsTheScreenSleepAndReturningKeepsItAwake" classname="ai.opencode.app.ScreenAwakeTests" time="0.078"/>
+  <testcase name="aFailedCallLetsTheScreenSleep" classname="ai.opencode.app.ScreenAwakeTests" time="0.012"/>
+  <testcase name="leavingHomeMidCallLetsTheScreenSleep" classname="ai.opencode.app.ScreenAwakeTests" time="0.01"/>
+  <testcase name="theScreenStaysAwakeFromConnectingUntilHangUp" classname="ai.opencode.app.ScreenAwakeTests" time="0.041"/>
+  <testcase name="theAppTellsTheCallWhenItGoesToTheBackgroundAndBack" classname="ai.opencode.app.ScreenAwakeTests" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.RequestReviewTests" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:38.521Z" hostname="6b86ab3b99be" time="0.081">
+  <properties/>
+  <testcase name="dismissingWithAReasonSendsItWithTheCancellation" classname="ai.opencode.feature.session.RequestReviewTests" time="0.005"/>
+  <testcase name="aSubagentsQuestionDocksAndAnswersItsOwner" classname="ai.opencode.feature.session.RequestReviewTests" time="0.003"/>
+  <testcase name="aDeletedSubagentsRequestsLeaveTheDock" classname="ai.opencode.feature.session.RequestReviewTests" time="0.004"/>
+  <testcase name="alwaysAllowRequiresServerSuppliedSavePatterns" classname="ai.opencode.feature.session.RequestReviewTests" time="0.001"/>
+  <testcase name="theDockShowsTheSelectedRequestAndFallsBackWhenItLeaves" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="settledReplyAndStalePollPruneOnlyRequestsNoLongerPending" classname="ai.opencode.feature.session.RequestReviewTests" time="0.003"/>
+  <testcase name="expiredRequestLeavesTheDockWithoutClaimingSuccess" classname="ai.opencode.feature.session.RequestReviewTests" time="0.001"/>
+  <testcase name="aFailedReplyShowsUntilTheRetrySucceeds" classname="ai.opencode.feature.session.RequestReviewTests" time="0.006"/>
+  <testcase name="onlyADenialCarriesAReason" classname="ai.opencode.feature.session.RequestReviewTests" time="0.004"/>
+  <testcase name="successfulReplyDoesNotDismissUnrelatedPicker" classname="ai.opencode.feature.session.RequestReviewTests" time="0.003"/>
+  <testcase name="successfulReplyCannotBeResubmittedThroughStalePoll" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="failureRetainsAnswerAndIsNotClearedByImmediateRefresh" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="denyingWithAReasonSendsItSoTheAgentCarriesOn" classname="ai.opencode.feature.session.RequestReviewTests" time="0.003"/>
+  <testcase name="modernQuestionFormDocksAndKeepsItsToolIdentity" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="keyboardSendCannotTurnAPendingAnswerIntoChatInput" classname="ai.opencode.feature.session.RequestReviewTests" time="0.001"/>
+  <testcase name="anAnswerSubmitsTheDockedQuestion" classname="ai.opencode.feature.session.RequestReviewTests" time="0.006"/>
+  <testcase name="theDockedRequestStaysUntilItsAnsweredWhileNewerOnesQueue" classname="ai.opencode.feature.session.RequestReviewTests" time="0.004"/>
+  <testcase name="onlyALargeFormOpensTheSheet" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="successfulReplyDismissesReviewWhileOtherRequestsRemainPending" classname="ai.opencode.feature.session.RequestReviewTests" time="0.003"/>
+  <testcase name="inFlightAnswersCannotBeEditedOrSubmittedAgain" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="globalFormCompletionIsRetiredLikeSessionForms" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="globalMcpFormSubmitsAndDismissesInSessionDirectoryAndLabelsServer" classname="ai.opencode.feature.session.RequestReviewTests" time="0.009"/>
+  <testcase name="severalQuestionsPageAndSubmitTogether" classname="ai.opencode.feature.session.RequestReviewTests" time="0.005"/>
+  <testcase name="newRequestDocksWithoutOpeningASheet" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="pickingAnotherRequestMovesThePin" classname="ai.opencode.feature.session.RequestReviewTests" time="0.002"/>
+  <testcase name="settledRetryFailureIsVisibleEvenWithoutPendingRequests" classname="ai.opencode.feature.session.RequestReviewTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

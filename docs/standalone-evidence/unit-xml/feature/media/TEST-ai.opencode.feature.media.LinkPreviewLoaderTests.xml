@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.LinkPreviewLoaderTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:49.809Z" hostname="6b86ab3b99be" time="0.459">
+  <properties/>
+  <testcase name="diskOutlivesTheLoader" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.033"/>
+  <testcase name="expiredRecordsAreFetchedAgain" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.005"/>
+  <testcase name="diskHitsStayWithinTheMemoryLimit" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.307"/>
+  <testcase name="aMemoryWarningEmptiesTheLoaderButNotTheDisk" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.006"/>
+  <testcase name="otherLinksAreNeverFetched" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.006"/>
+  <testcase name="aMissingPostIsRememberedButAFailureIsNot" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.003"/>
+  <testcase name="concurrentLoadsShareOneRequestAndThenHitMemory" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.077"/>
+  <testcase name="sweepDeletesExpiredRecords" classname="ai.opencode.feature.media.LinkPreviewLoaderTests" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

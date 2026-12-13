@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.AgentImagePreviewTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:45.173Z" hostname="6b86ab3b99be" time="0.075">
+  <properties/>
+  <testcase name="aStartOfFrameIsFoundPastOtherSegments" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.001"/>
+  <testcase name="withoutASessionFolderAnImageKeepsItsCard" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.001"/>
+  <testcase name="anImageOutsideTheFolderWaitsForATap" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.001"/>
+  <testcase name="aPreviewHoldsItsShapeOrThePlaceholders" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.0"/>
+  <testcase name="aPNGsShapeIsKnownFromItsFirstBytes" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.002"/>
+  <testcase name="aReadLooksAtTheFirst256KBOnly" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.029"/>
+  <testcase name="aMissingFileSaysSoAndAnUnreadableOneKeepsItsCard" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.001"/>
+  <testcase name="aRememberedShapeIsReadOnceOffTheMainActor" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.005"/>
+  <testcase name="aNewEntryStartsAtARememberedShape" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.002"/>
+  <testcase name="shapesReadBeforeAreRemembered" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.032"/>
+  <testcase name="imagesInTheSessionFolderPreviewInOrder" classname="ai.opencode.feature.media.AgentImagePreviewTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.modelpicker.OnePickerTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:02.694Z" hostname="6b86ab3b99be" time="0.168">
+  <properties/>
+  <testcase name="interactiveDragCarriesReleaseVelocityAndReduceMotionEliminatesTravel" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.012"/>
+  <testcase name="midFlightReversalAndSearchKeyboardRidePreserveVelocityWithZeroJumps" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.012"/>
+  <testcase name="keyboardDropOnOpenAndReturnOnCloseMoveInLockstepWithZeroGap" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.037"/>
+  <testcase name="idleSectionsPlaceFavoritesThenFrozenRecentsWithCurrentModelThenProviders" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.022"/>
+  <testcase name="curatedModeHidesProviderSectionsOnlyWhenFavoritesAndRecentHaveEnoughPicks" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.0"/>
+  <testcase name="providerMarksUseRealAssetsAndFilledFallbackForUnknownProviders" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.029"/>
+  <testcase name="morphTrajectoryAt120HzHasZeroJumpsWidthLeadsAndStationaryBottomNeverJiggles" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.007"/>
+  <testcase name="searchDropsSectionsMatchesWordsInAnyOrderAndParsesLevelWords" classname="ai.opencode.feature.composer.modelpicker.OnePickerTests" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

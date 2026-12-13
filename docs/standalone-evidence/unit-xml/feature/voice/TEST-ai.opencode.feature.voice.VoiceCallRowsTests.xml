@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceCallRowsTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:53.588Z" hostname="6b86ab3b99be" time="0.001">
+  <properties/>
+  <testcase name="aLeavingRowStaysDrawnUntilDropped" classname="ai.opencode.feature.voice.VoiceCallRowsTests" time="0.001"/>
+  <testcase name="aScreenRequestTakesTheRowBeforeALink" classname="ai.opencode.feature.voice.VoiceCallRowsTests" time="0.0"/>
+  <testcase name="theTrackStaysWhileARequestComesAndGoes" classname="ai.opencode.feature.voice.VoiceCallRowsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

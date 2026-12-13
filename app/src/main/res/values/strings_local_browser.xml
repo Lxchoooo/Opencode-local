@@ -1,0 +1,21 @@
+<resources>
+<string name="local_browser_title">Agent browser</string>
+<string name="local_browser_address">Address or search</string>
+<string name="local_browser_go">Go</string>
+<string name="local_browser_back">Back</string>
+<string name="local_browser_forward">Forward</string>
+<string name="local_browser_tabs">Tabs (%1$d)</string>
+<string name="local_browser_options">Options and permissions</string>
+<string name="local_browser_agent_control">Return control to AI</string>
+<string name="local_browser_manual_control">Take manual control</string>
+<string name="local_browser_scripts">Allow agent JavaScript on this site</string>
+<string name="local_browser_history">History</string>
+<string name="local_browser_clear_history">Clear history</string>
+<string name="local_browser_clear_cookies">Clear browser cookies and sessions</string>
+<string name="local_browser_new_tab">New tab</string>
+<string name="local_browser_close_tab">Close this tab</string>
+<string name="local_browser_permissions">Site permission request</string>
+<string name="local_browser_allow_once">Allow once</string>
+<string name="local_browser_upload_title">Authorize file access</string>
+<string name="local_browser_upload_consent">Share %1$s (%2$d bytes) with the page %3$s? It can send this file to its services. SHA-256: %4$s</string>
+</resources>

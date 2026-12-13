@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceTranscriptTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:04.457Z" hostname="6b86ab3b99be" time="0.006">
+  <properties/>
+  <testcase name="aWatchedSessionsLongReplyIsNotCut" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="userWordsAreWhatWasSaidSinceThePreviousDelegation" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="releasingAfterEvictionKeepsOverlappingReservations" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="undeliveredSpeechIsBoundedAndSaysWhatItDropped" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="revisionsUpdateLinesInsteadOfAppending" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="anUtteranceLongerThanTheBoundStaysAndKeepsGrowing" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="evictionKeepsDeliveredContextBoundedAndRefusesEvictedIDs" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="handoffMatchesPluginShapeAndBoundsReplies" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="captureDeliversOnlyNewOrRevisedLinesAndMarksUpdates" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="evictionDuringAdmissionAcceptsOnlyCapturedLines" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="aBackchannelNeverDisplacesALongRequest" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="previousTailRestoresAsAlreadySentContext" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <testcase name="undeliveredWordsAreNeverTruncated" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.001"/>
+  <testcase name="revisionsRespectTheCharacterBound" classname="ai.opencode.feature.voice.VoiceTranscriptTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

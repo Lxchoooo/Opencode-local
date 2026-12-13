@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.ConnectionErrorReportTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:39.611Z" hostname="6b86ab3b99be" time="0.033">
+  <properties/>
+  <testcase name="targetPreservesIPv6PortAndLongHostnameWithoutTruncation" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="connectionFailurePreservesEveryCandidateInStateAndReport" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.025"/>
+  <testcase name="reportContainsOnlySafeTargetAndExplicitMetadata" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="invalidPairingCodeReportsOnlyTheSafeMessage" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="malformedAddressesNeverFallBackToRawInput" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.003"/>
+  <testcase name="acceptedFailureKeepsItsTargetAfterStaleResponsesAndFormEdits" classname="ai.opencode.app.ConnectionErrorReportTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ServerSwitchingTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.347Z" hostname="6b86ab3b99be" time="0.009">
+  <properties/>
+  <testcase name="rejectedCredentialsOfferEditingInsteadOfTryAgain" classname="ai.opencode.feature.drawer.ServerSwitchingTests" time="0.001"/>
+  <testcase name="theDrawerTitleDimsOnlyOnAConfirmedOutageAndItsMenuOffersTryAgain" classname="ai.opencode.feature.drawer.ServerSwitchingTests" time="0.001"/>
+  <testcase name="aReconnectedStreamKeepsANameGivenSinceItStarted" classname="ai.opencode.feature.drawer.ServerSwitchingTests" time="0.002"/>
+  <testcase name="aDroppedStreamLeavesTheTitleAloneUntilItFailsAgain" classname="ai.opencode.feature.drawer.ServerSwitchingTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

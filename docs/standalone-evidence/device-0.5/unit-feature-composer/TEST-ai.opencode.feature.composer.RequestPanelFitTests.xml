@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.RequestPanelFitTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:05.257Z" hostname="6b86ab3b99be" time="0.004">
+  <properties/>
+  <testcase name="theCapDoesNotDependOnThePanelsOwnHeight" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.001"/>
+  <testcase name="pastTheFloorsThePanelScrollsWithItsActionsPinned" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.002"/>
+  <testcase name="overflowComesOffTheCommandOrTheChoicesFirst" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <testcase name="thePanelFollowsTheKeyboardWithoutHysteresis" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.001"/>
+  <testcase name="aNewPageFitsFromItsOwnHeightsAlone" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <testcase name="aCappedHeightFollowsAtOnce" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <testcase name="aKeyboardChangeBelowTheCapFollowsAtOnce" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <testcase name="aPanelThatFitsKeepsItsNaturalHeights" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <testcase name="theCapIsTheRoomLessTheHeaderAndTheComposersChrome" classname="ai.opencode.feature.composer.RequestPanelFitTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

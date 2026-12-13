@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ModelVisibilityTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.853Z" hostname="6b86ab3b99be" time="0.013">
+  <properties/>
+  <testcase name="eachServerKeepsItsOwnChoice" classname="ai.opencode.feature.session.ModelVisibilityTests" time="0.005"/>
+  <testcase name="hidingEverythingStillOffersShowAll" classname="ai.opencode.feature.session.ModelVisibilityTests" time="0.002"/>
+  <testcase name="bothPickersListOnlyVisibleModelsUntilShowAll" classname="ai.opencode.feature.session.ModelVisibilityTests" time="0.004"/>
+  <testcase name="staleOnlyShowChoicesNeverEmptyThePickers" classname="ai.opencode.feature.session.ModelVisibilityTests" time="0.001"/>
+  <testcase name="experimentOffListsTheWholeCatalog" classname="ai.opencode.feature.session.ModelVisibilityTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

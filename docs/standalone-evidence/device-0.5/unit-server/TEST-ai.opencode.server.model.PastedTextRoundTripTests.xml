@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.model.PastedTextRoundTripTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.597Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="promptCarriesThePasteAsAnInlineTextFile" classname="ai.opencode.server.model.PastedTextRoundTripTests" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

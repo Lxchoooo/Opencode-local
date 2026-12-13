@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerTextSelectionSwipeTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.600Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="theSelectionClaimsTouchesOnAndNearIt" classname="ai.opencode.feature.composer.ComposerTextSelectionSwipeTests" time="0.004"/>
+  <testcase name="onlyAFocusedNonEmptySelectionClaims" classname="ai.opencode.feature.composer.ComposerTextSelectionSwipeTests" time="0.001"/>
+  <testcase name="aSelectingDragBelongsToTheText" classname="ai.opencode.feature.composer.ComposerTextSelectionSwipeTests" time="0.003"/>
+  <testcase name="aClaimedDragStaysTheTexts" classname="ai.opencode.feature.composer.ComposerTextSelectionSwipeTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceAudioQualityTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:47.109Z" hostname="6b86ab3b99be" time="0.003">
+  <properties/>
+  <testcase name="starvedRunsAndThePrerollShowInTheWindow" classname="ai.opencode.feature.voice.VoiceAudioQualityTests" time="0.001"/>
+  <testcase name="aSteadyWindowIsNotFlagged" classname="ai.opencode.feature.voice.VoiceAudioQualityTests" time="0.001"/>
+  <testcase name="onlyAStarvedRunIsADropout" classname="ai.opencode.feature.voice.VoiceAudioQualityTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

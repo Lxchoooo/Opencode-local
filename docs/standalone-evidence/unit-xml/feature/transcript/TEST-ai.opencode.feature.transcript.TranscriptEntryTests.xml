@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.TranscriptEntryTests" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:22.090Z" hostname="6b86ab3b99be" time="0.024">
+  <properties/>
+  <testcase name="tailIncludesTheReplyBehindItsActions" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanKeepsTheNameWhenLaterRowsJoin" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.002"/>
+  <testcase name="completionNoticesCollapseWithToolsWithoutCrossingAnAnswer" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="findsContainingEntry" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="taskItemsTakeTheirBoxAsTheMarker" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.003"/>
+  <testcase name="groupsConsecutiveUserAndToolItems" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="queuedInputKeepsItsIdentityWhenEchoedThenPromoted" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="eachFinishedReplyEndsWithItsWholeText" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="identicalQueuedTextPromotesEachPromptExactlyOnce" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanLetsToolsNotNoticesDecide" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="aReplyStillRunningHasNoActionsYet" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="entryStartMovesBackToTheStartOfAToolGroupOrASend" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanSurvivesAMergeThenASplit" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanRetainsToolRowWhenLeadingMemberMoves" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="snapshotTraceDistinguishesFlickerFromNavigationAndOldHistory" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanResolvesGroupSplitAndMergeDeterministically" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="promotedEntrySupersedesAStaleInboxSnapshot" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="entryStartStopsAtWhatBreaksAGroup" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanKeepsTheEarlierRowWhenAGroupTakesAnotherRowsName" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="copiedRepliesKeepTheirMarkdown" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.006"/>
+  <testcase name="thoughtsCollapseWithTools" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.001"/>
+  <testcase name="pendingRowNeverShowsBesideABubbleThatCameFirst" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="adjacentPromptsKeepSeparateUserGroups" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <testcase name="identityPlanNeverHandsOutATakenStableID" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.003"/>
+  <testcase name="questionToolBreaksToolRuns" classname="ai.opencode.feature.transcript.TranscriptEntryTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

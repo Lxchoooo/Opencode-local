@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ai.opencode.standalone.probe">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="37" />
+    <instrumentation android:name="ai.opencode.standalone.probe.NativeProbe" android:targetPackage="ai.opencode.standalone.debug" android:functionalTest="true" />
+    <application android:label="Standalone native QA probe" android:debuggable="true" />
+</manifest>

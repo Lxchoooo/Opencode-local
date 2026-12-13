@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:16.382Z" hostname="6b86ab3b99be" time="0.095">
+  <properties/>
+  <testcase name="aRefusedPrestartLeavesNothingWaiting" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.023"/>
+  <testcase name="commandsReachEveryListener" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.023"/>
+  <testcase name="anUpdateAsksAgainOnceSettingsChanged" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.007"/>
+  <testcase name="theCallTakesOverABackgroundIntentsActivity" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="aCallAlreadyShowingCountsAsStarted" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="aCallAsksEvenWhenSettingsReadsOffAndRecordsWhy" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="aCallThatNeverStartsEndsTheIntentsActivity" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="settingsChangesArriveFromTheSystem" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.003"/>
+  <testcase name="aSwipedAwayCallStaysHiddenButARejoinStartsAfresh" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.005"/>
+  <testcase name="aSwipeTheAppNoticesIsRecorded" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.002"/>
+  <testcase name="returningToTheForegroundRetriesAFailedStart" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="aCommandNobodyReceivesEndsTheActivities" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="aPendingActivityIsStillTheCalls" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.003"/>
+  <testcase name="aDismissalTheSystemReportsKeepsTheCallsActivityAway" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.004"/>
+  <testcase name="theHeartbeatStopsWithoutACall" classname="ai.opencode.feature.system.liveactivity.VoiceLiveActivityTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.CaptionRevealTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:34.973Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="aRevisedLineSwapsItsShownWordsInPlace" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.002"/>
+  <testcase name="queuedWordsAppearAtLeastSpacingApart" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.0"/>
+  <testcase name="aLongCallKeepsOnlyTheNewestLines" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.007"/>
+  <testcase name="captionsStartingOverShowFromTheirFirstLine" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.0"/>
+  <testcase name="openingOntoACallShowsEverythingAtOnce" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.001"/>
+  <testcase name="settlingUnderANewIDInheritsByPosition" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.0"/>
+  <testcase name="liveReplyHoldsBackItsUnfinishedWordAndKeepsRevealsWhenItSettles" classname="ai.opencode.feature.voice.CaptionRevealTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

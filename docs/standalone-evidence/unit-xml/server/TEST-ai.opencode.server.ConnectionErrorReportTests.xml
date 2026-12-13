@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.ConnectionErrorReportTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:42.158Z" hostname="6b86ab3b99be" time="0.038">
+  <properties/>
+  <testcase name="mixedDNSAnswersDoNotProveThePublicAddressWasTried" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="cancelledLookupReturnsImmediately" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.012"/>
+  <testcase name="outsideTailnetRanges" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.003"/>
+  <testcase name="liveHealthFailureRetainsURLLoadingCodeWithoutRetrying" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.015"/>
+  <testcase name="shareableEvidenceAndLogProjectionKeepCredentialsOut" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.002"/>
+  <testcase name="otherHostsNeverGetTailnetAdvice" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="unknownAndTailnetResolutionsDoNotClaimDNSMismatch" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.001"/>
+  <testcase name="tailnetRanges" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.0"/>
+  <testcase name="httpFailuresStillIdentifyTheCandidate" classname="ai.opencode.server.ConnectionErrorReportTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

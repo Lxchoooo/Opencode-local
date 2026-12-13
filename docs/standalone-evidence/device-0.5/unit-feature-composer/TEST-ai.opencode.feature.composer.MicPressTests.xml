@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.MicPressTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:05.222Z" hostname="6b86ab3b99be" time="0.002">
+  <properties/>
+  <testcase name="aHeldReleaseAndASystemCancelEndOnce" classname="ai.opencode.feature.composer.MicPressTests" time="0.001"/>
+  <testcase name="aFinishedPressTornDownReportsNothingMore" classname="ai.opencode.feature.composer.MicPressTests" time="0.001"/>
+  <testcase name="aPressTornDownMidHoldEndsAsAnInterruption" classname="ai.opencode.feature.composer.MicPressTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

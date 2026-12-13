@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.muntashirakon.adb.AdbStreamEofTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:48:12.347Z" hostname="6b86ab3b99be" time="0.009">
+  <properties/>
+  <testcase name="lostConnectionIsAnErrorAndUnsignedByteIsPreserved" classname="io.github.muntashirakon.adb.AdbStreamEofTests" time="0.004"/>
+  <testcase name="remoteCloseWakesReaderWithEof" classname="io.github.muntashirakon.adb.AdbStreamEofTests" time="0.001"/>
+  <testcase name="remoteCloseDrainsQueuedAndPartiallyReadPayloads" classname="io.github.muntashirakon.adb.AdbStreamEofTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

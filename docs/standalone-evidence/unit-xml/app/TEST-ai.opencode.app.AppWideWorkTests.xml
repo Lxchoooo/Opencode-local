@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.AppWideWorkTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:35.041Z" hostname="6b86ab3b99be" time="4.322">
+  <properties/>
+  <testcase name="anIPhoneKeepsOneStoreThroughADisconnectAndReturn" classname="ai.opencode.app.AppWideWorkTests" time="3.452"/>
+  <testcase name="theInboxListensFromTheFirstWindowAndThroughADisconnect" classname="ai.opencode.app.AppWideWorkTests" time="0.041"/>
+  <testcase name="aNotificationNeverGoesToAClosedWindow" classname="ai.opencode.app.AppWideWorkTests" time="0.292"/>
+  <testcase name="aReloadKeepsTheInboxInThePrimaryStoreWithoutRestartingIt" classname="ai.opencode.app.AppWideWorkTests" time="0.034"/>
+  <testcase name="closingAndReopeningTheFirstIPadWindowMovesTheInboxBothWays" classname="ai.opencode.app.AppWideWorkTests" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

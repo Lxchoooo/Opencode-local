@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.SessionLinkTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:29.974Z" hostname="6b86ab3b99be" time="0.13">
+  <properties/>
+  <testcase name="theSourceGuardNeverSkipsALinkTheFullScanFinds" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.044"/>
+  <testcase name="markingChecksTheSourceAndStillFindsEscapedIDs" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.026"/>
+  <testcase name="leavesPartialAndEmbeddedIDsAlone" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.009"/>
+  <testcase name="showsTheTitleOrAShortIDAndMapsArrivals" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.006"/>
+  <testcase name="longTitlesAreShortened" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.004"/>
+  <testcase name="onlyTextThatPresentsLinksCarriesChips" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.002"/>
+  <testcase name="aWindowsPathIsNotALink" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.003"/>
+  <testcase name="holdingOffersCopyIDAndVoiceOverOpensBySessionName" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.013"/>
+  <testcase name="recognizesCompleteIDsInInlineCodeAndText" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.002"/>
+  <testcase name="aStreamedDeltaLeavesTheRowsLinkContextEqual" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.001"/>
+  <testcase name="copiedMarkdownKeepsTheIDAsWritten" classname="ai.opencode.feature.transcript.markdown.SessionLinkTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

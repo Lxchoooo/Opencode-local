@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.SiteIconLoaderTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:56.416Z" hostname="6b86ab3b99be" time="0.649">
+  <properties/>
+  <testcase name="oneRequestPerDomainThenMemory" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.073"/>
+  <testcase name="aMemoryWarningEmptiesSiteIconMemory" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.022"/>
+  <testcase name="failuresToReachTheServiceAreNotRemembered" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.015"/>
+  <testcase name="onlyRegistrableDomainsAreRequested" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.012"/>
+  <testcase name="missingAndUnusableIconsAreRemembered" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.019"/>
+  <testcase name="siteIconsKeepAtMost128InMemory" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.441"/>
+  <testcase name="diskOutlivesTheLoaderAndExpires" classname="ai.opencode.feature.media.SiteIconLoaderTests" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

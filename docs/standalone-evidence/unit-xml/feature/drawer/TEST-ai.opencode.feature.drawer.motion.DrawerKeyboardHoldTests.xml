@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:36.868Z" hostname="6b86ab3b99be" time="0.021">
+  <properties/>
+  <testcase name="choosingInTheDrawerLetsTheKeyboardGoInTheTap" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.006"/>
+  <testcase name="anotherFieldTakingTheKeyboardEndsTheHold" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.002"/>
+  <testcase name="theDrawerLeavingTheScreenPutsTheKeysBack" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="keysRestingUnderTheOpenDrawerGiveTheirControlBack" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.002"/>
+  <testcase name="choosingASessionWhileTheKeysFollowTheCardGivesTheirControlBack" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="closingOntoTheSameSessionGivesTheKeysBack" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="aHardwareKeyboardCannotTypeIntoTheComposerTheDrawerTakesAway" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="drawerSearchExcludesTheKeyboardFromTheSessionCardUntilItHides" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="keysThatCannotFollowStayWhileTheCardMovesAndStepDownOnceItRestsOpen" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="keysLeavingWithAnotherSessionSlideOffAndReturnOnceTheyAreGone" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="keysReframedUnderTheSlideComeBackToTheScreen" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="closingDrawerMidSearchRestoresCardKeyboardSafeArea" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <testcase name="aFieldFocusedWithNothingHeldTakesBackALeftoverControl" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.0"/>
+  <testcase name="aSessionChosenInTheDrawerLetsTheKeyboardGoWhileTheDrawerCoversTheCard" classname="ai.opencode.feature.drawer.motion.DrawerKeyboardHoldTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

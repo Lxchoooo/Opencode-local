@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=ai.opencode.app.local.DeviceSettingsInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+ai.opencode.app.local.DeviceSettingsInstrumentedTest:
+INSTRUMENTATION_STATUS: test=settingsActivityIsReachableAndHasStorageControls
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=ai.opencode.app.local.DeviceSettingsInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Settings window did not become accessible: Configurações locais
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at ai.opencode.app.local.DeviceSettingsInstrumentedTest.settingsActivityIsReachableAndHasStorageControls(DeviceSettingsInstrumentedTest.kt:57)
+
+INSTRUMENTATION_STATUS: stream=
+Error in settingsActivityIsReachableAndHasStorageControls(ai.opencode.app.local.DeviceSettingsInstrumentedTest):
+java.lang.AssertionError: Settings window did not become accessible: Configurações locais
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at ai.opencode.app.local.DeviceSettingsInstrumentedTest.settingsActivityIsReachableAndHasStorageControls(DeviceSettingsInstrumentedTest.kt:57)
+
+INSTRUMENTATION_STATUS: test=settingsActivityIsReachableAndHasStorageControls
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 44,134
+There was 1 failure:
+1) settingsActivityIsReachableAndHasStorageControls(ai.opencode.app.local.DeviceSettingsInstrumentedTest)
+java.lang.AssertionError: Settings window did not become accessible: Configurações locais
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at ai.opencode.app.local.DeviceSettingsInstrumentedTest.settingsActivityIsReachableAndHasStorageControls(DeviceSettingsInstrumentedTest.kt:57)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

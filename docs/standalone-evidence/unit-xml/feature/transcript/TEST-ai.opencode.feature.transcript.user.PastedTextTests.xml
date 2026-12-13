@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.user.PastedTextTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:32.449Z" hostname="6b86ab3b99be" time="0.263">
+  <properties/>
+  <testcase name="copyingASentUserMessageCopiesItsFullText" classname="ai.opencode.feature.transcript.user.PastedTextTests" time="0.008"/>
+  <testcase name="theStoredMessageComesBackAsACard" classname="ai.opencode.feature.transcript.user.PastedTextTests" time="0.01"/>
+  <testcase name="closedLinesStillFold" classname="ai.opencode.feature.transcript.user.PastedTextTests" time="0.009"/>
+  <testcase name="theInboxListsAPendingPasteAsACard" classname="ai.opencode.feature.transcript.user.PastedTextTests" time="0.228"/>
+  <testcase name="foldsPastTwelveLines" classname="ai.opencode.feature.transcript.user.PastedTextTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

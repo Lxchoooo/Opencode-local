@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.MediaZoomGeometryTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:56.171Z" hostname="6b86ab3b99be" time="0.01">
+  <properties/>
+  <testcase name="fitsTheWholeImageInsideThePage" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.0"/>
+  <testcase name="doubleTapFillsThePageOrZoomsFurther" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.0"/>
+  <testcase name="doubleTapZoomsAboutTheTapKeptInsideTheImage" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.001"/>
+  <testcase name="handsOffToThePagerOnlyFromTheEdgeItIsAt" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.005"/>
+  <testcase name="keepsAPointCentredWithinTheEdges" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.001"/>
+  <testcase name="centresContentSmallerThanThePage" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.0"/>
+  <testcase name="movieSurfaceAndItsReportedFrameStayTogetherThroughZoomAndRotation" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.003"/>
+  <testcase name="zoomsFarEnoughToSeeThePixels" classname="ai.opencode.feature.media.MediaZoomGeometryTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

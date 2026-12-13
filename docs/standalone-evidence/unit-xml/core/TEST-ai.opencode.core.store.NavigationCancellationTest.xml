@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.store.NavigationCancellationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:18:00.453Z" hostname="6b86ab3b99be" time="0.115">
+  <properties/>
+  <testcase name="unhandledErrorSummaryContainsOnlyClassChainAndTopFrame" classname="ai.opencode.core.store.NavigationCancellationTest" time="0.002"/>
+  <testcase name="siblingCancellationAndRemovalAreIsolated" classname="ai.opencode.core.store.NavigationCancellationTest" time="0.053"/>
+  <testcase name="nestedOptionalPathsAndLifetimesAreIsolated" classname="ai.opencode.core.store.NavigationCancellationTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

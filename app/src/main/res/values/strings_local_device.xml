@@ -1,0 +1,17 @@
+<resources>
+    <string name="local_device_channel">OpenCode ADB connection</string>
+    <string name="local_device_notification">Connection stays active outside Settings. Tap to manage.</string>
+    <string name="local_device_adb_chat">Allow ADB tools in chat</string>
+    <string name="local_device_root_chat">Allow root tools in chat</string>
+    <string name="local_device_persistence">The connection stays active when returning to chat. The service reconnects to the same device using its approved identity. Network loss, revoked pairing or Android stopping the app can interrupt it. Use Disconnect to stop it.</string>
+    <string name="local_config_models">Models and engine configuration</string>
+    <string name="local_config_note">Choose engine defaults. Sessions with an existing model selection keep it. AGENTS.md and advanced configuration remain editable.</string>
+    <string name="local_config_default_model">Default model (provider/model)</string>
+    <string name="local_config_default_agent">Default agent (for example, build)</string>
+    <string name="local_config_apply">Save and apply to engine</string>
+    <string name="local_config_catalog">Load the complete model catalog</string>
+    <string name="local_config_advanced">Advanced Android configuration (JSON)</string>
+    <string name="local_config_catalog_note">Includes alpha, beta, deprecated and off models returned by the engine. Tap to fill the default, then save. Providers can reject unavailable models. android-settings.json overrides global settings without changing the original files.</string>
+    <string name="local_device_close_terminal">Close terminal</string>
+    <string name="local_device_battery">Manage Android battery usage</string>
+</resources>

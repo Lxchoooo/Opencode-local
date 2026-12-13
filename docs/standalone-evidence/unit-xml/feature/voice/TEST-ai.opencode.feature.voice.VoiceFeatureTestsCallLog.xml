@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:54.565Z" hostname="6b86ab3b99be" time="0.144">
+  <properties/>
+  <testcase name="sendMessageWithAttachCallLogAndSendCallLogUploadRedactedTrimmedSnapshot" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.038"/>
+  <testcase name="replyResolvingWhileConnectingIsQueuedUntilConnected" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.011"/>
+  <testcase name="voiceReconnectRefreshesActiveSessionsAndSettlesFinishedWatch" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.009"/>
+  <testcase name="inlineCallLogFallbackProducesValidBoundedJSONWithNotesAndRedactsURLsAndParams" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.006"/>
+  <testcase name="everyWatchedReplyOutcomeAnnouncesAndLogsWithoutSilentDrops" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.03"/>
+  <testcase name="delegatorRequestContextReflectsLiveSessionRunStateAndSeparatesInFlightDelegatorWork" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.009"/>
+  <testcase name="aCallIsSavedAsAReplayableLog" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.011"/>
+  <testcase name="unrelatedDelegationDoesNotCancelHeldNoticesAndReadSessionReconcilesToolOnlyTurn" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.019"/>
+  <testcase name="readSessionSurfacesStatusAndTranscriptErrorsInsteadOfReportingWorkingFalse" classname="ai.opencode.feature.voice.VoiceFeatureTestsCallLog" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

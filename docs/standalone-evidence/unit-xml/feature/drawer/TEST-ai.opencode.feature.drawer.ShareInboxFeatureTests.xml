@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.ShareInboxFeatureTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.916Z" hostname="6b86ab3b99be" time="0.058">
+  <properties/>
+  <testcase name="shareForTheOpenSessionKeepsWhatWasTyped" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.005"/>
+  <testcase name="multipleSharesOpenTheNewestAndHoldTheRestForTheirSessions" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.029"/>
+  <testcase name="shareForADeletedSessionStartsANewSessionInItsProject" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.003"/>
+  <testcase name="publishedTargetsFollowTheDrawerWithoutSecrets" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.003"/>
+  <testcase name="shareWithJSONFilePreservesExistingDraftAndAttachmentsWithoutAutoSending" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.015"/>
+  <testcase name="shareOpensItsSessionWithTheItemsInTheComposer" classname="ai.opencode.feature.drawer.ShareInboxFeatureTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

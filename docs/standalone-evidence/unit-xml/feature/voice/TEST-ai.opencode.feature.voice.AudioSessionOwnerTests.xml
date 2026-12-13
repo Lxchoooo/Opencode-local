@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.AudioSessionOwnerTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:34.059Z" hostname="6b86ab3b99be" time="0.185">
+  <properties/>
+  <testcase name="aRefusedDeactivationRetriesUntilItLands" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.094"/>
+  <testcase name="aRefusalGivesUpAfterTheLastRetry" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.005"/>
+  <testcase name="theNewCallActivatesWhileTheOldDeactivationIsRunning" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.036"/>
+  <testcase name="aRetryStandsDownOnceAnythingActivatesAgain" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.002"/>
+  <testcase name="videoKeepsActivationThroughADelayedCallRelease" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.001"/>
+  <testcase name="oldTeardownAfterTheNewCallClaimsBeforeItActivates" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.001"/>
+  <testcase name="failedActivationBlocksStartsButKeepsTheHolderRetryable" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.003"/>
+  <testcase name="theOldTeardownArrivesWhileTheNewActivationIsRunning" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.034"/>
+  <testcase name="aCancelledHolderNeverActivatesAndATailStillYieldsToANewPress" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.002"/>
+  <testcase name="oldTeardownBeforeTheNewCallClaims" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.001"/>
+  <testcase name="oldTeardownAfterTheNewCallActivated" classname="ai.opencode.feature.voice.AudioSessionOwnerTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

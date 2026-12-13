@@ -1,0 +1,835 @@
+Parallel Configuration Cache is an incubating feature.
+Calculating task graph as configuration cache cannot be reused because environment variable 'OC_VERSION_CODE' has changed.
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :server:preBuild UP-TO-DATE
+> Task :server:preDebugBuild UP-TO-DATE
+> Task :devtools:preBuild UP-TO-DATE
+> Task :devtools:preDebugBuild UP-TO-DATE
+> Task :devtools:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:composer:preBuild UP-TO-DATE
+> Task :feature:composer:preDebugBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :server:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :feature:composer:extractDebugSupportedLocales UP-TO-DATE
+> Task :core:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths
+> Task :feature:drawer:preBuild UP-TO-DATE
+> Task :feature:drawer:preDebugBuild UP-TO-DATE
+> Task :feature:session:preBuild UP-TO-DATE
+> Task :feature:session:preDebugBuild UP-TO-DATE
+> Task :feature:media:preBuild UP-TO-DATE
+> Task :feature:media:preDebugBuild UP-TO-DATE
+> Task :feature:drawer:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:settings:preDebugBuild UP-TO-DATE
+> Task :feature:session:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:system:preBuild UP-TO-DATE
+> Task :feature:system:preDebugBuild UP-TO-DATE
+> Task :app:extractDebugSupportedLocales
+> Task :feature:media:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:transcript:preBuild UP-TO-DATE
+> Task :feature:transcript:preDebugBuild UP-TO-DATE
+> Task :feature:settings:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:transcript:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:voice:preBuild UP-TO-DATE
+> Task :feature:voice:preDebugBuild UP-TO-DATE
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResources
+> Task :devtools:processDebugNavigationResources UP-TO-DATE
+> Task :feature:system:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:voice:extractDebugSupportedLocales UP-TO-DATE
+> Task :feature:composer:processDebugNavigationResources UP-TO-DATE
+> Task :feature:drawer:processDebugNavigationResources UP-TO-DATE
+> Task :server:processDebugNavigationResources UP-TO-DATE
+> Task :feature:media:processDebugNavigationResources UP-TO-DATE
+> Task :feature:settings:processDebugNavigationResources UP-TO-DATE
+> Task :feature:system:processDebugNavigationResources UP-TO-DATE
+> Task :feature:transcript:processDebugNavigationResources UP-TO-DATE
+> Task :feature:voice:processDebugNavigationResources UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :devtools:generateDebugResources UP-TO-DATE
+> Task :feature:session:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugLocaleConfig UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :devtools:packageDebugResources UP-TO-DATE
+> Task :devtools:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :devtools:generateDebugRFile UP-TO-DATE
+> Task :server:generateDebugResources UP-TO-DATE
+> Task :server:packageDebugResources UP-TO-DATE
+> Task :server:parseDebugLocalResources UP-TO-DATE
+> Task :server:generateDebugRFile UP-TO-DATE
+> Task :server:javaPreCompileDebug UP-TO-DATE
+> Task :devtools:javaPreCompileDebug UP-TO-DATE
+> Task :feature:composer:generateDebugResources UP-TO-DATE
+> Task :feature:composer:packageDebugResources UP-TO-DATE
+> Task :feature:composer:parseDebugLocalResources UP-TO-DATE
+> Task :feature:composer:generateDebugRFile UP-TO-DATE
+> Task :feature:media:generateDebugResources UP-TO-DATE
+> Task :feature:media:packageDebugResources UP-TO-DATE
+> Task :feature:media:parseDebugLocalResources UP-TO-DATE
+> Task :feature:media:generateDebugRFile UP-TO-DATE
+> Task :feature:media:javaPreCompileDebug UP-TO-DATE
+> Task :feature:voice:generateDebugResources UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :feature:voice:packageDebugResources UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:voice:parseDebugLocalResources UP-TO-DATE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:voice:generateDebugRFile UP-TO-DATE
+> Task :feature:voice:javaPreCompileDebug UP-TO-DATE
+> Task :feature:composer:javaPreCompileDebug UP-TO-DATE
+> Task :feature:drawer:generateDebugResources UP-TO-DATE
+> Task :feature:drawer:packageDebugResources UP-TO-DATE
+> Task :feature:drawer:parseDebugLocalResources UP-TO-DATE
+> Task :feature:drawer:generateDebugRFile UP-TO-DATE
+> Task :feature:session:generateDebugResources UP-TO-DATE
+> Task :feature:session:packageDebugResources UP-TO-DATE
+> Task :feature:session:parseDebugLocalResources UP-TO-DATE
+> Task :feature:session:generateDebugRFile UP-TO-DATE
+> Task :feature:system:generateDebugResources UP-TO-DATE
+> Task :feature:system:packageDebugResources UP-TO-DATE
+> Task :feature:system:parseDebugLocalResources UP-TO-DATE
+> Task :feature:system:generateDebugRFile UP-TO-DATE
+> Task :feature:system:javaPreCompileDebug UP-TO-DATE
+> Task :feature:transcript:generateDebugResources UP-TO-DATE
+> Task :feature:transcript:packageDebugResources UP-TO-DATE
+> Task :feature:transcript:parseDebugLocalResources UP-TO-DATE
+> Task :feature:transcript:generateDebugRFile UP-TO-DATE
+> Task :feature:transcript:javaPreCompileDebug UP-TO-DATE
+> Task :feature:session:javaPreCompileDebug UP-TO-DATE
+> Task :feature:settings:generateDebugResources UP-TO-DATE
+> Task :feature:settings:packageDebugResources UP-TO-DATE
+> Task :feature:settings:parseDebugLocalResources UP-TO-DATE
+> Task :feature:settings:generateDebugRFile UP-TO-DATE
+> Task :app:packageDebugResources
+> Task :feature:settings:javaPreCompileDebug UP-TO-DATE
+> Task :feature:drawer:javaPreCompileDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :devtools:generateDebugAssets UP-TO-DATE
+> Task :devtools:mergeDebugAssets UP-TO-DATE
+> Task :server:generateDebugAssets UP-TO-DATE
+> Task :server:mergeDebugAssets UP-TO-DATE
+> Task :feature:composer:generateDebugAssets UP-TO-DATE
+> Task :feature:composer:mergeDebugAssets UP-TO-DATE
+> Task :feature:drawer:generateDebugAssets UP-TO-DATE
+> Task :feature:drawer:mergeDebugAssets UP-TO-DATE
+> Task :feature:media:generateDebugAssets UP-TO-DATE
+> Task :feature:media:mergeDebugAssets UP-TO-DATE
+> Task :feature:session:generateDebugAssets UP-TO-DATE
+> Task :feature:session:mergeDebugAssets UP-TO-DATE
+> Task :feature:settings:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugAssets UP-TO-DATE
+> Task :feature:system:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :feature:transcript:generateDebugAssets UP-TO-DATE
+> Task :feature:transcript:mergeDebugAssets UP-TO-DATE
+> Task :feature:voice:generateDebugAssets UP-TO-DATE
+> Task :feature:system:mergeDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :feature:voice:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :devtools:writeDebugAarMetadata UP-TO-DATE
+> Task :server:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:composer:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:drawer:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:media:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:session:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:settings:writeDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources
+> Task :feature:system:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:transcript:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:voice:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :devtools:extractDeepLinksDebug UP-TO-DATE
+> Task :devtools:processDebugManifest UP-TO-DATE
+> Task :server:extractDeepLinksDebug UP-TO-DATE
+> Task :server:processDebugManifest UP-TO-DATE
+> Task :feature:composer:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:composer:processDebugManifest UP-TO-DATE
+> Task :feature:drawer:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:drawer:processDebugManifest UP-TO-DATE
+> Task :feature:media:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:media:processDebugManifest UP-TO-DATE
+> Task :feature:session:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:session:processDebugManifest UP-TO-DATE
+> Task :app:parseDebugLocalResources
+> Task :feature:settings:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:settings:processDebugManifest UP-TO-DATE
+> Task :feature:system:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:system:processDebugManifest UP-TO-DATE
+> Task :feature:transcript:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:transcript:processDebugManifest UP-TO-DATE
+> Task :feature:voice:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:voice:processDebugManifest UP-TO-DATE
+> Task :app:generateDebugRFile
+> Task :core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :devtools:mapDebugSourceSetPaths UP-TO-DATE
+> Task :devtools:compileDebugLibraryResources UP-TO-DATE
+> Task :server:mapDebugSourceSetPaths UP-TO-DATE
+> Task :server:compileDebugLibraryResources UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :feature:composer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:composer:compileDebugLibraryResources UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :feature:drawer:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :feature:drawer:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:media:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:session:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:media:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:session:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:settings:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:system:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:system:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:settings:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:transcript:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:voice:mapDebugSourceSetPaths UP-TO-DATE
+> Task :feature:voice:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:transcript:compileDebugLibraryResources UP-TO-DATE
+> Task :core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :server:mergeDebugJniLibFolders UP-TO-DATE
+> Task :server:mergeDebugNativeLibs NO-SOURCE
+> Task :server:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:composer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :devtools:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:composer:mergeDebugNativeLibs NO-SOURCE
+> Task :devtools:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:composer:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :devtools:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:drawer:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:media:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:drawer:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:media:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:drawer:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:media:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:settings:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:settings:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:session:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:session:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:settings:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:session:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:transcript:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:transcript:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:system:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:system:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:system:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:voice:mergeDebugJniLibFolders UP-TO-DATE
+> Task :feature:voice:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:voice:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :feature:transcript:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:checkDebugAarMetadata UP-TO-DATE
+> Task :core:stripDebugDebugSymbols NO-SOURCE
+> Task :core:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:extractDebugAnnotations UP-TO-DATE
+> Task :core:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :core:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:prepareDebugArtProfile UP-TO-DATE
+> Task :core:prepareLintJarForPublish UP-TO-DATE
+> Task :core:mergeDebugJavaResource UP-TO-DATE
+> Task :core:syncDebugLibJars UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :core:bundleDebugAar UP-TO-DATE
+> Task :core:assembleDebug UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :devtools:stripDebugDebugSymbols NO-SOURCE
+> Task :devtools:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :devtools:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :devtools:prepareDebugArtProfile UP-TO-DATE
+> Task :devtools:checkDebugAarMetadata UP-TO-DATE
+> Task :devtools:prepareLintJarForPublish UP-TO-DATE
+> Task :server:stripDebugDebugSymbols NO-SOURCE
+> Task :server:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :server:checkDebugAarMetadata UP-TO-DATE
+> Task :server:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :server:prepareDebugArtProfile UP-TO-DATE
+> Task :server:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:composer:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:composer:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:composer:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:composer:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:composer:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:composer:prepareLintJarForPublish UP-TO-DATE
+> Task :server:extractDebugAnnotations
+> Task :feature:drawer:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:drawer:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:drawer:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:drawer:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:drawer:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:media:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:media:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:media:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:drawer:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:media:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:media:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:media:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:session:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:session:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:session:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:session:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:session:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:settings:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:session:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:settings:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:settings:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:settings:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:settings:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:settings:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:system:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:system:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:system:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:system:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:system:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:system:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:transcript:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:transcript:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:transcript:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:transcript:checkDebugAarMetadata UP-TO-DATE
+> Task :feature:transcript:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:transcript:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:voice:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:voice:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:voice:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :feature:voice:prepareDebugArtProfile UP-TO-DATE
+> Task :feature:voice:prepareLintJarForPublish UP-TO-DATE
+> Task :core:bundleDebugLocalLintAar UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:createFullJarDebug UP-TO-DATE
+> Task :feature:voice:checkDebugAarMetadata UP-TO-DATE
+> Task :core:writeDebugLintModelMetadata UP-TO-DATE
+> Task :devtools:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:composer:writeDebugLintModelMetadata UP-TO-DATE
+> Task :server:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:media:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:drawer:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:session:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:settings:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:system:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:transcript:writeDebugLintModelMetadata UP-TO-DATE
+> Task :feature:voice:writeDebugLintModelMetadata UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :core:extractProguardFiles UP-TO-DATE
+> Task :devtools:extractProguardFiles UP-TO-DATE
+> Task :server:extractProguardFiles UP-TO-DATE
+> Task :feature:composer:extractProguardFiles UP-TO-DATE
+> Task :feature:media:extractProguardFiles UP-TO-DATE
+> Task :feature:voice:extractProguardFiles UP-TO-DATE
+> Task :feature:drawer:extractProguardFiles UP-TO-DATE
+> Task :feature:session:extractProguardFiles UP-TO-DATE
+> Task :feature:system:extractProguardFiles UP-TO-DATE
+> Task :feature:transcript:extractProguardFiles UP-TO-DATE
+> Task :feature:settings:extractProguardFiles UP-TO-DATE
+> Task :core:preDebugTestFixturesBuild UP-TO-DATE
+> Task :core:writeDebugTestFixturesAarMetadata UP-TO-DATE
+> Task :server:preDebugTestFixturesBuild UP-TO-DATE
+> Task :server:checkDebugTestFixturesAarMetadata UP-TO-DATE
+> Task :core:generateDebugLintModel UP-TO-DATE
+> Task :core:javaPreCompileDebugTestFixtures UP-TO-DATE
+> Task :server:generateDebugTestFixturesEmptyResourceFiles UP-TO-DATE
+> Task :server:generateDebugTestFixturesAssets UP-TO-DATE
+> Task :server:mergeDebugTestFixturesAssets UP-TO-DATE
+> Task :core:compileDebugTestFixturesKotlin UP-TO-DATE
+> Task :core:compileDebugTestFixturesJavaWithJavac NO-SOURCE
+> Task :server:processDebugTestFixturesManifest UP-TO-DATE
+> Task :server:javaPreCompileDebugTestFixtures UP-TO-DATE
+> Task :server:writeDebugTestFixturesAarMetadata UP-TO-DATE
+> Task :core:bundleLibCompileToJarDebugTestFixtures UP-TO-DATE
+> Task :core:checkDebugTestFixturesAarMetadata UP-TO-DATE
+> Task :core:extractDebugTestFixturesAnnotations UP-TO-DATE
+> Task :core:generateDebugTestFixturesAssets UP-TO-DATE
+> Task :core:mergeDebugTestFixturesAssets UP-TO-DATE
+> Task :core:generateDebugTestFixturesEmptyResourceFiles UP-TO-DATE
+> Task :core:processDebugTestFixturesManifest UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebugTestFixtures UP-TO-DATE
+> Task :core:processDebugTestFixturesJavaRes UP-TO-DATE
+> Task :core:createFullJarDebugTestFixtures UP-TO-DATE
+> Task :core:mergeDebugTestFixturesJavaResource UP-TO-DATE
+> Task :core:syncDebugTestFixturesLibJars UP-TO-DATE
+> Task :core:bundleDebugTestFixturesLocalLintAar UP-TO-DATE
+> Task :core:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:lintAnalyzeDebug UP-TO-DATE
+> Task :core:generateDebugTestFixturesLintModel UP-TO-DATE
+> Task :core:generateDebugAndroidTestLintModel UP-TO-DATE
+> Task :core:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:lintAnalyzeDebugAndroidTest UP-TO-DATE
+> Task :core:generateDebugUnitTestLintModel UP-TO-DATE
+> Task :core:lintAnalyzeDebugUnitTest UP-TO-DATE
+> Task :core:lintAnalyzeDebugTestFixtures UP-TO-DATE
+> Task :devtools:preDebugAndroidTestBuild UP-TO-DATE
+> Task :devtools:preDebugUnitTestBuild UP-TO-DATE
+> Task :server:preDebugAndroidTestBuild UP-TO-DATE
+> Task :server:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:composer:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:composer:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:drawer:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:drawer:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:media:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:media:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:session:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:session:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:settings:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:settings:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:system:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:system:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:transcript:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:transcript:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:voice:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:voice:preDebugUnitTestBuild UP-TO-DATE
+> Task :prepareRobolectricSdks UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :core:generateDebugLintReportModel UP-TO-DATE
+> Task :core:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :core:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :core:generateDebugUnitTestResources UP-TO-DATE
+> Task :core:lintReportDebug UP-TO-DATE
+> Task :core:lintDebug
+> Task :core:mergeDebugUnitTestResources UP-TO-DATE
+> Task :core:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :core:generateDebugUnitTestAssets UP-TO-DATE
+> Task :core:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :core:processDebugUnitTestManifest UP-TO-DATE
+> Task :core:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :devtools:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :devtools:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :devtools:generateDebugUnitTestResources UP-TO-DATE
+> Task :core:processDebugUnitTestResources UP-TO-DATE
+> Task :devtools:mergeDebugUnitTestResources UP-TO-DATE
+> Task :core:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :core:generateDebugUnitTestConfig UP-TO-DATE
+> Task :devtools:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :core:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :devtools:processDebugUnitTestManifest UP-TO-DATE
+> Task :core:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :devtools:processDebugUnitTestResources UP-TO-DATE
+> Task :devtools:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :devtools:generateDebugUnitTestAssets UP-TO-DATE
+> Task :devtools:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :devtools:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :devtools:generateDebugUnitTestConfig UP-TO-DATE
+> Task :server:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :server:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :server:generateDebugUnitTestResources UP-TO-DATE
+> Task :server:mergeDebugUnitTestResources UP-TO-DATE
+> Task :core:testDebugUnitTest UP-TO-DATE
+> Task :server:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :server:generateDebugUnitTestAssets UP-TO-DATE
+> Task :server:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :server:processDebugUnitTestManifest UP-TO-DATE
+> Task :server:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:composer:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :feature:composer:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:composer:generateDebugUnitTestResources UP-TO-DATE
+> Task :server:processDebugUnitTestResources UP-TO-DATE
+> Task :server:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :server:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:composer:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :feature:composer:processDebugUnitTestManifest UP-TO-DATE
+> Task :feature:composer:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:composer:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:composer:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:composer:mergeDebugUnitTestResources UP-TO-DATE
+> Task :feature:drawer:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :feature:drawer:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:drawer:generateDebugUnitTestResources UP-TO-DATE
+> Task :feature:composer:processDebugUnitTestResources UP-TO-DATE
+> Task :feature:composer:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature:composer:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:drawer:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :feature:drawer:processDebugUnitTestManifest UP-TO-DATE
+> Task :feature:drawer:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:drawer:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:drawer:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:media:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :feature:media:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:media:generateDebugUnitTestResources UP-TO-DATE
+> Task :feature:media:mergeDebugUnitTestResources UP-TO-DATE
+> Task :feature:media:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :feature:media:processDebugUnitTestManifest UP-TO-DATE
+> Task :feature:media:processDebugUnitTestResources UP-TO-DATE
+> Task :feature:media:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:media:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:media:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:media:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature:media:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:session:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :feature:session:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:session:generateDebugUnitTestResources UP-TO-DATE
+> Task :feature:session:mergeDebugUnitTestResources UP-TO-DATE
+> Task :feature:session:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :feature:session:processDebugUnitTestManifest UP-TO-DATE
+> Task :feature:session:processDebugUnitTestResources UP-TO-DATE
+> Task :feature:session:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :feature:session:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:session:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :feature:session:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :feature:session:generateDebugUnitTestConfig UP-TO-DATE
+> Task :feature:settings:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :feature:settings:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :feature:settings:generateDebugUnitTestResources UP-TO-DATE
+
+> Task :server:compileDebugKotlin
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+
+> Task :server:compileDebugJavaWithJavac NO-SOURCE
+> Task :server:bundleLibCompileToJarDebug
+> Task :devtools:compileDebugKotlin UP-TO-DATE
+> Task :devtools:compileDebugJavaWithJavac NO-SOURCE
+> Task :devtools:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:media:compileDebugKotlin UP-TO-DATE
+> Task :feature:media:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:media:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:voice:compileDebugKotlin UP-TO-DATE
+> Task :feature:voice:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:voice:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:composer:compileDebugKotlin UP-TO-DATE
+> Task :feature:composer:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:composer:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:system:compileDebugKotlin UP-TO-DATE
+> Task :feature:system:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:system:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:transcript:compileDebugKotlin UP-TO-DATE
+> Task :feature:transcript:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:transcript:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:session:compileDebugKotlin UP-TO-DATE
+> Task :feature:session:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:session:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:settings:compileDebugKotlin UP-TO-DATE
+> Task :feature:settings:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:settings:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:drawer:compileDebugKotlin UP-TO-DATE
+> Task :feature:drawer:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:drawer:bundleLibCompileToJarDebug UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalSettingsActivity.kt:284:156 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///workspace/work/android/opencode-android-dev/app/src/main/kotlin/ai/opencode/app/local/LocalSettingsActivity.kt:310:154 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :devtools:processDebugJavaRes UP-TO-DATE
+> Task :server:processDebugJavaRes UP-TO-DATE
+> Task :feature:composer:processDebugJavaRes UP-TO-DATE
+> Task :feature:drawer:processDebugJavaRes UP-TO-DATE
+> Task :feature:media:processDebugJavaRes UP-TO-DATE
+> Task :feature:session:processDebugJavaRes UP-TO-DATE
+> Task :feature:settings:processDebugJavaRes UP-TO-DATE
+> Task :feature:system:processDebugJavaRes UP-TO-DATE
+> Task :feature:transcript:processDebugJavaRes UP-TO-DATE
+> Task :feature:voice:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:drawer:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:session:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:transcript:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:composer:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:voice:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:media:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :feature:system:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :devtools:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :server:bundleLibRuntimeToDirDebug
+> Task :feature:settings:mergeDebugUnitTestResources
+> Task :devtools:extractDebugAnnotations
+> Task :devtools:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :devtools:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :devtools:mergeDebugJavaResource UP-TO-DATE
+> Task :devtools:syncDebugLibJars UP-TO-DATE
+> Task :devtools:bundleDebugAar UP-TO-DATE
+> Task :devtools:assembleDebug UP-TO-DATE
+> Task :server:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :server:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :server:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeDebugResources
+> Task :server:syncDebugLibJars
+> Task :server:bundleDebugAar
+> Task :server:assembleDebug
+> Task :feature:composer:extractDebugAnnotations
+> Task :feature:composer:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:composer:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:composer:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:composer:syncDebugLibJars UP-TO-DATE
+> Task :feature:composer:bundleDebugAar UP-TO-DATE
+> Task :feature:composer:assembleDebug UP-TO-DATE
+> Task :feature:drawer:extractDebugAnnotations
+> Task :feature:drawer:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:drawer:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:drawer:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:drawer:syncDebugLibJars UP-TO-DATE
+> Task :feature:drawer:bundleDebugAar UP-TO-DATE
+> Task :feature:drawer:assembleDebug UP-TO-DATE
+> Task :feature:media:extractDebugAnnotations
+> Task :feature:media:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:media:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:media:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:media:syncDebugLibJars UP-TO-DATE
+> Task :feature:media:bundleDebugAar UP-TO-DATE
+> Task :feature:media:assembleDebug UP-TO-DATE
+> Task :feature:session:extractDebugAnnotations
+> Task :feature:session:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:session:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:session:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:session:syncDebugLibJars UP-TO-DATE
+> Task :feature:session:bundleDebugAar UP-TO-DATE
+> Task :feature:session:assembleDebug UP-TO-DATE
+> Task :feature:settings:extractDebugAnnotations
+> Task :feature:settings:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:settings:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:settings:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:settings:syncDebugLibJars UP-TO-DATE
+> Task :feature:drawer:mergeDebugUnitTestResources
+> Task :feature:system:extractDebugAnnotations
+> Task :feature:system:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:system:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:system:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:system:syncDebugLibJars UP-TO-DATE
+> Task :feature:system:bundleDebugAar UP-TO-DATE
+> Task :feature:system:assembleDebug UP-TO-DATE
+> Task :feature:transcript:extractDebugAnnotations
+> Task :feature:transcript:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:transcript:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:transcript:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:transcript:syncDebugLibJars UP-TO-DATE
+> Task :feature:transcript:bundleDebugAar UP-TO-DATE
+> Task :feature:transcript:assembleDebug UP-TO-DATE
+> Task :feature:voice:extractDebugAnnotations
+> Task :feature:voice:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:voice:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:voice:mergeDebugJavaResource UP-TO-DATE
+> Task :feature:voice:syncDebugLibJars UP-TO-DATE
+> Task :feature:voice:bundleDebugAar UP-TO-DATE
+> Task :feature:voice:assembleDebug UP-TO-DATE
+> Task :feature:drawer:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:session:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:transcript:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:composer:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:settings:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:voice:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:media:bundleDebugLocalLintAar UP-TO-DATE
+> Task :feature:system:bundleDebugLocalLintAar UP-TO-DATE
+> Task :devtools:bundleDebugLocalLintAar UP-TO-DATE
+> Task :server:bundleDebugLocalLintAar
+> Task :devtools:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :devtools:createFullJarDebug UP-TO-DATE
+> Task :server:bundleLibRuntimeToJarDebug
+> Task :feature:settings:bundleDebugAar
+> Task :feature:settings:assembleDebug
+> Task :feature:composer:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:composer:createFullJarDebug UP-TO-DATE
+> Task :feature:drawer:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:drawer:createFullJarDebug UP-TO-DATE
+> Task :feature:media:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:media:createFullJarDebug UP-TO-DATE
+> Task :feature:session:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:session:createFullJarDebug UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:settings:createFullJarDebug UP-TO-DATE
+> Task :feature:system:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:system:createFullJarDebug UP-TO-DATE
+> Task :feature:transcript:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:transcript:createFullJarDebug UP-TO-DATE
+> Task :feature:voice:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:voice:createFullJarDebug UP-TO-DATE
+> Task :server:createFullJarDebug
+> Task :server:extractDebugTestFixturesAnnotations
+> Task :server:generateDebugLintModel
+> Task :devtools:generateDebugLintModel
+> Task :feature:media:generateDebugLintModel
+> Task :feature:voice:generateDebugLintModel
+> Task :feature:system:generateDebugLintModel
+> Task :feature:composer:generateDebugLintModel
+> Task :feature:transcript:generateDebugLintModel
+> Task :app:mergeLibDexDebug
+> Task :server:compileDebugTestFixturesKotlin UP-TO-DATE
+> Task :server:compileDebugTestFixturesJavaWithJavac NO-SOURCE
+> Task :server:processDebugTestFixturesJavaRes UP-TO-DATE
+> Task :server:mergeDebugTestFixturesJavaResource UP-TO-DATE
+> Task :feature:settings:generateDebugLintModel
+> Task :server:syncDebugTestFixturesLibJars UP-TO-DATE
+> Task :server:bundleLibRuntimeToJarDebugTestFixtures UP-TO-DATE
+> Task :server:bundleDebugTestFixturesLocalLintAar UP-TO-DATE
+> Task :server:createFullJarDebugTestFixtures UP-TO-DATE
+> Task :feature:session:generateDebugLintModel
+> Task :devtools:generateDebugAndroidTestLintModel
+> Task :feature:drawer:generateDebugLintModel
+> Task :devtools:generateDebugUnitTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :devtools:lintAnalyzeDebugAndroidTest
+> Task :server:generateDebugAndroidTestLintModel
+> Task :server:generateDebugTestFixturesLintModel
+> Task :server:generateDebugUnitTestLintModel
+> Task :app:processDebugResources
+> Task :server:lintAnalyzeDebugAndroidTest
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:dexBuilderDebug
+> Task :devtools:lintAnalyzeDebugUnitTest
+> Task :app:mergeProjectDexDebug
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
+> Task :server:lintAnalyzeDebugTestFixtures
+> Task :feature:composer:generateDebugAndroidTestLintModel
+> Task :feature:composer:generateDebugUnitTestLintModel
+> Task :feature:composer:lintAnalyzeDebugAndroidTest
+> Task :server:lintAnalyzeDebug
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :feature:drawer:generateDebugAndroidTestLintModel
+> Task :feature:drawer:generateDebugUnitTestLintModel
+> Task :feature:drawer:lintAnalyzeDebugAndroidTest
+> Task :feature:composer:lintAnalyzeDebugUnitTest
+> Task :feature:media:generateDebugAndroidTestLintModel
+> Task :feature:media:generateDebugUnitTestLintModel
+> Task :server:lintAnalyzeDebugUnitTest
+> Task :feature:media:lintAnalyzeDebugAndroidTest
+> Task :feature:session:generateDebugAndroidTestLintModel
+> Task :feature:session:generateDebugUnitTestLintModel
+> Task :feature:session:lintAnalyzeDebugAndroidTest
+> Task :feature:drawer:lintAnalyzeDebugUnitTest
+> Task :feature:media:lintAnalyzeDebugUnitTest
+> Task :feature:settings:generateDebugAndroidTestLintModel
+> Task :feature:settings:generateDebugUnitTestLintModel
+> Task :feature:settings:lintAnalyzeDebugAndroidTest
+> Task :feature:session:lintAnalyzeDebugUnitTest
+> Task :feature:settings:lintAnalyzeDebugUnitTest
+> Task :feature:system:generateDebugAndroidTestLintModel
+> Task :feature:system:generateDebugUnitTestLintModel
+> Task :feature:system:lintAnalyzeDebugAndroidTest
+> Task :feature:system:lintAnalyzeDebugUnitTest
+> Task :devtools:lintAnalyzeDebug
+> Task :feature:media:lintAnalyzeDebug
+> Task :feature:voice:lintAnalyzeDebug
+> Task :feature:system:lintAnalyzeDebug
+> Task :feature:transcript:generateDebugAndroidTestLintModel
+> Task :feature:transcript:generateDebugUnitTestLintModel
+> Task :feature:transcript:lintAnalyzeDebugAndroidTest
+> Task :feature:transcript:lintAnalyzeDebug
+> Task :feature:transcript:lintAnalyzeDebugUnitTest
+> Task :feature:voice:generateDebugAndroidTestLintModel
+> Task :feature:voice:generateDebugUnitTestLintModel
+> Task :feature:voice:lintAnalyzeDebugAndroidTest
+> Task :feature:voice:lintAnalyzeDebugUnitTest
+> Task :devtools:generateDebugLintReportModel
+
+> Task :devtools:lintReportDebug
+Wrote HTML report to file:///workspace/work/android/opencode-android-dev/devtools/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///workspace/work/android/opencode-android-dev/devtools/build/reports/lint-results-debug.sarif
+
+> Task :devtools:lintDebug
+> Task :server:generateDebugLintReportModel
+
+> Task :server:lintReportDebug
+Wrote HTML report to file:///workspace/work/android/opencode-android-dev/server/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///workspace/work/android/opencode-android-dev/server/build/reports/lint-results-debug.sarif
+
+> Task :server:lintDebug
+> Task :feature:composer:generateDebugLintReportModel
+> Task :feature:drawer:generateDebugLintReportModel
+> Task :feature:media:generateDebugLintReportModel
+
+> Task :feature:media:lintReportDebug
+Wrote HTML report to file:///workspace/work/android/opencode-android-dev/feature/media/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///workspace/work/android/opencode-android-dev/feature/media/build/reports/lint-results-debug.sarif
+
+> Task :feature:media:lintDebug
+> Task :feature:session:generateDebugLintReportModel
+> Task :feature:settings:generateDebugLintReportModel
+> Task :feature:system:generateDebugLintReportModel
+
+> Task :feature:system:lintReportDebug
+Wrote HTML report to file:///workspace/work/android/opencode-android-dev/feature/system/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///workspace/work/android/opencode-android-dev/feature/system/build/reports/lint-results-debug.sarif
+
+> Task :feature:system:lintDebug
+> Task :feature:transcript:generateDebugLintReportModel
+> Task :feature:voice:generateDebugLintReportModel
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :server:bundleLibCompileToJarDebugTestFixtures UP-TO-DATE
+
+> Task :app:compileDebugUnitTestKotlin
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+
+> Task :app:compileDebugUnitTestJavaWithJavac UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+> Task :devtools:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :devtools:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :devtools:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :devtools:testDebugUnitTest
+
+> Task :server:compileDebugUnitTestKotlin FAILED
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+e: file:///workspace/work/android/opencode-android-dev/server/src/test/kotlin/ai/opencode/server/ServerSwitchingTests.kt:109:9 Unresolved reference 'assertNotEquals'.
+e: file:///workspace/work/android/opencode-android-dev/server/src/test/kotlin/ai/opencode/server/ServerSwitchingTests.kt:110:9 Unresolved reference 'assertNotEquals'.
+w: Detected multiple Kotlin daemon sessions at 
+
+[Incubating] Problems report is available at: file:///workspace/work/android/opencode-android-dev/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':server:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.library').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'assertNotEquals'.
+         Location: /workspace/work/android/opencode-android-dev/server/src/test/kotlin/ai/opencode/server/ServerSwitchingTests.kt:109
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 7m 41s
+649 actionable tasks: 126 executed, 523 up-to-date
+Configuration cache entry stored.

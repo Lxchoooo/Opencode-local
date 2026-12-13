@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.clienttools.ClientToolsTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:15.966Z" hostname="6b86ab3b99be" time="0.14">
+  <properties/>
+  <testcase name="aRerouteWakesTheBackoffAndStartsItOver" classname="ai.opencode.feature.system.clienttools.ClientToolsTests" time="0.087"/>
+  <testcase name="connectsReconnectsWithBackoffAndDisconnects" classname="ai.opencode.feature.system.clienttools.ClientToolsTests" time="0.026"/>
+  <testcase name="aServerWithoutTheRouteIsNotRetriedUntilTheServerChanges" classname="ai.opencode.feature.system.clienttools.ClientToolsTests" time="0.012"/>
+  <testcase name="aServerAnswerWakesOneWaitAndKeepsTheBackoff" classname="ai.opencode.feature.system.clienttools.ClientToolsTests" time="0.014"/>
+  <testcase name="backoffDoublesToAMinute" classname="ai.opencode.feature.system.clienttools.ClientToolsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

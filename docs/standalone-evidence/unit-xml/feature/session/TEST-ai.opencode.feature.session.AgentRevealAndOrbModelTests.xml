@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.AgentRevealAndOrbModelTests" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:45:07.221Z" hostname="6b86ab3b99be" time="1.131">
+  <properties/>
+  <testcase name="idleShimmersWithoutABand" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.138"/>
+  <testcase name="reduceMotionHoldsTheShimmerStill" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.015"/>
+  <testcase name="reduceMotionHasNoAfterglowOrFlash" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.089"/>
+  <testcase name="workingHandoffBlursIntoTheCopyGlyphWithoutAJump" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.001"/>
+  <testcase name="workingOrbStartsUpThinksWaitsAndFinishes" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.005"/>
+  <testcase name="subagentRunningBeforeTheStreamConnectedStillReachesLongWork" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.004"/>
+  <testcase name="turningBandNeverDoublesBack" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.001"/>
+  <testcase name="firstSightOfAFinalStateNeverFlashes" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.005"/>
+  <testcase name="settledColoursAreDeepGreenAndWarmRedCoolingFromHot" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.047"/>
+  <testcase name="finalStatesSettleAndStop" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.025"/>
+  <testcase name="eachStateDrawsItsAccent" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.012"/>
+  <testcase name="workingRunStartsEndsAndElapses" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.024"/>
+  <testcase name="leavingDoneTheRingKeepsItsGreenAsItDims" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.033"/>
+  <testcase name="aStoppedRunIsANeutralEndNotAFailure" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.014"/>
+  <testcase name="subagentStatesComeFromAppStateAndTheLedger" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.005"/>
+  <testcase name="failedEmberFlashesEveryDotTogetherAndFadesSlowly" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.003"/>
+  <testcase name="stoppingReadsStoppingAndHoldsTheOrb" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.427"/>
+  <testcase name="workingFinaleIsShortThenHandsOffToTheCopyButton" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.006"/>
+  <testcase name="workingRunOutcomeComesFromTheLastTurnTheServerAnswered" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.001"/>
+  <testcase name="startingUpCondensesOntoThinkingsBand" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.004"/>
+  <testcase name="idleShimmerTurnsIntoStartingUpsSparkles" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.01"/>
+  <testcase name="doneSweepsItsFlashRoundTheRingThenCools" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.029"/>
+  <testcase name="startingUpLeavesAnAfterglowThatOutlivesTheHandoff" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.013"/>
+  <testcase name="revisitingAnOrbKeepsItsSimulationAndBoundsRetention" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.031"/>
+  <testcase name="movingStatesKeepMovingAndReduceMotionHoldsStill" classname="ai.opencode.feature.session.AgentRevealAndOrbModelTests" time="0.152"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

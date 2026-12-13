@@ -1,0 +1,65 @@
+package ai.opencode.app.local
+
+import ai.opencode.app.R
+import ai.opencode.core.dependencies.dependency
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.os.IBinder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+
+class LocalEngineService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var watchdog: Job? = null
+    override fun onCreate() {
+        super.onCreate()
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.app_local_engine_channel), NotificationManager.IMPORTANCE_LOW))
+        val stop = PendingIntent.getService(this, 1, Intent(this, LocalEngineService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(this, 2, Intent(this, ai.opencode.app.MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val tools = PendingIntent.getActivity(this, 3, Intent(this, LocalToolsActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        startForeground(4201, Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setContentTitle(getString(R.string.app_local_engine_channel))
+            .setContentText(getString(R.string.app_local_engine_notification))
+            .setContentIntent(open).setOngoing(true)
+            .addAction(Notification.Action.Builder(null, getString(R.string.app_local_tools), tools).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.app_local_engine_stop), stop).build()).build())
+    }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == STOP) { watchdog?.cancel(); dependency(LocalEngineClient).stop(); stopSelf(); return START_NOT_STICKY }
+        if (watchdog?.isActive != true) watchdog = scope.launch {
+            val client = dependency(LocalEngineClient)
+            var previous = ""
+            var backoff = 3000L
+            while (isActive) {
+                try {
+                    if (client.pid() == null) {
+                        val server = client.start()
+                        if (previous != server.url) {
+                            previous = server.url
+                            sendBroadcast(Intent(RECOVERED).setPackage(packageName))
+                        }
+                        backoff = 3000L
+                    }
+                    delay(5000)
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { delay(backoff); backoff = (backoff * 2).coerceAtMost(60000L) }
+            }
+        }
+        return START_STICKY
+    }
+    override fun onDestroy() { scope.cancel(); dependency(LocalEngineClient).stop(); super.onDestroy() }
+    override fun onBind(intent: Intent?): IBinder? = null
+    companion object { const val RECOVERED = "ai.opencode.standalone.ENGINE_RECOVERED"; private const val CHANNEL = "local-engine"; private const val STOP = "local-engine.stop" }
+}

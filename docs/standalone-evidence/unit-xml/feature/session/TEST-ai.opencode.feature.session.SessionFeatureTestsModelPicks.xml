@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsModelPicks" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:41.646Z" hostname="6b86ab3b99be" time="0.143">
+  <properties/>
+  <testcase name="aQueuedSendLeavesTheRunsModelAndAppliesItsPickWhenItStarts" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.011"/>
+  <testcase name="sendNowMidPostAndMoveToQueueKeepTheQueuedPick" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.016"/>
+  <testcase name="aDraftStartsOnTheServersDefaultAtItsRememberedLevel" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.007"/>
+  <testcase name="aDraftPickMadeWhileItsSessionIsCreatedWaitsForTheNextSend" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.008"/>
+  <testcase name="loadingCatalogShowsDefaultModelForImplicitSessionSelection" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.004"/>
+  <testcase name="modesSharingAnAPIModelIDAreDistinctPickerRows" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.004"/>
+  <testcase name="aRefreshsOldCopyKeepsAModelAppliedMeanwhile" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.002"/>
+  <testcase name="aModelLandingAfterARepickLeavesTheComposersWaiting" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.002"/>
+  <testcase name="anOpenedSessionAdoptsTheServersModelUnlessAPickWaits" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.003"/>
+  <testcase name="everySendCarriesAPickUntilOneIsAdmitted" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.029"/>
+  <testcase name="sendNowAppliesAQueuedSendsPick" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.009"/>
+  <testcase name="aRefusedModelFailsTheSendWithoutPostingIt" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.007"/>
+  <testcase name="openingThePickerRefreshesModelsAlreadyListed" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.004"/>
+  <testcase name="aQueuedPickSurvivesASessionSwitch" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.002"/>
+  <testcase name="aDraftAppliesItsModelBeforeTheFirstPrompt" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.007"/>
+  <testcase name="aSubagentVisitKeepsTheRootsPick" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.012"/>
+  <testcase name="aDraftsPickOutlastsTheServersDefault" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.005"/>
+  <testcase name="aRetryThatAlreadyLandedAppliesItsPick" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.009"/>
+  <testcase name="togglingFavoritePinsModel" classname="ai.opencode.feature.session.SessionFeatureTestsModelPicks" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

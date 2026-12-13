@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.FloatingCallStageTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:35.277Z" hostname="6b86ab3b99be" time="0.042">
+  <properties/>
+  <testcase name="aDragLetGoWhereItStartedSettlesQuietly" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.007"/>
+  <testcase name="aRequestDockingShrinksTheCallToTheOrb" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.003"/>
+  <testcase name="theCardCoversTheComposerOnlyWhereItOverlapsIt" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="theFingerHoldsTheTopEdgeAndPastTheTopItRubberBands" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="anOrbCarriedAboveTheCardsTopStillFollowsTheFinger" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="anOffCentreComposerColumnStillCountsForTheCover" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.002"/>
+  <testcase name="theBloomFillsTheOrbThenSettlesAtTheTop" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="tappingTheOrbGrowsItIntoTheCard" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.002"/>
+  <testcase name="theCardStandsAboveADockedRequest" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="theChevronAndEscapeStepBackQuietly" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.007"/>
+  <testcase name="cornersRoundAsTheOrbThenSquareAtTheSheetsFoot" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.0"/>
+  <testcase name="aKeyboardRisingShrinksTheCallToTheOrb" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.003"/>
+  <testcase name="theCardStaysOnTheScreenAndOnTheOrbsSide" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.0"/>
+  <testcase name="aTapMidDragIsIgnored" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.002"/>
+  <testcase name="aReleaseSettlesOnTheNearestStageAndAFlickSkipsAhead" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.001"/>
+  <testcase name="theShapeIsTheOrbTheCardAndTheSheet" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.0"/>
+  <testcase name="theCallKeepsItsStage" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.003"/>
+  <testcase name="aDragTicksAtEachStageItCrossesAndSnapsWhereItLands" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.002"/>
+  <testcase name="aFlickDownFromTheSheetStepsBackToTheCard" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.002"/>
+  <testcase name="growingFromTheOrbTheWidthLeads" classname="ai.opencode.feature.voice.FloatingCallStageTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

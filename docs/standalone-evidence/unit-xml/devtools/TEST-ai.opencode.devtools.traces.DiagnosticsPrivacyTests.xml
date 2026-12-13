@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.devtools.traces.DiagnosticsPrivacyTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:37:34.808Z" hostname="6b86ab3b99be" time="0.445">
+  <properties/>
+  <testcase name="screenshotsOnlyInTheForegroundAndAwayFromCredentials" classname="ai.opencode.devtools.traces.DiagnosticsPrivacyTests" time="0.405"/>
+  <testcase name="diagnosticsIndexesMetricsByRequest" classname="ai.opencode.devtools.traces.DiagnosticsPrivacyTests" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

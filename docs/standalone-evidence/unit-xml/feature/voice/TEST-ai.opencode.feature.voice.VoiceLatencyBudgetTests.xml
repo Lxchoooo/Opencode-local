@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceLatencyBudgetTests" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:55.098Z" hostname="6b86ab3b99be" time="3.256">
+  <properties/>
+  <testcase name="everyStepOfAToolSharesItsBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.084"/>
+  <testcase name="aCreateAndItsModelShareOneBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.035"/>
+  <testcase name="drawerMatchesDontWaitForAHangingServerSearch" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.214"/>
+  <testcase name="aSendWhoseFirstAttemptMayHaveLandedIsReadBackThoughTheLastNeverLeft" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.082"/>
+  <testcase name="aPickAppliedBeforeASendSharesTheToolsBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.045"/>
+  <testcase name="withoutDrawerMatchesBothQueriesShareOneBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.032"/>
+  <testcase name="aDelegationsModelAndPromptShareOneBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.073"/>
+  <testcase name="aRefusedChosenModelSendsNothingAndKeepsThePick" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.01"/>
+  <testcase name="aWorkWaitsReadsGoOnceEach" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.009"/>
+  <testcase name="aSteersBackgroundMoveIsTriedOnceAndLeavesThePromptItsBudget" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.069"/>
+  <testcase name="aMoveUpdatesTheInstructionsWithoutWaitingForContext" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.845"/>
+  <testcase name="aSessionCreatedBeforeItsMessageFailedIsStillReported" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.067"/>
+  <testcase name="aHangingLogUploadFallsBackInlineInOnePrompt" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.223"/>
+  <testcase name="aFailingConnectionCostsAVoiceWaitOneWaitAndOneProbe" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.015"/>
+  <testcase name="optionalStepsAroundACreateAreBounded" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.409"/>
+  <testcase name="aRefusedPickFailsTheSendAndSaysWhy" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.006"/>
+  <testcase name="aSendWhoseAnswerWasLostIsReadBackBeforeItsCalledAFailure" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.023"/>
+  <testcase name="aChosenModelThatCouldntBeSetIsReportedNotSkipped" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.006"/>
+  <testcase name="aSendRidesOutADroppedConnectionUnderOneID" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.017"/>
+  <testcase name="aNewerMoveCancelsTheOlderOnesUpdate" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.958"/>
+  <testcase name="aSetModelShowsOnTheOpenedSessionWithoutAFreshRead" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.008"/>
+  <testcase name="aSendThatCantBeConfirmedSaysItMayHaveArrived" classname="ai.opencode.feature.voice.VoiceLatencyBudgetTests" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

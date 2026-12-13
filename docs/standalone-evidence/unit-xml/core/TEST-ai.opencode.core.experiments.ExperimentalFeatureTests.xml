@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.experiments.ExperimentalFeatureTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:17:50.283Z" hostname="6b86ab3b99be" time="0.277">
+  <properties/>
+  <testcase name="voiceDemoModeRequiresDeveloperMode" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.004"/>
+  <testcase name="removedExperimentsLeaveNoSwitchBehind" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.001"/>
+  <testcase name="everyExperimentSitsInOneGroupInAStableOrder" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.269"/>
+  <testcase name="everyExperimentHasACopyForSettings" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.0"/>
+  <testcase name="everyExperimentIsOffUntilSwitchedOn" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.001"/>
+  <testcase name="experimentsAreOffByDefaultAndPersistUnderAStableKey" classname="ai.opencode.core.experiments.ExperimentalFeatureTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

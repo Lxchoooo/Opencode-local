@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:21.447Z" hostname="6b86ab3b99be" time="0.021">
+  <properties/>
+  <testcase name="whatOpensOnTheWayBackWinsOverTheNewSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" time="0.005"/>
+  <testcase name="launchingAfterALongAbsenceOpensANewSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" time="0.005"/>
+  <testcase name="aRecordingOnASubagentKeepsItOpenAfterALongAbsence" classname="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" time="0.003"/>
+  <testcase name="aSessionOpenedOnTheWayBackWinsOverTheNewSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" time="0.004"/>
+  <testcase name="comingBackAfterALongAbsenceOpensANewSession" classname="ai.opencode.feature.drawer.HomeFeatureTestsNewSessionAfterAway" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.HomeFeatureTests" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:20.821Z" hostname="6b86ab3b99be" time="0.152">
+  <properties/>
+  <testcase name="settingsPausesTheOpenScreensTimers" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.03"/>
+  <testcase name="blockedNotificationsOpenSettingsAndRefreshOnReturn" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.005"/>
+  <testcase name="snapshotPrefetchesHotAndRecentTranscriptsWithoutRegressingCache" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.007"/>
+  <testcase name="freshStateClearsThisServersStaleNotifications" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.004"/>
+  <testcase name="homePausesTheTimersOfCoveredScreens" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.003"/>
+  <testcase name="prioritySortUsesCurrentActivityAndAttentionBeforeRecency" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.002"/>
+  <testcase name="unopenedParentsStayBusyUntilTheirLastDescendantFinishes" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.005"/>
+  <testcase name="persistSnapshotSkipsUnchangedWriteAndSettingsActionsUpdateSharedState" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.008"/>
+  <testcase name="buildsWithoutARelayNeverOfferNotifications" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.003"/>
+  <testcase name="aSendAsksToNotifyWhenNeverAsked" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.006"/>
+  <testcase name="drawerArrivalNeverRepeatsTheReleaseHaptic" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.003"/>
+  <testcase name="inMemoryTranscriptCacheRetainsTheOpenSessionAndPrioritySessions" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.004"/>
+  <testcase name="turningNotificationsOnRegistersThisPhone" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.011"/>
+  <testcase name="viewOnlyRefreshPublishesBoundedTranscriptForNextRestore" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.012"/>
+  <testcase name="settingsPushesOverTheDrawerAndBackReturnsToIt" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.004"/>
+  <testcase name="attentionRefreshQueriesOnlyHotDirectoriesWithinAStrictBound" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.01"/>
+  <testcase name="aSubagentTheListShowsRunningFirstPutsItsParentOnTheRunningCadence" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.007"/>
+  <testcase name="runStartedWhileSnapshotInFlightSurvivesTheSnapshot" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.005"/>
+  <testcase name="restoresRememberedSessionFromPersistedTranscriptOrStartsDraft" classname="ai.opencode.feature.drawer.HomeFeatureTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

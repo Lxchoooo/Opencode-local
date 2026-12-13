@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.VoiceCallLogLiveTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:55.161Z" hostname="6b86ab3b99be" time="0.026">
+  <properties/>
+  <testcase name="leavingHomeMidCallSavesTheCallLog" classname="ai.opencode.app.VoiceCallLogLiveTests" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.PairingOpensDrawerAppTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:54.133Z" hostname="6b86ab3b99be" time="0.3">
+  <properties/>
+  <testcase name="everyPresentationCountsAsPresentingAnything" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.026"/>
+  <testcase name="aPairingErrorBeforeTheDrawerOpensDropsIt" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.03"/>
+  <testcase name="aFailedListReadAfterPairingKeepsTodaysFailure" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.017"/>
+  <testcase name="rePairingAKnownComputerDoesNotMoveThePerson" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.017"/>
+  <testcase name="aPairingLinkBeforeTheDrawerOpensDropsIt" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.023"/>
+  <testcase name="pairingANewComputerOpensTheDrawerOnItsSessions" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.012"/>
+  <testcase name="pickingASessionBeforeTheDrawerOpensDropsIt" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.158"/>
+  <testcase name="cancellingWhileTheListLoadsOpensNothing" classname="ai.opencode.app.PairingOpensDrawerAppTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SessionLiveActivityTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.478Z" hostname="6b86ab3b99be" time="0.099">
+  <properties/>
+  <testcase name="aSettledRunSkipsStreamTrafficOnceItShowsAllItCan" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.015"/>
+  <testcase name="theRunReadsWorkingUntilTheServerHasRunItAndStopped" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.002"/>
+  <testcase name="backgroundingWithoutARunWaitsOnNothing" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.002"/>
+  <testcase name="theBackgroundWaitSettlesTheRun" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.016"/>
+  <testcase name="theStepFollowsTheRunsLiveEvents" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.004"/>
+  <testcase name="aSendStartsTheActivityOnlyWithTheExperimentOn" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.033"/>
+  <testcase name="aStoppedRunEndsTheActivity" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.005"/>
+  <testcase name="needsInputThenDoneWithItsPreview" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.008"/>
+  <testcase name="anIdleSessionBeforeItsRunIsNotAnEnd" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.003"/>
+  <testcase name="allSwitchingTheLiveActivityOffEndsIt" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.003"/>
+  <testcase name="switchingTheExperimentOffMidRunEndsTheActivityAndItsWork" classname="ai.opencode.feature.drawer.SessionLiveActivityTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

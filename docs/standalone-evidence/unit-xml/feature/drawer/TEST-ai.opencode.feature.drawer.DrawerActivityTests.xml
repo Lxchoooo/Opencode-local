@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.DrawerActivityTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:19.886Z" hostname="6b86ab3b99be" time="0.205">
+  <properties/>
+  <testcase name="sessionViewedUpdatesUnreadInPlaceWithoutRefreshing" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.006"/>
+  <testcase name="aSubagentWithUnknownAncestryIsLookedUpAgainAfterAStaleSnapshot" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.031"/>
+  <testcase name="multiHopKnownParentsAndListedSubagentsUpdateObservedBusySet" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.005"/>
+  <testcase name="aFailedSnapshotRetriesWithoutBlankingALiveDrawer" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.017"/>
+  <testcase name="archivingElsewhereDropsTheSessionFromRecentsButKeepsItOpen" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.03"/>
+  <testcase name="aSubagentThatStartsMidRefreshKeepsItsRootRunningWhenTheSnapshotLands" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.009"/>
+  <testcase name="recentsListOnlyRootSessions" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.001"/>
+  <testcase name="familyResponseAndDeletionResyncObservedBusySetWhenChildWasAlreadyBusy" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.006"/>
+  <testcase name="switchingAwayKeepsTheOpenSessionsSubagentRunning" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.004"/>
+  <testcase name="anUnlistedSubagentStartingRereadsEveryFamilyItJoins" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.02"/>
+  <testcase name="aNewStepMarksASessionRunningLikeTheTUI" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.034"/>
+  <testcase name="backgroundSubagentsKeepTheirRootRunningButShellsDont" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.031"/>
+  <testcase name="runsOfSubagentsNoOpenFamilyHasListedYetReachEveryScreen" classname="ai.opencode.feature.drawer.DrawerActivityTests" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

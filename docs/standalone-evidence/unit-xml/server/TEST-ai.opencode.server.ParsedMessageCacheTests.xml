@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.ParsedMessageCacheTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:44.465Z" hostname="6b86ab3b99be" time="0.101">
+  <properties/>
+  <testcase name="theCacheStaysBounded" classname="ai.opencode.server.ParsedMessageCacheTests" time="0.009"/>
+  <testcase name="inlineImagesAreNeverKept" classname="ai.opencode.server.ParsedMessageCacheTests" time="0.013"/>
+  <testcase name="largePastedFilesAreNeverKept" classname="ai.opencode.server.ParsedMessageCacheTests" time="0.041"/>
+  <testcase name="aRefreshParsesOnlyTheMessagesThatChanged" classname="ai.opencode.server.ParsedMessageCacheTests" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

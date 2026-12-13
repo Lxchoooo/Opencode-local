@@ -1,0 +1,38 @@
+{
+  "apk": "OpenCode-Standalone-0.5.0-arm64.apk",
+  "apkBytes": 103254476,
+  "apkSha256": "11293bc19af487b6d9c1cd9669182e7913e8b749eeea3ff3b08dfa74880ed08c",
+  "package": "ai.opencode.standalone.debug",
+  "versionCode": 5,
+  "versionName": "0.5.0-device-tools",
+  "elfAlignment": {
+    "lib/arm64-v8a/libandroidx.graphics.path.so": 16384,
+    "lib/arm64-v8a/libconscrypt_jni.so": 16384,
+    "lib/arm64-v8a/libdatastore_shared_counter.so": 16384,
+    "lib/arm64-v8a/libgit.so": 16384,
+    "lib/arm64-v8a/libimage_processing_util_jni.so": 16384,
+    "lib/arm64-v8a/libjingle_peerconnection_so.so": 16384,
+    "lib/arm64-v8a/libocpty.so": 16384,
+    "lib/arm64-v8a/libocspake.so": 16384,
+    "lib/arm64-v8a/libocwgcf.so": 16384,
+    "lib/arm64-v8a/libocwireproxy.so": 16384,
+    "lib/arm64-v8a/libopencode.so": 16384,
+    "lib/arm64-v8a/librg.so": 16384,
+    "lib/arm64-v8a/libsurface_util_jni.so": 16384
+  },
+  "runtimeHashes": {
+    "libgit.so": "3874094c9d8fd451bb79b958d3b4e7059a824e5e3cfc42cbded0a35365211cc3",
+    "libocpty.so": "0d7e57ab0d0353f97b27fb20038fd5a789ffaa71ff66098ba4d2b62c12deecb2",
+    "libocspake.so": "773d35c0ffc87102df7bc08e681cc3279dac1a26a17b7e2a76b70c3aca175950",
+    "libocwgcf.so": "4efe9a377fd67f82b992175dddfa5c479227bb4261abef632efd424f7525658a",
+    "libocwireproxy.so": "d04b32a6f59e4530f3b1bbb88fb8d31918820f0de9103aa75c7943c636e91e18",
+    "libopencode.so": "a25f448268fe456bc07e3f8ba1c71fe33d7478354b464328130d9a92ee90d13c",
+    "librg.so": "a005d94b90e51f6849f3b7a68f9d3f72f733c31663d02a007b3e9ca4bdacbe66"
+  },
+  "certificateSha256": "0002a9330b9b05758c2ec6d83e05266c55c4452987d48f4d1a12b178c48004d6",
+  "minSdk": 33,
+  "physicalArm64Tested": false,
+  "ramSavingsMeasured": false,
+  "realZenQuotaExhaustionTested": false,
+  "realCloudflareTunnelTested": false
+}

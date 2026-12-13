@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.InlinePhotoSelectionTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.978Z" hostname="6b86ab3b99be" time="0.009">
+  <properties/>
+  <testcase name="anAttachmentLandingAfterItsDeselectionIsAnOrphan" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.002"/>
+  <testcase name="picksGetStableIDsInTapOrder" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.0"/>
+  <testcase name="removingALandedChipDeselectsItsItem" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.0"/>
+  <testcase name="failedImportsAreDeselected" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.0"/>
+  <testcase name="deselectingReportsTheAttachmentToRemove" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.001"/>
+  <testcase name="sendingClearsTheSelection" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.0"/>
+  <testcase name="anItemStillImportingStaysSelected" classname="ai.opencode.feature.composer.InlinePhotoSelectionTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

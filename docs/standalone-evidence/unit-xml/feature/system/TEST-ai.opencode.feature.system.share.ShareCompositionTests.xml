@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.share.ShareCompositionTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:16.703Z" hostname="6b86ab3b99be" time="0.048">
+  <properties/>
+  <testcase name="requestsNameTheirFolder" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.014"/>
+  <testcase name="problemsSayWhatHappenedAndWhetherToTryAgain" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.001"/>
+  <testcase name="suggestionsAreOutgoingMessagesToTheSession" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.002"/>
+  <testcase name="handoffsCarryTheirDeliveryAndOnlyATriedID" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.004"/>
+  <testcase name="conversationsAndNotificationsNameServerAndSession" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.001"/>
+  <testcase name="notificationBodiesSummarizeTheMessage" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.022"/>
+  <testcase name="aSuggestionOpensOnItsSessionElseTheLastViewed" classname="ai.opencode.feature.system.share.ShareCompositionTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

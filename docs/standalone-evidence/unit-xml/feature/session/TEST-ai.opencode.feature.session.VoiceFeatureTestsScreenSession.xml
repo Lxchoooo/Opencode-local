@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.853Z" hostname="6b86ab3b99be" time="0.133">
+  <properties/>
+  <testcase name="aCallOnADraftCreatesAnEmptySessionAndMovesOntoIt" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.018"/>
+  <testcase name="aDraftCallsModelIsAppliedOnceToTheSessionItCreates" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.01"/>
+  <testcase name="aDraftCallsRefusedModelSendsNothing" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.013"/>
+  <testcase name="aDraftCallsRequestCreatesTheScreensSession" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.004"/>
+  <testcase name="aKeptPickWaitsOnTheSessionsScreen" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.002"/>
+  <testcase name="theCallCarriesTheScreensPickUntilItIsApplied" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.002"/>
+  <testcase name="serverDelegationAppearsWithoutAnEventStreamEcho" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.056"/>
+  <testcase name="aDraftsSessionIsNotAdoptedOnceItsRequestWasLetGo" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.004"/>
+  <testcase name="firstRequestOnADraftCreatesTheSessionAndTheScreenAdoptsIt" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.008"/>
+  <testcase name="directDelegationAppearsWithoutAnEventStreamEcho" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.009"/>
+  <testcase name="aCallWhoseSessionCantBeCreatedStaysOnTheDraft" classname="ai.opencode.feature.session.VoiceFeatureTestsScreenSession" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

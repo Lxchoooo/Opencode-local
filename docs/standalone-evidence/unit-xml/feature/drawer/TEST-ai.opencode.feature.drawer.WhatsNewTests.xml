@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.WhatsNewTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:25.091Z" hostname="6b86ab3b99be" time="0.069">
+  <properties/>
+  <testcase name="closingSettingsWithoutWhatsNewSendsNothingMore" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.004"/>
+  <testcase name="tryItAgainLeavesTheDraftAsItIs" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.006"/>
+  <testcase name="homePushesWhatsNewFromTheDrawerAndClosingMarksItSeen" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.002"/>
+  <testcase name="readingItInSettingsMarksItSeenWhenSettingsCloses" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.006"/>
+  <testcase name="tryItKeepsASavedDraftsWordsAndTypesThePromptBelowThem" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.006"/>
+  <testcase name="tryItTwiceFromNoDraftTypesThePromptOnce" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.004"/>
+  <testcase name="tryItTypesThePromptInANewSessionOnThisServerWithoutSendingIt" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.004"/>
+  <testcase name="openPushesItsSettingsPageOverTheEntrysPage" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.029"/>
+  <testcase name="tryItTypesAPromptInANewSessionWithoutSendingIt" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.002"/>
+  <testcase name="tryItKeepsTheOpenDraftsWordsAndTypesThePromptBelowThem" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.003"/>
+  <testcase name="closingWhatsNewDropsItsSettingsPage" classname="ai.opencode.feature.drawer.WhatsNewTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

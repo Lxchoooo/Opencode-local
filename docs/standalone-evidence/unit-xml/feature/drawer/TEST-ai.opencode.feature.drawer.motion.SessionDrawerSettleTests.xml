@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:36.937Z" hostname="6b86ab3b99be" time="0.048">
+  <properties/>
+  <testcase name="reducedMotionSettlesImmediately" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.003"/>
+  <testcase name="dragsAndFlicksSettleOnceEachWay" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.003"/>
+  <testcase name="eachOpenAndCloseArrivesOnceAndACancelNever" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.003"/>
+  <testcase name="theReturnToTheDrawerTakesTheOpenDrawersPoseFromItsFirstFrame" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="aBackGestureOpensTheShutDrawerFromWhereItLeftTheCard" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="dragsThatFallBackNeverSettle" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="cancelledAndReturningDragsStaySilentButACommittedReversalTicks" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="catchUpOpeningAgainMidReturnNeverArrivesOpen" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="rapidReversalsNeverDoubleFire" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="catchUpTakingOverAnOpenDrawerIsNotAClose" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="drawerDepthFollowsTheFingerAndResetsForReducedMotionAndSidebar" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="reducedMotionStillRoundsTheDraggedCard" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="theAnimatedReturnToTheDrawerReleasesItsMaskAndSnapshots" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="scrimMutesTheCardInBothAppearances" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.0"/>
+  <testcase name="cardKeepsTheDisplayCornersFromTheFirstFrameUntilItRestsShut" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="hapticPlaysAtReleaseBeforeTheSpringAndNeverAgainAtArrival" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="leavingMidCardDragShowsTheCardAndDropsTheRestOfTheDrag" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.007"/>
+  <testcase name="buttonOpenAndCloseEachSettleOnce" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="leavingCatchUpReturnsToTheOpenDrawerWithoutAHaptic" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.002"/>
+  <testcase name="scrimFollowsTheDragAndHidesTheCardFromAccessibility" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="aDragDuringTheReturnToTheDrawerTakesOverFromIt" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="sidebarDimFollowsTheCard" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.001"/>
+  <testcase name="becomingASidebarMidReturnNeverArrivesOpen" classname="ai.opencode.feature.drawer.motion.SessionDrawerSettleTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

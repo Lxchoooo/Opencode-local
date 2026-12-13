@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.LabVoiceKeysTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:39.682Z" hostname="6b86ab3b99be" time="0.165">
+  <properties/>
+  <testcase name="savesTheLabServerAndSwitchesExperiments" classname="ai.opencode.app.LabVoiceKeysTests" time="0.08"/>
+  <testcase name="seedsKeysAtLaunchAndNoneClears" classname="ai.opencode.app.LabVoiceKeysTests" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

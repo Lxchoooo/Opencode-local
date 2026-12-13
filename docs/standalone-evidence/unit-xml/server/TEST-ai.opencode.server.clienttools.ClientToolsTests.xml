@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.clienttools.ClientToolsTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:50.281Z" hostname="6b86ab3b99be" time="0.015">
+  <properties/>
+  <testcase name="everyCallGetsExactlyOneReply" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.012"/>
+  <testcase name="theSocketRequestIsScopedToTheDirectoryAndAuthorized" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.001"/>
+  <testcase name="toolCallsCarryTheCallingSessionAndReasonAndUnknownToolsAreRefusedOnTheSocket" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.001"/>
+  <testcase name="audioToolsAreListedOnlyWhenOfferedAndCarryTheirArguments" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.001"/>
+  <testcase name="repliesCarryTextAndBase64Images" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.0"/>
+  <testcase name="handshakeEchoesTheServersVersionAndListsTheScreenRequest" classname="ai.opencode.server.clienttools.ClientToolsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

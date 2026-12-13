@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.share.SharedItemLoaderAndActivationFrameworkTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:20.494Z" hostname="6b86ab3b99be" time="0.108">
+  <properties/>
+  <testcase name="chromeSharesTheURLNotItsChooserThumbnail" classname="ai.opencode.feature.system.share.SharedItemLoaderAndActivationFrameworkTests" time="0.028"/>
+  <testcase name="multipleImagesInClipDataArePayloadEvenWithACaption" classname="ai.opencode.feature.system.share.SharedItemLoaderAndActivationFrameworkTests" time="0.036"/>
+  <testcase name="stagesJSONAcrossFileURLTransferableAndInMemoryRepresentationsWithoutRewritingBytes" classname="ai.opencode.feature.system.share.SharedItemLoaderAndActivationFrameworkTests" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

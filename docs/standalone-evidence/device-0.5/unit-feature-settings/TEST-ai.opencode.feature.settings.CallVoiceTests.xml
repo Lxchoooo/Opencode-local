@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.CallVoiceTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:39.664Z" hostname="6b86ab3b99be" time="0.482">
+  <properties/>
+  <testcase name="keyRowSwitchesWithProviderAndReflectsMissingSavedVerifiedAndServerKey" classname="ai.opencode.feature.settings.CallVoiceTests" time="0.446"/>
+  <testcase name="anUnsupportedChoiceFallsBackToTheDefault" classname="ai.opencode.feature.settings.CallVoiceTests" time="0.003"/>
+  <testcase name="previewRequiresAKeyPlaysOneAtATimeAndStopsOnTapOrDisappear" classname="ai.opencode.feature.settings.CallVoiceTests" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

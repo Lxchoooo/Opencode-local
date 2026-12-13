@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.LiveDictationTests" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.992Z" hostname="6b86ab3b99be" time="1.702">
+  <properties/>
+  <testcase name="aPressDuringPrepareJoinsItsLoad" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.052"/>
+  <testcase name="aFinishingStopLeavesANewerOwnersSession" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.043"/>
+  <testcase name="aPressCancelledWhileItsModelLoadsLoadsNoSecond" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.157"/>
+  <testcase name="aGrantedPressSkipsThePermissionAsk" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.009"/>
+  <testcase name="theSessionIsReleasedWithHowThePressEnded" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.024"/>
+  <testcase name="endingAPressDuringThePermissionPromptNeverCaptures" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.168"/>
+  <testcase name="aStopReleasesTheSessionItOwns" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.009"/>
+  <testcase name="aPressAfterACancelJoinsTheLoadStillUnderWay" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.093"/>
+  <testcase name="endingARecordingWarmsTheNextModel" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.015"/>
+  <testcase name="aStoppedInstallTimesOutAndIgnoresLateDownloadCallbacks" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.036"/>
+  <testcase name="aStopOnlyFinishesItsOwnRecording" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.062"/>
+  <testcase name="aLateEndForAnEarlierPressLeavesTheNewOneRecording" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.146"/>
+  <testcase name="aCallStartingDuringABeginKeepsTheSession" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.174"/>
+  <testcase name="endingAPressBeforeItRecordsNeverCaptures" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.568"/>
+  <testcase name="anEmptyFallbackReportsTheFailedInstall" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.014"/>
+  <testcase name="cancellingTheAdoptingStartCancelsTheRecording" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.082"/>
+  <testcase name="aFallbacksPartialWordsSurviveTheSharedStopDeadline" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.014"/>
+  <testcase name="startAdoptsTheRecordingTheTouchBegan" classname="ai.opencode.feature.composer.LiveDictationTests" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

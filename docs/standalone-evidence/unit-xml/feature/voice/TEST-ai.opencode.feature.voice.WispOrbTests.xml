@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.WispOrbTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:04.541Z" hostname="6b86ab3b99be" time="0.054">
+  <properties/>
+  <testcase name="toolNamesPickThinkingsChoreography" classname="ai.opencode.feature.voice.WispOrbTests" time="0.002"/>
+  <testcase name="uniformsMatchTheShadersLayout" classname="ai.opencode.feature.voice.WispOrbTests" time="0.0"/>
+  <testcase name="callMomentsMapToWispStates" classname="ai.opencode.feature.voice.WispOrbTests" time="0.001"/>
+  <testcase name="reduceMotionHoldsStill" classname="ai.opencode.feature.voice.WispOrbTests" time="0.011"/>
+  <testcase name="tunablesDefaultToWispsLook" classname="ai.opencode.feature.voice.WispOrbTests" time="0.001"/>
+  <testcase name="theCellKernelLightsTheLens" classname="ai.opencode.feature.voice.WispOrbTests" time="0.025"/>
+  <testcase name="aVoiceLightsTheLensAndStaysFinite" classname="ai.opencode.feature.voice.WispOrbTests" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

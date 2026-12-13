@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.connection.ConnectionHealthTests" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:04.255Z" hostname="6b86ab3b99be" time="0.301">
+  <properties/>
+  <testcase name="stillTracesMatchTheirState" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.003"/>
+  <testcase name="aRefusedPasswordIsSignInFailedWithoutChecks" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.011"/>
+  <testcase name="nextWakeIsTheEarliestDeadlineChangeOrCheck" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="probeSendsCustomHeadersAndRecordsServerContact" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.242"/>
+  <testcase name="aFastReconnectCancelsTheWaitingReconnecting" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.002"/>
+  <testcase name="fastBeatsAreTallAndCrispSlowOnesLowAndWide" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="statusShowsAGlyphAndTheLiveNumber" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.005"/>
+  <testcase name="theCardNamesTheMachineNotItsAddress" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.007"/>
+  <testcase name="traceColoursFollowTheStatus" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.002"/>
+  <testcase name="redOnlyWhileActuallyOffline" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="anUnansweredCheckIsUnstableAtItsDeadlineKeepingTheLastNumber" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="theOpeningNumberAveragesInUntilThreeAnswers" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="connectedLandsOnTheFirstFullBeatsSpike" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="checkCadence" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="theNumberIsARollingAverageOfTheLastThreeAnswers" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="anAnswerWhileReconnectingDrawsItsSpikeButKeepsTheStatus" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="slowFromTheMedianOfTheLastThreeRoundTrips" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="aSwitchLeavesSwitchingOnTheNewServersFirstBeat" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="aFailedCheckIsUnansweredAtOnce" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="anUnansweredBeatIsOnlyItsPWave" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.013"/>
+  <testcase name="unstableHoldsUntilFiveCleanChecks" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="machineNamesFromReverseLookups" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.003"/>
+  <testcase name="lookupAddressesAreParsedIPsOnly" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="switchingShowsAtOnceAndSweepsTheTraceClear" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.001"/>
+  <testcase name="aCheckFromBeforeTheConnectionDoesNotMakeItUnstable" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="reconnectingLandsWhenTheFirstUnansweredCheckWouldHaveBeenAnswered" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="reverseLabelsThatSpellOutTheAddressAreNotMachineNames" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.002"/>
+  <testcase name="offlineShowsAtOnceAndDropsWaitingChanges" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <testcase name="offlineFlattensTheTrace" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.002"/>
+  <testcase name="theSpikeNeverComesBeforeItsAnswer" classname="ai.opencode.feature.settings.connection.ConnectionHealthTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

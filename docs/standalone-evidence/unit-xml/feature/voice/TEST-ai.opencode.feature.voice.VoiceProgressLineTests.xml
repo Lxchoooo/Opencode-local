@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceProgressLineTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:58.509Z" hostname="6b86ab3b99be" time="0.283">
+  <properties/>
+  <testcase name="neverWhileTheUserIsTalking" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.009"/>
+  <testcase name="waitsForQuietAfterTheVoiceAgentSpeaks" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.004"/>
+  <testcase name="twoDelegationsLinesKeepTheQuietBetweenThem" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.003"/>
+  <testcase name="aCommentarySentPushesTheLineBack" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.004"/>
+  <testcase name="endingAServerDelegationStopsTheLine" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.007"/>
+  <testcase name="activitySaysWhatIsRunning" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.001"/>
+  <testcase name="offWithoutTiming" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.187"/>
+  <testcase name="speaksOnceAfterTheThresholdThenOnceMoreMuchLater" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.03"/>
+  <testcase name="serverVoicesFinalRoundStopsTheLine" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.008"/>
+  <testcase name="aLineHeldUpIsRebuiltFreshWithoutCounting" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.006"/>
+  <testcase name="droppedWorkCancelsIt" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.006"/>
+  <testcase name="aLineWaitingOnTheChannelNeverSpeaksAfterTheResult" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.006"/>
+  <testcase name="theResultLandingCancelsIt" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.007"/>
+  <testcase name="dueWaitsForTheThresholdAndForQuiet" classname="ai.opencode.feature.voice.VoiceProgressLineTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

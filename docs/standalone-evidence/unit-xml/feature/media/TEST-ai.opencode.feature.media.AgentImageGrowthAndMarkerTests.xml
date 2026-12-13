@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:39.509Z" hostname="6b86ab3b99be" time="0.064">
+  <properties/>
+  <testcase name="bentosArrangeByCountAndShape" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.006"/>
+  <testcase name="failedImagesKeepTheirMarkers" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.002"/>
+  <testcase name="aBentoKeepsShapesFillsItsWidthAndNeverOverlaps" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.012"/>
+  <testcase name="aReloadedTileNeverReplaysItsFade" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.01"/>
+  <testcase name="filesKeepTheOrderTheyreNamedIn" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.011"/>
+  <testcase name="aGalleryThatShowedKeepsShowingAcrossReloads" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.0"/>
+  <testcase name="aDecidedBatchNeverChanges" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.011"/>
+  <testcase name="aPanoramaPairedWithATallScreenshotRespectsMinTile" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.007"/>
+  <testcase name="aPlaceholdersShapeIsGuessedFromItsName" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.001"/>
+  <testcase name="aFailingImageStaysWhereItsNamed" classname="ai.opencode.feature.media.AgentImageGrowthAndMarkerTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

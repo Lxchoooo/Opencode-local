@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceScreenRequestTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:02.357Z" hostname="6b86ab3b99be" time="0.066">
+  <properties/>
+  <testcase name="theSocketClosingTakesTheCardWithoutAReply" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.011"/>
+  <testcase name="theCallsSocketClosingClearsTheCard" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.009"/>
+  <testcase name="shareCapturesAfterTheCardLeavesAndReturnsTheImage" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.006"/>
+  <testcase name="theCallEndingCancelsTheRequest" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.003"/>
+  <testcase name="notNowRefusesWithoutCapturing" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.003"/>
+  <testcase name="sharingSendsThePictureOnlyToTheAgent" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.006"/>
+  <testcase name="noAnswerWithinAMinuteTimesOut" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.003"/>
+  <testcase name="theSocketClosingDuringTheSettleNeverCaptures" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.003"/>
+  <testcase name="tearingTheCallDownDuringTheSettleStillAnswers" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.008"/>
+  <testcase name="aCaptureWhoseReplyFoundNoSocketIsNotNoted" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.004"/>
+  <testcase name="aRefusedCaptureSaysWhyWithoutAnImage" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.004"/>
+  <testcase name="endingTheCallRefusesItsScreenRequest" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.004"/>
+  <testcase name="aSecondRequestWhileOneIsUpIsRefused" classname="ai.opencode.feature.voice.VoiceScreenRequestTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

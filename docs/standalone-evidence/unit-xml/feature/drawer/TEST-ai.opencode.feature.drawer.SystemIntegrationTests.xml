@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SystemIntegrationTests" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:24.197Z" hostname="6b86ab3b99be" time="0.074">
+  <properties/>
+  <testcase name="anOpenDraftKeepsItsText" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.004"/>
+  <testcase name="openingASessionTapsItLikeTheDrawer" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.003"/>
+  <testcase name="anUnloadedListKeepsTheRememberedSession" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.001"/>
+  <testcase name="aDraftStartsInTheNamedProject" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.001"/>
+  <testcase name="aSubagentOnScreenGivesWayToItsSession" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.004"/>
+  <testcase name="anEndedCallOnTheTargetIsClearedSoTheNewOneStarts" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.003"/>
+  <testcase name="anUnlistedSessionIsIgnoredByHome" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.001"/>
+  <testcase name="homeBuildsItsEntryFromTheListPinsAndLastViewed" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.001"/>
+  <testcase name="nothingIsPublishedUntilTheFirstSnapshot" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.004"/>
+  <testcase name="aSystemCallLogsItsTriggerOnlyOnceItStarts" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.003"/>
+  <testcase name="entryNeverCarriesMessageText" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.002"/>
+  <testcase name="aSystemCallThatOpensSettingsInsteadLogsNothing" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.002"/>
+  <testcase name="lastViewedOpensTheRememberedSessionElseTheNewest" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.02"/>
+  <testcase name="aCallOpensTheSessionAndPressesTheCallButton" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.004"/>
+  <testcase name="aDraftForAMissingProjectAsksForOne" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.001"/>
+  <testcase name="aBackgroundCallStartsWithoutItsViewAppearing" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.003"/>
+  <testcase name="aCallInANewSessionCreatesAnEmptySessionForIt" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.005"/>
+  <testcase name="aCallWithoutVoiceSetUpOpensSettings" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.003"/>
+  <testcase name="settingUpVoiceRepublishesTheQuickActions" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.002"/>
+  <testcase name="renamingTheServerInPlaceRepublishesItsName" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.004"/>
+  <testcase name="aRunOnTheNewestSessionChangesNoEntryOrShareTargets" classname="ai.opencode.feature.drawer.SystemIntegrationTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

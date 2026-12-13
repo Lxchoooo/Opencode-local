@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:30.121Z" hostname="6b86ab3b99be" time="0.042">
+  <properties/>
+  <testcase name="twentyKilobyteStreamedReplyInTwoHundredChunksStaysWithinPerFlushBudget" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.027"/>
+  <testcase name="shrinkingTextDropsArrivalsPastItsEnd" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.001"/>
+  <testcase name="aBlockChangingKindReplacesItselfWithoutFading" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.001"/>
+  <testcase name="onlyTextThatArrivesAfterTheFirstRenderFades" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.006"/>
+  <testcase name="incrementalCodeMeasurementTracksASCIIUnicodeAndCRLFGrowth" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.0"/>
+  <testcase name="aBlockMergedAwayAndStreamedInAgainFades" classname="ai.opencode.feature.transcript.markdown.TranscriptTextRevealTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.retry.NetworkRetryWireTests" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.703Z" hostname="6b86ab3b99be" time="0.093">
+  <properties/>
+  <testcase name="aSendWhoseResponseWasLostIsRetriedUnderItsIDAndAdmittedOnce" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.004"/>
+  <testcase name="aDeliveryChangeWhoseResponseWasLostIsReadBackNotRepeated" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.004"/>
+  <testcase name="anATSFailureAfterAHealthyHTTPSResponseStaysPermanent" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.006"/>
+  <testcase name="archivingASessionPatchesArchivedAndRidesOutADrop" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.005"/>
+  <testcase name="archivingASessionSucceedsWhenItCannotBeReadBack" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.003"/>
+  <testcase name="autoRenameRunsTheTitleModelOnceButATypedTitleRidesOutADrop" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.005"/>
+  <testcase name="aRejectedRequestFailsAtOnce" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.001"/>
+  <testcase name="aSuccessfulUploadCountsAsHearingFromTheServer" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.005"/>
+  <testcase name="theOutboxOwnsASendsRetriesSoTheyNeverNest" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.004"/>
+  <testcase name="archivingASessionFailsWhenTheServerLeavesItUnarchived" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.002"/>
+  <testcase name="aDeliveryChangeThatDidntTakeStaysAFailure" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.006"/>
+  <testcase name="anInterruptThatNeverLeftIsSentAgain" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.004"/>
+  <testcase name="mutationsArentRepeatableUnlessOptedIn" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.001"/>
+  <testcase name="aFirstATSRejectionStaysPermanent" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.003"/>
+  <testcase name="anATSRejectionOfAnUnsafeMutationIsNotRepeatedEvenOnAWorkingOrigin" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.004"/>
+  <testcase name="aReadRidesOutADropAndHonoursRetryAfter" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.005"/>
+  <testcase name="anUploadTriesAgainTheMomentTheServerAnswers" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.024"/>
+  <testcase name="anInterruptIsNotSentTwiceAfterAnAmbiguousFailure" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.002"/>
+  <testcase name="cancellingAPendingMessageIsRepeatable" classname="ai.opencode.server.retry.NetworkRetryWireTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

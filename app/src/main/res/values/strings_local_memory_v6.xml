@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_low_memory">Low memory mode</string>
+    <string name="local_low_memory_note">Keeps a single live browser tab, releases the browser after 15 seconds in the background (2 minutes when off), and keeps large transfers on disk. The engine already uses Bun smol. No heap cap or command termination is applied. The 300 MB goal depends on the model, conversation and active tools. Disables model keep-alive warming and unloads inactive engine locations after 2 minutes; running sessions and background jobs are preserved. Apply/restart the engine to apply these engine settings.</string>
+    <string name="local_memory_monitor">Monitor real PSS every 10 seconds on this screen</string>
+    <string name="local_memory_cleanup">Remove expired browser temporary files</string>
+    <string name="local_memory_cleaned">Expired temporary files removed; projects and conversations preserved.</string>
+</resources>

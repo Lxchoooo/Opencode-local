@@ -1,0 +1,540 @@
+package ai.opencode.app.local
+
+import ai.opencode.app.R
+import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.ui.OpenCodeAppTheme
+import ai.opencode.core.ui.*
+import ai.opencode.feature.settings.*
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Environment
+import android.provider.DocumentsContract
+import android.provider.Settings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+
+class LocalSettingsActivity : ComponentActivity() {
+    private val device by lazy { LocalDeviceSettings(this) }
+    private var lowMemory by mutableStateOf(true)
+    private var monitorMemory by mutableStateOf(false)
+    private var busy by mutableStateOf(false)
+    private var status by mutableStateOf("")
+    private var output by mutableStateOf("")
+    private var storageGranted by mutableStateOf(false)
+    private var grants by mutableStateOf<List<Uri>>(emptyList())
+    private var location by mutableStateOf("")
+    private var entries by mutableStateOf<List<LocalFiles.Entry>>(emptyList())
+    private var document by mutableStateOf<LocalFiles.TextFile?>(null)
+    private var draft by mutableStateOf("")
+    private var discard by mutableStateOf(false)
+    private var editorReload by mutableStateOf<String?>(null)
+    private var project by mutableStateOf("default")
+    private var projects by mutableStateOf<List<String>>(emptyList())
+    private var projectConfig by mutableStateOf(false)
+    private var confirmProjectConfig by mutableStateOf(false)
+    private var sessions by mutableStateOf<List<LocalSessionFiles.Session>>(emptyList())
+    private var pendingExport: File? = null
+    private val adb by lazy { dependency(WirelessAdb) }
+    private val warp by lazy { dependency(LocalWarpManager) }
+    private var warpReady by mutableStateOf(false)
+    private var warpTerms by mutableStateOf(false)
+    private val warpImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) operation {
+            val text = withContext(Dispatchers.IO) {
+                contentResolver.openInputStream(uri)!!.use { input ->
+                    val bytes = input.readNBytes(16385); require(bytes.size <= 16384)
+                    Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+                }
+            }
+            warp.importProfile(text)
+            if (LocalNetworkSettings.warpEnabled()) restart()
+            output = getString(R.string.local_warp_imported)
+        }
+    }
+    private var connected by mutableStateOf(false)
+    private val bridge by lazy { dependency(LocalDeviceBridge) }
+    private var adbChat by mutableStateOf(true)
+    private var rootChat by mutableStateOf(false)
+    private var defaultModel by mutableStateOf("")
+    private var defaultAgent by mutableStateOf("")
+    private var models by mutableStateOf<List<ai.opencode.server.model.OpenCodeModel>>(emptyList())
+    private fun retainAdb() { androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, LocalDeviceService::class.java)) }
+    private var trustRequest by mutableStateOf<WirelessAdb.TrustRequest?>(null)
+    private var rootVerified by mutableStateOf(false)
+    private var pairPort by mutableStateOf("")
+    private var connectPort by mutableStateOf("")
+    private val discovery by lazy { AdbDiscovery(this) { kind, port -> runOnUiThread {
+        if (kind.contains("pairing")) pairPort = port.toString() else connectPort = port.toString()
+        output = "$kind 127.0.0.1:$port"
+    } } }
+    private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        status = getString(if (granted) R.string.local_settings_granted else R.string.local_settings_denied)
+    }
+    private val nearby = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        status = getString(if (granted) R.string.local_settings_granted else R.string.local_settings_denied)
+    }
+    private val folder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) operation {
+            withContext(Dispatchers.IO) {
+                val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                runCatching { contentResolver.takePersistableUriPermission(uri, readWrite) }
+                    .getOrElse { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            }
+            refreshAccess()
+        }
+    }
+    private val importer = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) operation {
+            val result = withContext(Dispatchers.IO) { SafProjectImport(this@LocalSettingsActivity).copy(uri) }
+            output = result.path
+            projects = withContext(Dispatchers.IO) { device.projects() }
+            loadFolder("projects")
+        }
+    }
+    private val exporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val file = pendingExport; pendingExport = null
+        if (file != null) {
+            if (uri == null) file.delete() else operation {
+                try { withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri, "w")!!.use { destination -> file.inputStream().use { it.copyTo(destination) } }
+                } } finally { file.delete() }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        connectPort = intent.getStringExtra("connectPort").orEmpty()
+        lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { warp } }.onSuccess { warpReady = true }.onFailure { status = getString(R.string.local_settings_error) } }
+        lowMemory = LocalPerformance(this).lowMemory
+        project = device.project; projectConfig = device.projectConfiguration
+        status = ""
+        lifecycleScope.launch { projects = withContext(Dispatchers.IO) { device.projects() }; loadFolder("") }
+        lifecycleScope.launch { adb.state.collect { connected = it } }
+        intent.getStringExtra("editPath")?.let { path -> openEditor(path) }
+        setContent { OpenCodeAppTheme { SettingsContent() } }
+    }
+    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot }
+    private fun refreshAccess() {
+        storageGranted = Environment.isExternalStorageManager()
+        grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
+    }
+    private fun operation(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true; status = getString(R.string.local_settings_busy)
+        lifecycleScope.launch {
+            try { block(); status = getString(R.string.local_settings_done) }
+            catch (e: WirelessAdb.TrustRequired) { connected = false; trustRequest = e.request; status = "" }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { status = getString(R.string.local_settings_error) + ": " + (e.message ?: e.javaClass.simpleName).take(300) }
+            finally { busy = false }
+        }
+    }
+    private suspend fun loadFolder(path: String) {
+        entries = withContext(Dispatchers.IO) { device.files.list(path) }; location = path
+    }
+    private fun openEditor(path: String) = operation { showEditor(path) }
+    private suspend fun showEditor(path: String) {
+        val value = withContext(Dispatchers.IO) { device.files.read(path) }
+        document = value
+        draft = value.text
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+    private fun closeEditor() {
+        document = null; draft = ""; discard = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+    private fun leaveEditor() { if (document?.text != draft) discard = true else closeEditor() }
+    private fun launchSettings(intent: Intent, fallback: Intent? = null) {
+        runCatching { startActivity(intent) }.onFailure {
+            if (fallback != null) runCatching { startActivity(fallback) }.onFailure { status = getString(R.string.local_settings_error) }
+            else status = getString(R.string.local_settings_error)
+        }
+    }
+    private suspend fun restart() {
+        dependency(LocalEngineClient).stop()
+        dependency(LocalEngineClient).start()
+        androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, LocalEngineService::class.java))
+    }
+    private fun openDocuments() {
+        val uri = DocumentsContract.buildRootUri("$packageName.local.documents", "projects")
+        launchSettings(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("$packageName.local.documents", "projects:")))
+    }
+    private fun validName(name: String): String {
+        require(name.matches(Regex("[\\p{L}\\p{N}_. -]{1,80}")) && name !in setOf(".", ".."))
+        return (location.trimEnd('/') + "/" + name).trimStart('/')
+    }
+    @Composable private fun Action(label: Int, enabled: Boolean = !busy, onClick: () -> Unit) {
+        SettingsButtonRow(title = getString(label), onClick = onClick, enabled = enabled)
+        SettingsDivider()
+    }
+    @Composable private fun Note(label: Int) { Text(getString(label), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, modifier = Modifier.padding(16.dp)) }
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable private fun SettingsContent() {
+        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..7 } ?: -1) }
+        var name by remember { mutableStateOf("") }
+        var newProject by remember { mutableStateOf("") }
+        var code by remember { mutableStateOf("") }
+        var command by remember { mutableStateOf("") }
+        var proxy by remember { mutableStateOf("") }
+        var warpAuto by remember { mutableStateOf(LocalNetworkSettings.warpAuto()) }
+        val warpState by if (warpReady) warp.state.collectAsState() else remember { mutableStateOf(LocalWarpManager.State()) }
+        val listState = rememberLazyListState()
+        val scroll = rememberOpenCodeLargeTopBarScrollBehavior(listState)
+        LaunchedEffect(page) {
+            listState.scrollToItem(0)
+            if (page == 7) {
+                val config = withContext(Dispatchers.IO) { device.nativeConfiguration() }
+                defaultModel = config.optString("model"); defaultAgent = config.optString("default_agent")
+            }
+        }
+        fun back() { if (document != null) leaveEditor() else if (page >= 0) { page = -1; output = ""; status = "" } else finish() }
+        BackHandler { back() }
+        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models)
+        MaterialTheme(typography = SettingsText.typography) {
+        Scaffold(
+            containerColor = OpenCodeTheme.colors.groupedCanvas,
+            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+            topBar = {
+                OpenCodeLargeTopBar(
+                    title = if (document != null) document!!.relative.substringAfterLast('/') else getString(labels.getOrNull(page) ?: R.string.local_settings_title),
+                    scrollBehavior = scroll,
+                    navigation = { OpenCodeTopBarBackButton(onClick = { back() }) },
+                    containerColor = OpenCodeTheme.colors.groupedCanvas,
+                )
+            },
+        ) { insets ->
+            Box(Modifier.fillMaxSize().padding(insets).imePadding(), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+                    if (status.isNotEmpty()) Text(status, style = SettingsText.summary, modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    val editing = document
+                    if (editing != null) {
+                        SelectionContainer { Text(device.files.resolve(editing.relative).path, style = MaterialTheme.typography.bodySmall) }
+                        if (editing.relative == "runtime-effective.json") {
+                            SelectionContainer(Modifier.weight(1f).verticalScroll(rememberScrollState())) { Text(draft, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(16.dp)) }
+                        } else {
+                            if (editing.digest == null) Note(R.string.local_file_missing)
+                            OpenCodeTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.weight(1f).fillMaxWidth(), textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                        }
+                        Column {
+                            Action(R.string.local_settings_save, !busy && editing.relative != "runtime-effective.json") { operation {
+                                val text = draft
+                                if (editing.relative in setOf("home/.config/opencode/opencode.json", "home/.config/opencode/android-settings.json")) {
+                                    runCatching { JSONObject(text) }.getOrElse { throw IllegalArgumentException("JSON inválido. Corrija a sintaxe antes de salvar.") }
+                                }
+                                if (editing.relative == "home/.config/opencode/android-settings.json") require(text.toByteArray().size <= 65536) { "Configuração Android excede 64 KiB" }
+                                withContext(Dispatchers.IO) { device.files.save(editing, text) }
+                                closeEditor(); loadFolder(location); output = getString(R.string.local_settings_saved)
+                            } }
+                            Action(R.string.local_reload) { editorReload = "reload" }
+                            Action(R.string.local_restore, !busy && editing.relative != "runtime-effective.json") { editorReload = "restore" }
+                            Action(R.string.local_settings_cancel) { leaveEditor() }
+                        }
+                    } else {
+                        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
+                            if (page == -1) {
+                                item {
+                                    SettingsSection(header = getString(R.string.local_settings_title)) {
+                                        labels.forEachIndexed { index, label ->
+                                            SettingsRow(title = getString(label), symbol = null, onClick = { page = index; output = ""; status = "" })
+                                        }
+                                    }
+                                    SettingsSection {
+                                        Action(R.string.local_browser_title) { startActivity(Intent(this@LocalSettingsActivity, LocalBrowserActivity::class.java)) }
+                                        Action(R.string.local_apklint_title) { startActivity(Intent(this@LocalSettingsActivity, LocalTransfersActivity::class.java)) }
+                                        Action(R.string.local_settings_tools) { startActivity(Intent(this@LocalSettingsActivity, LocalToolsActivity::class.java)) }
+                                        Action(R.string.local_settings_close) { finish() }
+                                    }
+                                }
+                            } else item {
+                                SettingsSection {
+                                    when (page) {
+                                        7 -> {
+                                            Note(R.string.local_config_note)
+                                            OpenCodeTextField(defaultModel, { defaultModel = it }, label = getString(R.string.local_config_default_model), modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                            OpenCodeTextField(defaultAgent, { defaultAgent = it }, label = getString(R.string.local_config_default_agent), modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                            Action(R.string.local_config_apply) { val model = defaultModel.trim(); val agent = defaultAgent.trim(); operation { withContext(Dispatchers.IO) { device.saveNativeConfiguration(model, agent) }; restart() } }
+                                            Action(R.string.local_config_catalog) { operation { models = dependency(ai.opencode.server.OpenCodeClient).modelCatalog(dependency(LocalEngineClient).start(), null).models } }
+                                            Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
+                                            Action(R.string.local_config_advanced) { openEditor("home/.config/opencode/android-settings.json") }
+                                            Action(R.string.local_settings_global_agents) { openEditor("home/.config/opencode/AGENTS.md") }
+                                            Action(R.string.local_settings_project_agents) { openEditor("projects/$project/AGENTS.md") }
+                                            Note(R.string.local_config_catalog_note)
+                                        }
+                                        0 -> {
+                                            SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
+                                            Note(R.string.local_settings_all_files_note)
+                                            Action(R.string.local_settings_grant_storage) {
+                                                launchSettings(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                                            }
+                                            Action(R.string.local_settings_app_permissions) { launchSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+                                            Action(R.string.local_settings_notifications) { notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                                            Action(R.string.local_settings_diagnose) { operation {
+                                                val result = ManualShell.run("id; printf '\\n'; ls -ld /storage/emulated/0 /storage/emulated/0/Download; printf '\\n'; ls -la /storage/emulated/0/Download | head -n 25")
+                                                output = "all-files=$storageGranted\n${result.text}\nexit=${result.exit}"
+                                            } }
+                                            Note(R.string.local_settings_saf_note)
+                                            Action(R.string.local_settings_saf) { folder.launch(null) }
+                                            Action(R.string.local_settings_import) { importer.launch(null) }
+                                            grants.forEach { uri ->
+                                                Text(uri.toString(), style = MaterialTheme.typography.bodySmall)
+                                                Action(R.string.local_settings_revoke) { operation {
+                                                    val flags = contentResolver.persistedUriPermissions.first { it.uri == uri }.let { (if (it.isReadPermission) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0) or (if (it.isWritePermission) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0) }
+                                                    contentResolver.releasePersistableUriPermission(uri, flags); refreshAccess()
+                                                } }
+                                            }
+                                            Note(R.string.local_settings_restart_note)
+                                            Action(R.string.local_settings_restart) { operation { restart() } }
+                                        }
+                                        1 -> {
+                                            Note(R.string.local_settings_files_note)
+                                            SelectionContainer { Text(device.files.resolve(location).path, style = MaterialTheme.typography.bodySmall) }
+                                            Action(R.string.local_settings_android_files) { openDocuments() }
+                                            Column {
+                                                Action(R.string.local_settings_parent, !busy && location.isNotEmpty()) { operation { loadFolder(location.substringBeforeLast('/', "")) } }
+                                                Action(R.string.local_settings_refresh) { operation { loadFolder(location) } }
+                                            }
+                                            OpenCodeTextField(name, { name = it }, label = getString(R.string.local_settings_filename), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Column {
+                                                Action(R.string.local_settings_new_file) { operation {
+                                                    val path = validName(name)
+                                                    require(!device.files.resolve(path).exists()) { "O arquivo já existe" }
+                                                    showEditor(path)
+                                                } }
+                                                Action(R.string.local_settings_new_folder) { operation { withContext(Dispatchers.IO) { device.files.createFolder(location, name) }; name = ""; loadFolder(location) } }
+                                            }
+                                            Note(R.string.local_settings_export_note)
+                                            Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
+                                        }
+                                        2 -> {
+                                            Action(R.string.local_agents_title) { startActivity(Intent(this@LocalSettingsActivity, LocalAgentsActivity::class.java)) }
+                                            Action(R.string.local_config_files) { operation { loadFolder("home/.config/opencode"); page = 1 } }
+                                            Action(R.string.local_effective_config) { operation {
+                                                val text = LocalEffectiveConfiguration.read(dependency(LocalEngineClient).start())
+                                                document = LocalFiles.TextFile("runtime-effective.json", text, "effective"); draft = text
+                                                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                                            } }
+                                            Note(R.string.local_settings_agents_note)
+                                            SettingsRow(title = getString(R.string.local_settings_project), symbol = null, value = project)
+                                            OpenCodeTextField(newProject, { newProject = it }, label = getString(R.string.local_settings_project_id), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Action(R.string.local_settings_create_project) { operation {
+                                                withContext(Dispatchers.IO) { device.project = newProject.trim() }; project = device.project; projects = withContext(Dispatchers.IO) { device.projects() }; newProject = ""
+                                            } }
+                                            Action(R.string.local_settings_global_agents) { openEditor("home/.config/opencode/AGENTS.md") }
+                                            Action(R.string.local_settings_project_agents) { openEditor("projects/$project/AGENTS.md") }
+                                            Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
+                                            SettingsToggleRow(title = getString(R.string.local_settings_project_config), checked = projectConfig, enabled = !busy,
+                                                onCheckedChange = { if (it) confirmProjectConfig = true else { device.projectConfiguration = false; projectConfig = false } })
+                                            Note(R.string.local_settings_restart_note)
+                                            Action(R.string.local_settings_restart) { operation { restart() } }
+                                        }
+                                        3 -> {
+                                            Note(R.string.local_settings_adb_note)
+                                            Action(R.string.local_settings_nearby) {
+                                                if (android.os.Build.VERSION.SDK_INT >= 37) nearby.launch(ai.opencode.server.LocalNetworkPermission.PERMISSION)
+                                                else status = getString(R.string.local_settings_granted)
+                                            }
+                                            Action(R.string.local_settings_wireless) { launchSettings(Intent("android.settings.WIRELESS_DEBUGGING_SETTINGS"), Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+                                            SettingsRow(title = getString(if (connected) R.string.local_settings_adb_connected else R.string.local_settings_adb_disconnected), symbol = null)
+                                            SettingsToggleRow(title = getString(R.string.local_device_adb_chat), checked = adbChat, onCheckedChange = { adbChat = it; bridge.allowAdb = it })
+                                            Action(R.string.local_device_battery) { launchSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                                            Note(R.string.local_device_persistence)
+                                            Action(R.string.app_local_discover) { operation { discovery.start(); lifecycleScope.launch { delay(10000); discovery.stop() } } }
+                                            OpenCodeTextField(pairPort, { pairPort = it }, label = getString(R.string.local_settings_pair_port), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            OpenCodeTextField(code, { code = it }, label = getString(R.string.app_local_pair_code), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Action(R.string.app_local_pair) { val pairingCode = code; code = ""; operation { connected = false; check(adb.pair(pairPort.toInt(), pairingCode)) { "Pareamento recusado; confira porta e código" } } }
+                                            OpenCodeTextField(connectPort, { connectPort = it }, label = getString(R.string.local_settings_connect_port), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Column {
+                                                Action(R.string.app_local_connect) { operation { check(adb.connect(connectPort.toInt())) { "Conexão ADB recusada" }; connected = true; retainAdb(); output = adb.identity() } }
+                                                Action(R.string.app_local_disconnect) { stopService(Intent(this@LocalSettingsActivity, LocalDeviceService::class.java)); adb.disconnect(); connected = false }
+                                            }
+                                            OpenCodeTextField(command, { command = it }, label = getString(R.string.app_local_command), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Action(R.string.app_local_adb_execute, !busy && connected) { val submitted = command; operation { try { output = adb.shell(submitted).takeLast(65536) } catch (e: Exception) { connected = false; throw e } } }
+                                            HorizontalDivider()
+                                            SettingsRow(title = getString(R.string.local_settings_root), symbol = null)
+                                            Note(R.string.local_settings_root_note)
+                                            Text(getString(if (rootVerified) R.string.local_settings_root_verified else R.string.local_settings_root_unverified))
+                                            Action(R.string.local_settings_magisk) {
+                                                val intent = packageManager.getLaunchIntentForPackage("com.topjohnwu.magisk")
+                                                if (intent == null) status = "Magisk não encontrado. Se estiver oculto, abra o gerenciador manualmente." else launchSettings(intent)
+                                            }
+                                            Action(R.string.local_settings_request_root) { operation {
+                                                rootVerified = false; val result = ManualShell.run("id", root = true); output = result.text
+                                                check(result.exit == 0 && Regex("\\buid=0\\b").containsMatchIn(result.text)) { "su não autorizou uid=0" }; rootVerified = true
+                                            } }
+                                            SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
+                                            Action(R.string.local_settings_root_command, !busy && rootVerified) { val submitted = command; operation { val result = ManualShell.run(submitted, root = true); output = result.text + "\nexit=${result.exit}" } }
+                                        }
+                                        4 -> {
+                                            SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }
+                                            Action(R.string.local_warp_title) { page = 6 }
+                                            Note(R.string.local_warp_priority)
+                                            Note(R.string.app_local_proxy_note)
+                                            OpenCodeTextField(proxy, { proxy = it }, label = getString(R.string.app_local_proxy), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                            Action(R.string.app_local_proxy_apply) { val submitted = proxy; operation {
+                                                withContext(Dispatchers.IO) { runCatching { LocalNetworkSettings.setProxy(submitted) }.getOrElse { throw IllegalArgumentException("Proxy inválido. Use uma URL HTTP(S) com porta explícita.") } }
+                                                proxy = ""; restart()
+                                            } }
+                                            Note(R.string.local_settings_restart_note)
+                                            Action(R.string.local_settings_restart) { operation { restart() } }
+                                            Action(R.string.app_local_engine_stop) { operation { dependency(LocalEngineClient).stop(); stopService(Intent(this@LocalSettingsActivity, LocalEngineService::class.java)) } }
+                                        }
+                                        5 -> {
+                                            SettingsToggleRow(title = getString(R.string.local_low_memory), checked = lowMemory, onCheckedChange = { lowMemory = it; LocalPerformance(this@LocalSettingsActivity).lowMemory = it })
+                                            Note(R.string.local_low_memory_note)
+                                            Action(R.string.local_settings_restart) { operation { restart() } }
+                                            SettingsToggleRow(title = getString(R.string.local_memory_monitor), checked = monitorMemory, onCheckedChange = { monitorMemory = it })
+                                            LaunchedEffect(monitorMemory) {
+                                                if (monitorMemory) this@LocalSettingsActivity.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                                                    while (monitorMemory) {
+                                                        output = withContext(Dispatchers.IO) { LocalMemorySnapshot.capture(this@LocalSettingsActivity, dependency(LocalEngineClient).pid()).toString(2) }
+                                                        delay(10000)
+                                                    }
+                                                }
+                                            }
+                                            Action(R.string.local_memory_cleanup) { operation { withContext(Dispatchers.IO) { LocalPerformance(this@LocalSettingsActivity).cleanup() }; output = getString(R.string.local_memory_cleaned) } }
+                                            Note(R.string.local_memory_note)
+                                            Action(R.string.local_memory_measure) { operation {
+                                                output = withContext(Dispatchers.IO) { LocalMemorySnapshot.capture(this@LocalSettingsActivity, dependency(LocalEngineClient).pid()).toString(2) }
+                                            } }
+                                            Action(R.string.app_local_engine_stop) { operation { dependency(LocalEngineClient).stop(); stopService(Intent(this@LocalSettingsActivity, LocalEngineService::class.java)) } }
+                                        }
+                                        6 -> {
+                                            val phaseLabel = when (warpState.phase) {
+                                                LocalWarpManager.Phase.Off -> R.string.local_warp_off
+                                                LocalWarpManager.Phase.Registering -> R.string.local_warp_registering
+                                                LocalWarpManager.Phase.Connecting -> R.string.local_warp_connecting
+                                                LocalWarpManager.Phase.Connected -> R.string.local_warp_connected
+                                                LocalWarpManager.Phase.Rotating -> R.string.local_warp_rotating
+                                                LocalWarpManager.Phase.Waiting -> R.string.local_warp_waiting
+                                                LocalWarpManager.Phase.Failed -> R.string.local_warp_failed
+                                            }
+                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = listOf(warpState.ip, warpState.detail.takeIf { warpState.phase == LocalWarpManager.Phase.Waiting }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
+                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto, onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
+                                            Action(R.string.local_warp_connect, !busy && warpReady) {
+                                                if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
+                                                else operation { warp.enable(); restart() }
+                                            }
+                                            Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
+                                            Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate() } }
+                                            Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
+                                            Note(R.string.local_warp_auto_note)
+                                            Note(R.string.local_warp_description)
+                                            Action(R.string.local_warp_terms_link) { launchSettings(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/"))) }
+                                            Note(R.string.local_settings_restart_note)
+                                        }
+                                    }
+                                    if (output.isNotEmpty()) SelectionContainer { Text(output.takeLast(16384), style = SettingsText.summary, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(16.dp)) }
+                                }
+                            }
+                            if (page == 7) {
+                                items(models, key = { "model:${it.id}" }) { model ->
+                                    SettingsSection {
+                                        SettingsRow(title = model.name, symbol = null,
+                                            value = "${model.providerID}/${model.modelID} · ${model.catalogStatus}" + if (!model.catalogEnabled) " · off" else "",
+                                            onClick = { defaultModel = model.id })
+                                    }
+                                }
+                            }
+                            if (page == 2) {
+                                items(projects, key = { "project:$it" }) { id ->
+                                    SettingsSection {
+                                        SettingsRow(title = id, symbol = null, value = if (project == id) "✓" else null, onClick = if (busy) null else { { operation { withContext(Dispatchers.IO) { device.project = id }; project = id } } })
+                                    }
+                                }
+                            }
+                            if (page == 1) {
+                                items(entries, key = { "file:" + it.relative }) { entry ->
+                                    SettingsSection {
+                                        SettingsRow(title = entry.name, symbol = null, value = if (entry.directory) "▸" else "${entry.bytes} bytes", onClick = if (busy) null else { { if (entry.directory) operation { loadFolder(entry.relative) } else openEditor(entry.relative) } })
+                                    }
+                                }
+                                items(sessions, key = { "session:" + it.id }) { session ->
+                                    Column {
+                                        Text(session.title)
+                                        Action(R.string.local_settings_export_session, !busy && pendingExport == null) { operation {
+                                            pendingExport = LocalSessionFiles(dependency(LocalEngineClient).start()).export(session.id, cacheDir)
+                                            exporter.launch("${session.id}.json")
+                                        } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
+        if (warpTerms) OpenCodeAlertDialog(onDismissRequest = { warpTerms = false },
+            title = { Text(getString(R.string.local_warp_terms_title)) },
+            text = { Text(getString(R.string.local_warp_terms_note)) },
+            confirmButton = { TextButton(onClick = {
+                warpTerms = false; LocalNetworkSettings.acceptWarpTerms()
+                operation { warp.enable(); restart() }
+            }) { Text(getString(R.string.local_warp_terms_accept)) } },
+            dismissButton = { TextButton(onClick = { warpTerms = false }) { Text(getString(R.string.local_settings_cancel)) } })
+        trustRequest?.let { request ->
+            OpenCodeAlertDialog(onDismissRequest = { trustRequest = null },
+                title = { Text(getString(if (request.changed) R.string.local_adb_key_changed else R.string.local_adb_key_title)) },
+                text = { SelectionContainer { Text(getString(R.string.local_adb_key_note, request.port, request.fingerprint.chunked(2).joinToString(":"))) } },
+                confirmButton = { TextButton(onClick = {
+                    trustRequest = null
+                    operation { check(adb.approveAndConnect(request)) { "Conexão ADB recusada" }; connected = true; retainAdb(); output = adb.identity() }
+                }) { Text(getString(R.string.local_adb_trust)) } },
+                dismissButton = { TextButton(onClick = { trustRequest = null; adb.disconnect() }) { Text(getString(R.string.local_settings_cancel)) } })
+        }
+        editorReload?.let { action -> OpenCodeAlertDialog(onDismissRequest = { editorReload = null }, text = { Text(getString(R.string.local_restore_confirm)) },
+            confirmButton = { TextButton(onClick = { editorReload = null; operation {
+                val current = document ?: return@operation
+                if (current.relative == "runtime-effective.json") {
+                    val text = LocalEffectiveConfiguration.read(dependency(LocalEngineClient).start()); document = current.copy(text = text); draft = text
+                } else {
+                    val loaded = withContext(Dispatchers.IO) { if (action == "restore") device.files.restore(current.relative) else device.files.read(current.relative) }
+                    document = loaded; draft = loaded.text
+                }
+            } }) { Text(getString(if (action == "restore") R.string.local_restore else R.string.local_reload)) } },
+            dismissButton = { TextButton(onClick = { editorReload = null }) { Text(getString(R.string.local_settings_cancel)) } }) }
+        if (discard) OpenCodeAlertDialog(onDismissRequest = { discard = false }, text = { Note(R.string.local_settings_unsaved) },
+            confirmButton = { TextButton(onClick = { closeEditor() }) { Text(getString(R.string.local_settings_discard)) } }, dismissButton = { TextButton(onClick = { discard = false }) { Text(getString(R.string.local_settings_cancel)) } })
+        if (confirmProjectConfig) OpenCodeAlertDialog(onDismissRequest = { confirmProjectConfig = false }, text = { Note(R.string.local_settings_project_warning) },
+            confirmButton = { TextButton(onClick = { device.projectConfiguration = true; projectConfig = true; confirmProjectConfig = false }) { Text(getString(R.string.local_settings_enable)) } }, dismissButton = { TextButton(onClick = { confirmProjectConfig = false }) { Text(getString(R.string.local_settings_cancel)) } })
+    }
+    override fun onDestroy() {
+        discovery.stop(); pendingExport?.delete(); pendingExport = null
+        super.onDestroy()
+    }
+}

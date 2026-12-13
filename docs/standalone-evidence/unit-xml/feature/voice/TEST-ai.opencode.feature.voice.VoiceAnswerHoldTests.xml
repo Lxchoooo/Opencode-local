@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceAnswerHoldTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.704Z" hostname="6b86ab3b99be" time="0.103">
+  <properties/>
+  <testcase name="anAnswerNobodyPressedForWaitsForTheVoiceAgentToFinish" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.006"/>
+  <testcase name="aLongHeldResultStillWaitsForAnAnswerSentAfterTheUserStops" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.009"/>
+  <testcase name="aResultNeverCutsOffTheAnswerBeingSpoken" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.009"/>
+  <testcase name="aResultNeverLandsBetweenAnAnswersChunks" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.007"/>
+  <testcase name="aLongAnswerTheUserAskedForIsSentWhole" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.009"/>
+  <testcase name="anExpiredResultFollowsAQueuedAnswerAndStillWaitsForIt" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.006"/>
+  <testcase name="aReadCoveringTheWholeRunCancelsItsCombinedNotice" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.006"/>
+  <testcase name="continuousSpeechHoldsAnAnswerOnlyUpToTheLimit" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.005"/>
+  <testcase name="anAnswerWaitingForTheSlotHoldsForTheUserWhoStartedTalking" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.011"/>
+  <testcase name="anAnswerTheUserPressedForStopsTheVoiceAgentTalkingWithoutIt" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.004"/>
+  <testcase name="theAnswerTheUserIsWaitingOnGoesOutBeforeTheVoiceAgentFillsTheGap" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.011"/>
+  <testcase name="theDelegatorCancelsOnlyTheResultsItAnswered" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.007"/>
+  <testcase name="aResultReleasedWithTheDelegatorsAnswerWaitsForItToBeSpoken" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.005"/>
+  <testcase name="theAnswersAudioIsProtectedWhenItFollowsSpeechWithoutABreak" classname="ai.opencode.feature.voice.VoiceAnswerHoldTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

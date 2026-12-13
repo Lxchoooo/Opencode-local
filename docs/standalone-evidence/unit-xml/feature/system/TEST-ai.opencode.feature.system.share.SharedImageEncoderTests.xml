@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.share.SharedImageEncoderTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:17.461Z" hostname="6b86ab3b99be" time="3.028">
+  <properties/>
+  <testcase name="shareReencodingMatchesTheComposerAndStripsMetadata" classname="ai.opencode.feature.system.share.SharedImageEncoderTests" time="2.796"/>
+  <testcase name="oversizedSourcesAreRejected" classname="ai.opencode.feature.system.share.SharedImageEncoderTests" time="0.069"/>
+  <testcase name="imageFilesPastTheFileCapAreRefused" classname="ai.opencode.feature.system.share.SharedImageEncoderTests" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

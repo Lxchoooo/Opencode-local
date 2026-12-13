@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.SharedLocationTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:59.994Z" hostname="6b86ab3b99be" time="0.327">
+  <properties/>
+  <testcase name="locationSnapshotIsInertInTestsAndInjectable" classname="ai.opencode.feature.composer.SharedLocationTests" time="0.149"/>
+  <testcase name="locationTappedDeliversLocationAfterPrefetchTimeoutAndLoadsMapAsyncWithoutHeightChange" classname="ai.opencode.feature.composer.SharedLocationTests" time="0.058"/>
+  <testcase name="locationTappedPrefetchesCompactSnapshotBeforeDeliveringLocationResponse" classname="ai.opencode.feature.composer.SharedLocationTests" time="0.058"/>
+  <testcase name="theBlockReadsPlainlyAndParsesBack" classname="ai.opencode.feature.composer.SharedLocationTests" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

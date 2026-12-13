@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_local_engine_failed">The local engine could not start. Open local tools to retry.</string>
+    <string name="app_local_engine_notification">Local coding engine is running</string>
+    <string name="app_local_engine_channel">Local engine</string>
+    <string name="app_local_engine_stop">Stop engine</string>
+    <string name="app_local_idle">Ready</string>
+    <string name="app_local_working">Working…</string>
+    <string name="app_local_done">Completed</string>
+    <string name="app_local_action_failed">Action failed. Check the engine, port, pairing and connection.</string>
+    <string name="app_local_back">Back</string>
+    <string name="app_local_terminal">Terminal</string>
+    <string name="app_local_network">Network</string>
+    <string name="app_local_adb">ADB Wi-Fi</string>
+    <string name="app_local_terminal_note">Command terminal in the engine workspace. Closing this screen ends this PTY. Full-screen terminal applications are not supported by this text viewer.</string>
+    <string name="app_local_open_terminal">Open PTY</string>
+    <string name="app_local_command">Command</string>
+    <string name="app_local_execute">Execute locally</string>
+    <string name="app_local_columns">Columns</string>
+    <string name="app_local_rows">Rows</string>
+    <string name="app_local_resize">Resize</string>
+    <string name="app_local_proxy_note">Blank selects direct access. Use an authorized HTTP(S) proxy with an explicit port, or a WARP VPN configured in Android. Applying interrupts running tasks and restarts the engine.</string>
+    <string name="app_local_proxy">Proxy URL (stored encrypted)</string>
+    <string name="app_local_proxy_apply">Save and restart engine</string>
+    <string name="app_local_memory">Measure UI and engine memory</string>
+    <string name="app_local_adb_note">Enable Wireless debugging in Android settings. Use the pairing port and code, then the connection port. Only this device via 127.0.0.1. ADB shell is normally uid 2000; it is not root. Commands run only when you press Execute via ADB.</string>
+    <string name="app_local_port">Port</string>
+    <string name="app_local_pair_code">Pairing code</string>
+    <string name="app_local_pair">Pair</string>
+    <string name="app_local_connect">Connect</string>
+    <string name="app_local_disconnect">Disconnect</string>
+    <string name="app_local_adb_execute">Execute via ADB (explicit authorization)</string>
+    <string name="app_local_tools">Local tools</string>
+    <string name="app_local_import">Import a copy of a project (SAF)</string>
+    <string name="app_local_discover">Discover local ADB ports (10 seconds)</string>
+    <string name="app_local_app_name">OpenCode Local</string>
+</resources>

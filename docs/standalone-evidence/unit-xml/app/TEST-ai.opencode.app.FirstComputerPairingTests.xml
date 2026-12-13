@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.FirstComputerPairingTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:39.653Z" hostname="6b86ab3b99be" time="0.027">
+  <properties/>
+  <testcase name="aFreshInstallStartsWithWhatsNewRead" classname="ai.opencode.app.FirstComputerPairingTests" time="0.002"/>
+  <testcase name="anUpgradeWithEveryComputerRemovedKeepsWhatItHasntRead" classname="ai.opencode.app.FirstComputerPairingTests" time="0.001"/>
+  <testcase name="pairingAgainAfterRemovingEveryComputerOpensTheDrawer" classname="ai.opencode.app.FirstComputerPairingTests" time="0.009"/>
+  <testcase name="aSecondComputerOpensTheDrawerAndStillShakesHands" classname="ai.opencode.app.FirstComputerPairingTests" time="0.004"/>
+  <testcase name="aFirstComputerWithOnlyItsHomeFolderOpensTheDrawer" classname="ai.opencode.app.FirstComputerPairingTests" time="0.004"/>
+  <testcase name="anUpgradeKeepsWhatItHasntRead" classname="ai.opencode.app.FirstComputerPairingTests" time="0.002"/>
+  <testcase name="removingEveryComputerLaterKeepsWhatsNewUnread" classname="ai.opencode.app.FirstComputerPairingTests" time="0.001"/>
+  <testcase name="theFirstComputerOpensAReadySessionInItsLatestProject" classname="ai.opencode.app.FirstComputerPairingTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

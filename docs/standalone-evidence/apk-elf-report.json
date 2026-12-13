@@ -1,0 +1,136 @@
+[
+  {
+    "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "machine": 183,
+    "bytes": 9952,
+    "load_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+    "managed_runtime": false
+  },
+  {
+    "name": "lib/arm64-v8a/libconscrypt_jni.so",
+    "machine": 183,
+    "bytes": 2830392,
+    "load_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "319cf6cbcd7268ac9a1d3b2fcb16cc2b1aa66b525012cee90e835ac9a6dacfa3",
+    "managed_runtime": false
+  },
+  {
+    "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "machine": 183,
+    "bytes": 10376,
+    "load_alignments": [
+      16384,
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
+    "managed_runtime": false
+  },
+  {
+    "name": "lib/arm64-v8a/libgit.so",
+    "machine": 183,
+    "bytes": 3694216,
+    "load_alignments": [
+      16384,
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "3874094c9d8fd451bb79b958d3b4e7059a824e5e3cfc42cbded0a35365211cc3",
+    "managed_runtime": true
+  },
+  {
+    "name": "lib/arm64-v8a/libimage_processing_util_jni.so",
+    "machine": 183,
+    "bytes": 32528,
+    "load_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "0292b063fafccf734472cbb59588e756c2dbca907c72021ba6fbf126385508a2",
+    "managed_runtime": false
+  },
+  {
+    "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+    "machine": 183,
+    "bytes": 11541096,
+    "load_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "4e9d2df81f7db6d184a9d0024e6f9825c6325c3ee54a8d61ef657f02ef8d85e7",
+    "managed_runtime": false
+  },
+  {
+    "name": "lib/arm64-v8a/libocpty.so",
+    "machine": 183,
+    "bytes": 11144,
+    "load_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "0d7e57ab0d0353f97b27fb20038fd5a789ffaa71ff66098ba4d2b62c12deecb2",
+    "managed_runtime": true
+  },
+  {
+    "name": "lib/arm64-v8a/libocspake.so",
+    "machine": 183,
+    "bytes": 102096,
+    "load_alignments": [
+      16384,
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "773d35c0ffc87102df7bc08e681cc3279dac1a26a17b7e2a76b70c3aca175950",
+    "managed_runtime": true
+  },
+  {
+    "name": "lib/arm64-v8a/libopencode.so",
+    "machine": 183,
+    "bytes": 135471480,
+    "load_alignments": [
+      16384,
+      65536
+    ],
+    "sha256": "a25f448268fe456bc07e3f8ba1c71fe33d7478354b464328130d9a92ee90d13c",
+    "managed_runtime": true
+  },
+  {
+    "name": "lib/arm64-v8a/librg.so",
+    "machine": 183,
+    "bytes": 4575968,
+    "load_alignments": [
+      16384,
+      16384,
+      16384,
+      16384
+    ],
+    "sha256": "a005d94b90e51f6849f3b7a68f9d3f72f733c31663d02a007b3e9ca4bdacbe66",
+    "managed_runtime": true
+  },
+  {
+    "name": "lib/arm64-v8a/libsurface_util_jni.so",
+    "machine": 183,
+    "bytes": 4896,
+    "load_alignments": [
+      16384,
+      16384
+    ],
+    "sha256": "a5c9d1928ea92ec7a94dff8cf666e7739cd734198b9f0ae1d4e28ea3c86516ba",
+    "managed_runtime": false
+  }
+]

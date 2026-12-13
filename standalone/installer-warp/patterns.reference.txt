@@ -1,0 +1,4 @@
+rotate=free usage limit|free usage|used today.?s free messages|free messages.*reset|quota.?exceeded|quota (exceeded|reached|exhausted)|usage limit|out of usage|insufficient credits|payment required|ip (is )?blocked|blocked ip|403.*region|region.*403|free models work in opencode|subscribe to opencode go|opencode\.ai/go|FreeUsageLimitError|daily (free )?(message|usage) limit
+ask=rate limit|rate_limit_exceeded|too many requests|status(Code)?[=: ]*429|HTTP 429
+noop=compaction|context length exceeded|context_length_exceeded|maximum context|model not found|invalid model|ProviderModelNotFound|content filter|content policy|content_policy
+tls=ssl handshake failed|ssl error code|net_error -[0-9]+|cert_authority_invalid|err_cert|tlsv1 alert|unable to get local issuer|certificate verify failed|self signed certificate|unexpected eof while reading

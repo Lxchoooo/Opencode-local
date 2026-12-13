@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsComposer" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:39.682Z" hostname="6b86ab3b99be" time="0.057">
+  <properties/>
+  <testcase name="aDrawingOnAPendingPhotoTakesItsPlace" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.002"/>
+  <testcase name="commandReturnDoesNothingDuringDictationOrPendingUploads" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.009"/>
+  <testcase name="aDrawingJoinsTheDraftThatOpenedItAndNothingElse" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.002"/>
+  <testcase name="aDrawingForAnotherComposerAddsNothing" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.001"/>
+  <testcase name="returnKeyInsertsNewlineWhenReturnKeySendsIsOffAndSendButtonSubmits" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.004"/>
+  <testcase name="aDrawingWhileASendWaitsOnUploadsIsAddedLikeAPaste" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.015"/>
+  <testcase name="aDrawingWhileTheComposerAnswersARequestAddsNothing" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.001"/>
+  <testcase name="micRetapWhileFinishingIsIgnored" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.005"/>
+  <testcase name="returnKeySubmitsInsteadOfInsertingNewline" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.003"/>
+  <testcase name="commandReturnAlwaysSubmitsRegardlessOfReturnKeySendsSetting" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.004"/>
+  <testcase name="sendingWhileDictatingStopsTheMic" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.004"/>
+  <testcase name="dictationStreamsIntoDraftAfterTypedText" classname="ai.opencode.feature.session.SessionFeatureTestsComposer" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

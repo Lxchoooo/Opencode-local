@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" tests="32" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:54.716Z" hostname="6b86ab3b99be" time="0.281">
+  <properties/>
+  <testcase name="aLongCallKeepsItsNewestCaptions" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.054"/>
+  <testcase name="closingAFailedCallsCardBacksOut" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.002"/>
+  <testcase name="microphoneDenialIsExplicit" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="retryAfterFailureStartsUnmuted" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.009"/>
+  <testcase name="wedgedActiveWaitTerminatesWithFailureAnd4xxDoesNotRetry" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.01"/>
+  <testcase name="aFailedPreflightEndsThePendingStart" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.006"/>
+  <testcase name="delegateWithoutTextOrSpeechAsksModelToRetryTheTool" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.005"/>
+  <testcase name="callStartAndMuteTogglesTriggerDistinctVoiceHaptics" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.007"/>
+  <testcase name="longRunningWaitKeepsRewaitingWhileSessionIsRunning" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.008"/>
+  <testcase name="concurrentDelegationsFinishingTogetherSpeakOnlyTheFinalReplyOnce" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.03"/>
+  <testcase name="callAudioStartsAtTheTapBeforeThePreflightAndIsReleasedAfter" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.007"/>
+  <testcase name="appearingAgainNeverRestartsALiveCall" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.006"/>
+  <testcase name="missingKeyFailsBeforeAnyConnection" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.003"/>
+  <testcase name="callAudioStartedAtTheTapIsReleasedWhenTheStartFails" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="failedAdmissionReleasesTranscriptAndReportsFailure" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.006"/>
+  <testcase name="delegationSteersAndSpeaksTheReply" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.012"/>
+  <testcase name="realtimeServiceErrorEndsWithTheServerMessage" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.006"/>
+  <testcase name="endingACallLandsTheHangUpHapticOnce" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="transcriptsKeepTheNewestSessions" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.009"/>
+  <testcase name="failedNewerDelegationDoesNotSilenceEarlierToolOnlyDelegation" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.01"/>
+  <testcase name="aNewCallForgetsThatTheUserWasLooking" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.024"/>
+  <testcase name="delegateWithoutTextFallsBackToLatestSpokenRequest" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.006"/>
+  <testcase name="endingDuringAdmissionAbandonsTheLatePrompt" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.007"/>
+  <testcase name="anEndWithoutAPressPlaysOnlyTheCallsCue" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="aFailedCallStartsAgainOnlyOnTryAgain" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="rejectedKeyFailsBeforeOpeningTheCall" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="pressingEndAnswersTheFingerThenLandsTheCallsCue" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.003"/>
+  <testcase name="transientWaitFailureRetriesAndSpeaksTheReply" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="cancellingAConnectingCallAnswersTheFinger" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="hangUpRequestEndsAfterGoodbyePlays" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="failedCallPersistsOnceAndEndsWithoutASecondWrite" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.004"/>
+  <testcase name="rejectedCallAudioFailsTheCall" classname="ai.opencode.feature.voice.VoiceFeatureTestsDelegation" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

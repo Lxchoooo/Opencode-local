@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceSessionToolsTests" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:03.362Z" hostname="6b86ab3b99be" time="0.059">
+  <properties/>
+  <testcase name="aSessionOnAnotherServerIsReadThereByItsServerID" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.009"/>
+  <testcase name="pinsMadeDuringTheRequestShowBeforeTheDrawerCatchesUp" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.013"/>
+  <testcase name="withoutTheDrawerStatusIsUnknownRatherThanGuessed" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.006"/>
+  <testcase name="anUnknownServerIsRefusedRatherThanGuessed" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.001"/>
+  <testcase name="searchFallsBackToRecentSessionsWhenTheServerFails" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.003"/>
+  <testcase name="aFailedRequestSnapshotIsUnknownNotNone" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.002"/>
+  <testcase name="withoutAServerIDToolsStayOnThisCallsServer" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.002"/>
+  <testcase name="listServersNamesEachSavedServerOnceWithoutItsAddressOrCredentials" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.002"/>
+  <testcase name="listSessionsMapsUnreadNeedsInputRunningAndPins" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.004"/>
+  <testcase name="searchMatchesSpokenQueries" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.001"/>
+  <testcase name="searchSessionsMergesServerAndDrawerMatchesWithStatus" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.003"/>
+  <testcase name="listSessionsFilters" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.005"/>
+  <testcase name="actingOnAnotherServerIsRefusedBeforeAnyRequest" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.002"/>
+  <testcase name="anotherServersSessionsAreListedWithItsOwnCredentialsAndNamed" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.004"/>
+  <testcase name="schemasAddFiltersAndSearchWithoutDroppingAnyTool" classname="ai.opencode.feature.voice.VoiceSessionToolsTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

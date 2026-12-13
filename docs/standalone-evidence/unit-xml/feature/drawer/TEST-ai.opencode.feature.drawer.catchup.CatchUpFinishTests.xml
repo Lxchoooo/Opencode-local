@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:25.222Z" hostname="6b86ab3b99be" time="0.033">
+  <properties/>
+  <testcase name="finishingShowsTheRowAllCaughtUpThenRests" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.003"/>
+  <testcase name="workArrivingMidSuccessEndsItWithoutTheHaptic" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.022"/>
+  <testcase name="reduceMotionChecksSoonerWithTheCalmFallback" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.003"/>
+  <testcase name="leavingEarlyNeverFinishes" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.001"/>
+  <testcase name="workArrivingAfterTheCheckStillCancelsTheRest" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.002"/>
+  <testcase name="catchingUpAgainEndsTheMomentAtOnce" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.001"/>
+  <testcase name="theCheckAndGlowPlayWhileCatchUpCloses" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.0"/>
+  <testcase name="theFrameRollsTheCountThenDrawsTheCheckAndSweepsOnce" classname="ai.opencode.feature.drawer.catchup.CatchUpFinishTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

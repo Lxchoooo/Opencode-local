@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.IdleVoiceSensorsTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:44.532Z" hostname="6b86ab3b99be" time="0.033">
+  <properties/>
+  <testcase name="motionStaysOffWhileTheSensorIsClear" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.005"/>
+  <testcase name="aWarmWindowWarmsSixTimesAndThenNothing" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.012"/>
+  <testcase name="motionRunsFromCoverThroughTheEarAndStopsOnceLowered" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.006"/>
+  <testcase name="aCancelledWindowStopsWarming" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.003"/>
+  <testcase name="aFirstSampleLyingFlatAfterTheEarlyCheckIsNoRaise" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.003"/>
+  <testcase name="aBriefCoverOrARefusedRaiseTurnsMotionStraightOff" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.002"/>
+  <testcase name="aCoverLyingFlatTurnsMotionOffAfterTheDwell" classname="ai.opencode.feature.voice.IdleVoiceSensorsTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

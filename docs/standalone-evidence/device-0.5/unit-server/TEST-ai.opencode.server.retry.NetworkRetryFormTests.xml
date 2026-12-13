@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.retry.NetworkRetryFormTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.671Z" hostname="6b86ab3b99be" time="0.03">
+  <properties/>
+  <testcase name="aFormReplyStillPendingAfterTwoDeadConnectionsStaysAFailure" classname="ai.opencode.server.retry.NetworkRetryFormTests" time="0.008"/>
+  <testcase name="aDismissalWhoseResponseWasLostIsReadBack" classname="ai.opencode.server.retry.NetworkRetryFormTests" time="0.003"/>
+  <testcase name="aFormSettledWithAnotherAnswerIsAFinalFailure" classname="ai.opencode.server.retry.NetworkRetryFormTests" time="0.009"/>
+  <testcase name="aFormReplyOnADeadConnectionIsReadBackAndSentAgainOnlyWhilePending" classname="ai.opencode.server.retry.NetworkRetryFormTests" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.AgentFileMarkdownTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:21.479Z" hostname="6b86ab3b99be" time="0.17">
+  <properties/>
+  <testcase name="aFileMentionedTwiceGetsOneCard" classname="ai.opencode.feature.transcript.AgentFileMarkdownTests" time="0.081"/>
+  <testcase name="mediaAndDocumentsGetOneCardRowAfterTheirFirstMention" classname="ai.opencode.feature.transcript.AgentFileMarkdownTests" time="0.005"/>
+  <testcase name="markdownImagesOfMediaBecomeCards" classname="ai.opencode.feature.transcript.AgentFileMarkdownTests" time="0.0"/>
+  <testcase name="cardsSurviveTheTranscriptSnapshot" classname="ai.opencode.feature.transcript.AgentFileMarkdownTests" time="0.078"/>
+  <testcase name="pathsInCodeAndLocalLinksBecomeFileLinks" classname="ai.opencode.feature.transcript.AgentFileMarkdownTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

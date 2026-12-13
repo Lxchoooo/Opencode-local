@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.SystemRoutingTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:42.253Z" hostname="6b86ab3b99be" time="0.041">
+  <properties/>
+  <testcase name="listensForTheWholeRun" classname="ai.opencode.app.SystemRoutingTests" time="0.005"/>
+  <testcase name="anotherSavedServerConnectsFirst" classname="ai.opencode.app.SystemRoutingTests" time="0.009"/>
+  <testcase name="theOpenServersHomeHandlesIt" classname="ai.opencode.app.SystemRoutingTests" time="0.005"/>
+  <testcase name="anAddressNamesASavedServerBehindItsExperiment" classname="ai.opencode.app.SystemRoutingTests" time="0.005"/>
+  <testcase name="aForgottenServerExplainsItself" classname="ai.opencode.app.SystemRoutingTests" time="0.002"/>
+  <testcase name="actionsWithoutAServerMeanTheOpenOne" classname="ai.opencode.app.SystemRoutingTests" time="0.002"/>
+  <testcase name="aSessionOutsideTheListIsFetchedFirst" classname="ai.opencode.app.SystemRoutingTests" time="0.005"/>
+  <testcase name="aControlsDeletedSessionSaysSo" classname="ai.opencode.app.SystemRoutingTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

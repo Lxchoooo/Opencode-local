@@ -1,0 +1,21 @@
+<resources>
+<string name="local_agents_title">Custom agents</string>
+<string name="local_agents_note">Each agent has its own Markdown file, model and permissions. Apply changes to restart the local engine.</string>
+<string name="local_agents_new">Create agent</string>
+<string name="local_agents_apply">Apply agents and return to chat</string>
+<string name="local_agents_duplicate">Duplicate</string>
+<string name="local_agents_up">Move up</string>
+<string name="local_agents_down">Move down</string>
+<string name="local_agents_delete">Delete agent</string>
+<string name="local_agents_name">Name</string>
+<string name="local_agents_description">Description</string>
+<string name="local_agents_permissions">Permissions (JSON rules: action, resource, effect)</string>
+<string name="local_agents_instructions">Markdown instructions</string>
+<string name="local_agents_markdown">Edit complete Markdown file</string>
+<string name="local_reload">Reload from source</string>
+<string name="local_restore">Restore previous saved version</string>
+<string name="local_effective_config">View actual engine configuration</string>
+<string name="local_config_files">Browse existing configuration, MCP and skills files</string>
+<string name="local_file_missing">This file does not exist yet. Saving creates it.</string>
+<string name="local_restore_confirm">Discard this draft and load the selected version?</string>
+</resources>

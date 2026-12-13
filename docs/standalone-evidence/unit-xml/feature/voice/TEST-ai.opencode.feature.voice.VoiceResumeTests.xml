@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceResumeTests" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:59.245Z" hostname="6b86ab3b99be" time="3.041">
+  <properties/>
+  <testcase name="audioArrivingWhileInterruptedNeverWedgesTheFloor" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.131"/>
+  <testcase name="aResultFinishingWhileTheOldSocketClosesGoesToTheNewSessionAsContext" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.066"/>
+  <testcase name="aResultFinishingWhileALostSocketClosesIsKeptForTheNextSession" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.024"/>
+  <testcase name="mutingMidSentenceEndsTheTurn" classname="ai.opencode.feature.voice.VoiceResumeTests" time="1.53"/>
+  <testcase name="playbackThatDrainsWhileReconnectingLeavesTheReplyForTheNewSession" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.097"/>
+  <testcase name="movingSessionsKeepsADelegationWaitingForItsTranscript" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.025"/>
+  <testcase name="aCallWhoseFirstSessionNeverConfirmsFails" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.053"/>
+  <testcase name="whenEveryRetryFailsTheCallEndsAsDropped" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.035"/>
+  <testcase name="theTimeLimitMovesTheCallInsteadOfEndingIt" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.014"/>
+  <testcase name="rotationSeedsAReplacementAndSwapsAtATurnBoundary" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.084"/>
+  <testcase name="everyCapturedFrameReachesTheServerAroundTheEndOfAReply" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.004"/>
+  <testcase name="hangingUpDuringStalledHandshakeStopsRingsAndAudioPromptly" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.744"/>
+  <testcase name="aTurnTranscribedAfterItsReplyStartedIsNotAnsweredAgainAfterASwap" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.111"/>
+  <testcase name="aDroppedSocketReconnectsAndDeliversTheLateResultAsContext" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.02"/>
+  <testcase name="aDelegationWaitsForTheTurnsTranscript" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.005"/>
+  <testcase name="replacementsThatFailBeforeConfirmingUseUpTheRetries" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.04"/>
+  <testcase name="aDelegationStopsWaitingForATranscriptThatNeverComes" classname="ai.opencode.feature.voice.VoiceResumeTests" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.diagnostics.PerfFrameWindowTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:17:47.988Z" hostname="6b86ab3b99be" time="0.013">
+  <properties/>
+  <testcase name="sixtyToOneTwentyIsNoDrop" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.007"/>
+  <testcase name="aLateCallbackCountsItsLatenessAndTheFramesItDropped" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.001"/>
+  <testcase name="onTimeFramesCountNothing" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.0"/>
+  <testcase name="aSteadyThirtyOrTwentyHertzCadenceIsNoStall" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.001"/>
+  <testcase name="oneTwentyToSixtyIsNoDrop" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.0"/>
+  <testcase name="stallsCountAgainstEveryThresholdTheyPass" classname="ai.opencode.core.diagnostics.PerfFrameWindowTests" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

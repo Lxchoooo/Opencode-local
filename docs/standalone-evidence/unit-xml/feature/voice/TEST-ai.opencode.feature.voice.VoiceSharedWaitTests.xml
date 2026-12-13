@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceSharedWaitTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:03.422Z" hostname="6b86ab3b99be" time="0.379">
+  <properties/>
+  <testcase name="aReplyWatchAndWaitForSessionShareOneWait" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.017"/>
+  <testcase name="waitsOnOneSessionShareOneWait" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.013"/>
+  <testcase name="eachWaiterLeavesOnItsOwnAndTheLastStopsThePoll" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.121"/>
+  <testcase name="waitForSessionUsesTheCallsWait" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.01"/>
+  <testcase name="otherSessionsAndServersWaitApart" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.019"/>
+  <testcase name="aFailedWaitFailsEveryoneOnIt" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.013"/>
+  <testcase name="endingTheCallStopsTheSessionsWait" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.019"/>
+  <testcase name="aSettlementEndsOnlyItsOwnServersWait" classname="ai.opencode.feature.voice.VoiceSharedWaitTests" time="0.167"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

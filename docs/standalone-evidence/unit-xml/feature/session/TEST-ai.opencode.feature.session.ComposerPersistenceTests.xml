@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ComposerPersistenceTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:36.918Z" hostname="6b86ab3b99be" time="0.273">
+  <properties/>
+  <testcase name="promptThatAlreadyLandedBeforeTerminationReconcilesWithoutResending" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.052"/>
+  <testcase name="draftAttachmentsAndLocationSurviveTerminationAndRelaunchWithoutWritingStagedFiles" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.058"/>
+  <testcase name="newSessionDraftSendPreservesDirectoryRestoresInProcessLaneAndReconcilesAfterCreateSession" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.042"/>
+  <testcase name="newSessionDraftKilledBetweenCreateSessionAndSettlementResumesCreatedSessionOnRelaunch" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.039"/>
+  <testcase name="failedPromptAndBlockedLaneSurviveRelaunchAndRetryInOrderWithSameIDs" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.049"/>
+  <testcase name="answeringPermissionRequestKeepsParkedSessionDraftInPersistence" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.01"/>
+  <testcase name="pendingOutboxPromptResumesAfterRelaunchWithSameMessageIDWithoutDuplicate" classname="ai.opencode.feature.session.ComposerPersistenceTests" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

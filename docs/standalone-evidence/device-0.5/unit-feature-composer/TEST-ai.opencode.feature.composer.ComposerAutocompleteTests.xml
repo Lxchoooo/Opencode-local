@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.ComposerAutocompleteTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:50.109Z" hostname="6b86ab3b99be" time="7.474">
+  <properties/>
+  <testcase name="panelMeasuresAtANegativeHeight" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="6.003"/>
+  <testcase name="typingAtLoadsCatalogFiltersAndCancelsStaleFileSearches" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.492"/>
+  <testcase name="choosingCommandChipResolvesSlashCommandPayload" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.047"/>
+  <testcase name="fileMentionOnAWindowsServerUsesADriveLetterURI" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.025"/>
+  <testcase name="keyboardBridgeOnlyInterceptsReturnWhenSelectableAndSingleBackspaceInChip" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.062"/>
+  <testcase name="midDraftChipInsertAndChipDeletePreserveCaretOffset" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.036"/>
+  <testcase name="catalogAndCommandLoadsUseSeparateCancelIDsWithoutWedgingLoadingFlags" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.042"/>
+  <testcase name="triggerDetectionMatchesWordStartForAtAndMessageStartForSlash" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.026"/>
+  <testcase name="choosingChipsMapsSkillFileAndAgentMentionsIntoPromptResolution" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.024"/>
+  <testcase name="caretAwareTriggerDetectionAndAutoRunCancellationWorkCleanly" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.042"/>
+  <testcase name="hardwareKeyboardNavigationChoosingRowAndDismissalWorkCleanly" classname="ai.opencode.feature.composer.ComposerAutocompleteTests" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

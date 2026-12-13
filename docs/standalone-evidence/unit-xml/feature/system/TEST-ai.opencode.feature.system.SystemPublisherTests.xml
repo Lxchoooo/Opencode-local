@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.SystemPublisherTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:15.878Z" hostname="6b86ab3b99be" time="0.083">
+  <properties/>
+  <testcase name="aRemovalAfterAPublishRunsAfterIt" classname="ai.opencode.feature.system.SystemPublisherTests" time="0.043"/>
+  <testcase name="eachServerDebouncesOnItsOwn" classname="ai.opencode.feature.system.SystemPublisherTests" time="0.005"/>
+  <testcase name="removingAServerCancelsItsPendingPublish" classname="ai.opencode.feature.system.SystemPublisherTests" time="0.007"/>
+  <testcase name="anEntryThatComesOutTheSameIsntPublishedAgain" classname="ai.opencode.feature.system.SystemPublisherTests" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:17:47.864Z" hostname="6b86ab3b99be" time="0.108">
+  <properties/>
+  <testcase name="unfinishedRequestTimingsAreSweptPeriodicallyNotPerEvent" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.035"/>
+  <testcase name="boundsByCountAndAgeAndUsesMonotonicDurations" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.002"/>
+  <testcase name="exportsNeverContainQueryValuesOrAuthorizationHeaders" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.003"/>
+  <testcase name="streamProgressCountsLinesNotWireBytesAndOnlyMarksLongGaps" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.001"/>
+  <testcase name="disabledPathRecordsNothing" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.011"/>
+  <testcase name="classifiesTransportAndHTTPFailures" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.001"/>
+  <testcase name="missingResponseBytesStayUnknownAndDecodeIsAnIndependentMeasurement" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.024"/>
+  <testcase name="textExportSnapshot" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.0"/>
+  <testcase name="failurePhaseUsesOnlyUnfinishedTimestampEvidence" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.001"/>
+  <testcase name="voiceSocketEventsAreStreamEventsWithTheirCodes" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.011"/>
+  <testcase name="unfinishedRequestTimingIsForgottenOnDisableAgeAndCount" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.001"/>
+  <testcase name="classifiesAddressesWithoutRetainingThemOrGuessingInterfaces" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.011"/>
+  <testcase name="socketErrnosClassifyAsOfflineOrTimeout" classname="ai.opencode.core.diagnostics.DiagnosticsRecorderTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

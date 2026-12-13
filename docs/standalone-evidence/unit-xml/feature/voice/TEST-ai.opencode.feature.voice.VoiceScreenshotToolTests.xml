@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceScreenshotToolTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:02.427Z" hostname="6b86ab3b99be" time="0.204">
+  <properties/>
+  <testcase name="appStateCarriesNamesAndCountsButNoSecrets" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.002"/>
+  <testcase name="withoutDeveloperModeTheToolNeverCaptures" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.019"/>
+  <testcase name="picksTheCallsSceneElseTheLastTouchedNeverAGuess" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.001"/>
+  <testcase name="theToolIsInTheSchemaOnlyInDeveloperMode" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.001"/>
+  <testcase name="sendsTheScreenshotAppStateAndLogsInOneVoiceMessage" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.014"/>
+  <testcase name="aRefusedCaptureSaysSoAndSendsNothing" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.002"/>
+  <testcase name="appLogMasksAddressesAndCredentialsAndKeepsTheNewest" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.153"/>
+  <testcase name="aFailedSendIsNotReportedAsSent" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.005"/>
+  <testcase name="theDelegatorSendsACapturedScreenshotThroughTheCall" classname="ai.opencode.feature.voice.VoiceScreenshotToolTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

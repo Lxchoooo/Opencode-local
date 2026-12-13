@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.ServerSwitchingTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:34.755Z" hostname="6b86ab3b99be" time="0.005">
+  <properties/>
+  <testcase name="aChosenNameWinsAndABlankOneFallsBack" classname="ai.opencode.server.ServerSwitchingTests" time="0.001"/>
+  <testcase name="friendlyNamesNeverShowAnAddress" classname="ai.opencode.server.ServerSwitchingTests" time="0.001"/>
+  <testcase name="savedServersFromBeforeNamesAndHeadersStillDecode" classname="ai.opencode.server.ServerSwitchingTests" time="0.001"/>
+  <testcase name="headersGoOutWithEveryRequestAndThePasswordSuppliesAuthorization" classname="ai.opencode.server.ServerSwitchingTests" time="0.001"/>
+  <testcase name="unnamedServersThatWouldShareANameAddTheirPort" classname="ai.opencode.server.ServerSwitchingTests" time="0.0"/>
+  <testcase name="defaultNameComesFromATailnetOrBonjourAddressBeforeTheOneInUse" classname="ai.opencode.server.ServerSwitchingTests" time="0.001"/>
+  <testcase name="managedLocalEngineKeepsIdentityAcrossPortsAndLeases" classname="ai.opencode.server.ServerSwitchingTests" time="0.0"/>
+  <testcase name="everyAddressTriedKeepsTheNameAndHeaders" classname="ai.opencode.server.ServerSwitchingTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

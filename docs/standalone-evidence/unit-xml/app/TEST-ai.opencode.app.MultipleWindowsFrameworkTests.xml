@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.MultipleWindowsFrameworkTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:39.867Z" hostname="6b86ab3b99be" time="1.74">
+  <properties/>
+  <testcase name="aProcessStartedForABackupOpensNoWindow" classname="ai.opencode.app.MultipleWindowsFrameworkTests" time="1.603"/>
+  <testcase name="aLongAbsenceSkipsTheWindowsSavedSession" classname="ai.opencode.app.MultipleWindowsFrameworkTests" time="0.091"/>
+  <testcase name="windowTargetRoundTripsThroughItsActivity" classname="ai.opencode.app.MultipleWindowsFrameworkTests" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

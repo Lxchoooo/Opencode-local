@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.modelpicker.ModelPickerTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:05.661Z" hostname="6b86ab3b99be" time="0.657">
+  <properties/>
+  <testcase name="theGrabberAdjustsTheRest" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.03"/>
+  <testcase name="scrubbingStepsOneLevelPerThirtyPointsFromWhereTheHoldBegan" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.04"/>
+  <testcase name="wordsMatchInAnyOrderAcrossNameAndProvider" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.161"/>
+  <testcase name="searchDropsFavoritesAndMatchesNamesAndProviders" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.02"/>
+  <testcase name="aModelSeveralProvidersOfferIsListedUnderEach" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.014"/>
+  <testcase name="theArcFillsToTheLevelAtAnyCount" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.042"/>
+  <testcase name="aDragKeepsTheOwnerItStartedWith" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.014"/>
+  <testcase name="emptyAndPunctuationQueriesKeepTheList" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.013"/>
+  <testcase name="theListRestsLikeASheetsDetents" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.013"/>
+  <testcase name="aProvidersNameListsItsModels" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.027"/>
+  <testcase name="theSheetsRecentSitsAfterFavoritesWithoutThemUpToItsLimit" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.027"/>
+  <testcase name="betterMatchesComeFirstThenFavorites" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.021"/>
+  <testcase name="aCancelledDragSettlesFromWhereTheFingerLeftIt" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.021"/>
+  <testcase name="shortNamesStripRedundantVendorWordsAndDisambiguateSharedShortNames" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.035"/>
+  <testcase name="searchParsesTrailingLevelAndReturnPicksBestMatchAtThatLevel" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.021"/>
+  <testcase name="aFocusRestoreRunsOnceUnlessCancelled" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.025"/>
+  <testcase name="levelsRunFromTheDefaultUpThroughTheSortedVariants" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.019"/>
+  <testcase name="aDragCatchesTheGlassWhereItIsAndACancelledOneSettles" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.034"/>
+  <testcase name="bothPickersShareTheSearch" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.038"/>
+  <testcase name="favoritesThenOneSectionPerProviderInTheServersOrder" classname="ai.opencode.feature.composer.modelpicker.ModelPickerTests" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

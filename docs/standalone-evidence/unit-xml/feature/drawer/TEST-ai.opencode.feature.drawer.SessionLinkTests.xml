@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SessionLinkTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.405Z" hostname="6b86ab3b99be" time="0.07">
+  <properties/>
+  <testcase name="aLinkLookupThatLandsAfterLeavingItsScreenOpensNothing" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.012"/>
+  <testcase name="tappingASubagentLinkPushesItAndARootOpensIt" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.007"/>
+  <testcase name="homeAnswersFromItsListThenFetchesEachUnknownIDOnce" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.023"/>
+  <testcase name="aLinkThatCannotOpenPlaysAnError" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.006"/>
+  <testcase name="aRowWhoseLookupFailedAsksAgainWhenItNextAppears" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.006"/>
+  <testcase name="anIDTheServerDoesNotKnowStaysShort" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.004"/>
+  <testcase name="linkLookupsQueueBeyondSixAndAFailureAsksAgain" classname="ai.opencode.feature.drawer.SessionLinkTests" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

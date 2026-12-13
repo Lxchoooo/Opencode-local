@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.rows.InlineRowsTests" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:30.814Z" hostname="6b86ab3b99be" time="0.056">
+  <properties/>
+  <testcase name="shellEditsAndThoughtsStartOpenAtHighVerbosity" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.005"/>
+  <testcase name="aNewVerbosityResetsToolsAndKeepsTheRest" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.033"/>
+  <testcase name="questionListsOptionsWithYoursChosen" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="failedReadsKeepTheirOwnRows" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="skillNamesTheSkill" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="aScriptIsTheCallsItMadeThenTheFilesItChanged" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.002"/>
+  <testcase name="noticesStayInPlaceBetweenTools" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="questionDraftLosesTheStrayQuestionMark" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="aTapFlipsARowFromHowItStarts" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.004"/>
+  <testcase name="headerCountsToolsAndFailures" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="anEditWithNoPatchIsADiffOfItsTwoStrings" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="declinedCallsAreNotFailures" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="executeNamesTheToolsItsScriptCalled" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="executeNamesItsCatalogSearchNeverItsCode" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="optionsAlignWithTheDecodedQuestions" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="consecutiveReadsMergeIntoOneRow" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.0"/>
+  <testcase name="aTappedRowKeepsTheReadersChoiceWhenItsOutputArrives" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.001"/>
+  <testcase name="aThoughtIsARowNamedByItsFirstLine" classname="ai.opencode.feature.transcript.rows.InlineRowsTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

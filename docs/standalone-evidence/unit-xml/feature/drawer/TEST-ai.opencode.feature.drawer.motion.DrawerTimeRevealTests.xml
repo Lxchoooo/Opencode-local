@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.motion.DrawerTimeRevealTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:36.899Z" hostname="6b86ab3b99be" time="0.02">
+  <properties/>
+  <testcase name="timestampsReadLikeMessages" classname="ai.opencode.feature.drawer.motion.DrawerTimeRevealTests" time="0.018"/>
+  <testcase name="releasingSpringsBackAndReduceMotionOnlyFades" classname="ai.opencode.feature.drawer.motion.DrawerTimeRevealTests" time="0.001"/>
+  <testcase name="rowsFollowThenRubberBand" classname="ai.opencode.feature.drawer.motion.DrawerTimeRevealTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

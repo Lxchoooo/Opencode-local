@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.AgentFileCheckTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:37.796Z" hostname="6b86ab3b99be" time="0.619">
+  <properties/>
+  <testcase name="aCheckNoRowWatchesAnyMoreIsSkipped" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.254"/>
+  <testcase name="missingPathIsMissingWithoutALookup" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.308"/>
+  <testcase name="checksRunFourAtATimeOncePerFile" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.011"/>
+  <testcase name="bareNameInTwoFoldersOrNoneIsMissing" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.007"/>
+  <testcase name="bareNameInOneSubfolderResolvesToIt" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.004"/>
+  <testcase name="aBareNameFoundAtAPathTheReplyAlsoNamesShowsOneCard" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.002"/>
+  <testcase name="aBareNameIsFoundInAFolderTheReplyNames" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.002"/>
+  <testcase name="aFileTheViewerCouldNotFindLosesItsCard" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.002"/>
+  <testcase name="fileOutsideTheFolderIsLookedForInItsOwnFoldersListing" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.018"/>
+  <testcase name="everyFileWithAPathIsChecked" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.001"/>
+  <testcase name="fileAtTheRootOrAnErrorKeepsTheCard" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.006"/>
+  <testcase name="aFolderChangedDuringACheckIsCheckedAgain" classname="ai.opencode.feature.media.AgentFileCheckTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

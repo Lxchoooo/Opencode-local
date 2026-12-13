@@ -1,0 +1,75 @@
+{
+  "apkBytes": 103245132,
+  "apkSha256": "339b098165d18d5038f55c547e380c691ccc5101d16f7aad11568df6d15b38f2",
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "sha256": "17ee8d0a8f3c2a7b7b2f0b4e1a93c09e4fbdd1c9bfb335fee238c2767c2c03c1",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libconscrypt_jni.so",
+      "sha256": "319cf6cbcd7268ac9a1d3b2fcb16cc2b1aa66b525012cee90e835ac9a6dacfa3",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "sha256": "11bd2537cc881528f7a249a74e42b87ff779ef99617b7cb93146ae9c1866a2d6",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libgit.so",
+      "sha256": "3874094c9d8fd451bb79b958d3b4e7059a824e5e3cfc42cbded0a35365211cc3",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libimage_processing_util_jni.so",
+      "sha256": "0292b063fafccf734472cbb59588e756c2dbca907c72021ba6fbf126385508a2",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+      "sha256": "4e9d2df81f7db6d184a9d0024e6f9825c6325c3ee54a8d61ef657f02ef8d85e7",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libocpty.so",
+      "sha256": "0d7e57ab0d0353f97b27fb20038fd5a789ffaa71ff66098ba4d2b62c12deecb2",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libocspake.so",
+      "sha256": "773d35c0ffc87102df7bc08e681cc3279dac1a26a17b7e2a76b70c3aca175950",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libocwgcf.so",
+      "sha256": "4efe9a377fd67f82b992175dddfa5c479227bb4261abef632efd424f7525658a",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libocwireproxy.so",
+      "sha256": "d04b32a6f59e4530f3b1bbb88fb8d31918820f0de9103aa75c7943c636e91e18",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libopencode.so",
+      "sha256": "a25f448268fe456bc07e3f8ba1c71fe33d7478354b464328130d9a92ee90d13c",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/librg.so",
+      "sha256": "a005d94b90e51f6849f3b7a68f9d3f72f733c31663d02a007b3e9ca4bdacbe66",
+      "minLoadAlignment": 16384
+    },
+    {
+      "name": "lib/arm64-v8a/libsurface_util_jni.so",
+      "sha256": "a5c9d1928ea92ec7a94dff8cf666e7739cd734198b9f0ae1d4e28ea3c86516ba",
+      "minLoadAlignment": 16384
+    }
+  ],
+  "runtimeHashesVerified": 7,
+  "minSdk": 33,
+  "targetSdk": 37,
+  "versionCode": 4
+}

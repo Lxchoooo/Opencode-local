@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:41.047Z" hostname="6b86ab3b99be" time="0.08">
+  <properties/>
+  <testcase name="leavingWhileLoadingCancelsTheRead" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.013"/>
+  <testcase name="failedSignInSaysWhich" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.011"/>
+  <testcase name="leavingThePageStopsSignInPolling" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.017"/>
+  <testcase name="loadsOnceOnAppear" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.006"/>
+  <testcase name="brandsUseKnownMarksElseMonograms" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.006"/>
+  <testcase name="loadFailureKeepsTheError" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.003"/>
+  <testcase name="failedMCPChangeSaysWhich" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.006"/>
+  <testcase name="signInOpensThePageWaitsForItThenConnects" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.007"/>
+  <testcase name="problemsListSignInFirstAndHideWhileConnecting" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.001"/>
+  <testcase name="connectingAnMCPServerRereadsTheList" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.005"/>
+  <testcase name="codeSignInCanBeCancelled" classname="ai.opencode.feature.settings.serverdetails.ServerDetailsTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

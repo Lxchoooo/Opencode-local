@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.local.LocalApkLintTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:07:28.055Z" hostname="6b86ab3b99be" time="0.107">
+  <properties/>
+  <testcase name="exactFileRequiresAuthorizationThenStreamsThroughWholeWorkflow" classname="ai.opencode.app.local.LocalApkLintTests" time="0.101"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

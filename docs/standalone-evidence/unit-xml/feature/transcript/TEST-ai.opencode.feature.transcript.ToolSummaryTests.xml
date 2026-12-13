@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.ToolSummaryTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:22.067Z" hostname="6b86ab3b99be" time="0.017">
+  <properties/>
+  <testcase name="longFailedMixCountsToolsAndFailures" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.005"/>
+  <testcase name="aTurnThatEndedInErrorKeepsItsOwnRow" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.001"/>
+  <testcase name="severalNoticesOfOneKindAreCounted" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.008"/>
+  <testcase name="mixedNoticesReadUpdatesAndKeepTheirFailureCue" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.0"/>
+  <testcase name="noticeHeadingsNameTheSubagent" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.002"/>
+  <testcase name="toolCallFailuresNeverCueTheCollapsedRow" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.0"/>
+  <testcase name="groupsWithToolsKeepTheUsedWording" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.001"/>
+  <testcase name="failedNoticesKeepAQuietCue" classname="ai.opencode.feature.transcript.ToolSummaryTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.ServerFlowTests" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:47:54.629Z" hostname="6b86ab3b99be" time="0.187">
+  <properties/>
+  <testcase name="aRejectedSignInGoesBackAndOffersPairAgain" classname="ai.opencode.app.ServerFlowTests" time="0.041"/>
+  <testcase name="aSwitchThatAnswersSwapsHomeAndStopsTheTimeout" classname="ai.opencode.app.ServerFlowTests" time="0.018"/>
+  <testcase name="aFailedSessionsReadGoesBackAndKeepsTheLaptopSaved" classname="ai.opencode.app.ServerFlowTests" time="0.025"/>
+  <testcase name="pickingTheServerInUseMidSwitchTurnsBackWithoutANote" classname="ai.opencode.app.ServerFlowTests" time="0.014"/>
+  <testcase name="anUnreachableServerGoesBackAndIsMarkedInTheMenu" classname="ai.opencode.app.ServerFlowTests" time="0.041"/>
+  <testcase name="tryAgainSwitchesToTheServerAgain" classname="ai.opencode.app.ServerFlowTests" time="0.017"/>
+  <testcase name="aSwitchThatDoesNotAnswerGoesBackOnItsOwn" classname="ai.opencode.app.ServerFlowTests" time="0.014"/>
+  <testcase name="aSessionOnAnotherServerWaitsForTheSwitchAndIsForgottenWhenItGoesBack" classname="ai.opencode.app.ServerFlowTests" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

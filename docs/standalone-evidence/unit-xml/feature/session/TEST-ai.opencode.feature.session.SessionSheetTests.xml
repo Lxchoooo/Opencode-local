@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionSheetTests" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:57.367Z" hostname="6b86ab3b99be" time="0.227">
+  <properties/>
+  <testcase name="autoRenameAsksTheServerForATitleAndShowsIt" classname="ai.opencode.feature.session.SessionSheetTests" time="0.01"/>
+  <testcase name="renameTrimsPatchesAndUpdatesTheTitle" classname="ai.opencode.feature.session.SessionSheetTests" time="0.008"/>
+  <testcase name="listActionsAndDeletionAreDelegatedToHome" classname="ai.opencode.feature.session.SessionSheetTests" time="0.009"/>
+  <testcase name="switchingFamilyMemberForgetsTheOtherSessionsContext" classname="ai.opencode.feature.session.SessionSheetTests" time="0.007"/>
+  <testcase name="chooseModelSwapsTheSheetForThePicker" classname="ai.opencode.feature.session.SessionSheetTests" time="0.004"/>
+  <testcase name="failedAutoRenameKeepsTheTitleAndSaysSoBriefly" classname="ai.opencode.feature.session.SessionSheetTests" time="0.006"/>
+  <testcase name="failedCompactionStaysOpenWithAnError" classname="ai.opencode.feature.session.SessionSheetTests" time="0.004"/>
+  <testcase name="compactQueuesThenClosesTheSheetToShowTheCompactionRow" classname="ai.opencode.feature.session.SessionSheetTests" time="0.01"/>
+  <testcase name="copySessionIDMenuActionWritesToPasteboard" classname="ai.opencode.feature.session.SessionSheetTests" time="0.021"/>
+  <testcase name="onlyAnEndedStepRereadsContextWithItsSettlement" classname="ai.opencode.feature.session.SessionSheetTests" time="0.007"/>
+  <testcase name="failedRenameKeepsTheTitleAndExplains" classname="ai.opencode.feature.session.SessionSheetTests" time="0.004"/>
+  <testcase name="exportWritesOffTheCallingThread" classname="ai.opencode.feature.session.SessionSheetTests" time="0.01"/>
+  <testcase name="pageRefreshReadsContextAndInconclusiveReadsKeepIt" classname="ai.opencode.feature.session.SessionSheetTests" time="0.007"/>
+  <testcase name="rootCostIncludesSubagentsAndChildCostIsItsOwn" classname="ai.opencode.feature.session.SessionSheetTests" time="0.001"/>
+  <testcase name="authoritativeRefreshDerivesContextUsageFromSingleTranscriptAndMessageReadsWithoutDuplicateMessageFetch" classname="ai.opencode.feature.session.SessionSheetTests" time="0.041"/>
+  <testcase name="exportFailuresExplain" classname="ai.opencode.feature.session.SessionSheetTests" time="0.028"/>
+  <testcase name="headerProjectSkipsTheGlobalProject" classname="ai.opencode.feature.session.SessionSheetTests" time="0.0"/>
+  <testcase name="levelBarsFillUpToTheChosenLevel" classname="ai.opencode.feature.session.SessionSheetTests" time="0.001"/>
+  <testcase name="statusOrbRestsIdleUnlessWaiting" classname="ai.opencode.feature.session.SessionSheetTests" time="0.0"/>
+  <testcase name="autoRenameThatChangesNothingSaysSoBriefly" classname="ai.opencode.feature.session.SessionSheetTests" time="0.002"/>
+  <testcase name="contextFractionUsesTheReplyModelsWindow" classname="ai.opencode.feature.session.SessionSheetTests" time="0.002"/>
+  <testcase name="compactionAppliesAWaitingPickFirst" classname="ai.opencode.feature.session.SessionSheetTests" time="0.004"/>
+  <testcase name="failedForkStaysPut" classname="ai.opencode.feature.session.SessionSheetTests" time="0.005"/>
+  <testcase name="forkOpensTheNewSession" classname="ai.opencode.feature.session.SessionSheetTests" time="0.004"/>
+  <testcase name="aRenameForAnotherSessionIsIgnored" classname="ai.opencode.feature.session.SessionSheetTests" time="0.001"/>
+  <testcase name="exportWritesAShareableFile" classname="ai.opencode.feature.session.SessionSheetTests" time="0.025"/>
+  <testcase name="contextRingTintTracksTheThresholds" classname="ai.opencode.feature.session.SessionSheetTests" time="0.001"/>
+  <testcase name="homeDirectoriesReadAsTilde" classname="ai.opencode.feature.session.SessionSheetTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

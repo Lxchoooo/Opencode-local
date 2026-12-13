@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.LiveRTCTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:45.669Z" hostname="6b86ab3b99be" time="0.009">
+  <properties/>
+  <testcase name="aQuietSecondDoesntCountTowardRecovery" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.002"/>
+  <testcase name="aDroppedLinkOrABackedUpEventChannelIsWeak" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="sessionRequestLeavesTheAudioFormatToSDPAndPreNegotiatesTheEventChannel" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.003"/>
+  <testcase name="concealmentOverSilenceIsNotWeak" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="concealmentAStalledDownlinkOursBeingLostOrALongRoundTripAreWeak" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="audibleConcealmentCountsWhenSomeIsOverSilence" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="aCleanLinkStaysHealthy" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.001"/>
+  <testcase name="onlyAnotherInterfaceCountsAsANetworkChange" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="aNetworkThatBlocksWebRTCUsesWebSocketsForTenMinutes" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.001"/>
+  <testcase name="lossMakesItWeakAndThreeHealthySecondsRecoverIt" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.001"/>
+  <testcase name="blipsDontWarnButTwoBadSecondsOfThreeDo" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <testcase name="aResetSilenceCounterDoesntLookLikeConcealment" classname="ai.opencode.feature.voice.LiveRTCTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

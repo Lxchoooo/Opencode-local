@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.transcript.markdown.LineHoldTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:26.864Z" hostname="6b86ab3b99be" time="0.083">
+  <properties/>
+  <testcase name="onlyTheGrowingTailHoldsAndSettlingLetsGo" classname="ai.opencode.feature.transcript.markdown.LineHoldTests" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

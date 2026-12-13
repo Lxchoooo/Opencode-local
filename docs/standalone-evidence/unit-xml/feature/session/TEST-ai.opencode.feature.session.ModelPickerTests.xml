@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.ModelPickerTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:37.793Z" hostname="6b86ab3b99be" time="0.058">
+  <properties/>
+  <testcase name="holdingARowFavoritesThatProvidersModel" classname="ai.opencode.feature.session.ModelPickerTests" time="0.007"/>
+  <testcase name="failedModelCatalogRecordsErrorAndRetriesOnReopen" classname="ai.opencode.feature.session.ModelPickerTests" time="0.004"/>
+  <testcase name="openingPickerWhileLoadingRestartsModelCatalogFetchAndCancelsHungLoad" classname="ai.opencode.feature.session.ModelPickerTests" time="0.005"/>
+  <testcase name="aRowLevelIsASelectionOnlyWhenTheLevelChanges" classname="ai.opencode.feature.session.ModelPickerTests" time="0.004"/>
+  <testcase name="aPickFromALevelDragThatTickedIsQuietOnRelease" classname="ai.opencode.feature.session.ModelPickerTests" time="0.002"/>
+  <testcase name="aCatalogChangeRereadsModelsAndReplacesAPartialList" classname="ai.opencode.feature.session.ModelPickerTests" time="0.004"/>
+  <testcase name="openingKeepsATypedQueryAndClosingClearsIt" classname="ai.opencode.feature.session.ModelPickerTests" time="0.003"/>
+  <testcase name="plainPickerSheetSortsFavoritesAndKeepsSheetOpenWhenChangingThinking" classname="ai.opencode.feature.session.ModelPickerTests" time="0.005"/>
+  <testcase name="openingTheListRefreshesTheCatalogWithoutASheet" classname="ai.opencode.feature.session.ModelPickerTests" time="0.002"/>
+  <testcase name="picksAndLevelsWaitForTheNextSend" classname="ai.opencode.feature.session.ModelPickerTests" time="0.003"/>
+  <testcase name="theSheetsLevelMenuPicksAndStaysOpenAndARowTapCloses" classname="ai.opencode.feature.session.ModelPickerTests" time="0.003"/>
+  <testcase name="searchParsesTrailingLevelAndReturnPicksBestMatchAtThatLevel" classname="ai.opencode.feature.session.ModelPickerTests" time="0.007"/>
+  <testcase name="bothPickersShareTheSearch" classname="ai.opencode.feature.session.ModelPickerTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

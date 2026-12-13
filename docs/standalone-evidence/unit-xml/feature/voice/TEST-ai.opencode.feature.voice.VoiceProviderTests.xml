@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceProviderTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:58.800Z" hostname="6b86ab3b99be" time="0.083">
+  <properties/>
+  <testcase name="aLegacyConnectedPinResolvesToThatServer" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.0"/>
+  <testcase name="automaticCallsThroughAnotherReadyServerWithoutAPhoneKey" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.016"/>
+  <testcase name="automaticCallsOnThePhoneKeyPastAConnectedServerThatNeedsAnUpdate" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.01"/>
+  <testcase name="eachStateComesFromWhatTheServerReports" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.001"/>
+  <testcase name="automaticTriesTheConnectedServerThenThePhoneThenAnotherReadyServer" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.0"/>
+  <testcase name="aPinnedConnectedServerStaysPinnedAfterASwitch" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.013"/>
+  <testcase name="aPickedServerThatFailsIsNeverSwappedForThePhoneKey" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.012"/>
+  <testcase name="aFailedCallSaysWhyAndOffersTheOneFix" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.002"/>
+  <testcase name="aGrokFailureOpensVoiceSettings" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.004"/>
+  <testcase name="automaticMovesToThePhoneKeyWhenTheProbeFindsTheServerTooOld" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.014"/>
+  <testcase name="theFixButtonOpensThePageThatFixesIt" classname="ai.opencode.feature.voice.VoiceProviderTests" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

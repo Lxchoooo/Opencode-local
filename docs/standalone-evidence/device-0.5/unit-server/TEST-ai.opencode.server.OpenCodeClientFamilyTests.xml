@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.OpenCodeClientFamilyTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:30.084Z" hostname="6b86ab3b99be" time="0.232">
+  <properties/>
+  <testcase name="callerCancellationCancelsHeldHTTPRequests" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.018"/>
+  <testcase name="discoversAllDepthsInStableBreadthFirstOrderDespiteCyclesAndDuplicateIDs" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.016"/>
+  <testcase name="emptyFamilyRetainsRoot" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.005"/>
+  <testcase name="requiredFailureCancelsUnfinishedSiblingAndActiveRequests" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.034"/>
+  <testcase name="capStopsAtTheSameParentAndCancelsSpeculativeRequests" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.06"/>
+  <testcase name="retainsWholeResponseAtTraversalCapWithoutRequestingMoreChildren" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.007"/>
+  <testcase name="overlapsActiveStatusAndBoundsThirtyChildRequests" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.055"/>
+  <testcase name="propagatesHTTPFailuresFromEveryRequiredEndpoint" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.007"/>
+  <testcase name="malformedChildResponseFailsInsteadOfReturningAPartialFamily" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.004"/>
+  <testcase name="aFailedAncestryLookupKeepsTheWalksFamily" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.005"/>
+  <testcase name="runningSessionsPastTheWalkJoinThroughTheirParents" classname="ai.opencode.server.OpenCodeClientFamilyTests" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

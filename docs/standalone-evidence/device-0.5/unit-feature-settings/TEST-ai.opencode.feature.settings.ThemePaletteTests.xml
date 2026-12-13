@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.ThemePaletteTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:42:40.291Z" hostname="6b86ab3b99be" time="0.013">
+  <properties/>
+  <testcase name="appearanceSettingsActionsPersistViaSharedAndPlaySelectionHaptic" classname="ai.opencode.feature.settings.ThemePaletteTests" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

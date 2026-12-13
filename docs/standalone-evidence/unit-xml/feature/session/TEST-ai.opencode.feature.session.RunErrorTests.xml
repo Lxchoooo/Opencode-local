@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.RunErrorTests" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:38.604Z" hostname="6b86ab3b99be" time="0.156">
+  <properties/>
+  <testcase name="revertToHereBlocksUnrestorableInlineBinaryAttachment" classname="ai.opencode.feature.session.RunErrorTests" time="0.003"/>
+  <testcase name="onlyActionsTheErrorOffersRun" classname="ai.opencode.feature.session.RunErrorTests" time="0.001"/>
+  <testcase name="failedRevertPlaysErrorReadsCouldntRevertAndLeavesTranscriptWhole" classname="ai.opencode.feature.session.RunErrorTests" time="0.003"/>
+  <testcase name="undoSnapshotAndUploadedFilesSurviveSessionSwitchFamilySwitchAndRelaunch" classname="ai.opencode.feature.session.RunErrorTests" time="0.024"/>
+  <testcase name="aFailedUndoSaysSoAndChangesNothing" classname="ai.opencode.feature.session.RunErrorTests" time="0.003"/>
+  <testcase name="redoBringsBackWhatTheUndoHid" classname="ai.opencode.feature.session.RunErrorTests" time="0.002"/>
+  <testcase name="undoLastMessageAlsoPreservesPriorDraftOnRedo" classname="ai.opencode.feature.session.RunErrorTests" time="0.005"/>
+  <testcase name="anotherClientsUndoAndItsCommitReachTheScreen" classname="ai.opencode.feature.session.RunErrorTests" time="0.004"/>
+  <testcase name="aCommittedUndoIsForgottenByTheOutbox" classname="ai.opencode.feature.session.RunErrorTests" time="0.003"/>
+  <testcase name="revertToHereStagesRevertRestoresPromptAndFocusesComposer" classname="ai.opencode.feature.session.RunErrorTests" time="0.007"/>
+  <testcase name="undoSnapshotClearsOnDraftEditQuoteAndCommitFromAnotherClient" classname="ai.opencode.feature.session.RunErrorTests" time="0.016"/>
+  <testcase name="undoAfterRevertToHereRestoresPriorDraftAndTranscript" classname="ai.opencode.feature.session.RunErrorTests" time="0.007"/>
+  <testcase name="slashCommandSentWhileRevertIsStagingCancelsTheRevert" classname="ai.opencode.feature.session.RunErrorTests" time="0.02"/>
+  <testcase name="inFlightPageRefreshDoesNotClobberRevertMessageID" classname="ai.opencode.feature.session.RunErrorTests" time="0.008"/>
+  <testcase name="revertToHereIsDisabledWhileWorkingOrWhenFlagIsOffOrForNonUserMessages" classname="ai.opencode.feature.session.RunErrorTests" time="0.004"/>
+  <testcase name="revertAndRedoCancelInFlightEffectsAndGuardAgainstRunningSession" classname="ai.opencode.feature.session.RunErrorTests" time="0.014"/>
+  <testcase name="theNewestErrorOffersItsActionUntilThereIsSomethingNewer" classname="ai.opencode.feature.session.RunErrorTests" time="0.002"/>
+  <testcase name="editIsOfferedOnlyForTheReadersOwnWords" classname="ai.opencode.feature.session.RunErrorTests" time="0.001"/>
+  <testcase name="revertToHerePrefersRevertedLocationAndUndoRestoresPriorLocation" classname="ai.opencode.feature.session.RunErrorTests" time="0.022"/>
+  <testcase name="editUndoesTheMessageAndGivesItsWordsBack" classname="ai.opencode.feature.session.RunErrorTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

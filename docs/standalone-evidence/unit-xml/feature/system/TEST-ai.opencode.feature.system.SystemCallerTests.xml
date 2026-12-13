@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.system.SystemCallerTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:11.354Z" hostname="6b86ab3b99be" time="4.27">
+  <properties/>
+  <testcase name="onlyTheAssistantsOwnUidCounts" classname="ai.opencode.feature.system.SystemCallerTests" time="3.463"/>
+  <testcase name="aReferrerAloneIsNotAnAssistant" classname="ai.opencode.feature.system.SystemCallerTests" time="0.271"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

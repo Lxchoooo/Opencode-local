@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// oc-switchboard: stable WARP proxy front. Listen on the public port and forward every connection to the wireproxy
+// slot marked in backend.cur, falling back to the other slot. Rotation never closes the port OpenCode points at.
+'use strict';
+
+const net = require('node:net');
+const fs = require('node:fs');
+
+const [pubArg, aArg, bArg, curFile] = process.argv.slice(2);
+const pub = Number(pubArg);
+const ports = { a: Number(aArg), b: Number(bArg) };
+if (!pub || !ports.a || !ports.b || !curFile) {
+  process.stderr.write('usage: oc-switchboard <public-port> <port-a> <port-b> <current-file>\n');
+  process.exit(2);
+}
+
+let cached = { slot: '', at: 0 };
+function current() {
+  const now = Date.now();
+  if (now - cached.at < 500) return cached.slot;
+  let slot = '';
+  try {
+    const raw = fs.readFileSync(curFile, 'utf8').trim();
+    if (raw === 'a' || raw === 'b') slot = raw;
+  } catch (_) {}
+  cached = { slot, at: now };
+  return slot;
+}
+
+function candidates() {
+  return current() === 'b' ? [ports.b, ports.a] : [ports.a, ports.b];
+}
+
+function dial(port, timeout) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host: '127.0.0.1', port });
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      socket.removeListener('error', fail);
+      if (!ok) { socket.destroy(); return resolve(null); }
+      socket.on('error', () => {});
+      resolve(socket);
+    };
+    const fail = () => finish(false);
+    const timer = setTimeout(fail, timeout);
+    socket.once('error', fail);
+    socket.once('connect', () => finish(true));
+  });
+}
+
+const server = net.createServer((client) => {
+  client.pause();
+  client.on('error', () => client.destroy());
+  (async () => {
+    for (const port of candidates()) {
+      const backend = await dial(port, 1500);
+      if (!backend) continue;
+      backend.on('error', () => { client.destroy(); backend.destroy(); });
+      client.on('close', () => backend.destroy());
+      client.on('error', () => backend.destroy());
+      backend.pipe(client);
+      client.pipe(backend);
+      client.resume();
+      return;
+    }
+    client.destroy();
+  })().catch(() => client.destroy());
+});
+server.on('error', (error) => {
+  process.stderr.write('switchboard: ' + error.message + '\n');
+  process.exit(1);
+});
+server.listen(pub, '127.0.0.1', () => {
+  process.stderr.write('switchboard: 127.0.0.1:' + pub + ' -> slots ' + ports.a + '/' + ports.b + '\n');
+});
+for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));

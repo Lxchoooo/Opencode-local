@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.ServerLinkPoolTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:44.786Z" hostname="6b86ab3b99be" time="3.217">
+  <properties/>
+  <testcase name="aChangeBeforeTheReadStartsCountsToo" classname="ai.opencode.server.ServerLinkPoolTests" time="0.008"/>
+  <testcase name="aReturnAfterTheAppsActivationCountsToo" classname="ai.opencode.server.ServerLinkPoolTests" time="0.001"/>
+  <testcase name="anUnsafeGetOrAProbeIsNotInterrupted" classname="ai.opencode.server.ServerLinkPoolTests" time="0.656"/>
+  <testcase name="aPostInFlightIsNotInterrupted" classname="ai.opencode.server.ServerLinkPoolTests" time="0.319"/>
+  <testcase name="onlyALongTripToTheBackgroundResets" classname="ai.opencode.server.ServerLinkPoolTests" time="0.001"/>
+  <testcase name="freshPoolsReplaceTheOldOnes" classname="ai.opencode.server.ServerLinkPoolTests" time="0.003"/>
+  <testcase name="aResetEndsTheEventStream" classname="ai.opencode.server.ServerLinkPoolTests" time="0.035"/>
+  <testcase name="aMoveToAnotherAddressWakesWaitersButTheSameAddressDoesNot" classname="ai.opencode.server.ServerLinkPoolTests" time="0.063"/>
+  <testcase name="aResetForgetsAddressesBumpsTheEpochAndCoalescesABurst" classname="ai.opencode.server.ServerLinkPoolTests" time="0.0"/>
+  <testcase name="twoTimeoutsInARowResetPoolsThatHadAnswered" classname="ai.opencode.server.ServerLinkPoolTests" time="0.001"/>
+  <testcase name="aHungReadGoesAgainWhenTheConnectionsReset" classname="ai.opencode.server.ServerLinkPoolTests" time="0.106"/>
+  <testcase name="probeTimeoutsDontResetThePools" classname="ai.opencode.server.ServerLinkPoolTests" time="2.022"/>
+  <testcase name="aTimeoutInBetweenAnswersStartsTheCountOver" classname="ai.opencode.server.ServerLinkPoolTests" time="0.0"/>
+  <testcase name="aReturnCountsEvenBeforeTheAppsActivationArrives" classname="ai.opencode.server.ServerLinkPoolTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

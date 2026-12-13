@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SoundEffectsTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:49:03.393Z" hostname="6b86ab3b99be" time="0.023">
+  <properties/>
+  <testcase name="aDockedRequestPlaysNeedsInputWithItsAttention" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.008"/>
+  <testcase name="sendPlaysOnlyWithSendSound" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.005"/>
+  <testcase name="requestsWaitingAtOpenPlayNoSoundButOneArrivingAfterDoes" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.003"/>
+  <testcase name="aReconnectThroughThePollPlaysNoSound" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.003"/>
+  <testcase name="aFailedSendPlaysErrorWithItsHaptic" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.002"/>
+  <testcase name="aReconnectSnapshotPlaysNoSound" classname="ai.opencode.feature.session.SoundEffectsTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

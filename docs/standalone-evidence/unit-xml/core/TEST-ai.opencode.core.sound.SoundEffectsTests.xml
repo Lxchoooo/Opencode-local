@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.sound.SoundEffectsTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:18:00.450Z" hostname="6b86ab3b99be" time="0.002">
+  <properties/>
+  <testcase name="theLiveGateStaysSilentAtZeroVolume" classname="ai.opencode.core.sound.SoundEffectsTests" time="0.001"/>
+  <testcase name="burstsPlayOneSoundUnlessAMoreUrgentOneArrives" classname="ai.opencode.core.sound.SoundEffectsTests" time="0.0"/>
+  <testcase name="priorityRunsFromSendToNeedsInput" classname="ai.opencode.core.sound.SoundEffectsTests" time="0.001"/>
+  <testcase name="soundEffectsAreOffByDefault" classname="ai.opencode.core.sound.SoundEffectsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

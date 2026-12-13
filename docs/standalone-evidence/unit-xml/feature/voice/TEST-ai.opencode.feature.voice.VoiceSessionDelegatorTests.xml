@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceSessionDelegatorTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:03.002Z" hostname="6b86ab3b99be" time="0.297">
+  <properties/>
+  <testcase name="automaticSessionCreatesVoiceSessionOnceAndSendsWatermarkedDeltasWithDeduplicatedContext" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.1"/>
+  <testcase name="spokenReplyCollapsesCodeBlocksAndStripsMarkdownWhilePreservingIdentifiers" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.0"/>
+  <testcase name="sseIgnoresSupersededExecutionInterruptionsAndDecodesRunMessageToolCalls" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.012"/>
+  <testcase name="newerSteerSupersedesEarlierDelegationAndSpeaksOnlyCombinedFinalReply" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.059"/>
+  <testcase name="liveToolCaptionsUpdateStatusAndTargetsWithoutSendingMidTurnThinkingAppends" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.008"/>
+  <testcase name="crossServerPickedSessionDeletedSessionAndStaleAutomaticCacheRecoverCleanly" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.068"/>
+  <testcase name="phoneSideToolEffectsApplyOpenPinWatchSayAndEndCallFromToolInput" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.009"/>
+  <testcase name="endingCallMidAdmissionCancelsEffectsAndReleasesTailCaptureExhaustively" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.007"/>
+  <testcase name="startSupportsSessionDelegatorOnServerVoiceAndPhoneKeyGPTLive" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.016"/>
+  <testcase name="sessionDelegatorAnswersBoundDelegationWithCommentaryAndUnboundSpeechAndClaimBackstopWithInstructions" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.008"/>
+  <testcase name="choiceRoundTripsWithoutStoringServerURLsAndReportsRouteAvailability" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.002"/>
+  <testcase name="sseReconnectMidTurnReconcilesMissedPhoneToolEffectsFromRESTWithoutDuplicates" classname="ai.opencode.feature.voice.VoiceSessionDelegatorTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

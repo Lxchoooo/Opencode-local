@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:03.803Z" hostname="6b86ab3b99be" time="0.004">
+  <properties/>
+  <testcase name="modelIdentityNamesTheActiveVoiceEngineAndAvoidsGuessing" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <testcase name="capabilityDiscoveryDelegatesUnknownCapabilitiesWithoutAskingUserToPaste" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <testcase name="requestsKeepTheirAudienceAndResultsNameTheConcreteAction" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.001"/>
+  <testcase name="runningWorkNeverBlocksAFollowUpDelegation" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.001"/>
+  <testcase name="fragmentsWaitForCompleteUtteranceAndNeverGuess" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <testcase name="theSessionAnswersAFollowUpPromptly" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <testcase name="personalMessagesActLikeASecretaryForBothEngines" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <testcase name="acknowledgementsAreBriefAndNeverMentionATeamOrBackend" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.001"/>
+  <testcase name="clarificationsStatusChecksRepeatedReadsAndAmbiguousWritesHaveDistinctRules" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.001"/>
+  <testcase name="theVoiceIsARelaxedPeerWithoutLectures" classname="ai.opencode.feature.voice.VoiceSteeringInstructionsTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

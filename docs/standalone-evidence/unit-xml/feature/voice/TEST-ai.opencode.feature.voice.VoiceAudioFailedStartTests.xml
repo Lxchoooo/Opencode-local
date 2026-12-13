@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceAudioFailedStartTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.814Z" hostname="6b86ab3b99be" time="0.051">
+  <properties/>
+  <testcase name="aStartCancelledAfterActivationDeactivatesTheSession" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.01"/>
+  <testcase name="aHangUpMidSetupLeavesDeactivationToTheStart" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.004"/>
+  <testcase name="aStartThatFailsAfterANewerClaimLeavesTheSessionAlone" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.024"/>
+  <testcase name="anActivationFailureReleasesItsReferenceExactlyOnce" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.003"/>
+  <testcase name="aCancelledStartScheduledAfterItsReplacementNeverActivates" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.004"/>
+  <testcase name="aWithdrawnHolderCannotActivateButStillReleases" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.001"/>
+  <testcase name="aStartThatRunsDoesNotDeactivate" classname="ai.opencode.feature.voice.VoiceAudioFailedStartTests" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.composer.DictationHoldReportingTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:44:57.792Z" hostname="6b86ab3b99be" time="0.024">
+  <properties/>
+  <testcase name="eachWayOfFinishingSaysHowItEnded" classname="ai.opencode.feature.composer.DictationHoldReportingTests" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

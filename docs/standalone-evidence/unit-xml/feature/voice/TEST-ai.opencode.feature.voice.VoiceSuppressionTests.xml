@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceSuppressionTests" tests="38" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:03.811Z" hostname="6b86ab3b99be" time="0.639">
+  <properties/>
+  <testcase name="aFailedDelegatorAnswerTellsNothing" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.001"/>
+  <testcase name="aRequestReleasesOnlyWhatItHeld" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.001"/>
+  <testcase name="aWaitCoversOnlyThePromptsItsReplyAnswers" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.008"/>
+  <testcase name="aWaitEndingWithoutAReadReleasesTheResult" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="claimingADeferredResultDoesNotRestartItsTwentySecondDeadline" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="aFailedFinalRoundLeavesEveryResultToBeSpoken" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.013"/>
+  <testcase name="readsReturnTheWholeReplyOrSayHowMuchIsLeft" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.002"/>
+  <testcase name="aDroppedCallsAnswerNeverReachesTheRejoinedCall" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.411"/>
+  <testcase name="aSentPromptIsTrackedFromTheMomentItsSent" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.029"/>
+  <testcase name="anUnclaimedResultWaitsForRunningDelegatorsUpToTheLimit" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="aResultClaimedWhileDeferredKeepsItsArrivalDeadlineAndWaitsForTheAnswer" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="whatTheDelegatorSaidNeverReachesALaterUnrelatedResult" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="trackedWorkSaysItsReplyIsAnExcerpt" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.002"/>
+  <testcase name="readSessionGivesEveryTextPartOfTheNewestReply" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="aCallEndingMidAnswerLeavesNothingRunning" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.009"/>
+  <testcase name="aReadFromARequestThatIsntRunningCountsForNothing" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.004"/>
+  <testcase name="readSessionByMessageIDReadsOneMessageWholeAndPagesALongOne" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.026"/>
+  <testcase name="waitForSessionEndsWhenTheUserSpeaks" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.063"/>
+  <testcase name="aRunResolvedBeforeTheDelegatorAnswersStillSaysWhatItTold" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.003"/>
+  <testcase name="newestReplyCoversPromptsSteeredInBeforeItsTextAndSentAfter" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="promptsTheDelegatorDidNotAnswerAreSpokenAsOneNotice" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.001"/>
+  <testcase name="anUnclaimedResultStaysHeldPastGraceWhileTheDelegatorIsBusy" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.006"/>
+  <testcase name="aReadChecksTheSessionIsIdleBeforeReadingIt" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="readSessionReportsItsOwnPromptAndTheWholeReply" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.004"/>
+  <testcase name="aShortCutKeepsMostOfItsBudget" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="thePromptTheDelegatorAnsweredIsStillSuppressed" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.001"/>
+  <testcase name="theVoiceAndTheDelegatorAreToldTheNewestResultWinsAndNothingIsCutOff" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="aHeldNoticeLosesThePromptsTheDelegatorAnswered" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="aReadReportsTheSessionsNewestReply" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="aRunWaitsForEveryPromptsRead" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="eachSteeredPromptReadsTheRunsReply" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.002"/>
+  <testcase name="theDelegatorsSpokenAnswerIsWhatCountsAsTold" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.007"/>
+  <testcase name="aClaimedResultWaitsForTheAnswerOnlyUpToTheLimit" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="readSessionGivesTheWholeReplyAndNamesWhereTheRestOfEveryOtherMessageIs" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.008"/>
+  <testcase name="waitForSessionReturnsEveryTextPartOfTheReply" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.005"/>
+  <testcase name="aReadCancelsHeldResultsForEveryPromptInTheSession" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.007"/>
+  <testcase name="anUnrelatedRequestFinishingKeepsAnotherResultsGrace" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <testcase name="endingTheCallCancelsHeldResultsTimers" classname="ai.opencode.feature.voice.VoiceSuppressionTests" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

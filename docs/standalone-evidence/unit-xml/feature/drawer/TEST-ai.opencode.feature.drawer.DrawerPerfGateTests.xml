@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.DrawerPerfGateTests" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:20.146Z" hostname="6b86ab3b99be" time="0.034">
+  <properties/>
+  <testcase name="sessionListGroupsByDate" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.011"/>
+  <testcase name="projectLookupMatchesResolved" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.001"/>
+  <testcase name="sessionListShowsPinnedThenOpenThenTheRestOnce" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.002"/>
+  <testcase name="hiddenDrawerBuildsNothingUntilItShows" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.006"/>
+  <testcase name="drawerSessionsMatchPinsAndRecents" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.001"/>
+  <testcase name="hiddenSessionsMatchTheirKeys" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.001"/>
+  <testcase name="sessionListGroupsByProjectAndNarrowsToOne" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.004"/>
+  <testcase name="catchUpRowShowsWithTheDrawer" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.003"/>
+  <testcase name="shutDrawerPrewarmsItsRowsOnce" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.002"/>
+  <testcase name="driftFieldDrawsAtThreeQuartersDensityAndThirtyFPS" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.0"/>
+  <testcase name="sessionListShowsOtherServersSessions" classname="ai.opencode.feature.drawer.DrawerPerfGateTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

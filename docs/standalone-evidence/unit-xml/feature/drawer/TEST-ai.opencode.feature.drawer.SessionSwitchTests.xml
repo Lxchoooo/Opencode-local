@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.SessionSwitchTests" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:23.598Z" hostname="6b86ab3b99be" time="0.23">
+  <properties/>
+  <testcase name="leavingAChildUpdatesTheCachedRootsFamilyRequests" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.005"/>
+  <testcase name="recentFamilyAndModelCatalogAreReusedButShellsAlwaysRelist" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.01"/>
+  <testcase name="attentionRefreshClearsSettledOffscreenRequestsButKeepsGlobalForms" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.009"/>
+  <testcase name="aPinnedRequestKeepsItsPinAcrossASwitch" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.027"/>
+  <testcase name="catchUpAndItsPreviewUseTheSameCachedChrome" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.005"/>
+  <testcase name="switchingBackKeepsThePickedModel" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.008"/>
+  <testcase name="cacheIsBoundedAndDoesNotCrossDirectoriesOrServers" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.003"/>
+  <testcase name="returningToAChildDoesNotRestorePromotedQueuedInputs" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.009"/>
+  <testcase name="openingASubagentAndReturningKeepsTheParentsChrome" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.008"/>
+  <testcase name="deletingASubagentClearsItsCachedRequestsAndPin" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.007"/>
+  <testcase name="offscreenHistoryRefreshKeepsTheUnfinishedReplyForReopening" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.011"/>
+  <testcase name="deletedChildLeavesEveryCachedFamily" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.012"/>
+  <testcase name="aChildsPinSyncsToTheCachedRoot" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.002"/>
+  <testcase name="aPinRestoresOnlyWhileItsRequestIsCached" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.007"/>
+  <testcase name="catchUpOrASidebarTakingOverTheOpenDrawerLetsNoticesShowAgain" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.036"/>
+  <testcase name="offscreenShellExitAndQueueCancellationDoNotResurrectOnReturn" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.006"/>
+  <testcase name="switchBackSeedsFirstStateAndAuthoritativeRefreshRemovesEndedWork" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.008"/>
+  <testcase name="restoredFormsAcceptEditsImmediatelyAndKeepPartialAnswers" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.024"/>
+  <testcase name="switchingAwayKeepsTheBarsWordsForEachRequest" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.01"/>
+  <testcase name="anAppliedModelReachesTheList" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.002"/>
+  <testcase name="aPickHeardBeforeItsSessionOpensIsWhereItsScreenStarts" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.01"/>
+  <testcase name="deletingAnUnlistedSubagentThatAsksReachesTheOpenSession" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.005"/>
+  <testcase name="aDelegatorSwitchReachesOffScreenSessions" classname="ai.opencode.feature.drawer.SessionSwitchTests" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

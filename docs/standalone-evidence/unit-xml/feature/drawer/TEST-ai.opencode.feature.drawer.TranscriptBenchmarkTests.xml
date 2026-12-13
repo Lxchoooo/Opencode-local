@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.TranscriptBenchmarkTests" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:24.280Z" hostname="6b86ab3b99be" time="0.022">
+  <properties/>
+  <testcase name="sameCountWindowAndMessageReplacementSyncsEarlierShellAndSubagentTools" classname="ai.opencode.feature.drawer.TranscriptBenchmarkTests" time="0.003"/>
+  <testcase name="shouldForwardFamilyRunStateAndTranscriptSubagentsFiltering" classname="ai.opencode.feature.drawer.TranscriptBenchmarkTests" time="0.001"/>
+  <testcase name="contentBatchStepStartedForInactiveSessionRunsOnChangeHooks" classname="ai.opencode.feature.drawer.TranscriptBenchmarkTests" time="0.003"/>
+  <testcase name="networkReroutedClearsStreamLiveAndRefreshesAttentionOnNextSnapshot" classname="ai.opencode.feature.drawer.TranscriptBenchmarkTests" time="0.005"/>
+  <testcase name="backgroundStreamingIsolationAndScrollFastPathRegression" classname="ai.opencode.feature.drawer.TranscriptBenchmarkTests" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

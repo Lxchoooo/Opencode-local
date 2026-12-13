@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.core.motion.MotionSystemTests" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:18:00.323Z" hostname="6b86ab3b99be" time="0.094">
+  <properties/>
+  <testcase name="everyRoleDrivesSwiftUIUIKitCoreAnimationAndTheSolverWithTheSameNumbers" classname="ai.opencode.core.motion.MotionSystemTests" time="0.027"/>
+  <testcase name="releaseCommitsOnOneFlickRuleWithAReverseFlickVeto" classname="ai.opencode.core.motion.MotionSystemTests" time="0.001"/>
+  <testcase name="springSolverMatchesFlightSpringAndIsFrameRateInvariant" classname="ai.opencode.core.motion.MotionSystemTests" time="0.001"/>
+  <testcase name="deprecatedAliasesKeepTodaysValuesSoNothingVisibleChanges" classname="ai.opencode.core.motion.MotionSystemTests" time="0.004"/>
+  <testcase name="everyRoleBecomesTheOneReduceMotionCrossFadeInEveryStack" classname="ai.opencode.core.motion.MotionSystemTests" time="0.002"/>
+  <testcase name="rubberBandHasAnExactInverseAndAContinuousSlope" classname="ai.opencode.core.motion.MotionSystemTests" time="0.001"/>
+  <testcase name="motionBlurRevealRespectsBounds" classname="ai.opencode.core.motion.MotionSystemTests" time="0.002"/>
+  <testcase name="springSolverRetargetPreservesPositionAndVelocityOnMidFlightReversal" classname="ai.opencode.core.motion.MotionSystemTests" time="0.0"/>
+  <testcase name="motionDisplayLinkTicksAtProMotionRangeAndStopsOnRequest" classname="ai.opencode.core.motion.MotionSystemTests" time="0.054"/>
+  <testcase name="ambientLoopsLockToOneClock" classname="ai.opencode.core.motion.MotionSystemTests" time="0.001"/>
+  <testcase name="solverRetargetsOntoARoleKeepingPositionAndVelocity" classname="ai.opencode.core.motion.MotionSystemTests" time="0.0"/>
+  <testcase name="motionRolesRegisterInFourSectionsWithTheApprovedStartingValues" classname="ai.opencode.core.motion.MotionSystemTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

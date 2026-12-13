@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsFailedSends" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:40.223Z" hostname="6b86ab3b99be" time="0.126">
+  <properties/>
+  <testcase name="theCacheNeverHoldsASendStillInFlight" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.007"/>
+  <testcase name="anIdleSendTheInboxListsIsShownOnce" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.012"/>
+  <testcase name="retrySendsTheSameMessageAgain" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.005"/>
+  <testcase name="aMoveOnItsWayHoldsAnotherMoveAndRetry" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.009"/>
+  <testcase name="aRetryTheInboxListsAsARunStartsIsShownOnce" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.005"/>
+  <testcase name="aSessionWithNowhereToMoveOffersOnlyRetry" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.004"/>
+  <testcase name="interruptingAnActiveSessionWaitsForServerState" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.005"/>
+  <testcase name="aReadThatPredatesTheMoveKeepsTheNewFolder" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.002"/>
+  <testcase name="aFailedSendKeepsItsBubbleAndTheComposerStaysEmpty" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.004"/>
+  <testcase name="retryAfterATimeoutTheServerReceivedDoesNotSendTwice" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.019"/>
+  <testcase name="aMovedSessionRereadsRequestsModelsAndShellsInItsNewFolder" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.007"/>
+  <testcase name="interruptFailureKeepsSessionActiveAndShowsFeedback" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.006"/>
+  <testcase name="editPutsTheWordsAndAttachmentsBackInTheComposer" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.004"/>
+  <testcase name="deleteRemovesTheFailedMessage" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.004"/>
+  <testcase name="aFailedSendComesBackWhenTheSessionReopens" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.006"/>
+  <testcase name="aFailedSendTheInboxHasKeepsItsBubbleAndImages" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.004"/>
+  <testcase name="aSessionWhoseFolderIsGoneMovesToItsProjectAndSendsAgain" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.008"/>
+  <testcase name="restoringAFailedSendTheServerHasResolvesIt" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.002"/>
+  <testcase name="deletingTheMovingSendLetsTheMoveFinishWithoutSending" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.005"/>
+  <testcase name="retryKeepsTheDeliveryMode" classname="ai.opencode.feature.session.SessionFeatureTestsFailedSends" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

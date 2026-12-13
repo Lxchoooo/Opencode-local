@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.RaiseToTalkTests" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:46.010Z" hostname="6b86ab3b99be" time="0.111">
+  <properties/>
+  <testcase name="stoppingAtTheEarLeavesTheEarpiece" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="aRefusedRaiseDoesNotLeaveThePhoneAtTheEar" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="noMotionDataLowersAfterLowerDwell" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="aHandOverTheSensorWhileReadingIsNoRaise" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="aBriefCoverIsNoRaise" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="releasingDetectorWithoutStopDoesNotLeak" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.084"/>
+  <testcase name="sustainedUncoverWhileHeldUpStaysAtTheEarUntilLowered" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="onlyAHeldUpPhoneCountsAsRaised" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.0"/>
+  <testcase name="sustainedUncoverAndNotHeldUpLowersAfterLowerDwell" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="pocketingPhoneDoesNotTriggerRaise" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="coveredAndFlatReportsNothing" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="raiseStartedCallConfiguresReceiverBeforeAnyPlayback" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.004"/>
+  <testcase name="uncoveringBeforeTheDwellReportsNothing" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="stoppingBeforeTheDwellReportsNothing" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="quickUncoverAndRecoverAtTheEarKeepsTheEar" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="midCallHeadTiltDoesNotDropEarRouting" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <testcase name="coveredAndHeldUpReportsAtEarThenRaises" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="heldUpForeverLowersByTheCap" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.001"/>
+  <testcase name="readingTiltStartsNoCallButALiveCallStillMovesToTheReceiver" classname="ai.opencode.feature.voice.RaiseToTalkTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

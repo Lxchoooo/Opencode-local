@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsDictation" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:39.741Z" hostname="6b86ab3b99be" time="0.478">
+  <properties/>
+  <testcase name="leavingTheAppKeepsRecordingAndNeverSends" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.011"/>
+  <testcase name="anInterruptionKeepsTheWordsAsADraft" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.005"/>
+  <testcase name="heldMicKeepsWordsOffTheDraftAndSendsOnRelease" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.008"/>
+  <testcase name="aFamilySwitchCarriesTheRecordingWithoutSending" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.017"/>
+  <testcase name="tryAgainOnACallCardKeepsTheWords" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.01"/>
+  <testcase name="dictationSendWaitsForFinalTranscript" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.013"/>
+  <testcase name="aHeldMicStartsCaptureOnTouchDown" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.02"/>
+  <testcase name="audioHeardBeforeTheModelIsReadyReachesIt" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.014"/>
+  <testcase name="aPressDuringACallNeverTakesTheMic" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.053"/>
+  <testcase name="aPressRecordsWhileTheModelIsStillPreparing" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.007"/>
+  <testcase name="releasingWhilePreparingLocksTheRecordingInsteadOfStopping" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.005"/>
+  <testcase name="aFinalizingMessageNeverSendsUnseen" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.014"/>
+  <testcase name="aPressEndedBeforeItRecordsNeverStartsTheMic" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.17"/>
+  <testcase name="aCarriedScreenStopsThePreviousSessionsWork" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.006"/>
+  <testcase name="anEarlierPressesLateCancelLeavesTheNextPressRecording" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.058"/>
+  <testcase name="aCancelledPressDiscardsItsBufferedAudio" classname="ai.opencode.feature.session.SessionFeatureTestsDictation" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

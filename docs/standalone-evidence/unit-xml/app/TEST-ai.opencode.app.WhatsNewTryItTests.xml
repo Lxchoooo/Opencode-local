@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.app.WhatsNewTryItTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:23:45.739Z" hostname="6b86ab3b99be" time="0.003">
+  <properties/>
+  <testcase name="whatsNewSurvivesAHomeReplacement" classname="ai.opencode.app.WhatsNewTryItTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

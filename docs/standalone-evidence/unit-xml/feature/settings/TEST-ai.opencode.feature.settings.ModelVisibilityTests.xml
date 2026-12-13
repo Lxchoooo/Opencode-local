@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.settings.ModelVisibilityTests" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:03.989Z" hostname="6b86ab3b99be" time="0.079">
+  <properties/>
+  <testcase name="settingsTogglesWriteThisServersChoice" classname="ai.opencode.feature.settings.ModelVisibilityTests" time="0.042"/>
+  <testcase name="settingsForgetsUnavailableModelsOnceTheCatalogLoads" classname="ai.opencode.feature.settings.ModelVisibilityTests" time="0.018"/>
+  <testcase name="aFailedCatalogReadMarksNothingStale" classname="ai.opencode.feature.settings.ModelVisibilityTests" time="0.016"/>
+  <testcase name="undoingEveryChangeForgetsTheServer" classname="ai.opencode.feature.settings.ModelVisibilityTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

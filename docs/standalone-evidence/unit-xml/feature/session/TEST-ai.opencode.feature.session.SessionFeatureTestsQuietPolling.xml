@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:48:41.791Z" hostname="6b86ab3b99be" time="0.143">
+  <properties/>
+  <testcase name="aServerThatStopsAnsweringGetsNoTimedReadsUntilItAnswersAgain" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.008"/>
+  <testcase name="aSettledSessionOnAHealthyStreamPollsOnlyAsASafetyNet" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.054"/>
+  <testcase name="theShellGlyphProbesOnlyWhileTheServerAnswers" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.001"/>
+  <testcase name="aCoveredScreenStopsItsTimersAndUncoveringReadsAtOnce" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.027"/>
+  <testcase name="aBriefCoverReadsNoTranscriptOnTheWayBack" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.037"/>
+  <testcase name="theBackgroundStopsTimedReadsAndTheReturnStartsThemAgain" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.007"/>
+  <testcase name="aReconnectInTheBackgroundReadsOnceAndTheReturnStartsTheTimers" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.005"/>
+  <testcase name="aShellSheetBacksOffAServerThatKeepsFailing" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.003"/>
+  <testcase name="pendingWorkKeepsTheActiveCadences" classname="ai.opencode.feature.session.SessionFeatureTestsQuietPolling" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

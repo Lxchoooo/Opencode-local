@@ -1,0 +1,1089 @@
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Checking for module 'libunwind-generic'
+--   Package 'libunwind-generic', required by 'virtual:world', not found
+libunwind not found. Disabling unwind tests.
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/android/opencode-android-dev/.local/spake-build/host
+[1/237] Generating cipher_extra/aes128gcmsiv-x86_64.S
+[2/237] Generating cipher_extra/chacha20_poly1305_x86_64.S
+[3/237] Generating test/trampoline-x86_64.S
+[4/237] Generating err_data.c
+[5/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bool.c.o
+[6/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_d2i_fp.c.o
+[7/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bitstr.c.o
+[8/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_dup.c.o
+[9/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_i2d_fp.c.o
+[10/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_gentm.c.o
+[11/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_mbstr.c.o
+[12/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_int.c.o
+[13/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_object.c.o
+[14/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_octet.c.o
+[15/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_print.c.o
+[16/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strnid.c.o
+[17/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strex.c.o
+[18/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_time.c.o
+[19/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_type.c.o
+[20/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utf8.c.o
+[21/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utctm.c.o
+[22/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_par.c.o
+[23/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn_pack.c.o
+[24/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_lib.c.o
+[25/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_int.c.o
+[26/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_string.c.o
+[27/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_enc.c.o
+[28/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_dec.c.o
+[29/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_fre.c.o
+[30/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_new.c.o
+[31/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_typ.c.o
+[32/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_utl.c.o
+[33/237] Building C object crypto/CMakeFiles/crypto.dir/asn1/time_support.c.o
+[34/237] Building C object crypto/CMakeFiles/crypto.dir/base64/base64.c.o
+[35/237] Building C object crypto/CMakeFiles/crypto.dir/bio/bio_mem.c.o
+[36/237] Building C object crypto/CMakeFiles/crypto.dir/bio/bio.c.o
+[37/237] Building C object crypto/CMakeFiles/crypto.dir/bio/fd.c.o
+[38/237] Building C object crypto/CMakeFiles/crypto.dir/bio/connect.c.o
+[39/237] Building C object crypto/CMakeFiles/crypto.dir/bio/file.c.o
+[40/237] Building C object crypto/CMakeFiles/crypto.dir/bio/hexdump.c.o
+[41/237] Building C object crypto/CMakeFiles/crypto.dir/bio/printf.c.o
+[42/237] Building C object crypto/CMakeFiles/crypto.dir/bio/pair.c.o
+[43/237] Building C object crypto/CMakeFiles/crypto.dir/bio/socket.c.o
+[44/237] Building C object crypto/CMakeFiles/crypto.dir/bio/socket_helper.c.o
+[45/237] Building C object crypto/CMakeFiles/crypto.dir/blake2/blake2.c.o
+[46/237] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/bn_asn1.c.o
+[47/237] Building C object crypto/CMakeFiles/crypto.dir/buf/buf.c.o
+[48/237] Building C object crypto/CMakeFiles/crypto.dir/bytestring/asn1_compat.c.o
+[49/237] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/convert.c.o
+[50/237] Building C object crypto/CMakeFiles/crypto.dir/bytestring/ber.c.o
+[51/237] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbb.c.o
+[52/237] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbs.c.o
+[53/237] Building C object crypto/CMakeFiles/crypto.dir/bytestring/unicode.c.o
+[54/237] Building C object crypto/CMakeFiles/crypto.dir/chacha/chacha.c.o
+[55/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/cipher_extra.c.o
+[56/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/derive_key.c.o
+[57/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesctrhmac.c.o
+[58/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesgcmsiv.c.o
+[59/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_chacha20poly1305.c.o
+[60/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_null.c.o
+[61/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_des.c.o
+[62/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc4.c.o
+[63/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc2.c.o
+[64/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_tls.c.o
+[65/237] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/tls_cbc.c.o
+[66/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_apple.c.o
+[67/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_fuchsia.c.o
+[68/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_linux.c.o
+[69/237] Building C object crypto/CMakeFiles/crypto.dir/conf/conf.c.o
+[70/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_win.c.o
+[71/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm_linux.c.o
+[72/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm.c.o
+[73/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_ppc64le.c.o
+[74/237] Building C object crypto/CMakeFiles/crypto.dir/cpu_intel.c.o
+[75/237] Building C object crypto/CMakeFiles/crypto.dir/crypto.c.o
+[76/237] Building C object crypto/CMakeFiles/crypto.dir/curve25519/spake25519.c.o
+[77/237] Building C object crypto/CMakeFiles/crypto.dir/des/des.c.o
+[78/237] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/params.c.o
+[79/237] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/dh_asn1.c.o
+[80/237] Building C object crypto/CMakeFiles/crypto.dir/digest_extra/digest_extra.c.o
+[81/237] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa.c.o
+[82/237] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa_asn1.c.o
+[83/237] Building C object crypto/CMakeFiles/crypto.dir/ecdh_extra/ecdh_extra.c.o
+[84/237] Building C object crypto/CMakeFiles/crypto.dir/ecdsa_extra/ecdsa_asn1.c.o
+[85/237] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_asn1.c.o
+[86/237] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_derive.c.o
+[87/237] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/hash_to_curve.c.o
+[88/237] Building C object crypto/CMakeFiles/crypto.dir/err/err.c.o
+[89/237] Building C object crypto/CMakeFiles/crypto.dir/err_data.c.o
+[90/237] Building C object crypto/CMakeFiles/crypto.dir/engine/engine.c.o
+[91/237] Building C object crypto/CMakeFiles/crypto.dir/curve25519/curve25519.c.o
+[92/237] Building C object crypto/CMakeFiles/crypto.dir/evp/evp.c.o
+[93/237] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_asn1.c.o
+[94/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_dsa_asn1.c.o
+[95/237] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_ctx.c.o
+[96/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec.c.o
+[97/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec_asn1.c.o
+[98/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519.c.o
+[99/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519_asn1.c.o
+[100/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa_asn1.c.o
+[101/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa.c.o
+[102/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519.c.o
+[103/237] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519_asn1.c.o
+[104/237] Building C object crypto/CMakeFiles/crypto.dir/evp/pbkdf.c.o
+[105/237] Building C object crypto/CMakeFiles/crypto.dir/evp/print.c.o
+[106/237] Building C object crypto/CMakeFiles/crypto.dir/evp/scrypt.c.o
+[107/237] Building C object crypto/CMakeFiles/crypto.dir/evp/sign.c.o
+[108/237] Building C object crypto/CMakeFiles/crypto.dir/ex_data.c.o
+[109/237] Building C object crypto/CMakeFiles/crypto.dir/hkdf/hkdf.c.o
+[110/237] Building C object crypto/CMakeFiles/crypto.dir/hpke/hpke.c.o
+[111/237] Building C object crypto/CMakeFiles/crypto.dir/lhash/lhash.c.o
+[112/237] Building C object crypto/CMakeFiles/crypto.dir/mem.c.o
+[113/237] Building C object crypto/CMakeFiles/crypto.dir/obj/obj.c.o
+[114/237] Building C object crypto/CMakeFiles/crypto.dir/obj/obj_xref.c.o
+[115/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_all.c.o
+[116/237] Building C object crypto/CMakeFiles/crypto.dir/hrss/hrss.c.o
+[117/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_info.c.o
+[118/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_oth.c.o
+[119/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_lib.c.o
+[120/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pk8.c.o
+[121/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pkey.c.o
+[122/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_x509.c.o
+[123/237] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7.c.o
+[124/237] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_xaux.c.o
+[125/237] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8.c.o
+[126/237] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7_x509.c.o
+[127/237] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/p5_pbev2.c.o
+[128/237] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305.c.o
+[129/237] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_arm.c.o
+[130/237] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8_x509.c.o
+[131/237] Building C object crypto/CMakeFiles/crypto.dir/pool/pool.c.o
+[132/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/deterministic.c.o
+[133/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/forkunsafe.c.o
+[134/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/fuchsia.c.o
+[135/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/passive.c.o
+[136/237] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_vec.c.o
+[137/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/rand_extra.c.o
+[138/237] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/windows.c.o
+[139/237] Building C object crypto/CMakeFiles/crypto.dir/rc4/rc4.c.o
+[140/237] Building C object crypto/CMakeFiles/crypto.dir/refcount_c11.c.o
+[141/237] Building C object crypto/CMakeFiles/crypto.dir/refcount_lock.c.o
+[142/237] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_print.c.o
+[143/237] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_asn1.c.o
+[144/237] Building C object crypto/CMakeFiles/crypto.dir/siphash/siphash.c.o
+[145/237] Building C object crypto/CMakeFiles/crypto.dir/stack/stack.c.o
+[146/237] Building C object crypto/CMakeFiles/crypto.dir/thread_none.c.o
+[147/237] Building C object crypto/CMakeFiles/crypto.dir/thread.c.o
+[148/237] Building C object crypto/CMakeFiles/crypto.dir/thread_win.c.o
+[149/237] Building C object crypto/CMakeFiles/crypto.dir/thread_pthread.c.o
+[150/237] Building C object crypto/CMakeFiles/crypto.dir/trust_token/trust_token.c.o
+[151/237] Building C object crypto/CMakeFiles/crypto.dir/trust_token/pmbtoken.c.o
+[152/237] Building C object crypto/CMakeFiles/crypto.dir/x509/a_digest.c.o
+[153/237] Building C object crypto/CMakeFiles/crypto.dir/trust_token/voprf.c.o
+[154/237] Building C object crypto/CMakeFiles/crypto.dir/x509/a_sign.c.o
+[155/237] Building C object crypto/CMakeFiles/crypto.dir/x509/a_verify.c.o
+[156/237] Building C object crypto/CMakeFiles/crypto.dir/x509/algorithm.c.o
+[157/237] Building C object crypto/CMakeFiles/crypto.dir/x509/by_dir.c.o
+[158/237] Building C object crypto/CMakeFiles/crypto.dir/x509/asn1_gen.c.o
+[159/237] Building C object crypto/CMakeFiles/crypto.dir/x509/i2d_pr.c.o
+[160/237] Building C object crypto/CMakeFiles/crypto.dir/x509/by_file.c.o
+[161/237] Building C object crypto/CMakeFiles/crypto.dir/x509/name_print.c.o
+[162/237] Building C object crypto/CMakeFiles/crypto.dir/x509/rsa_pss.c.o
+[163/237] Building C object crypto/CMakeFiles/crypto.dir/x509/t_crl.c.o
+[164/237] Building C object crypto/CMakeFiles/crypto.dir/x509/t_req.c.o
+[165/237] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509.c.o
+[166/237] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509a.c.o
+[167/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509.c.o
+[168/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_att.c.o
+[169/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_d2.c.o
+[170/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_cmp.c.o
+[171/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_def.c.o
+[172/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_ext.c.o
+[173/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_obj.c.o
+[174/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_lu.c.o
+[175/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_req.c.o
+[176/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_set.c.o
+[177/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_txt.c.o
+[178/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_trs.c.o
+[179/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_v3.c.o
+[180/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vpm.c.o
+[181/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509cset.c.o
+[182/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vfy.c.o
+[183/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509name.c.o
+[184/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509rset.c.o
+[185/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x509spki.c.o
+[186/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_algor.c.o
+[187/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_attrib.c.o
+[188/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_all.c.o
+[189/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_exten.c.o
+[190/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_crl.c.o
+[191/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_info.c.o
+[192/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pkey.c.o
+[193/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_name.c.o
+[194/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pubkey.c.o
+[195/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_req.c.o
+[196/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_sig.c.o
+[197/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_spki.c.o
+[198/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_val.c.o
+[199/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509a.c.o
+[200/237] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509.c.o
+[201/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_data.c.o
+[202/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_cache.c.o
+[203/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_lib.c.o
+[204/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_map.c.o
+[205/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_node.c.o
+[206/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akey.c.o
+[207/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_tree.c.o
+[208/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akeya.c.o
+[209/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bcons.c.o
+[210/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_alt.c.o
+[211/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bitst.c.o
+[212/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_conf.c.o
+[213/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_cpols.c.o
+[214/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_enum.c.o
+[215/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_crld.c.o
+[216/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_extku.c.o
+[217/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_genn.c.o
+[218/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ia5.c.o
+[219/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_int.c.o
+[220/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_info.c.o
+[221/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_lib.c.o
+[222/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ncons.c.o
+[223/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ocsp.c.o
+[224/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pci.c.o
+[225/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcia.c.o
+[226/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcons.c.o
+[227/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pmaps.c.o
+[228/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_prn.c.o
+[229/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_skey.c.o
+[230/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_purp.c.o
+[231/237] Building ASM object crypto/CMakeFiles/crypto.dir/chacha/chacha-x86_64.S.o
+[232/237] Building ASM object crypto/CMakeFiles/crypto.dir/cipher_extra/aes128gcmsiv-x86_64.S.o
+[233/237] Building ASM object crypto/CMakeFiles/crypto.dir/cipher_extra/chacha20_poly1305_x86_64.S.o
+[234/237] Building ASM object crypto/CMakeFiles/crypto.dir/hrss/asm/poly_rq_mul.S.o
+[235/237] Building ASM object crypto/CMakeFiles/crypto.dir/test/trampoline-x86_64.S.o
+[236/237] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_utl.c.o
+[237/237] Linking C static library crypto/libcrypto.a
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:146 (include)
+  CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:146 (include)
+  CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:4 (project)
+
+
+-- The C compiler identification is Clang 18.0.3
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCInformation.cmake:48 (include)
+  CMakeLists.txt:20 (enable_language)
+
+
+-- Detecting C compiler ABI info
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-W7dxtX/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-W7dxtX/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCInformation.cmake:48 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-W7dxtX/CMakeLists.txt:4 (project)
+
+
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- The CXX compiler identification is Clang 18.0.3
+-- Detecting CXX compiler ABI info
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-VoOwFr/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-VoOwFr/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-CXX.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCXXInformation.cmake:48 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a/CMakeFiles/CMakeScratch/TryCompile-VoOwFr/CMakeLists.txt:4 (project)
+
+
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The ASM compiler identification is Clang with GNU-like command-line
+-- Found assembler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/android/opencode-android-dev/.local/spake-build/arm64-v8a
+[1/257] Generating aesv8-armx.S
+[2/257] Generating armv8-mont.S
+[3/257] Generating ghash-neon-armv8.S
+[4/257] Generating ghashv8-armx.S
+[5/257] Generating p256_beeu-armv8-asm.S
+[6/257] Generating p256-armv8-asm.S
+[7/257] Generating sha1-armv8.S
+[8/257] Generating sha256-armv8.S
+[9/257] Generating sha512-armv8.S
+[10/257] Generating vpaes-armv8.S
+[11/257] Building C object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/fips_shared_support.c.o
+[12/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/aesv8-armx.S.o
+[13/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/armv8-mont.S.o
+[14/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/ghash-neon-armv8.S.o
+[15/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/ghashv8-armx.S.o
+[16/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/p256-armv8-asm.S.o
+[17/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/p256_beeu-armv8-asm.S.o
+[18/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha1-armv8.S.o
+[19/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha256-armv8.S.o
+[20/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha512-armv8.S.o
+[21/257] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/vpaes-armv8.S.o
+[22/257] Building C object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/bcm.c.o
+[23/257] Generating chacha/chacha-armv8.S
+[24/257] Generating test/trampoline-armv8.S
+[25/257] Generating cipher_extra/chacha20_poly1305_armv8.S
+[26/257] Generating err_data.c
+[27/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bool.c.o
+[28/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bitstr.c.o
+[29/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_d2i_fp.c.o
+[30/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_dup.c.o
+[31/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_i2d_fp.c.o
+[32/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_gentm.c.o
+[33/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_mbstr.c.o
+[34/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_int.c.o
+[35/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_object.c.o
+[36/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_octet.c.o
+[37/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_print.c.o
+[38/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strnid.c.o
+[39/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strex.c.o
+[40/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_type.c.o
+[41/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_time.c.o
+[42/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utf8.c.o
+[43/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utctm.c.o
+[44/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_par.c.o
+[45/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_lib.c.o
+[46/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn_pack.c.o
+[47/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_int.c.o
+[48/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_string.c.o
+[49/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_enc.c.o
+[50/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_dec.c.o
+[51/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_fre.c.o
+[52/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_new.c.o
+[53/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_typ.c.o
+[54/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_utl.c.o
+[55/257] Building C object crypto/CMakeFiles/crypto.dir/asn1/time_support.c.o
+[56/257] Building C object crypto/CMakeFiles/crypto.dir/base64/base64.c.o
+[57/257] Building C object crypto/CMakeFiles/crypto.dir/bio/bio.c.o
+[58/257] Building C object crypto/CMakeFiles/crypto.dir/bio/bio_mem.c.o
+[59/257] Building C object crypto/CMakeFiles/crypto.dir/bio/connect.c.o
+[60/257] Building C object crypto/CMakeFiles/crypto.dir/bio/fd.c.o
+[61/257] Building C object crypto/CMakeFiles/crypto.dir/bio/hexdump.c.o
+[62/257] Building C object crypto/CMakeFiles/crypto.dir/bio/file.c.o
+[63/257] Building C object crypto/CMakeFiles/crypto.dir/bio/printf.c.o
+[64/257] Building C object crypto/CMakeFiles/crypto.dir/bio/pair.c.o
+[65/257] Building C object crypto/CMakeFiles/crypto.dir/bio/socket.c.o
+[66/257] Building C object crypto/CMakeFiles/crypto.dir/bio/socket_helper.c.o
+[67/257] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/bn_asn1.c.o
+[68/257] Building C object crypto/CMakeFiles/crypto.dir/blake2/blake2.c.o
+[69/257] Building C object crypto/CMakeFiles/crypto.dir/buf/buf.c.o
+[70/257] Building C object crypto/CMakeFiles/crypto.dir/bytestring/asn1_compat.c.o
+[71/257] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/convert.c.o
+[72/257] Building C object crypto/CMakeFiles/crypto.dir/bytestring/ber.c.o
+[73/257] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbs.c.o
+[74/257] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbb.c.o
+[75/257] Building C object crypto/CMakeFiles/crypto.dir/bytestring/unicode.c.o
+[76/257] Building C object crypto/CMakeFiles/crypto.dir/chacha/chacha.c.o
+[77/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/derive_key.c.o
+[78/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/cipher_extra.c.o
+[79/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesctrhmac.c.o
+[80/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesgcmsiv.c.o
+[81/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_chacha20poly1305.c.o
+[82/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_des.c.o
+[83/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_null.c.o
+[84/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc4.c.o
+[85/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc2.c.o
+[86/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_tls.c.o
+[87/257] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/tls_cbc.c.o
+[88/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_apple.c.o
+[89/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_fuchsia.c.o
+[90/257] Building C object crypto/CMakeFiles/crypto.dir/conf/conf.c.o
+[91/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_linux.c.o
+[92/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_win.c.o
+[93/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm_linux.c.o
+[94/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm.c.o
+[95/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_ppc64le.c.o
+[96/257] Building C object crypto/CMakeFiles/crypto.dir/cpu_intel.c.o
+[97/257] Building C object crypto/CMakeFiles/crypto.dir/crypto.c.o
+[98/257] Building C object crypto/CMakeFiles/crypto.dir/curve25519/spake25519.c.o
+[99/257] Building C object crypto/CMakeFiles/crypto.dir/des/des.c.o
+[100/257] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/params.c.o
+[101/257] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/dh_asn1.c.o
+[102/257] Building C object crypto/CMakeFiles/crypto.dir/digest_extra/digest_extra.c.o
+[103/257] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa.c.o
+[104/257] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa_asn1.c.o
+[105/257] Building C object crypto/CMakeFiles/crypto.dir/ecdh_extra/ecdh_extra.c.o
+[106/257] Building C object crypto/CMakeFiles/crypto.dir/ecdsa_extra/ecdsa_asn1.c.o
+[107/257] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_asn1.c.o
+[108/257] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_derive.c.o
+[109/257] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/hash_to_curve.c.o
+[110/257] Building C object crypto/CMakeFiles/crypto.dir/err/err.c.o
+[111/257] Building C object crypto/CMakeFiles/crypto.dir/err_data.c.o
+[112/257] Building C object crypto/CMakeFiles/crypto.dir/curve25519/curve25519.c.o
+[113/257] Building C object crypto/CMakeFiles/crypto.dir/engine/engine.c.o
+[114/257] Building C object crypto/CMakeFiles/crypto.dir/evp/evp.c.o
+[115/257] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_asn1.c.o
+[116/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_dsa_asn1.c.o
+[117/257] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_ctx.c.o
+[118/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec.c.o
+[119/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec_asn1.c.o
+[120/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519.c.o
+[121/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519_asn1.c.o
+[122/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa_asn1.c.o
+[123/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519.c.o
+[124/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa.c.o
+[125/257] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519_asn1.c.o
+[126/257] Building C object crypto/CMakeFiles/crypto.dir/evp/pbkdf.c.o
+[127/257] Building C object crypto/CMakeFiles/crypto.dir/evp/scrypt.c.o
+[128/257] Building C object crypto/CMakeFiles/crypto.dir/evp/print.c.o
+[129/257] Building C object crypto/CMakeFiles/crypto.dir/evp/sign.c.o
+[130/257] Building C object crypto/CMakeFiles/crypto.dir/ex_data.c.o
+[131/257] Building C object crypto/CMakeFiles/crypto.dir/hkdf/hkdf.c.o
+[132/257] Building C object crypto/CMakeFiles/crypto.dir/hpke/hpke.c.o
+[133/257] Building C object crypto/CMakeFiles/crypto.dir/lhash/lhash.c.o
+[134/257] Building C object crypto/CMakeFiles/crypto.dir/mem.c.o
+[135/257] Building C object crypto/CMakeFiles/crypto.dir/obj/obj.c.o
+[136/257] Building C object crypto/CMakeFiles/crypto.dir/obj/obj_xref.c.o
+[137/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_all.c.o
+[138/257] Building C object crypto/CMakeFiles/crypto.dir/hrss/hrss.c.o
+[139/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_info.c.o
+[140/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_oth.c.o
+[141/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_lib.c.o
+[142/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pk8.c.o
+[143/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_x509.c.o
+[144/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pkey.c.o
+[145/257] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_xaux.c.o
+[146/257] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7.c.o
+[147/257] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8.c.o
+[148/257] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7_x509.c.o
+[149/257] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/p5_pbev2.c.o
+[150/257] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305.c.o
+[151/257] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_arm.c.o
+[152/257] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8_x509.c.o
+[153/257] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_vec.c.o
+[154/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/deterministic.c.o
+[155/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/forkunsafe.c.o
+[156/257] Building C object crypto/CMakeFiles/crypto.dir/pool/pool.c.o
+[157/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/fuchsia.c.o
+[158/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/passive.c.o
+[159/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/rand_extra.c.o
+[160/257] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/windows.c.o
+[161/257] Building C object crypto/CMakeFiles/crypto.dir/rc4/rc4.c.o
+[162/257] Building C object crypto/CMakeFiles/crypto.dir/refcount_c11.c.o
+[163/257] Building C object crypto/CMakeFiles/crypto.dir/refcount_lock.c.o
+[164/257] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_print.c.o
+[165/257] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_asn1.c.o
+[166/257] Building C object crypto/CMakeFiles/crypto.dir/siphash/siphash.c.o
+[167/257] Building C object crypto/CMakeFiles/crypto.dir/stack/stack.c.o
+[168/257] Building C object crypto/CMakeFiles/crypto.dir/thread.c.o
+[169/257] Building C object crypto/CMakeFiles/crypto.dir/thread_none.c.o
+[170/257] Building C object crypto/CMakeFiles/crypto.dir/thread_win.c.o
+[171/257] Building C object crypto/CMakeFiles/crypto.dir/thread_pthread.c.o
+[172/257] Building C object crypto/CMakeFiles/crypto.dir/trust_token/trust_token.c.o
+[173/257] Building C object crypto/CMakeFiles/crypto.dir/trust_token/voprf.c.o
+[174/257] Building C object crypto/CMakeFiles/crypto.dir/trust_token/pmbtoken.c.o
+[175/257] Building C object crypto/CMakeFiles/crypto.dir/x509/a_digest.c.o
+[176/257] Building C object crypto/CMakeFiles/crypto.dir/x509/a_sign.c.o
+[177/257] Building C object crypto/CMakeFiles/crypto.dir/x509/a_verify.c.o
+[178/257] Building C object crypto/CMakeFiles/crypto.dir/x509/algorithm.c.o
+[179/257] Building C object crypto/CMakeFiles/crypto.dir/x509/by_dir.c.o
+[180/257] Building C object crypto/CMakeFiles/crypto.dir/x509/asn1_gen.c.o
+[181/257] Building C object crypto/CMakeFiles/crypto.dir/x509/i2d_pr.c.o
+[182/257] Building C object crypto/CMakeFiles/crypto.dir/x509/by_file.c.o
+[183/257] Building C object crypto/CMakeFiles/crypto.dir/x509/name_print.c.o
+[184/257] Building C object crypto/CMakeFiles/crypto.dir/x509/rsa_pss.c.o
+[185/257] Building C object crypto/CMakeFiles/crypto.dir/x509/t_crl.c.o
+[186/257] Building C object crypto/CMakeFiles/crypto.dir/x509/t_req.c.o
+[187/257] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509a.c.o
+[188/257] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509.c.o
+[189/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509.c.o
+[190/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_att.c.o
+[191/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_d2.c.o
+[192/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_cmp.c.o
+[193/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_def.c.o
+[194/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_ext.c.o
+[195/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_obj.c.o
+[196/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_lu.c.o
+[197/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_req.c.o
+[198/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_set.c.o
+[199/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_txt.c.o
+[200/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_trs.c.o
+[201/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_v3.c.o
+[202/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vpm.c.o
+[203/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509cset.c.o
+[204/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vfy.c.o
+[205/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509name.c.o
+[206/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509rset.c.o
+[207/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x509spki.c.o
+[208/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_algor.c.o
+[209/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_attrib.c.o
+[210/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_all.c.o
+[211/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_crl.c.o
+[212/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_exten.c.o
+[213/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_info.c.o
+[214/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pkey.c.o
+[215/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_name.c.o
+[216/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pubkey.c.o
+[217/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_req.c.o
+[218/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_sig.c.o
+[219/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_spki.c.o
+[220/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_val.c.o
+[221/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509a.c.o
+[222/257] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509.c.o
+[223/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_data.c.o
+[224/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_cache.c.o
+[225/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_lib.c.o
+[226/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_map.c.o
+[227/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_node.c.o
+[228/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akey.c.o
+[229/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_tree.c.o
+[230/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akeya.c.o
+[231/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bcons.c.o
+[232/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_alt.c.o
+[233/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bitst.c.o
+[234/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_conf.c.o
+[235/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_cpols.c.o
+[236/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_enum.c.o
+[237/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_extku.c.o
+[238/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_crld.c.o
+[239/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_genn.c.o
+[240/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ia5.c.o
+[241/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_int.c.o
+[242/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_info.c.o
+[243/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_lib.c.o
+[244/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ocsp.c.o
+[245/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ncons.c.o
+[246/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcia.c.o
+[247/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pci.c.o
+[248/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcons.c.o
+[249/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pmaps.c.o
+[250/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_prn.c.o
+[251/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_skey.c.o
+[252/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_purp.c.o
+[253/257] Building ASM object crypto/CMakeFiles/crypto.dir/chacha/chacha-armv8.S.o
+[254/257] Building ASM object crypto/CMakeFiles/crypto.dir/test/trampoline-armv8.S.o
+[255/257] Building ASM object crypto/CMakeFiles/crypto.dir/cipher_extra/chacha20_poly1305_armv8.S.o
+[256/257] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_utl.c.o
+[257/257] Linking C static library crypto/libcrypto.a
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:146 (include)
+  CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:146 (include)
+  CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:4 (project)
+
+
+-- The C compiler identification is Clang 18.0.3
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCInformation.cmake:48 (include)
+  CMakeLists.txt:20 (enable_language)
+
+
+-- Detecting C compiler ABI info
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-CRqRvF/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-CRqRvF/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCInformation.cmake:48 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-CRqRvF/CMakeLists.txt:4 (project)
+
+
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- The CXX compiler identification is Clang 18.0.3
+-- Detecting CXX compiler ABI info
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-ozKzmi/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake:55 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/3.31.6/CMakeSystem.cmake:6 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-ozKzmi/CMakeLists.txt:4 (project)
+
+
+CMake Deprecation Warning at /workspace/work/tooling/android-sdk/ndk/27.2.12479018/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang.cmake:23 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/Platform/Android-Clang-CXX.cmake:1 (include)
+  /workspace/work/tooling/cmake-py/cmake/data/share/cmake-3.31/Modules/CMakeCXXInformation.cmake:48 (include)
+  /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64/CMakeFiles/CMakeScratch/TryCompile-ozKzmi/CMakeLists.txt:4 (project)
+
+
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The ASM compiler identification is Clang with GNU-like command-line
+-- Found assembler: /workspace/work/tooling/android-sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/clang
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/android/opencode-android-dev/.local/spake-build/x86_64
+[1/270] Generating aesni-gcm-x86_64.S
+[2/270] Generating ghash-ssse3-x86_64.S
+[3/270] Generating aesni-x86_64.S
+[4/270] Generating ghash-x86_64.S
+[5/270] Generating md5-x86_64.S
+[6/270] Generating p256_beeu-x86_64-asm.S
+[7/270] Generating rdrand-x86_64.S
+[8/270] Generating p256-x86_64-asm.S
+[9/270] Generating rsaz-avx2.S
+[10/270] Generating sha256-x86_64.S
+[11/270] Generating sha1-x86_64.S
+[12/270] Generating vpaes-x86_64.S
+[13/270] Generating sha512-x86_64.S
+[14/270] Generating x86_64-mont.S
+[15/270] Generating x86_64-mont5.S
+[16/270] Building C object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/fips_shared_support.c.o
+[17/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/aesni-gcm-x86_64.S.o
+[18/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/aesni-x86_64.S.o
+[19/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/ghash-ssse3-x86_64.S.o
+[20/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/ghash-x86_64.S.o
+[21/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/md5-x86_64.S.o
+[22/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/p256-x86_64-asm.S.o
+[23/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/p256_beeu-x86_64-asm.S.o
+[24/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/rdrand-x86_64.S.o
+[25/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/rsaz-avx2.S.o
+[26/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha1-x86_64.S.o
+[27/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha256-x86_64.S.o
+[28/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/sha512-x86_64.S.o
+[29/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/vpaes-x86_64.S.o
+[30/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/x86_64-mont5.S.o
+[31/270] Building ASM object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/x86_64-mont.S.o
+[32/270] Building C object crypto/fipsmodule/CMakeFiles/fipsmodule.dir/bcm.c.o
+[33/270] Generating chacha/chacha-x86_64.S
+[34/270] Generating cipher_extra/aes128gcmsiv-x86_64.S
+[35/270] Generating err_data.c
+[36/270] Generating test/trampoline-x86_64.S
+[37/270] Generating cipher_extra/chacha20_poly1305_x86_64.S
+[38/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bool.c.o
+[39/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_bitstr.c.o
+[40/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_d2i_fp.c.o
+[41/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_dup.c.o
+[42/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_i2d_fp.c.o
+[43/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_gentm.c.o
+[44/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_mbstr.c.o
+[45/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_int.c.o
+[46/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_octet.c.o
+[47/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_object.c.o
+[48/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_print.c.o
+[49/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strnid.c.o
+[50/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_strex.c.o
+[51/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_time.c.o
+[52/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_type.c.o
+[53/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utctm.c.o
+[54/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/a_utf8.c.o
+[55/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_par.c.o
+[56/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn1_lib.c.o
+[57/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/asn_pack.c.o
+[58/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_string.c.o
+[59/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/f_int.c.o
+[60/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_enc.c.o
+[61/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_dec.c.o
+[62/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_fre.c.o
+[63/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_new.c.o
+[64/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_typ.c.o
+[65/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/tasn_utl.c.o
+[66/270] Building C object crypto/CMakeFiles/crypto.dir/asn1/time_support.c.o
+[67/270] Building C object crypto/CMakeFiles/crypto.dir/base64/base64.c.o
+[68/270] Building C object crypto/CMakeFiles/crypto.dir/bio/bio.c.o
+[69/270] Building C object crypto/CMakeFiles/crypto.dir/bio/bio_mem.c.o
+[70/270] Building C object crypto/CMakeFiles/crypto.dir/bio/fd.c.o
+[71/270] Building C object crypto/CMakeFiles/crypto.dir/bio/connect.c.o
+[72/270] Building C object crypto/CMakeFiles/crypto.dir/bio/file.c.o
+[73/270] Building C object crypto/CMakeFiles/crypto.dir/bio/hexdump.c.o
+[74/270] Building C object crypto/CMakeFiles/crypto.dir/bio/printf.c.o
+[75/270] Building C object crypto/CMakeFiles/crypto.dir/bio/pair.c.o
+[76/270] Building C object crypto/CMakeFiles/crypto.dir/bio/socket.c.o
+[77/270] Building C object crypto/CMakeFiles/crypto.dir/bio/socket_helper.c.o
+[78/270] Building C object crypto/CMakeFiles/crypto.dir/blake2/blake2.c.o
+[79/270] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/bn_asn1.c.o
+[80/270] Building C object crypto/CMakeFiles/crypto.dir/buf/buf.c.o
+[81/270] Building C object crypto/CMakeFiles/crypto.dir/bytestring/asn1_compat.c.o
+[82/270] Building C object crypto/CMakeFiles/crypto.dir/bn_extra/convert.c.o
+[83/270] Building C object crypto/CMakeFiles/crypto.dir/bytestring/ber.c.o
+[84/270] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbb.c.o
+[85/270] Building C object crypto/CMakeFiles/crypto.dir/bytestring/cbs.c.o
+[86/270] Building C object crypto/CMakeFiles/crypto.dir/bytestring/unicode.c.o
+[87/270] Building C object crypto/CMakeFiles/crypto.dir/chacha/chacha.c.o
+[88/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/cipher_extra.c.o
+[89/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/derive_key.c.o
+[90/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesctrhmac.c.o
+[91/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_chacha20poly1305.c.o
+[92/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_aesgcmsiv.c.o
+[93/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_des.c.o
+[94/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_null.c.o
+[95/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc4.c.o
+[96/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_rc2.c.o
+[97/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/e_tls.c.o
+[98/270] Building C object crypto/CMakeFiles/crypto.dir/cipher_extra/tls_cbc.c.o
+[99/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_apple.c.o
+[100/270] Building C object crypto/CMakeFiles/crypto.dir/conf/conf.c.o
+[101/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_fuchsia.c.o
+[102/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_linux.c.o
+[103/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_aarch64_win.c.o
+[104/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm_linux.c.o
+[105/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_arm.c.o
+[106/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_ppc64le.c.o
+[107/270] Building C object crypto/CMakeFiles/crypto.dir/cpu_intel.c.o
+[108/270] Building C object crypto/CMakeFiles/crypto.dir/crypto.c.o
+[109/270] Building C object crypto/CMakeFiles/crypto.dir/curve25519/spake25519.c.o
+[110/270] Building C object crypto/CMakeFiles/crypto.dir/des/des.c.o
+[111/270] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/params.c.o
+[112/270] Building C object crypto/CMakeFiles/crypto.dir/dh_extra/dh_asn1.c.o
+[113/270] Building C object crypto/CMakeFiles/crypto.dir/digest_extra/digest_extra.c.o
+[114/270] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa.c.o
+[115/270] Building C object crypto/CMakeFiles/crypto.dir/dsa/dsa_asn1.c.o
+[116/270] Building C object crypto/CMakeFiles/crypto.dir/ecdh_extra/ecdh_extra.c.o
+[117/270] Building C object crypto/CMakeFiles/crypto.dir/ecdsa_extra/ecdsa_asn1.c.o
+[118/270] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_asn1.c.o
+[119/270] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/ec_derive.c.o
+[120/270] Building C object crypto/CMakeFiles/crypto.dir/ec_extra/hash_to_curve.c.o
+[121/270] Building C object crypto/CMakeFiles/crypto.dir/err/err.c.o
+[122/270] Building C object crypto/CMakeFiles/crypto.dir/err_data.c.o
+[123/270] Building C object crypto/CMakeFiles/crypto.dir/engine/engine.c.o
+[124/270] Building C object crypto/CMakeFiles/crypto.dir/evp/evp.c.o
+[125/270] Building C object crypto/CMakeFiles/crypto.dir/curve25519/curve25519.c.o
+[126/270] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_asn1.c.o
+[127/270] Building C object crypto/CMakeFiles/crypto.dir/evp/evp_ctx.c.o
+[128/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_dsa_asn1.c.o
+[129/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec.c.o
+[130/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ec_asn1.c.o
+[131/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519.c.o
+[132/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_ed25519_asn1.c.o
+[133/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa_asn1.c.o
+[134/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_rsa.c.o
+[135/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519.c.o
+[136/270] Building C object crypto/CMakeFiles/crypto.dir/evp/p_x25519_asn1.c.o
+[137/270] Building C object crypto/CMakeFiles/crypto.dir/evp/pbkdf.c.o
+[138/270] Building C object crypto/CMakeFiles/crypto.dir/evp/print.c.o
+[139/270] Building C object crypto/CMakeFiles/crypto.dir/evp/scrypt.c.o
+[140/270] Building C object crypto/CMakeFiles/crypto.dir/evp/sign.c.o
+[141/270] Building C object crypto/CMakeFiles/crypto.dir/ex_data.c.o
+[142/270] Building C object crypto/CMakeFiles/crypto.dir/hkdf/hkdf.c.o
+[143/270] Building C object crypto/CMakeFiles/crypto.dir/hpke/hpke.c.o
+[144/270] Building C object crypto/CMakeFiles/crypto.dir/lhash/lhash.c.o
+[145/270] Building C object crypto/CMakeFiles/crypto.dir/mem.c.o
+[146/270] Building C object crypto/CMakeFiles/crypto.dir/obj/obj.c.o
+[147/270] Building C object crypto/CMakeFiles/crypto.dir/obj/obj_xref.c.o
+[148/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_all.c.o
+[149/270] Building C object crypto/CMakeFiles/crypto.dir/hrss/hrss.c.o
+[150/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_info.c.o
+[151/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_oth.c.o
+[152/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_lib.c.o
+[153/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pk8.c.o
+[154/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_pkey.c.o
+[155/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_x509.c.o
+[156/270] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7.c.o
+[157/270] Building C object crypto/CMakeFiles/crypto.dir/pem/pem_xaux.c.o
+[158/270] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8.c.o
+[159/270] Building C object crypto/CMakeFiles/crypto.dir/pkcs7/pkcs7_x509.c.o
+[160/270] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/p5_pbev2.c.o
+[161/270] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305.c.o
+[162/270] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_arm.c.o
+[163/270] Building C object crypto/CMakeFiles/crypto.dir/pkcs8/pkcs8_x509.c.o
+[164/270] Building C object crypto/CMakeFiles/crypto.dir/pool/pool.c.o
+[165/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/deterministic.c.o
+[166/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/forkunsafe.c.o
+[167/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/fuchsia.c.o
+[168/270] Building C object crypto/CMakeFiles/crypto.dir/poly1305/poly1305_vec.c.o
+[169/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/passive.c.o
+[170/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/windows.c.o
+[171/270] Building C object crypto/CMakeFiles/crypto.dir/rand_extra/rand_extra.c.o
+[172/270] Building C object crypto/CMakeFiles/crypto.dir/rc4/rc4.c.o
+[173/270] Building C object crypto/CMakeFiles/crypto.dir/refcount_c11.c.o
+[174/270] Building C object crypto/CMakeFiles/crypto.dir/refcount_lock.c.o
+[175/270] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_print.c.o
+[176/270] Building C object crypto/CMakeFiles/crypto.dir/rsa_extra/rsa_asn1.c.o
+[177/270] Building C object crypto/CMakeFiles/crypto.dir/siphash/siphash.c.o
+[178/270] Building C object crypto/CMakeFiles/crypto.dir/stack/stack.c.o
+[179/270] Building C object crypto/CMakeFiles/crypto.dir/thread.c.o
+[180/270] Building C object crypto/CMakeFiles/crypto.dir/thread_none.c.o
+[181/270] Building C object crypto/CMakeFiles/crypto.dir/thread_pthread.c.o
+[182/270] Building C object crypto/CMakeFiles/crypto.dir/thread_win.c.o
+[183/270] Building C object crypto/CMakeFiles/crypto.dir/trust_token/trust_token.c.o
+[184/270] Building C object crypto/CMakeFiles/crypto.dir/trust_token/pmbtoken.c.o
+[185/270] Building C object crypto/CMakeFiles/crypto.dir/trust_token/voprf.c.o
+[186/270] Building C object crypto/CMakeFiles/crypto.dir/x509/a_digest.c.o
+[187/270] Building C object crypto/CMakeFiles/crypto.dir/x509/a_sign.c.o
+[188/270] Building C object crypto/CMakeFiles/crypto.dir/x509/a_verify.c.o
+[189/270] Building C object crypto/CMakeFiles/crypto.dir/x509/algorithm.c.o
+[190/270] Building C object crypto/CMakeFiles/crypto.dir/x509/asn1_gen.c.o
+[191/270] Building C object crypto/CMakeFiles/crypto.dir/x509/by_dir.c.o
+[192/270] Building C object crypto/CMakeFiles/crypto.dir/x509/i2d_pr.c.o
+[193/270] Building C object crypto/CMakeFiles/crypto.dir/x509/by_file.c.o
+[194/270] Building C object crypto/CMakeFiles/crypto.dir/x509/name_print.c.o
+[195/270] Building C object crypto/CMakeFiles/crypto.dir/x509/rsa_pss.c.o
+[196/270] Building C object crypto/CMakeFiles/crypto.dir/x509/t_crl.c.o
+[197/270] Building C object crypto/CMakeFiles/crypto.dir/x509/t_req.c.o
+[198/270] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509.c.o
+[199/270] Building C object crypto/CMakeFiles/crypto.dir/x509/t_x509a.c.o
+[200/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509.c.o
+[201/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_att.c.o
+[202/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_d2.c.o
+[203/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_cmp.c.o
+[204/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_def.c.o
+[205/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_ext.c.o
+[206/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_obj.c.o
+[207/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_lu.c.o
+[208/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_set.c.o
+[209/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_req.c.o
+[210/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_txt.c.o
+[211/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_trs.c.o
+[212/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_v3.c.o
+[213/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vpm.c.o
+[214/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509cset.c.o
+[215/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509_vfy.c.o
+[216/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509name.c.o
+[217/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509rset.c.o
+[218/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x509spki.c.o
+[219/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_algor.c.o
+[220/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_attrib.c.o
+[221/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_all.c.o
+[222/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_crl.c.o
+[223/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_exten.c.o
+[224/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_info.c.o
+[225/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pkey.c.o
+[226/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_name.c.o
+[227/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_pubkey.c.o
+[228/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_req.c.o
+[229/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_sig.c.o
+[230/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_spki.c.o
+[231/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_val.c.o
+[232/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509.c.o
+[233/270] Building C object crypto/CMakeFiles/crypto.dir/x509/x_x509a.c.o
+[234/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_data.c.o
+[235/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_cache.c.o
+[236/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_lib.c.o
+[237/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_map.c.o
+[238/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_node.c.o
+[239/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akey.c.o
+[240/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/pcy_tree.c.o
+[241/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_akeya.c.o
+[242/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bcons.c.o
+[243/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_alt.c.o
+[244/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_bitst.c.o
+[245/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_conf.c.o
+[246/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_cpols.c.o
+[247/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_enum.c.o
+[248/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_crld.c.o
+[249/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_extku.c.o
+[250/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_genn.c.o
+[251/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ia5.c.o
+[252/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_int.c.o
+[253/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_info.c.o
+[254/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_lib.c.o
+[255/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ncons.c.o
+[256/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_ocsp.c.o
+[257/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcia.c.o
+[258/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pci.c.o
+[259/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pcons.c.o
+[260/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_pmaps.c.o
+[261/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_prn.c.o
+[262/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_skey.c.o
+[263/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_purp.c.o
+[264/270] Building ASM object crypto/CMakeFiles/crypto.dir/chacha/chacha-x86_64.S.o
+[265/270] Building ASM object crypto/CMakeFiles/crypto.dir/cipher_extra/aes128gcmsiv-x86_64.S.o
+[266/270] Building ASM object crypto/CMakeFiles/crypto.dir/cipher_extra/chacha20_poly1305_x86_64.S.o
+[267/270] Building ASM object crypto/CMakeFiles/crypto.dir/hrss/asm/poly_rq_mul.S.o
+[268/270] Building ASM object crypto/CMakeFiles/crypto.dir/test/trampoline-x86_64.S.o
+[269/270] Building C object crypto/CMakeFiles/crypto.dir/x509v3/v3_utl.c.o
+[270/270] Linking C static library crypto/libcrypto.a

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.media.ImageDrawingFeatureTests" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:47.956Z" hostname="6b86ab3b99be" time="0.494">
+  <properties/>
+  <testcase name="addToPromptHandsANewCopyToTheOpenerAndGoes" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.032"/>
+  <testcase name="leavingAFilePageMidExportAddsNothing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.053"/>
+  <testcase name="aGalleryWithAudioPagesThroughItAndBackLikeAnyMedia" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.066"/>
+  <testcase name="aCopyThatCantBeMadeSaysSoAndKeepsTheDrawing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.101"/>
+  <testcase name="cancelGoesAtOnceWithNothingDrawn" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.045"/>
+  <testcase name="drawOpensOnlyOnADecodedImageForAPromptThatTakesIt" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.021"/>
+  <testcase name="theMovieEditorUsesTheCapturedFrameOnlyWhileItsPageIsCurrent" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.018"/>
+  <testcase name="drawStaysOffOnAThumbnailWhoseOriginalFailedToDecode" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.021"/>
+  <testcase name="strokesInkAndUndoChangeOnlyTheDrawing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.041"/>
+  <testcase name="aPromptThatNoLongerTakesAttachmentsSaysSoAndKeepsTheDrawing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.017"/>
+  <testcase name="cancelAsksBeforeDiscardingADrawing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.015"/>
+  <testcase name="theViewerClosesOnlyOnceAnAddedDrawingsEditorHasGone" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.017"/>
+  <testcase name="closingTheEditorMidExportAddsNothing" classname="ai.opencode.feature.media.ImageDrawingFeatureTests" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

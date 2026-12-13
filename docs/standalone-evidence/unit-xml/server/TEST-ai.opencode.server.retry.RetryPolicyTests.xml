@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.retry.RetryPolicyTests" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:51.568Z" hostname="6b86ab3b99be" time="0.098">
+  <properties/>
+  <testcase name="anATSRejectionOnlyBecomesTransientForAnAlreadyWorkingHTTPOrigin" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="stopsAtTheRetryWindowEvenWithAttemptsLeft" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.004"/>
+  <testcase name="jitterStaysBetweenHalfTheCeilingAndTheCeiling" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.006"/>
+  <testcase name="honoursRetryAfter" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.007"/>
+  <testcase name="mapsURLErrorsByWhetherTheRequestCouldHaveArrived" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="givesUpWhenTheNetworkStaysAwayPastTheWindow" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.005"/>
+  <testcase name="aBudgetCountsTheTimeTheFirstAttemptTook" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="aBudgetCutsEveryRequestsWindowToWhatsLeft" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.002"/>
+  <testcase name="aConnectionFailureTriesAgainAsSoonAsTheServerAnswers" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="aStatusBackoffRunsItsCourseWhateverTheServerSays" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="classifiesFailuresOnce" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.011"/>
+  <testcase name="onceNeverRetries" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.004"/>
+  <testcase name="aRequestThatMayHaveLandedOnceSaysSoWhateverTheLastAttemptSays" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="serverContactWakesOnlyThatServersWaiters" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.005"/>
+  <testcase name="permanentFailuresFailAtOnce" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="treatsCloudflaresOriginErrorsAsGatewayFailures" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="cancellationDuringBackoffEndsAtOnce" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="theStreamScheduleNeverEndsAndStartsOverAfterAConnection" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="offlineFailuresWaitForTheNetworkWithoutSpendingAttempts" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="mapsSocketErrorsLikeTheConnectionFailuresTheyAre" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="streamBackoffSlowsAfterFifteenSecondsToFiveMinutesAndAConnectionResetsIt" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <testcase name="exhaustsAfterFiveAttemptsAndReportsThem" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.002"/>
+  <testcase name="ceilingsDoubleFromTheBaseUpToTheCap" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.001"/>
+  <testcase name="succeedsAfterTransientFailures" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.002"/>
+  <testcase name="aSendKeepsTryingForItsWindow" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.0"/>
+  <testcase name="anUnsafeRequestIsSentAgainOnlyWhenItNeverLeft" classname="ai.opencode.server.retry.RetryPolicyTests" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+upload 200
+start 200
+state running progress 45
+state running progress 65
+state done progress 100
+result keys ['summary', 'findings', 'downloads', 'engineOutcomes', 'complete'] downloads [('jadx-sources.zip', '1af45d70c402307304b4e63099d11b86.r2.cloudflarestorage.com')]
+ZIP entries 8 Java files 3
+PASS approved minimal APK -> jadx -> Download ZIP -> Java source

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.VoiceServerPickerTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:53:02.634Z" hostname="6b86ab3b99be" time="0.063">
+  <properties/>
+  <testcase name="thisIPhoneUsesThePhonesOwnKey" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.007"/>
+  <testcase name="aChoiceNoLongerSavedBrokersThroughTheConnectedServer" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.006"/>
+  <testcase name="onlyAnAnswerSaysWhichModelsAServerHas" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.03"/>
+  <testcase name="theNextStartAsksANewBrokerAfresh" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.009"/>
+  <testcase name="everyEntryPointRoutesByTheChosenServersSupport" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.001"/>
+  <testcase name="aChosenServerBrokersTheCallWhileItsWorkStaysOnTheCallsServer" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.008"/>
+  <testcase name="aServerOffersVoiceWithAKeyForAModelItCanBroker" classname="ai.opencode.feature.voice.VoiceServerPickerTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

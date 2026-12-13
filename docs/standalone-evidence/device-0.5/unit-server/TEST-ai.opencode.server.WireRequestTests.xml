@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.WireRequestTests" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:11:35.168Z" hostname="6b86ab3b99be" time="0.135">
+  <properties/>
+  <testcase name="voicePromptPostsDeliveryWithGeneratedID" classname="ai.opencode.server.WireRequestTests" time="0.008"/>
+  <testcase name="mutedPushSessionsAreThisPhonesBellsAtNone" classname="ai.opencode.server.WireRequestTests" time="0.006"/>
+  <testcase name="serverEndpointReplacesPathQueryAndFragment" classname="ai.opencode.server.WireRequestTests" time="0.001"/>
+  <testcase name="transportSecurityAllowsPrivateOverlays" classname="ai.opencode.server.WireRequestTests" time="0.008"/>
+  <testcase name="waitForIdleRewaitsWhenWaitTimesOutWhileSessionRemainsActive" classname="ai.opencode.server.WireRequestTests" time="0.006"/>
+  <testcase name="aSendToAFolderThatIsGoneSaysSo" classname="ai.opencode.server.WireRequestTests" time="0.002"/>
+  <testcase name="runningJobsReadTheSessionTreeAndCancelPosts" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="shellDetailOutputAndStopUseTheShellRoutes" classname="ai.opencode.server.WireRequestTests" time="0.005"/>
+  <testcase name="waitForIdleDoesNotRetryClientErrorsAndBoundsFastActiveRetries" classname="ai.opencode.server.WireRequestTests" time="0.015"/>
+  <testcase name="mutingASessionsPushesSetsThisPhonesBellToNone" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="composerPromptPostsFilesAndExplicitDelivery" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="movingASessionPostsItsNewFolderOnce" classname="ai.opencode.server.WireRequestTests" time="0.002"/>
+  <testcase name="aResponseTooLargeToHoldIsAnError" classname="ai.opencode.server.WireRequestTests" time="0.003"/>
+  <testcase name="assistantReplyStopsAtNextUserMessageSoSteersDoNotDuplicateFinalAnswer" classname="ai.opencode.server.WireRequestTests" time="0.005"/>
+  <testcase name="modelCatalogReadsTheListAndDefaultTogether" classname="ai.opencode.server.WireRequestTests" time="0.014"/>
+  <testcase name="interruptWithoutItsAnswerIsAnError" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="modelCatalogUsesLocationBootTimeout" classname="ai.opencode.server.WireRequestTests" time="0.006"/>
+  <testcase name="retryReadsAnOutsideMarkdownImageFromItsOwnFolderAgain" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="pushRegistrationSendsTheCallbackAndReadsTheServerKey" classname="ai.opencode.server.WireRequestTests" time="0.005"/>
+  <testcase name="imageRequestReadsProjectFilesThroughTheServer" classname="ai.opencode.server.WireRequestTests" time="0.001"/>
+  <testcase name="waitForIdleReturnsImmediatelyWhenWaitFailsAndSessionIsNoLongerActive" classname="ai.opencode.server.WireRequestTests" time="0.004"/>
+  <testcase name="sendsWithoutACallbackCarryNoNotificationMetadata" classname="ai.opencode.server.WireRequestTests" time="0.002"/>
+  <testcase name="homeAttentionAsksHotDirectoriesAtOnce" classname="ai.opencode.server.WireRequestTests" time="0.013"/>
+  <testcase name="interruptResumesSteeringAndReadsWhetherARunWasGoing" classname="ai.opencode.server.WireRequestTests" time="0.003"/>
+  <testcase name="runningShellsReadOnlyTheSessionLocation" classname="ai.opencode.server.WireRequestTests" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

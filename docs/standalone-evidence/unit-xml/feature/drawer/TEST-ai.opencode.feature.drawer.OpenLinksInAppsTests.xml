@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.drawer.OpenLinksInAppsTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:51:22.359Z" hostname="6b86ab3b99be" time="0.261">
+  <properties/>
+  <testcase name="popBeforeTheAnswerCancelsTheTap" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.034"/>
+  <testcase name="dismissingTheLastCatchUpCardCancelsItsTap" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.009"/>
+  <testcase name="aSwitchBeforeTheAnswerCancelsTheTap" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.01"/>
+  <testcase name="aSwitchKeepingTheScreenDropsTheAnswer" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.007"/>
+  <testcase name="aNestedPushCancelsTheTapBeneath" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.005"/>
+  <testcase name="aFamilyRoundTripInCatchUpCancelsTheTap" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.153"/>
+  <testcase name="pushingASubagentCancelsTheParentsTap" classname="ai.opencode.feature.drawer.OpenLinksInAppsTests" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

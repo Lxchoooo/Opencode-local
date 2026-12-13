@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.server.EventBatcherTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:38:42.203Z" hostname="6b86ab3b99be" time="0.474">
+  <properties/>
+  <testcase name="tooManyUnfinishedPartsIncludingDiscardedPrefixesEndsTheStream" classname="ai.opencode.server.EventBatcherTests" time="0.384"/>
+  <testcase name="oversizedOffscreenPartWaitsForItsEndAfterOpening" classname="ai.opencode.server.EventBatcherTests" time="0.031"/>
+  <testcase name="aStreamingThoughtCarriesItsPrefix" classname="ai.opencode.server.EventBatcherTests" time="0.007"/>
+  <testcase name="batcherOverflowFinishesAndCancelsFurtherEmission" classname="ai.opencode.server.EventBatcherTests" time="0.032"/>
+  <testcase name="openingAfterAnOffscreenFlushShowsThePrefixFromTheQueuedBatch" classname="ai.opencode.server.EventBatcherTests" time="0.002"/>
+  <testcase name="oldestFocusedPartKeepsStreamingWith32OtherUnfinishedParts" classname="ai.opencode.server.EventBatcherTests" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

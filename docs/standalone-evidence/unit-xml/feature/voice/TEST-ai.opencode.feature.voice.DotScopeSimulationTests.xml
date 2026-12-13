@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.opencode.feature.voice.DotScopeSimulationTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:52:34.987Z" hostname="6b86ab3b99be" time="0.166">
+  <properties/>
+  <testcase name="connectingPassPingsLineUpWithBeamTurnarounds" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.006"/>
+  <testcase name="eachVoiceIsStrongestOnItsOwnSide" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.014"/>
+  <testcase name="theBeamLeavesTheCallButtonFromTheFirstFrame" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.001"/>
+  <testcase name="hapticCueMappingMatchesScannerPingsAndControls" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.0"/>
+  <testcase name="phosphorLeavesFadingTrails" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.103"/>
+  <testcase name="soundSchedulerJoiningLateSkipsTheTurnaroundsItMissed" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.001"/>
+  <testcase name="quietScopesHalveTheirRateAndCoveringSheetsPauseThem" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.002"/>
+  <testcase name="providedBandsReplaceTheStandIn" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.003"/>
+  <testcase name="sameInputsGiveTheSamePicture" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.025"/>
+  <testcase name="soundSchedulerEmitsPingPerPassAndStaysSilentOnReconnect" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.0"/>
+  <testcase name="soundSchedulerPingsOnceAfterALateWake" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.001"/>
+  <testcase name="quietCallIsTwoNearFlatLines" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.003"/>
+  <testcase name="glowSwellsWithItsVoiceAndSettles" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.003"/>
+  <testcase name="gridMatchesThePrototypeAtBarSize" classname="ai.opencode.feature.voice.DotScopeSimulationTests" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
