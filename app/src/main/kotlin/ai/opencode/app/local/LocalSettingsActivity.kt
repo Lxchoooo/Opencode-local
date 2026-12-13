@@ -249,20 +249,19 @@ class LocalSettingsActivity : ComponentActivity() {
                     if (status.isNotEmpty()) Text(status, style = SettingsText.summary, modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val editing = document
+                    DisposableEffect(page, editing != null) {
+                        if (page in listOf(8,10,13) || editing != null) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+                    }
                     if (page == 12 && editing == null) {
                         WorkflowView(device,project)
                     } else if (page == 11 && editing == null) {
                         ArchiveView(device,project) { openEditor(it) }
-                    } else if (page == 13) {
-                        DisposableEffect(Unit) { window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
+                    } else if (page == 13 && editing == null) {
                         IntegrationSettings(device) { openEditor(it) }
                     } else if (page == 9) {
                         AutomationSettings()
                     } else if (page == 8 || page == 10) {
-                        DisposableEffect(Unit) {
-                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                            onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
-                        }
                         if (page == 8) ProviderSettings(listState) else RemotePictures(device,project)
                     } else if (editing != null) {
                         SelectionContainer { Text(device.files.resolve(editing.relative).path, style = MaterialTheme.typography.bodySmall) }
