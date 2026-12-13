@@ -38,8 +38,8 @@ jobs:
             while read -r digest filename; do
               [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
               [[ "$filename" == "OpenCode-$version-arm64.apk" || "$filename" == "OpenCode-$version-fontes.zip" ]]
-              if [[ "$version" == 0.8.0 ]]; then
-                git fetch --no-tags origin github-release-assets-v0.8.0
+              if [[ "$version" == 0.8.0 || "$version" == 0.8.1 ]]; then
+                git fetch --no-tags origin "github-release-assets-v$version"
                 while read -r part; do
                   git show "FETCH_HEAD:$part" >> "$stage/$filename"
                 done < <(git ls-tree --name-only FETCH_HEAD | grep -F "$filename.part" | sort)
