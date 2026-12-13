@@ -411,6 +411,7 @@ internal fun SessionFeature.autocompleteEnvironment(): ComposerAutocompleteEnvir
     sendTapped = { Action.SendTapped },
     refreshRequestedOpen = { Action.RefreshRequested(RefreshReason.Open) },
     replyCompleted = { Action.ReplyCompleted(it) },
+    openConnections = { Action.Delegate(SessionFeature.Delegate.OpenConnections) },
 )
 
 /**

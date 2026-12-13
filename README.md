@@ -1,13 +1,5 @@
 # OpenCode for Android
 
-> [!IMPORTANT]
-> **OpenCode for Android has moved to
-> [anomalyco/opencode-mobile](https://github.com/anomalyco/opencode-mobile/tree/dev/android).**
-> Development, issues and releases continue there, and v0.8.30 is the last release in this
-> repo. Newer APKs are on
-> [opencode-mobile's releases](https://github.com/anomalyco/opencode-mobile/releases/latest)
-> and install over the one from here.
-
 The OpenCode app for Android, in Kotlin with Jetpack Compose and Material 3
 Expressive. The iOS app is the spec: same features, flows, copy and server contract, with
 Android-native visuals. Contributor and agent rules are in [AGENTS.md](AGENTS.md); parity with
@@ -43,7 +35,7 @@ with different keys, so to switch from one to the other, uninstall first.
 
 To install from a computer instead: `adb install -r opencode-android.apk`.
 
-Every push to `dev` also publishes a debug build as the rolling
+Every push to `dev` that changes `android/` also publishes a debug build as the rolling
 [`android/dev-latest` pre-release](https://github.com/anomalyco/opencode-mobile/releases/tag/android/dev-latest).
 It installs beside the release app, and its version (Settings, at the bottom) ends with the
 commit it was built from (for example `0.1.0-6be3053`). Each one is signed with a new debug key,
@@ -60,4 +52,4 @@ Needs JDK 17 and the Android SDK with platform 37.
 
 ## License
 
-OpenCode Android is licensed under the [MIT License](LICENSE).
+OpenCode Android is licensed under the [MIT License](../LICENSE).

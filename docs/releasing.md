@@ -1,35 +1,34 @@
 # Releasing
 
-Releases ship `dev` to Google Play. `.github/workflows/release.yml` and `.github/release/` are
+Releases ship `dev` to Google Play. `.github/workflows/android-release.yml` and `.github/release/android/` are
 the release boundary: changes there need Dax's review (`.github/CODEOWNERS` and a ruleset).
 
 ## Branches
 
 Feature branch → squash-merged PR into `dev`, the default branch. CI (`ci.yml`) must pass to
-merge. `production` only moves by fast-forward (`git push origin dev:production`) and releases
-nothing; both branches block deletion and force pushes.
+merge. `dev` blocks deletion and force pushes.
 
 ## Cutting a release
 
-`release.yml` runs from `dev` at noon and 6 p.m. Central with a patch bump. It skips when `dev`
-hasn't moved since the last release or `ci.yml` hasn't passed on its commit yet (a run still
+`android-release.yml` runs from `dev` at noon and 6 p.m. Central with a patch bump. It skips when nothing
+under `android/` changed since the last release or `ci.yml` hasn't passed on its commit yet (a run still
 going waits for the next release time). To release now, or with a bigger bump:
 
 ```sh
-gh workflow run release.yml --ref dev -f bump=patch   # or minor, major
+gh workflow run android-release.yml --ref dev -f bump=patch   # or minor, major
 ```
 
 A dispatch fails instead of skipping. Each run:
 
-1. **plan** picks the version: the latest `vX.Y.Z` tag bumped by `bump`.
+1. **plan** picks the version: the latest `android/vX.Y.Z` tag bumped by `bump`.
 2. **build** builds the unsigned `:app:bundleRelease` and `:app:assembleRelease` with no secrets
    and reports the digest of their `SHA256SUMS`.
-3. **publish** (environment `release`, allowed only on `dev`) checks out only `.github/release/`,
+3. **publish** (environment `release`, allowed only on `dev`) checks out only `.github/release/android/`,
    verifies the bundle and APK against that digest, signs the bundle with the Play upload key
    (`sign-bundle.sh`) and the APK with the sideload key (`sign-apk.sh`), uploads the bundle to
    Google Play internal testing and, when the
    `PLAY_OPEN_TESTING` variable of the `release` environment is `true`, puts the same build on open testing (`beta`)
-   (`ship-play.sh`). Only then does it tag `v<version>` and create the GitHub release with the
+   (`ship-play.sh`). Only then does it tag `android/v<version>` and create the GitHub release with the
    APK attached (`opencode-android.apk`), so a failed run spends no version.
 
 Both Play uploads refuse to commit while Google is reviewing earlier changes (Play's default
@@ -40,23 +39,23 @@ Report the tag, the workflow run and the Play version code.
 
 ## What a push to dev does
 
-Runs `scripts/check.sh` and publishes the debug APK (`ai.opencode.mobilecode.debug`, installs
-beside the Play build) as the rolling `dev-latest` GitHub pre-release for sideloading. Nothing
+When it changes `android/`, CI runs `scripts/check.sh` and publishes the debug APK (`ai.opencode.mobilecode.debug`, installs
+beside the Play build) as the rolling `android/dev-latest` GitHub pre-release for sideloading. Nothing
 goes to Play.
 
 ## Versions
 
 A release build's `versionName` is its version, from the latest tag and the bump. Other builds
-are `0.1.0-<short sha>`. `versionCode` is `release.yml`'s run number plus 1000, so it only goes
+are `0.1.0-<short sha>`. `versionCode` is `android-release.yml`'s run number plus 2000, so it only goes
 up (Play rejects a code it has seen). Never bump either by hand. Re-running failed jobs keeps
 the run number, so if Play already took that code, start a new run instead.
 
 ## Credentials
 
 Nothing is stored in GitHub secrets. The `publish` job assumes
-`arn:aws:iam::604439173067:role/github/opencode-android-release` over GitHub OIDC; the role
-trusts only `release.yml` on `refs/heads/dev` in environment `release` (`anomalyco/secrets`).
-It reads `opencode-android/release/*` from AWS Secrets Manager, step by step
+`arn:aws:iam::604439173067:role/github/opencode-mobile-release` over GitHub OIDC; the role
+trusts only `android-release.yml` on `refs/heads/dev` in environment `release` (`anomalyco/secrets`).
+It reads `opencode-mobile/release/*` from AWS Secrets Manager, step by step
 (`with-secrets.sh`):
 
 - `ANDROID_UPLOAD_KEYSTORE_BASE64` and `ANDROID_UPLOAD_KEYSTORE_PASSWORD`: the Play upload key
@@ -81,7 +80,7 @@ It reads `opencode-android/release/*` from AWS Secrets Manager, step by step
   `opencode-android-play` in the anoma.ly org), invited in Play Console with only *View app
   information* and *Release apps to testing tracks* on OpenCode, so it can't publish to
   production. Rotate it with `gcloud iam service-accounts keys create` and `put-secret-value` on
-  `opencode-android/release/PLAY_SERVICE_ACCOUNT_JSON`, then delete the old key.
+  `opencode-mobile/release/PLAY_SERVICE_ACCOUNT_JSON`, then delete the old key.
 - Internal testing: email list **Anomaly team** (everyone on Anomaly's Slack, up to 100).
   Testers opt in once at https://play.google.com/apps/internaltest/4698009188042349382, then
   install OpenCode from Play. Add people by editing that list in Play Console (Testing →

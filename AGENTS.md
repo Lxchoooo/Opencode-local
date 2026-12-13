@@ -3,18 +3,18 @@
 <!-- tallow -->
 
 The OpenCode app for Android (Kotlin, Jetpack Compose, Material 3 Expressive).
-Lives at github.com/anomalyco/opencode-android. Work goes on a feature branch → squash-merged PR
+Lives in `android/` of github.com/anomalyco/opencode-mobile. Work goes on a feature branch → squash-merged PR
 into `dev`, the default branch.
-CI (`.github/workflows/ci.yml`) runs `scripts/check.sh` on every PR and push to `dev`; a push to
-`dev` also publishes the debug APK as the `dev-latest` pre-release.
-`.github/workflows/release.yml` releases `dev` to Google Play at noon and 6 p.m. Central; run it
-by hand to release sooner (`gh workflow run release.yml --ref dev -f bump=patch`).
+CI (`.github/workflows/ci.yml` at the repo root) runs `scripts/check.sh` on every PR and push to `dev` that changes `android/`; such a push to
+`dev` also publishes the debug APK as the `android/dev-latest` pre-release.
+`.github/workflows/android-release.yml` releases `dev` to Google Play at noon and 6 p.m. Central; run it
+by hand to release sooner (`gh workflow run android-release.yml --ref dev -f bump=patch`).
 
 ## The iOS app is a reference
 
 - The app started as a port of the iOS app, and most of its code still mirrors it. Android may
   differ from iOS where that makes it a better Android app (for example, translations).
-- iOS repo: `/Users/vogel/dev/opencode-ios` (read-only; never modify it). When porting or
+- iOS repo: `../ios` (read-only; never modify it). When porting or
   comparing, read the Swift, not just the docs: docs drift, the code doesn't.
 - Ported code keeps iOS type and function names where they still make sense, so the two
   codebases diff side by side. Copy keeps one voice: the same UI vocabulary, “Couldn’t …” error
@@ -235,7 +235,7 @@ Add a new library only with a one-line justification here.
   read-only, so several agents can each run one on their own even port), `scripts/emu.sh
   install [port]`, `scripts/emu.sh shot out.png [port]`, `scripts/emu.sh kill [port]`. Never use
   or modify `Rebase_API_36`.
-- Fixture server: `python3 /Users/vogel/dev/opencode-ios/scripts/session-lab.py serve` (REST/SSE
+- Fixture server: `python3 ../ios/scripts/session-lab.py serve` (REST/SSE
   on 127.0.0.1:4110, control page at http://127.0.0.1:4110, see its `scripts/SESSION_LAB.md`).
   From the emulator connect to `http://10.0.2.2:4110` via Enter a Server Manually (cleartext
   is allowed for 10.0.2.2/localhost in debug builds only). Stop servers you start.
@@ -254,7 +254,7 @@ Add a new library only with a one-line justification here.
 
 ## Tests
 
-- Port the iOS unit tests (`/Users/vogel/dev/opencode-ios/OpenCodeTests/`) into each module's
+- Port the iOS unit tests (`../ios/OpenCodeTests/`) into each module's
   `src/test` (JVM, exhaustive `TestStore` like iOS's `TestStore`), keeping iOS test names so the
   suites diff side by side. When a ported test fails, work out whether the code is wrong or
   Android differs on purpose; for a deliberate difference, change or delete the test and note
