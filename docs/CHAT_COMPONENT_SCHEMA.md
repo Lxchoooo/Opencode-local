@@ -15,3 +15,11 @@ A identidade local é derivada de servidor, diretório, sessão, mensagem, posi�
 Para campos text em form, minLength e maxLength são opcionais, com 0 ≤ minLength ≤ maxLength ≤ 160 e máximo positivo. O mínimo ignora espaços externos. Valores incompletos podem ser corrigidos antes da inserção no rascunho.
 
 O gráfico exibe também uma tabela de participações no total. O comparador usa o primeiro campo como referência e mostra a variação relativa para grandezas não negativas com unidade comum informada e referência positiva. Para comparar nomes e versões omita unit. O destaque indica mudança, sem declarar vencedor.
+
+Para um diagrama ramificado, use next com IDs de campos posteriores. Cada ligação aponta para um destino existente, sem ciclos e sem repetições por nó.
+
+```opencode-ui
+{"schemaVersion":1,"componentId":"paths","type":"diagram","title":"Rotas","fallbackText":"O editor acessa o projeto e a biblioteca.","fields":[{"id":"home","label":"Editor","type":"select","options":["Local"],"next":["files","library"]},{"id":"files","label":"Projeto","type":"select","options":["Arquivos"]},{"id":"library","label":"Biblioteca","type":"select","options":["Referências"]}]}
+```
+
+Em preview e notification, captions aceita até três textos visuais de até 32 caracteres. As legendas são inertes e não invocam uma ferramenta. A prévia de interface usa a primeira legenda ou o valor do primeiro campo para o botão. Em organizer, o usuário pode arrastar ou usar as setas e agrupar por prioridade de 0 a 3. Os metadados de apresentação não entram no JSON de valores inserido no rascunho.

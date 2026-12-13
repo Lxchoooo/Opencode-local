@@ -15,3 +15,9 @@ Em Tarefas é possível interromper um comando MCP individual. A revogação da 
 As notas de projeto só entram na mensagem se habilitadas. A exclusão de uma sessão impede a inclusão dessas notas e não implica descarte do histórico do servidor. Prompts, cartões e notas são armazenados no espaço do aplicativo. Não inserir segredos nesses campos. Texto recuperado por páginas, modelos e consultas externas é dado não confiável.
 
 O envio ao Toolvito (sucessor do APKLint) depende da escolha explícita e da autorização da cópia indicada por hash. Não há fallback automático para execução local. A permissão de upload no navegador é independente. A imagem enviada para edição e o texto de geração saem do aparelho somente após confirmação. Consultas de pesquisa externa são opcionais.
+
+## Referências e conversas temporárias
+
+A sessão temporária é criada no servidor e excluída por ação explícita. Fechar a tela não apaga a sessão. Quando o servidor confirma a exclusão pelo aplicativo, a rotina remove marcações, referências de ramificações, cartões fixados e valores vinculados ao escopo. Dados legados sem identificador de escopo podem permanecer. Esta função não controla retenção externa. O acesso a ADB ou su é uma opção do dispositivo compartilhada pelos chats locais. Revogar o acesso não desfaz alterações executadas anteriormente.
+
+O registro de favoritos não guarda o corpo das mensagens. A visualização do terminal limita a saída exibida e oculta linhas que contêm indicadores comuns de credenciais. A filtragem é heurística. Revise o conteúdo antes de compartilhá-lo.

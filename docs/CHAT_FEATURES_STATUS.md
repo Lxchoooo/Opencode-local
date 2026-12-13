@@ -1,55 +1,55 @@
 # Reconstrução Android 0.7
 
-Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações portadas da 0.6. Uma linha parcial não comprova todos os critérios.
+Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações portadas da 0.6. Teste local indica cobertura automatizada da função principal. A tabela não certifica todos os critérios de aceitação em ARM64.
 
 |ID|Recurso|Situação|
 |---|---|---|
-|01|Chat dentro do chat|Parcial · Sessão real e citação editável sem envio. Teste de isolamento do rascunho passou. Falta validar restauração de posição|
-|02|Mapa da conversa|Parcial · Relações de família e vínculos locais com ID de origem. Árvore multinível com teste de 10 mil sessões. Falta limpeza de excluídas|
-|03|Mensagens fixadas e favoritas|Parcial · Fixação e favoritos por ID nas mensagens carregadas. Falta atalho no menu de mensagem|
-|04|Pesquisa e navegação no chat|Parcial · Busca com realce e salto em resultados carregados. Falta paginação do histórico remoto|
-|05|Prompts favoritos|Parcial · Biblioteca de prompts por escopo com edição, duplicação e inserção. Falta teste de UI|
+|01|Chat dentro do chat|Parcial · Seleção nativa e menu da mensagem abrem trecho editável antes de criar sessão. Teste de isolamento do rascunho. Falta ensaio visual de retorno.|
+|02|Mapa da conversa|Teste local · Árvore de vínculos e limpeza após exclusão confirmada. Testes com 10 mil nós, ciclos e órfãos.|
+|03|Mensagens fixadas e favoritas|Parcial · Menus na seleção e na mensagem, painel de favoritos por projeto e remoção de referências indisponíveis. Teste de isolamento no Android e salto único para referências carregadas. O salto depende da presença da mensagem na página.|
+|04|Pesquisa e navegação no chat|Parcial · Busca cancelável, paginação por solicitação, anterior/próximo, realce, índice de títulos testado e salto por ID. Até 300 resultados carregados.|
+|05|Prompts favoritos|Teste local · Biblioteca de prompts por escopo com edição, duplicação e inserção. Teste de interface com Compose em 360 dp.|
 |06|Sugestões inteligentes|Parcial · Sugestões declaradas e rascunhos contextuais conforme tamanho da resposta e erro de ferramenta|
-|07|Modo exploração|Parcial · Termos de código em linha geram rascunhos de explicação por toque. Falta painel de definição local|
-|08|Gráficos interativos|Parcial · Linha, barras relativas, unidade e valores selecionáveis. Distribuição em tabela. Falta testar movimento reduzido|
-|09|Diagramas interativos|Parcial · Sequência com detalhes clicáveis. Faltam grafos com múltiplas saídas|
-|10|Formulários e configuradores|Parcial · Texto, opções, toggle e slider. Limites de texto validados. Falta teste de UI|
-|11|Questionários interativos|Parcial · Gabarito, detalhes e pontuação. Falta validação na tela|
-|12|Simuladores e calculadoras|Parcial · Soma, produto, razão e tempo de transferência com teste de divisor zero|
-|13|Comparadores visuais|Parcial · Campos comparáveis. Diferenças destacadas e variação relativa com unidade. Falta teste de UI|
-|14|Miniaplicativos fixáveis|Parcial · Fixação por sessão, persistência e remoção. Falta teste após reinício|
-|15|Cartões atualizáveis e sincronizados|Parcial · Grupo compartilhado por adesão e escopo. Falta teste entre telas|
+|07|Modo exploração|Parcial · Trecho contextual, glossário técnico local e pergunta explícita por rascunho. Teste de extração dos termos.|
+|08|Gráficos interativos|Teste local · Linhas, barras, participação no total, tabela, toque e movimento reduzido. Testes de distribuição e total zero.|
+|09|Diagramas interativos|Teste local · Sequência e DAG de até 12 nós com referências validadas. Testes de ramificação e rejeição de ciclos.|
+|10|Formulários e configuradores|Teste local · Comprimento, faixa e opções validados antes da inserção. Testes de limites e espaços.|
+|11|Questionários interativos|Teste local · Gabarito oculto até correção, detalhes e pontuação. Testes de respostas ausentes e inválidas.|
+|12|Simuladores e calculadoras|Teste local · Soma, produto, razão e tempo de transferência com teste de divisor zero|
+|13|Comparadores visuais|Teste local · Campos comparáveis. Diferenças destacadas e variação relativa com unidade. Teste de interface com Compose em 360 dp.|
+|14|Miniaplicativos fixáveis|Parcial · Fixação por sessão, persistência e remoção. Fixação mantida ao alternar cartões em Compose. Falta reinício do processo.|
+|15|Cartões atualizáveis e sincronizados|Parcial · Compartilhamento voluntário na mesma sessão. Testes das chaves de isolamento. Calculadora e gráfico validados em Compose, com e sem adesão. Falta execução simultânea em duas telas.|
 |16|Componentes personalizados|Parcial · Importação JSON com validação e descarte, falta teste de acessibilidade|
-|17|Organizador interativo|Parcial · Ordenação por botão. Falta arrastar e agrupar|
-|18|Prévia de interfaces|Parcial · Prévia textual e troca de contraste. Falta editor de layout|
-|19|Prévia de notificações|Parcial · Prévia inerte expansível. Faltam ações visuais|
-|20|Anotações em imagens|Parcial · Editor herdado, pendente conferir ferramentas geométricas|
-|21|Comparador de código|Parcial · Comparação de snapshots por bloco com navegação, antes, depois e diff. Teste de 500 pares de textos|
+|17|Organizador interativo|Parcial · Arraste, setas e agrupamento por prioridade. Troca por botão verificada em Compose. Falta gesto de arrastar.|
+|18|Prévia de interfaces|Teste local · Tema, texto, três cores e estado ativo/inativo em prévia inerte. Teste do esquema.|
+|19|Prévia de notificações|Teste local · Prévia compacta e expandida com até três legendas inertes. Teste de tamanho e validação.|
+|20|Anotações em imagens|Teste local · Caneta, setas, círculo e região retangular. Desfazer e refazer. Exportação JPEG e integridade da fonte verificadas por pixels.|
+|21|Comparador de código|Teste local · Comparação de snapshots por bloco com navegação, antes, depois e diff. Teste de 500 pares de textos|
 |22|Aprovação granular|Parcial · Seleção por trecho para restaurar snapshots com verificação de hash. Pedidos do servidor continuam com granularidade da API|
-|23|Restauração e viagem no tempo|Parcial · Snapshots por arquivo, prévia e restauração com testes de conflito e adulteração|
-|24|Árvore de arquivos interativa|Parcial · Navegação por diretório local existente. Falta busca na árvore|
-|25|Mapa de dependências|Parcial · Extração de imports e declarações Gradle. Falta visualização de relações|
-|26|Terminal interativo|Parcial · Terminal herdado, cancelamento em Tarefas e remoção do prazo de 30 segundos. Teste local com três processos|
-|27|Diagnóstico inteligente de erros|Parcial · Erros reais com hipóteses para 429, ENOENT e EACCES|
-|28|Gerador interativo de comandos|Parcial · Gerador Gradle e leitura por argv com teste de argumentos. Falta inserir diretamente no chat|
-|29|Linha do tempo do agente|Parcial · Histórico de chamadas com status e duração se disponível|
-|30|Checklist automático de tarefas|Parcial · Progresso pelo último todowrite concluído nas mensagens carregadas|
-|31|Replay de execução|Parcial · Seletor cronológico limitado às chamadas carregadas|
-|32|Fluxos de trabalho reutilizáveis|Parcial · Sequência salva por projeto com revisão e cancelamento. Apenas leitura local|
-|33|Comparador de APKs|Parcial · Comparação de metadados reais e assinatura. Falta teste com dois APKs|
-|34|Inspetor de permissões|Parcial · Permissões ADB, ADB root e su independentes. Falta painel por sessão|
-|35|Equipe multiagente|Parcial · Família e modelo por sessão. Falta painel de equipe|
-|36|Menções @modelo e @agente|Parcial · Seleção por catálogo e menções herdadas de agente. Falta teste integrado de escolha de modelo|
-|37|Raio-X da resposta|Parcial · Modelo, tokens e duração registrados por mensagem. Ferramentas por ID. Teste de ausência de métricas|
-|38|Visualizador de contexto|Parcial · Uso, janela, saldo e custo se informados|
+|23|Restauração e viagem no tempo|Teste local · Snapshots por arquivo, prévia e restauração com testes de conflito e adulteração|
+|24|Árvore de arquivos interativa|Teste local · Busca recursiva no projeto selecionado, navegação por segmento, metadados, cópia e páginas de 50. Testes de isolamento, paginação e links simbólicos.|
+|25|Mapa de dependências|Parcial · Referências de imports e Gradle com candidatos locais e links não resolvidos. Teste de módulo Gradle. Sem resolução completa de build.|
+|26|Terminal interativo|Parcial · Detalhes do comando, código quando informado e janelas de saída mascarada. Cancelamento em Tarefas quando disponível. Testes de filtragem.|
+|27|Diagnóstico inteligente de erros|Parcial · Hipóteses sobre 429, acesso, arquivo ausente, disco cheio e porta em uso. Falta ensaio visual.|
+|28|Gerador interativo de comandos|Teste local · Tarefas Gradle validadas, cópia e inserção em rascunho. Testes de limites e injeção de argumentos.|
+|29|Linha do tempo do agente|Parcial · Eventos reais com estado animado, duração se disponível, inspeção e salto. Falta ensaio visual.|
+|30|Checklist automático de tarefas|Parcial · Checklist com progresso do último todowrite e detalhe de prioridade. Falta ensaio visual.|
+|31|Replay de execução|Parcial · Replay por cursor, anterior e próximo. Não reexecuta chamadas. Limitado às 256 chamadas carregadas mais recentes.|
+|32|Fluxos de trabalho reutilizáveis|Parcial · Quatro sequências por projeto com revisão e cancelamento. Apenas comandos locais de leitura permitidos.|
+|33|Comparador de APKs|Teste local · Comparação de metadados reais e assinatura. Dois APKs instalados comparados no Android 13. Arquivo inválido rejeitado.|
+|34|Inspetor de permissões|Parcial · Painel por sessão com requisições e revogação de permissões globais ADB, ADB root e su. Falta aparelho com root.|
+|35|Equipe multiagente|Parcial · Equipe derivada das chamadas task e subagent, estado, tempo, resultado e sessão quando disponíveis. Falta ensaio com agentes simultâneos.|
+|36|Menções @modelo e @agente|Parcial · Seleção por catálogo e menções herdadas de agente. Teste de catálogo e persistência pelo motor. Falta validação de toque da menção.|
+|37|Raio-X da resposta|Teste local · Modelo, tokens e duração registrados por mensagem. Ferramentas por ID. Teste de ausência de métricas|
+|38|Visualizador de contexto|Parcial · Barra de uso, saldo, janela e custo com verificação de modelo. Não estima categorias ausentes.|
 |39|Monitor de desempenho|Parcial · PSS e RSS por processo, CPU por intervalo e modo econômico. Falta ensaio ARM64|
-|40|Animações nativas refinadas|Parcial · Movimento e acessibilidade herdados|
-|41|Ícones com estados animados|Parcial · Ícones nativos existentes. Cobertura por estado incompleta|
-|42|Feedback visual e tátil|Parcial · Feedback tátil nas preferências. Falta conferir cartões|
+|40|Animações nativas refinadas|Parcial · Movimento herdado, entrada de gráfico com movimento reduzido e expansão de detalhes. Sem medição de frames em ARM64.|
+|41|Ícones com estados animados|Parcial · Ícones de estado, transição e indicador de progresso nas chamadas visíveis. Falta conferir acessibilidade.|
+|42|Feedback visual e tátil|Parcial · HapticsClient nos cartões, gestos e marcações. Falta aparelho físico.|
 |43|Personalização visual|Parcial · Temas AMOLED, claro e escuro existentes com novos controles de escala e cor primária|
-|44|Pesquisa web com fontes inteligentes|Parcial · Ferramenta opcional com fontes da Wikipédia. Falta pesquisa geral com referências|
-|45|Memória inteligente e chat temporário|Parcial · Notas por projeto com seleção local testada e exclusão de sessão. Falta sessão descartável real|
-|46|Biblioteca de arquivos|Parcial · Índice, busca e exportação por streaming com testes de isolamento. Falta origem por sessão|
+|44|Pesquisa web com fontes inteligentes|Parcial · Wikipédia e Brave Search opcional. Fontes numeradas e teste de filtragem. Chave externa não usada.|
+|45|Memória inteligente e chat temporário|Parcial · Memória opt-in, conversa temporária sem injeção de notas e exclusão explícita pelo motor. Fechar a tela não exclui. Falta ensaio de retenção após reinício.|
+|46|Biblioteca de arquivos|Parcial · Biblioteca por projeto com origem por sessão para arquivos adicionados pelo histórico. Testes de isolamento e exportação.|
 |47|Automações agendadas|Parcial · Manutenção periódica opcional com WorkManager. Falta validar após reboot|
 |48|Geração e edição de imagens|Parcial · Geração e edição remotas com confirmação. Decodificação em fluxo testada sem faturar chamadas|
 |49|Leitura e interação por voz|Parcial · TTS local e ditado existente. Falta ensaio com voz instalada|
