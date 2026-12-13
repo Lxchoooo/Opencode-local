@@ -65,6 +65,11 @@ class EngineInstrumentedTest {
             }
             assertTrue(count>0)
             assertTrue(failures.toString(),failures.isEmpty())
+            repeat(3) {
+                kotlinx.coroutines.delay(2000)
+                val context=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+                android.util.Log.i("MemoryFixture",LocalMemorySnapshot.capture(context,engine.pid()).toString())
+            }
         } finally { engine.stop() }
     }
     @Test fun longRunningDeviceCommand() = runBlocking<Unit> {

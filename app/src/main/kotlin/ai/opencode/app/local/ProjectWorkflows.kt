@@ -61,6 +61,7 @@ internal class ProjectWorkflows(private val files: LocalFiles, project: String) 
             var ok=false
             try {
                 onStep("Etapa ${i+1}/${plan.commands.size}")
+                check(directory.isDirectory && directory.canonicalFile==directory)
                 val result=execute(command,directory)
                 onStep(ai.opencode.feature.session.SessionTools.safeLog(result.text)+"\nexit=${result.exit}")
                 ok=result.exit==0
@@ -73,6 +74,7 @@ internal class ProjectWorkflows(private val files: LocalFiles, project: String) 
 
 @Composable internal fun ProjectWorkflowSettings(device:LocalDeviceSettings,project:String) = key(project) {
     val store=remember { ProjectWorkflows(device.files,project) }
+    val context=androidx.compose.ui.platform.LocalContext.current.applicationContext
     val scope=rememberCoroutineScope()
     val copy=mapOf(
         "integration_copy_18" to stringResource(R.string.integration_copy_18),
@@ -130,14 +132,15 @@ internal class ProjectWorkflows(private val files: LocalFiles, project: String) 
         SettingsButtonRow(title=copy.getValue("integration_copy_29"),enabled=job==null&&name.isNotBlank()&&commands.isNotBlank(),onClick={
             val plan=ProjectWorkflows.Plan(id,name,commands.lines().filter { it.isNotBlank() });mutate {store.save(plan)}
         })
-        if(rows.any {it.id==id}) SettingsButtonRow(title=copy.getValue("integration_copy_30"),enabled=job==null,onClick={val selected=id;mutate {store.delete(selected)}})
+        if(rows.any {it.id==id}) SettingsButtonRow(title=copy.getValue("integration_copy_30"),enabled=job==null,onClick={val selected=id;mutate {androidx.work.WorkManager.getInstance(context).cancelUniqueWork(ScheduledProjectWorkflow.workName(project,selected)).result.get();store.delete(selected)}})
         SettingsButtonRow(title=copy.getValue("integration_copy_31"),enabled=job==null&&commands.isNotBlank(),onClick={review=ProjectWorkflows.Plan(id,name,commands.lines().filter {it.isNotBlank()})})
         if(job!=null) SettingsButtonRow(title=copy.getValue("integration_copy_32"),onClick={job?.cancel()})
         if(error.isNotBlank()) Text(error,modifier=Modifier.padding(12.dp))
         if(output.isNotBlank()) SelectionContainer {Text(output,modifier=Modifier.padding(12.dp))}
     }
+    rows.firstOrNull {it.id==id}?.let { ProjectWorkflowSchedule(project,it) }
     review?.let { plan ->
-        OpenCodeAlertDialog(onDismissRequest={review=null},title={Text("Executar no projeto $project?")},
+        OpenCodeAlertDialog(onDismissRequest={review=null},title={Text(stringResource(R.string.workflow_run_project,project))},
             text={Text(plan.commands.joinToString("\n\n")+copy.getValue("integration_copy_33"))},
             confirmButton={TextButton(onClick={
                 review=null;output=""
