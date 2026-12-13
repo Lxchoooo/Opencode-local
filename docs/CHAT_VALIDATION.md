@@ -1,8 +1,8 @@
 # Registro de validação de desenvolvimento
 
-O APK ARM64 privado da revisão 2391657 tem SHA-256 e05936f99f3b3a97ef9f28d091941ec48e69a553f0390323f358e3fee25909ed. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
+O APK ARM64 privado da revisão fea0a02 tem SHA-256 d6b902f901f9dc3db79c24101850431b6aceba8c2386ba2c37d4ac01eac3706e. O identificador ai.opencode.standalone.recovery permite instalação paralela. A assinatura de desenvolvimento não substitui a 0.6 nem migra conversas. Assinatura v2, alinhamento de 16 KiB e sete hashes do manifesto standalone foram verificados. O arquivo de fontes inclui os binários ARM64 e exclui chaves privadas e artefatos de teste x86.
 
-Foram aprovados 136 testes JVM selecionados, sendo 40 em app, 67 em session, 8 em transcript, 11 em composer, 1 em drawer e 9 em server. Não corresponde à suíte completa do upstream.
+Foram aprovados 206 testes JVM selecionados, sendo 42 em app, 103 em session, 15 em transcript, 11 em composer, 9 em drawer, 16 em media e 10 em server. Não corresponde à suíte completa do upstream.
 
 No emulador x86_64 com Android 13, os ensaios instrumentados passaram em rodadas distintas para autenticação e criação de sessão, registro MCP, SPAKE2, execução por 33 segundos, agente Markdown real e seleção dos 11 modelos de conversa disponíveis sem chave. Os testes instrumentados não comprovam o desempenho de um dispositivo ARM64.
 
@@ -18,3 +18,16 @@ O teste externo utilizou o protocolo HTTP diretamente. O teste do cliente Kotlin
 ## Navegador integrado
 
 Na revisão f693ca5, BrowserInstrumentedTest passou em 75,102 s no Android 13 x86_64 emulado sem KVM com WebView do sistema 161.0.8217.0 de teste instalado somente no emulador. O app não empacota esse provedor. A página de teste e o servidor de arquivos eram locais. O teste usou o dispatcher MCP, conferiu o resultado do preenchimento e clique, a inspeção do DOM, a recusa de JavaScript antes da autorização e o título após autorização, a captura de tela, a transferência do controle, o bloqueio de ações da IA durante controle manual, a seleção autorizada de um arquivo sintético, abas, histórico e conteúdo baixado. A seleção foi conferida pelo tamanho no DOM, sem enviar o arquivo a terceiros. O teste não mede fluidez em aparelho real.
+
+
+## Verificação da revisão fea0a02
+
+A compilação assembleOptimized passou. Assinatura v2, alinhamento de 16 KiB, ABI das 13 bibliotecas e hashes dos sete binários do runtime conferidos. Os testes Android foram executados em compilações de desenvolvimento x86_64 durante a implementação. Não houve instalação do binário ARM64 em aparelho físico.
+
+CardRenderTests e PromptRenderTests usaram Android simulado com Robolectric e Compose em 360 dp. A suíte verificou os dez tipos de cartões, a troca de ordem, o resultado percentual, a correção do quiz, fixação, sincronização após adesão, isolamento por projeto, duplicação e inserção no rascunho. Os testes de desenho verificaram pixels exportados e preservação do original. scripts/check.sh parou na validação de traduções ausentes para 55 localidades, sem falha indicada em pt-BR. O lint global e a bateria completa não foram validados.
+
+Comando Gradle da seleção de testes, após configurar o SDK e a JDK do projeto
+
+```bash
+./gradlew :feature:media:testDebugUnitTest --tests '*ImageDrawing*Tests' :feature:session:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*ChatWorkspaceTests' --tests '*PromptRenderTests' --tests '*PastedText*' --tests '*SendOutboxTests' --tests '*Autocomplete*' :feature:composer:testDebugUnitTest --tests '*Autocomplete*' :feature:transcript:testDebugUnitTest --tests '*NativeCardTest' --tests '*CardRenderTests' :app:testDebugUnitTest --tests 'ai.opencode.app.local.*' :feature:drawer:testDebugUnitTest --tests '*SessionLinkTests' --tests '*SessionSheetTests' --tests '*HomeFeatureTestsMovedSessions.passageDraftIsIsolated' :server:testDebugUnitTest --tests '*AgentOrderTest' --tests '*ResponseMetadataTest' --tests '*TranscriptCachePersistenceTests' --continue
+```
