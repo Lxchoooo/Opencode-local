@@ -1,68 +1,52 @@
+<p align="center">
+  <img src="docs/media/banner.webp" alt="OpenCode Warp Android · Motor local para Android ARM64" width="100%">
+</p>
+
+<p align="center">
+  <a href="../../releases/tag/v0.7.2"><img alt="Prévia 0.7.2" src="https://img.shields.io/badge/pr%C3%A9via-0.7.2-7357D9?style=for-the-badge"></a>
+  <img alt="Android 13 ou superior" src="https://img.shields.io/badge/Android-13%2B-157D64?style=for-the-badge">
+  <img alt="Arquitetura ARM64" src="https://img.shields.io/badge/ABI-ARM64-2264AA?style=for-the-badge">
+</p>
+
 # OpenCode Warp Android
 
-Variante independente do OpenCode para Android ARM64. O motor OpenCode 2.5.1 roda no aparelho e a interface Android tem como base a versão oficial 0.9.4.
+Variante independente do OpenCode para Android. A interface é baseada no Android oficial 0.9.4 e roda com o motor OpenCode 2.5.1 no próprio aparelho. O projeto reúne chat, agentes, arquivos, terminal e integração com ferramentas MCP.
 
-Baixe o APK ARM64 e o pacote de fontes correspondente em [Releases](../../releases). Cada release inclui `SHA256SUMS`. O ZIP da release contém os binários ARM64 usados na compilação. O código e os scripts de construção dos componentes nativos ficam neste repositório.
+**[Baixar APK ARM64](../../releases/download/v0.7.2/OpenCode-0.7.2-arm64.apk)** · [Ver todas as versões](../../releases) · [Baixar fontes com o motor](../../releases/download/v0.7.2/OpenCode-0.7.2-fontes.zip)
 
-A prévia 0.7.2 atualiza a 0.7 e a 0.7.1 usando a mesma assinatura. A instalação da 0.6 é separada. Para compilar com sua própria chave, consulte [as instruções de build](docs/BUILD.md).
+| Área | O que a prévia oferece |
+|---|---|
+| Chat | Agentes personalizados, busca, conversas derivadas, favoritos, cartões interativos e edição de texto colado |
+| Ferramentas | Terminal integrado, navegador com Android System WebView, gerenciador de projetos e snapshots de arquivos |
+| Conexões | Provedores de modelos, plugins npm e servidores MCP, com configuração para GitHub por token |
+| Android | ADB Wi-Fi com autorizações separadas para shell e root, fluxos reutilizáveis e tarefas agendadas |
+| Desempenho | Modo econômico e monitor de memória PSS para os processos visíveis ao app |
 
-- [Estado das 49 funcionalidades](docs/CHAT_FEATURES_STATUS.md)
-- [Testes e limitações da versão](docs/CHAT_VALIDATION.md)
+## Interface
 
-A documentação do projeto Android original segue abaixo.
+Capturas reais de versões anteriores do app. A prévia atual mantém o desenho das configurações e amplia as opções.
 
-# OpenCode for Android
+| Configurações locais | Modelos e motor |
+|---|---|
+| <img src="docs/standalone-evidence/device-0.5/phone-settings-pt-BR.png" alt="Tela de configurações locais com armazenamento, arquivos, agentes, ADB e memória" width="270"> | <img src="docs/standalone-evidence/device-0.5/phone-models-pt-BR.png" alt="Tela para definir modelo e agente padrão e editar a configuração global" width="270"> |
 
-The OpenCode app for Android, in Kotlin with Jetpack Compose and Material 3
-Expressive. The iOS app is the spec: same features, flows, copy and server contract, with
-Android-native visuals. Contributor and agent rules are in [AGENTS.md](AGENTS.md); parity with
-iOS is tracked file by file in [docs/parity](docs/parity/README.md).
+## Instalação e GitHub
 
-## Contributing
+1. Baixe o APK ARM64 da release e instale em Android 13 ou superior. A mesma assinatura permite atualizar a 0.7 ou 0.7.1 sem desinstalar. A 0.6 tem uma instalação separada.
+2. Para conectar o GitHub, abra **Configurações locais → Plugins e MCP**, preencha a integração do GitHub e informe o token no campo do aplicativo.
+3. Salve e aplique a configuração em **Motor e rede**. Teste com uma consulta de leitura aos seus repositórios.
 
-We don't accept pull requests from outside contributors. Open an
-[issue](https://github.com/anomalyco/opencode-mobile/issues) instead: our agent triages every
-issue automatically and the team picks up the work.
+As permissões do token determinam quais repositórios e operações ficam disponíveis. Se preferir conferir o arquivo baixado, compare seu SHA-256 com o `SHA256SUMS` da release.
 
-## Try it on Android
+## Desenvolver
 
-**From Google Play (Anomaly team):** open
-https://play.google.com/apps/internaltest/4698009188042349382 with your @anoma.ly Google
-account, tap **Become a tester**, then install OpenCode from Play. Every release (an `android/v*` GitHub
-Release) arrives as a Play update. Details in [docs/releasing.md](docs/releasing.md).
+- [Compilar e assinar um APK](docs/BUILD.md)
+- [Ver as 49 funcionalidades e suas pendências](docs/CHAT_FEATURES_STATUS.md)
+- [Consultar os resultados e limites dos testes](docs/CHAT_VALIDATION.md)
+- [Ver a documentação do projeto Android oficial](https://github.com/anomalyco/opencode-mobile/tree/android/v0.9.4/android)
 
-**Sideload instead:** every release has an APK on its
-[GitHub release](https://github.com/anomalyco/opencode-mobile/releases/latest). It runs on
-Android 13 or newer.
+O código Kotlin, a configuração Gradle e os scripts nativos ficam no Git. Para usar os binários ARM64 já compilados, baixe o ZIP de fontes da release. A chave usada para assinar os APKs distribuídos fica fora do repositório.
 
-1. On your phone, open
-   [opencode-android.apk](https://github.com/anomalyco/opencode-mobile/releases/latest/download/opencode-android.apk).
-2. Open the downloaded file. Android asks to allow installing apps from your browser: tap
-   **Settings**, turn on **Allow from this source**, then go back and tap **Install**.
-3. Open **OpenCode** and pair with your computer: run `opencode pair --remote` there (works from
-   any network) or type `/pair` in OpenCode, then scan the code. **Enter a Server Manually**
-   works too.
+A 0.7.2 é uma prévia. A rota de root via ADB Wi-Fi e três comandos concorrentes passaram no emulador. Ainda falta validar o consumo de RAM durante conversas em ARM64 e concluir os itens pendentes da matriz.
 
-To update, install a newer release's APK over it. The APK and the Google Play build are signed
-with different keys, so to switch from one to the other, uninstall first.
-
-To install from a computer instead: `adb install -r opencode-android.apk`.
-
-Every push to `dev` that changes `android/` also publishes a debug build as the rolling
-[`android/dev-latest` pre-release](https://github.com/anomalyco/opencode-mobile/releases/tag/android/dev-latest).
-It installs beside the release app, and its version (Settings, at the bottom) ends with the
-commit it was built from (for example `0.1.0-6be3053`). Each one is signed with a new debug key,
-so uninstall the previous debug build before installing the next.
-
-## Build
-
-```sh
-scripts/check.sh                 # assemble, lint and unit tests for every module (what CI runs)
-./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
-```
-
-Needs JDK 17 and the Android SDK with platform 37.
-
-## License
-
-OpenCode Android is licensed under the [MIT License](../LICENSE).
+Consulte a [licença](LICENSE) e os [avisos dos componentes incluídos](app/src/main/assets/licenses/STANDALONE-NOTICE.txt).
