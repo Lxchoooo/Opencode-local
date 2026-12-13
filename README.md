@@ -1,3 +1,16 @@
+# OpenCode Warp Android
+
+Variante independente do OpenCode para Android ARM64. O motor OpenCode 2.5.1 roda no aparelho e a interface Android tem como base a versão oficial 0.9.4.
+
+Baixe o APK ARM64 e o pacote de fontes correspondente em [Releases](../../releases). Cada release inclui `SHA256SUMS`. O ZIP da release contém os binários ARM64 usados na compilação. O código e os scripts de construção dos componentes nativos ficam neste repositório.
+
+A prévia 0.7.2 atualiza a 0.7 e a 0.7.1 usando a mesma assinatura. A instalação da 0.6 é separada. Para compilar com sua própria chave, consulte [as instruções de build](docs/BUILD.md).
+
+- [Estado das 49 funcionalidades](docs/CHAT_FEATURES_STATUS.md)
+- [Testes e limitações da versão](docs/CHAT_VALIDATION.md)
+
+A documentação do projeto Android original segue abaixo.
+
 # OpenCode for Android
 
 The OpenCode app for Android, in Kotlin with Jetpack Compose and Material 3
