@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.7.2"><img alt="Prévia 0.7.2" src="https://img.shields.io/badge/pr%C3%A9via-0.7.2-7357D9?style=for-the-badge"></a>
+  <a href="../../releases/tag/v0.8.0"><img alt="Prévia 0.8.0" src="https://img.shields.io/badge/pr%C3%A9via-0.8.0-7357D9?style=for-the-badge"></a>
   <img alt="Android 13 ou superior" src="https://img.shields.io/badge/Android-13%2B-157D64?style=for-the-badge">
   <img alt="Arquitetura ARM64" src="https://img.shields.io/badge/ABI-ARM64-2264AA?style=for-the-badge">
 </p>
@@ -12,7 +12,11 @@
 
 Variante independente do OpenCode para Android. A interface é baseada no Android oficial 0.9.4 e roda com o motor OpenCode 2.5.1 no próprio aparelho. O projeto reúne chat, agentes, arquivos, terminal e integração com ferramentas MCP.
 
-**[Baixar APK ARM64](../../releases/download/v0.7.2/OpenCode-0.7.2-arm64.apk)** · [Ver todas as versões](../../releases) · [Baixar fontes com o motor](../../releases/download/v0.7.2/OpenCode-0.7.2-fontes.zip)
+**[Baixar APK ARM64](../../releases/download/v0.8.0/OpenCode-0.8.0-arm64.apk)** · [Ver todas as versões](../../releases) · [Baixar fontes com o motor](../../releases/download/v0.8.0/OpenCode-0.8.0-fontes.zip)
+
+A 0.8.0 é uma prévia para Android 13 ou superior. O chat agora mostra atividades compactas e separa a solicitação de um workflow do resultado da compilação. O novo menu de execução fica em **Configurações locais → Agente e configuração**.
+
+[Conheça os modos Fast, Deep e Max, os testes e os limites](docs/AGENT_080.md) · [Arquivos alterados](https://github.com/taldoshawn/Opencode-local/compare/fa47f56...v0.8.0)
 
 | Área | O que a prévia oferece |
 |---|---|
@@ -32,7 +36,7 @@ Capturas reais de versões anteriores do app. A prévia atual mantém o desenho 
 
 ## Instalação e GitHub
 
-1. Baixe o APK ARM64 da release e instale em Android 13 ou superior. A mesma assinatura permite atualizar a 0.7 ou 0.7.1 sem desinstalar. A 0.6 tem uma instalação separada.
+1. Baixe o APK ARM64 da release e instale em Android 13 ou superior. A mesma assinatura permite atualizar a 0.7, 0.7.1 ou 0.7.2 sem desinstalar. A 0.6 tem uma instalação separada.
 2. Para conectar o GitHub, abra **Configurações locais → Plugins e MCP**, preencha a integração do GitHub e informe o token no campo do aplicativo.
 3. Salve e aplique a configuração em **Motor e rede**. Teste com uma consulta de leitura aos seus repositórios.
 
@@ -46,7 +50,5 @@ As permissões do token determinam quais repositórios e operações ficam dispo
 - [Ver a documentação do projeto Android oficial](https://github.com/anomalyco/opencode-mobile/tree/android/v0.9.4/android)
 
 O código Kotlin, a configuração Gradle e os scripts nativos ficam no Git. Para usar os binários ARM64 já compilados, baixe o ZIP de fontes da release. A chave usada para assinar os APKs distribuídos fica fora do repositório.
-
-A 0.7.2 é uma prévia. A rota de root via ADB Wi-Fi e três comandos concorrentes passaram no emulador. Ainda falta validar o consumo de RAM durante conversas em ARM64 e concluir os itens pendentes da matriz.
 
 Consulte a [licença](LICENSE) e os [avisos dos componentes incluídos](app/src/main/assets/licenses/STANDALONE-NOTICE.txt).

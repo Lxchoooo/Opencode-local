@@ -31,7 +31,11 @@ class DeviceSettingsInstrumentedTest {
     @Test fun nativeWarpSettingsPageIsReachableWithoutRegistration() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val activity = instrumentation.startActivitySync(Intent(context, LocalSettingsActivity::class.java).putExtra("localPage", 6).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val monitor = instrumentation.addMonitor(LocalSettingsActivity::class.java.name, null, false)
+        val activity = try {
+            context.startActivity(Intent(context, LocalSettingsActivity::class.java).putExtra("localPage", 6).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            checkNotNull(monitor.waitForActivityWithTimeout(90000))
+        } finally { instrumentation.removeMonitor(monitor) }
         try {
             instrumentation.waitForIdleSync()
             val title = activity.getString(ai.opencode.app.R.string.local_warp_title)
@@ -40,7 +44,7 @@ class DeviceSettingsInstrumentedTest {
                 if (node.text?.toString()?.contains(title) == true) return true
                 return (0 until node.childCount).any { contains(node.getChild(it)) }
             }
-            val end = android.os.SystemClock.elapsedRealtime() + 30000
+            val end = android.os.SystemClock.elapsedRealtime() + if (ai.opencode.app.BuildConfig.STANDALONE_ABI=="x86_64") 150000 else 30000
             while (!contains(instrumentation.uiAutomation.rootInActiveWindow) && android.os.SystemClock.elapsedRealtime() < end) android.os.SystemClock.sleep(200)
             assertTrue(contains(instrumentation.uiAutomation.rootInActiveWindow))
             instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->

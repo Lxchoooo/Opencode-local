@@ -23,11 +23,11 @@ class IntegrationSettingsInstrumentedTest {
         assertNotNull(activity)
         fun find(text:String):AccessibilityNodeInfo? = nodes(instrumentation.uiAutomation.rootInActiveWindow).firstOrNull {it.text?.toString()?.contains(text)==true}
         fun waitFor(text:String):AccessibilityNodeInfo {
-            repeat(120) {
+            repeat(if (ai.opencode.app.BuildConfig.STANDALONE_ABI=="x86_64") 600 else 120) {
                 find(text)?.let {return it}
                 Thread.sleep(250)
             }
-            error("Missing expected control")
+            error("Missing expected control: $text")
         }
         fun click(node:AccessibilityNodeInfo) {
             var current:AccessibilityNodeInfo?=node

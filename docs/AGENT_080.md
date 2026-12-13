@@ -43,3 +43,38 @@ Use um caminho relativo ao projeto ou um caminho absoluto no projeto ou armazena
 - Permanecem pendentes a validação de PSS em conversa ARM64, interrupção durante todas as fases, testes completos de concorrência e armazenamento insuficiente no aparelho, indexação semântica incremental, refatoração de símbolos, LSP, coordenação transacional de subagentes, revisão automática independente, restauração geral de tarefas e tradução de raciocínio visível. As configurações de estratégia não garantem que o modelo tenha testado o trabalho.
 
 Referências consultadas em [OpenCode 2.5.1](https://github.com/anomalyco/opencode/tree/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src), [registro de ferramentas do Codex](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/registry.rs), [hooks do Claude Code](https://code.claude.com/docs/en/hooks) e [ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent). As duas últimas são referências públicas de produto. Nenhum código desses outros agentes foi incorporado.
+
+## Verificação do pacote distribuído
+
+A execução [49155011449](https://github.com/taldoshawn/Opencode-local/actions/runs/49155011449) publicou os três arquivos da [prévia](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.8.0). Os três digests SHA-256 recebidos da API do GitHub coincidiram com os arquivos locais. O APK tem 104376494 bytes e o ZIP com fontes e runtime tem 84148406 bytes.
+
+- Pacote ai.opencode.standalone.recovery, versionCode 10, minSdk 33. A assinatura v2 foi verificada pelo apksigner e tem o mesmo certificado da 0.7.2. O zipalign passou com páginas de 16 KiB. As 13 bibliotecas são ARM64 e os sete itens do manifesto de runtime tiveram hash conferido.
+- 91 testes JVM selecionados passaram, dos quais 52 no app, 13 no servidor e 26 no módulo de transcrição. Três testes em Bun passaram com 16 asserções. O teste de Patch com provedor determinístico falhou intencionalmente na segunda gravação em dois cenários, diretório inválido e JSON inválido em Max. Nos dois casos o primeiro arquivo foi revertido. Em outro teste, a variante com aspas diferentes ficou intacta e a quarta tentativa idêntica foi interrompida em Deep.
+- PSS pontual do motor Linux x86_64 em testes com provedor determinístico, sem a interface Android, foi 195335 KiB no fluxo de edição e 184251 KiB no fluxo de Patch. Essas amostras não medem pico nem consumo total do aplicativo.
+
+### Repetir as quatro provas do motor
+
+Em Linux x86_64, prepare uma cópia do checkout oficial na revisão indicada em `standalone/scripts/build-engine.sh`, com as dependências congeladas instaladas e Bun 1.4.4 para o host. O comando a seguir gera um executável de teste em uma pasta separada, sem substituir o motor Android. Execute na raiz do aplicativo com OPENCODE_SOURCE definido.
+
+```bash
+set -eu
+port="$OPENCODE_SOURCE/packages/cli/.android-port"
+mkdir -p "$port" work/host/app/src/main/jniLibs/x86_64
+cp standalone/engine/*.ts "$port/"
+gzip -dc standalone/engine/models.json.gz > work/host/models.json
+export OPENCODE_MODELS_SNAPSHOT=$PWD/work/host/models.json
+export ANDROID_APP=$PWD/work/host ANDROID_ABI=x86_64 ANDROID_BUN="$(command -v bun)"
+bun "$port/build.ts"
+for scenario in edit loop patch rollback
+do
+  python3 standalone/tests/host-tools.py --native-dir work/host/app/src/main/jniLibs/x86_64 "$scenario"
+done
+```
+
+O servidor de teste em loopback emite chamadas predeterminadas. Os arquivos de cada cenário permanecem na pasta de teste para auditoria. A prova de rollback usa Max e tenta gravar JSON inválido depois de criar um arquivo. A prova de repetição preserva o arquivo com aspas tipográficas. Essa suíte não avalia a qualidade de inferência de um modelo.
+
+### Emulador Android
+
+No Android 13 x86_64 por emulação de software, a primeira execução registrou 13 testes com três falhas de interface. O sistema também exibiu uma janela de System UI sem resposta. O teste de armazenamento passou em uma repetição, o WARP passou isolado e o par WARP e editor de Plugins e MCP passou em 78,201 s após ajustar a espera da instrumentação. Os 13 casos tiveram aprovação em execuções separadas, inclusive casos condicionais que só realizam operações privilegiadas quando explicitamente habilitados. Não houve validação de root real nesta rodada. O instalador x86_64 de teste precedeu as últimas alterações da comparação de blobs e da consulta de texto no servidor. Essas alterações entraram na compilação ARM64. A renderização final dos cartões em conversa real ainda precisa de teste visual no aparelho.
+
+O ZIP da release contém os fontes do aplicativo compilado. Os ajustes de espera dos testes Android, o roteiro host-tools.py e o relatório final estão na branch main.
