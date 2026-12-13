@@ -208,7 +208,7 @@ class LocalSettingsActivity : ComponentActivity() {
     @Composable private fun Note(label: Int) { Text(getString(label), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, modifier = Modifier.padding(16.dp)) }
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun SettingsContent() {
-        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..12 } ?: -1) }
+        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..13 } ?: -1) }
         val research = remember { Research(this) }
         var researchEnabled by remember { mutableStateOf(research.enabled) }
         var english by remember { mutableStateOf(research.language == "en") }
@@ -230,7 +230,7 @@ class LocalSettingsActivity : ComponentActivity() {
         }
         fun back() { if (document != null) leaveEditor() else if (page >= 0) { page = -1; output = ""; status = "" } else finish() }
         BackHandler { back() }
-        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title, R.string.auto_title, R.string.picture_title, R.string.archive_title, R.string.flow_title)
+        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title, R.string.auto_title, R.string.picture_title, R.string.archive_title, R.string.flow_title, R.string.integrations_title)
         MaterialTheme(typography = SettingsText.typography) {
         Scaffold(
             containerColor = OpenCodeTheme.colors.groupedCanvas,
@@ -253,6 +253,9 @@ class LocalSettingsActivity : ComponentActivity() {
                         WorkflowView(device,project)
                     } else if (page == 11 && editing == null) {
                         ArchiveView(device,project) { openEditor(it) }
+                    } else if (page == 13) {
+                        DisposableEffect(Unit) { window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
+                        IntegrationSettings(device) { openEditor(it) }
                     } else if (page == 9) {
                         AutomationSettings()
                     } else if (page == 8 || page == 10) {
@@ -290,8 +293,8 @@ class LocalSettingsActivity : ComponentActivity() {
                                     SettingsSection(header = getString(R.string.local_settings_title)) {
                                         labels.forEachIndexed { index, label ->
                                             if (index > 0) SettingsDivider(inset = true)
-                                            val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill", "clock", "photo", "folder.fill", "terminal")
-                                            SettingsRow(title = getString(label), symbol = icons[index], tint = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange, SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo, SettingsTint.Teal, SettingsTint.Purple, SettingsTint.Blue, SettingsTint.Teal)[index], onClick = { page = index; output = ""; status = "" })
+                                            val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill", "clock", "photo", "folder.fill", "terminal", "key.fill")
+                                            SettingsRow(title = getString(label), symbol = icons[index], tint = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange, SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo, SettingsTint.Teal, SettingsTint.Purple, SettingsTint.Blue, SettingsTint.Teal, SettingsTint.Indigo)[index], onClick = { page = index; output = ""; status = "" })
                                         }
                                     }
                                     SettingsSection {
