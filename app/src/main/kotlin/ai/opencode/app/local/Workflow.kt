@@ -116,6 +116,7 @@ internal fun WorkflowView(device:LocalDeviceSettings,project:String) = key(proje
         },dismissButton={ TextButton(onClick={pending=null}) { Text(stringResource(R.string.local_settings_cancel)) } })
     }
     LazyColumn(contentPadding=PaddingValues(bottom=32.dp)) {
+        item { ProjectWorkflowSettings(device,project) }
         item {
             SettingsSection(header=project,description=stringResource(R.string.flow_scope)) {
                 if (!busy) {

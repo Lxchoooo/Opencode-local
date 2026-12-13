@@ -1,6 +1,6 @@
 # Reconstrução Android 0.7
 
-Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações portadas da 0.6. Teste local indica cobertura automatizada da função principal. A tabela não certifica todos os critérios de aceitação em ARM64.
+Base oficial Android android/v0.9.4 de anomalyco/opencode-mobile, com alterações portadas da 0.6. Teste local indica cobertura automatizada da função principal. A tabela não certifica todos os critérios de aceitação em ARM64.
 
 |ID|Recurso|Situação|
 |---|---|---|
@@ -35,7 +35,7 @@ Base oficial Android a700677101aa002796345ab344f6e11f631a8d77, com alterações 
 |29|Linha do tempo do agente|Parcial · Eventos reais com estado animado, duração se disponível, inspeção e salto. Falta ensaio visual.|
 |30|Checklist automático de tarefas|Parcial · Checklist com progresso do último todowrite e detalhe de prioridade. Falta ensaio visual.|
 |31|Replay de execução|Parcial · Replay por cursor, anterior e próximo. Não reexecuta chamadas. Limitado às 256 chamadas carregadas mais recentes.|
-|32|Fluxos de trabalho reutilizáveis|Parcial · Quatro sequências por projeto com revisão e cancelamento. Apenas comandos locais de leitura permitidos.|
+|32|Fluxos de trabalho reutilizáveis|Parcial · Fluxos personalizados por projeto com criação, edição, duplicação, exclusão e reordenação. Shell normal com revisão explícita, cancelamento e parada na primeira falha. Sequências predefinidas preservadas. Persistência, isolamento e execução com falha testados. Falta ensaio em ARM64.|
 |33|Comparador de APKs|Teste local · Comparação de metadados reais e assinatura. Dois APKs instalados comparados no Android 13. Arquivo inválido rejeitado.|
 |34|Inspetor de permissões|Parcial · Painel por sessão com requisições e revogação de permissões globais ADB, ADB root e su. Independência das autorizações e recusa sem conexão testadas. Falta aparelho com root.|
 |35|Equipe multiagente|Parcial · Equipe derivada das chamadas task e subagent, estado, tempo, resultado e sessão quando disponíveis. Falta ensaio com agentes simultâneos.|

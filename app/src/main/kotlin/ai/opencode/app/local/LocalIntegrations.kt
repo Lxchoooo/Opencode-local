@@ -1,5 +1,8 @@
 package ai.opencode.app.local
 
+import ai.opencode.app.R
+import androidx.compose.ui.res.stringResource
+
 import ai.opencode.core.ui.*
 import ai.opencode.feature.settings.*
 import androidx.compose.foundation.layout.*
@@ -54,6 +57,25 @@ internal class LocalIntegrations(private val files: LocalFiles) {
     val service=remember { LocalIntegrations(device.files) }
     val context=androidx.compose.ui.platform.LocalContext.current
     val scope=rememberCoroutineScope()
+    val copy=mapOf(
+        "integration_copy_1" to stringResource(R.string.integration_copy_1),
+        "integration_copy_2" to stringResource(R.string.integration_copy_2),
+        "integration_copy_3" to stringResource(R.string.integration_copy_3),
+        "integration_copy_4" to stringResource(R.string.integration_copy_4),
+        "integration_copy_5" to stringResource(R.string.integration_copy_5),
+        "integration_copy_6" to stringResource(R.string.integration_copy_6),
+        "integration_copy_7" to stringResource(R.string.integration_copy_7),
+        "integration_copy_8" to stringResource(R.string.integration_copy_8),
+        "integration_copy_9" to stringResource(R.string.integration_copy_9),
+        "integration_copy_10" to stringResource(R.string.integration_copy_10),
+        "integration_copy_11" to stringResource(R.string.integration_copy_11),
+        "integration_copy_12" to stringResource(R.string.integration_copy_12),
+        "integration_copy_13" to stringResource(R.string.integration_copy_13),
+        "integration_copy_14" to stringResource(R.string.integration_copy_14),
+        "integration_copy_15" to stringResource(R.string.integration_copy_15),
+        "integration_copy_16" to stringResource(R.string.integration_copy_16),
+        "integration_copy_17" to stringResource(R.string.integration_copy_17)
+    )
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
@@ -64,29 +86,29 @@ internal class LocalIntegrations(private val files: LocalFiles) {
         if(busy)return
         busy=true
         scope.launch {
-            try { withContext(Dispatchers.IO) { action() };token="";message="Salvo. Aplique e reinicie o motor nas configurações para carregar a integração." }
+            try { withContext(Dispatchers.IO) { action() };token="";message=copy.getValue("integration_copy_1") }
             catch(e:CancellationException) { throw e }
-            catch(e:Exception) { message="Não foi possível salvar. Confira os campos e a configuração existente." }
+            catch(e:Exception) { message=copy.getValue("integration_copy_2") }
             finally { busy=false }
         }
     }
     LazyColumn(contentPadding=PaddingValues(bottom=24.dp)) {
-        item { SettingsSection(header="Servidores MCP",description="Adicione ferramentas para o agente. As permissões da conta definem quais ações poderão ser executadas.") {
-            SettingsButtonRow(title="Preencher GitHub com todas as ferramentas",enabled=!busy,onClick={name="github";url="https://api.githubcopilot.com/mcp/x/all"})
-            SettingsButtonRow(title="Criar token no GitHub",enabled=!busy,onClick={
+        item { SettingsSection(header=copy.getValue("integration_copy_3"),description=copy.getValue("integration_copy_4")) {
+            SettingsButtonRow(title=copy.getValue("integration_copy_5"),enabled=!busy,onClick={name="github";url="https://api.githubcopilot.com/mcp/x/all"})
+            SettingsButtonRow(title=copy.getValue("integration_copy_6"),enabled=!busy,onClick={
                 context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/settings/personal-access-tokens/new")))
             })
-            SettingsRow(title="Para criar repositórios, editar código e compilar na nuvem, conceda ao token acesso aos repositórios desejados e permissões de escrita em Contents, Administration, Actions, Workflows, Issues e Pull requests, conforme as ações pretendidas. As regras da organização e os limites do GitHub continuam aplicáveis.",symbol=null,showsChevron=false)
-            OpenCodeTextField(name,{name=it},label="Nome",modifier=Modifier.fillMaxWidth().padding(16.dp))
-            OpenCodeTextField(url,{url=it},label="URL HTTPS",modifier=Modifier.fillMaxWidth().padding(16.dp))
-            OpenCodeTextField(token,{token=it},label="Token Bearer opcional",visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(16.dp))
-            SettingsRow(title="O token fica no arquivo privado de configuração. Sem token, o motor tenta o fluxo de autenticação do servidor. GitHub Copilot em Provedores não concede acesso aos repositórios.",symbol=null,showsChevron=false)
-            SettingsButtonRow(title="Adicionar servidor",enabled=!busy&&name.isNotBlank()&&url.isNotBlank(),onClick={val n=name;val u=url;val t=token;save { service.remote(n,u,t) }})
+            SettingsRow(title=copy.getValue("integration_copy_7"),symbol=null,showsChevron=false)
+            OpenCodeTextField(name,{name=it},label=copy.getValue("integration_copy_8"),modifier=Modifier.fillMaxWidth().padding(16.dp))
+            OpenCodeTextField(url,{url=it},label=copy.getValue("integration_copy_9"),modifier=Modifier.fillMaxWidth().padding(16.dp))
+            OpenCodeTextField(token,{token=it},label=copy.getValue("integration_copy_10"),visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(16.dp))
+            SettingsRow(title=copy.getValue("integration_copy_11"),symbol=null,showsChevron=false)
+            SettingsButtonRow(title=copy.getValue("integration_copy_12"),enabled=!busy&&name.isNotBlank()&&url.isNotBlank(),onClick={val n=name;val u=url;val t=token;save { service.remote(n,u,t) }})
         } }
-        item { SettingsSection(header="Plugins",description="Plugins executam código no motor com o acesso do aplicativo. Confira o pacote e sua compatibilidade com Android ARM64 antes de instalar.") {
-            OpenCodeTextField(plugin,{plugin=it},label="Pacote npm, com versão opcional",modifier=Modifier.fillMaxWidth().padding(16.dp))
-            SettingsButtonRow(title="Adicionar plugin",enabled=!busy&&plugin.isNotBlank(),onClick={val p=plugin;save { service.addPlugin(p) }})
-            SettingsButtonRow(title="Editar, remover ou revisar a configuração completa",enabled=!busy,onClick={edit(device.globalConfig())})
+        item { SettingsSection(header=copy.getValue("integration_copy_13"),description=copy.getValue("integration_copy_14")) {
+            OpenCodeTextField(plugin,{plugin=it},label=copy.getValue("integration_copy_15"),modifier=Modifier.fillMaxWidth().padding(16.dp))
+            SettingsButtonRow(title=copy.getValue("integration_copy_16"),enabled=!busy&&plugin.isNotBlank(),onClick={val p=plugin;save { service.addPlugin(p) }})
+            SettingsButtonRow(title=copy.getValue("integration_copy_17"),enabled=!busy,onClick={edit(device.globalConfig())})
             if(message.isNotBlank()) SettingsRow(title=message,symbol=null,showsChevron=false)
         } }
     }

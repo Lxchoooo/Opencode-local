@@ -12,8 +12,8 @@ object ManualShell {
         require(command.isNotBlank() && command.length <= 4096 && '\u0000' !in command)
         execute(if (root) listOf("su", "-c", command) else listOf("/system/bin/sh", "-c", command))
     }
-    internal suspend fun execute(argv: List<String>): Result = withContext(Dispatchers.IO) {
-        val process = ProcessBuilder(argv).redirectErrorStream(true).start()
+    internal suspend fun execute(argv: List<String>, directory: java.io.File? = null): Result = withContext(Dispatchers.IO) {
+        val process = ProcessBuilder(argv).directory(directory).redirectErrorStream(true).start()
         process.outputStream.close()
         val reader = Executors.newSingleThreadExecutor()
         val result = reader.submit<String> {
