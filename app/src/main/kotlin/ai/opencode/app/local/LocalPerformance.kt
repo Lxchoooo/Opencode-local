@@ -17,7 +17,7 @@ class LocalPerformance(private val context: Context) {
         val cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000
         var bytes = 0L
         context.cacheDir.listFiles().orEmpty().filter {
-            (it.name.startsWith("agent-browser-screen-") || it.name.startsWith("browser-upload-")) && it.isFile && it.lastModified() < cutoff
+            (it.name.startsWith("oc-command-") || it.name.startsWith("agent-browser-screen-") || it.name.startsWith("browser-upload-")) && it.isFile && it.lastModified() < cutoff
         }.forEach { val length = it.length(); if (it.delete()) bytes += length }
         return bytes
     }

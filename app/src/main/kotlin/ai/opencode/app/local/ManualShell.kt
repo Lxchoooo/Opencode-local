@@ -50,10 +50,7 @@ object ManualShell {
                         process.outputStream.close()
                     }
                 }
-                val output = java.io.ByteArrayOutputStream()
-                val buffer = ByteArray(4096)
-                while (true) { val count = input.read(buffer); if (count < 0) break; if (output.size() < 65536) output.write(buffer, 0, minOf(count, 65536 - output.size())) }
-                output.toString("UTF-8")
+                CommandCapture.read(input)
             }
         }
         try {

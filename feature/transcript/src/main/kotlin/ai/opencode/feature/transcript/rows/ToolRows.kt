@@ -8,6 +8,8 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.RollingNumber
 import ai.opencode.feature.media.AgentFileCards
+import ai.opencode.feature.media.SyntaxHighlighter
+import androidx.compose.ui.platform.LocalUriHandler
 import ai.opencode.feature.media.DiffPreview
 import ai.opencode.feature.media.DiffPreviewLines
 import ai.opencode.feature.media.TranscriptImagePreview
@@ -71,9 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -349,7 +349,6 @@ private fun InlineRowDisclosure(
     val runningLabel = stringResource(R.string.transcript_tool_running)
     val expandedLabel = stringResource(R.string.transcript_expanded)
     val collapsedLabel = stringResource(R.string.transcript_collapsed)
-    var detailFits by remember(row.id) { mutableStateOf(true) }
     val labelHeight: FiniteAnimationSpec<IntSize> = if (rememberReduceMotion()) snap() else DisclosureMotion.spring(opening = true).spec(IntSize.VisibilityThreshold)
     Column {
         // A lone thought's group header is its label; its own label arrives when a tool joins it.
@@ -376,7 +375,6 @@ private fun InlineRowDisclosure(
                             if (expanded) expandedLabel else collapsedLabel,
                         ).joinToString(", ")
                     },
-                onDetailFits = { detailFits = it },
             )
         }
         DisclosedContent(expanded) {
@@ -394,8 +392,7 @@ private fun InlineRowDisclosure(
                 )
             } else {
                 Column(Modifier.padding(top = TranscriptMetrics.compact), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered)) {
-                    val headerDetail = if (bodies.size == 1 && detailFits) row.detail else null
-                    for ((id, call) in bodies) ToolBody(entry, id, call, headerDetail)
+                    for ((id, call) in bodies) ToolBody(entry, id, call)
                 }
             }
         }
@@ -407,7 +404,7 @@ private fun InlineRowDisclosure(
  * detail; only commands are mono, and only failures are marked, in red.
  */
 @Composable
-private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, onDetailFits: (Boolean) -> Unit = {}) {
+private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
     val style = OpenCodeTextStyles.subheadline
     Row(
@@ -423,13 +420,15 @@ private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, on
             )
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            InlineRowText(row, style, onDetailFits)
+            InlineRowText(row, style)
         }
     }
 }
 
 /** The tool's glyph, by name (the desktop shows one per tool kind). */
+private fun callName(row: InlineToolRow) = (row.kind as? InlineToolRow.Kind.Tool)?.call?.name
 private fun toolGlyph(row: InlineToolRow): String {
+    (row.kind as? InlineToolRow.Kind.Tool)?.call?.let { ActivityReports.operation(it)?.let { op -> return op.icon } }
     if (row.detailIsCommand) return "terminal"
     if (row.kind is InlineToolRow.Kind.Reads) return "doc.text"
     if (row.kind is InlineToolRow.Kind.Thought) return "text.bubble"
@@ -447,16 +446,29 @@ private fun toolGlyph(row: InlineToolRow): String {
 }
 
 @Composable
-private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetailFits: (Boolean) -> Unit) {
+private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle) {
     val colors = OpenCodeTheme.colors
     run {
         Text(
-            row.name,
+            (row.kind as? InlineToolRow.Kind.Tool)?.call?.let { ActivityReports.operation(it)?.label } ?: when (callName(row)) {
+                "read" -> "Leitura"
+                "write" -> "Gravação"
+                "edit" -> "Edição"
+                "patch", "apply_patch" -> "Patch"
+                "glob" -> "Buscar arquivos"
+                "grep" -> "Buscar texto"
+                "shell","bash" -> "Shell local"
+                else -> row.name
+            },
             Modifier.alignByBaseline().inlineRowPulse(row.isRunning),
             style = style.copy(fontWeight = FontWeight.Medium),
             color = if (row.isFailed) colors.danger else colors.text,
         )
-        val detail = row.detail
+        val call = (row.kind as? InlineToolRow.Kind.Tool)?.call
+        val detail = if (call != null && ActivityReports.operation(call) != null) {
+            val report = remember(call) { ActivityReports.report(call) }
+            listOfNotNull(report.state, call.inputPath?.substringAfterLast('/') ?: call.input.obj?.get("workflow_id")?.string).joinToString(" · ")
+        } else row.detail
         if (detail != null) {
             val unlimited = isAccessibilityTextSize()
             Text(
@@ -466,7 +478,6 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
                 color = if (row.isFailed) colors.danger else colors.secondaryText,
                 maxLines = if (unlimited) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
-                onTextLayout = { onDetailFits(!it.hasVisualOverflow) },
             )
         }
         row.repeatCount?.let { Text("×$it", Modifier.alignByBaseline(), style = style, color = colors.tertiaryText) }
@@ -475,62 +486,14 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
     }
 }
 
-/** iOS `foldedOutputLines`: long output folds after a screenful. */
-private const val foldedOutputLines = 16
-
 @Composable
-private fun Folded(entry: TranscriptEntry, key: String, lineCount: Int, toggleModifier: Modifier = Modifier, content: @Composable (limit: Int) -> Unit) {
-    val disclosure = LocalTranscriptRowContext.current.disclosure
-    val showsAll = disclosure.isOpen(Kind, key)
-    content(if (showsAll) Int.MAX_VALUE else foldedOutputLines)
-    if (lineCount > foldedOutputLines) {
-        Box(
-            toggleModifier
-                .heightIn(min = TranscriptMetrics.minimumHitSide)
-                .rowHitTarget(top = 0.dp, bottom = 0.dp, target = Modifier.rowClickable { disclosure.toggle(Kind, key, entry.id) }),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                if (showsAll) stringResource(R.string.transcript_show_less) else pluralStringResource(R.plurals.transcript_tool_output_show_all, lineCount, lineCount),
-                style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
-                color = OpenCodeTheme.colors.secondaryText,
-            )
-        }
-    }
-}
-
-@Composable
-private fun FoldedCode(entry: TranscriptEntry, key: String, text: String, color: Color) {
-    val lineCount = remember(text) { text.split("\n").size }
-    Folded(entry, key, lineCount) { limit ->
-        SelectionContainer { WrappedCode(text, color, maxLines = limit) }
-    }
-}
-
-/**
- * The desktop app's console block (iOS `toolBody`): what ran (command or readable arguments)
- * above a hairline, then the wrapped result. An edit shows its diff and a write the file's new
- * text instead. Anything long folds after a screenful. Never raw JSON: scalars read as text,
- * structures as compact JSON per argument.
- */
-@Composable
-private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall, headerDetail: String? = null) {
+private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall) {
     val context = LocalTranscriptRowContext.current
     val colors = OpenCodeTheme.colors
-    val shellCommand = if (call.isShell) call.input.obj?.get("command")?.string?.nonEmpty else null
-    val diffs = call.fileChanges.filter { it.patch != null }
-    val written = if (call.name == "write") call.input.obj?.get("content")?.string?.nonEmpty else null
-    val oldText = call.input.obj?.get("oldString")?.string
-    val newText = call.input.obj?.get("newString")?.string
-    val replaced = if (diffs.isEmpty() && oldText != null && newText != null) remember(oldText, newText) { DiffPreviewLines.replacement(oldText, newText) } else emptyList()
-    val showsChange = diffs.isNotEmpty() || replaced.isNotEmpty() || written != null
-    val output = if (showsChange) "" else call.output.joinToString("\n").trim('\n', '\r')
-    val showsError = call.error != null && (call.decline == null || call.declineReason != null)
-    val hasResult = output.isNotEmpty() || showsError
-    val command = if (shellCommand == headerDetail && hasResult) null else shellCommand
-    val arguments = if (showsChange) emptyList() else call.arguments.filter { (_, value) -> value != headerDetail }
+    val report = remember(call) { ActivityReports.report(call) }
+    val remote = ActivityReports.githubName(call.name) != null
+    val uri = LocalUriHandler.current
     val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
-    val hasInput = command != null || arguments.isNotEmpty() || showsChange
     Column(
         Modifier
             .padding(end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
@@ -541,65 +504,84 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
             .background(colors.canvas)
             .border(0.5.dp, colors.border, shape),
     ) {
-        for (file in diffs) {
-            val patch = file.patch ?: continue
-            val lines = remember(patch) { DiffPreviewLines.lines(patch, limit = Int.MAX_VALUE) }
-            if (diffs.size > 1) {
-                Text(file.path, Modifier.padding(start = TranscriptMetrics.standard, top = TranscriptMetrics.standard, end = TranscriptMetrics.standard), style = TranscriptFonts.toolFont, color = colors.secondaryText)
+        Column(Modifier.padding(horizontal = TranscriptMetrics.standard, vertical = TranscriptMetrics.clustered)) {
+            Text(report.state, style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                color = if (report.failed) colors.danger else colors.text)
+            for (fact in report.facts) Text(fact, style = TranscriptFonts.toolFont, color = colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            call.declineReason?.let { ActivityPages("Motivo", null, it) }
+            call.error?.let { Text(it.take(300), style = TranscriptFonts.toolFont, color = colors.danger, maxLines = 4, overflow = TextOverflow.Ellipsis) }
+            report.link?.let { url ->
+                var unavailable by remember(url) { mutableStateOf(false) }
+                ActivityButton(if (unavailable) url else "Abrir no GitHub ↗") {
+                    unavailable = runCatching { uri.openUri(url) }.isFailure
+                }
+                if (unavailable) SelectionContainer { Text(url, style = TranscriptFonts.toolFont) }
             }
-            Folded(entry, "$id-diff-${file.path}", lines.size, Modifier.padding(horizontal = TranscriptMetrics.standard)) { limit ->
-                DiffPreview(lines.take(limit), Modifier.padding(vertical = TranscriptMetrics.clustered), wraps = true)
+            val language = call.inputPath?.substringAfterLast('.', "")
+            if (ActivityReports.githubName(call.name) == "create_or_update_file" && report.patch == null) {
+                val comparison by androidx.compose.runtime.produceState<String?>(null, entry, call) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        ActivityReports.comparison(entry.toolCalls,call)
+                    }
+                }
+                comparison?.let { patch ->
+                    val summary = remember(patch) {
+                        val added = patch.lineSequence().count { it.startsWith("+") }
+                        val removed = patch.lineSequence().count { it.startsWith("-") }
+                        "Comparar proposta · +$added  −$removed"
+                    }
+                    ActivityPages(summary,"diff",patch)
+                }
             }
-        }
-        if (replaced.isNotEmpty()) {
-            Folded(entry, "$id-diff", replaced.size, Modifier.padding(horizontal = TranscriptMetrics.standard)) { limit ->
-                DiffPreview(replaced.take(limit), Modifier.padding(vertical = TranscriptMetrics.clustered), wraps = true)
+            val patches = remember(call) { call.fileChanges.mapNotNull { it.patch } + listOfNotNull(report.patch) }
+            for ((index, patch) in patches.withIndex()) {
+                ActivityPages("Alterações · ${index + 1}", "diff", patch)
             }
-        }
-        if (written != null) {
-            Column(Modifier.fillMaxWidth().padding(TranscriptMetrics.standard)) { FoldedCode(entry, "$id-content", written, colors.text) }
-        }
-        if (command != null || arguments.isNotEmpty()) {
-            SelectionContainer {
-                Column(Modifier.fillMaxWidth().padding(TranscriptMetrics.standard), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.compact)) {
-                    if (command != null) WrappedCode(command, colors.text)
-                    for ((key, value) in arguments) {
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(color = colors.secondaryText)) { append("$key  ") }
-                                withStyle(SpanStyle(color = colors.text)) { append(value) }
-                            },
-                            style = TranscriptFonts.toolFont,
-                        )
+            if (patches.isEmpty() && call.name == "edit") {
+                val old = call.input.obj?.get("oldString")?.string
+                val new = call.input.obj?.get("newString")?.string
+                if (old != null && new != null) ActivityPages("Substituição solicitada", "diff", remember(old,new) {
+                    old.prependIndent("-") + "\n" + new.prependIndent("+")
+                })
+            }
+            if (call.output.any { it.endsWith("\n… output truncated") } || call.input.obj?.values?.any { it.string?.endsWith("\n… output truncated") == true } == true)
+                Text("Prévia limitada. Consulte o registro do motor para ver os dados disponíveis.", style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
+            val content = call.input.obj?.get("content")?.string
+            if (content != null) ActivityPages("Conteúdo · ${content.length} caracteres", language, content)
+            val command = call.input.obj?.get("command")?.string
+            if (command != null) ActivityPages("Comando", "shell", command)
+            var params by remember(id) { mutableStateOf(false) }
+            if (call.input.obj?.isEmpty() != true) {
+                ActivityButton(if (params) "Ocultar parâmetros" else "Parâmetros") { params = !params }
+                if (params) ActivityPages("Entrada", "json", remember(call.input) { call.input.displayText }, true)
+            }
+            call.output.forEachIndexed { index, value ->
+                if (value.isNotEmpty()) ActivityPages(if (call.isShell) "Log · ${index+1}" else "Resultado · ${index+1}", language, value)
+            }
+            val session = context.sessionID
+            val server = context.server
+            val message = call.messageID
+            if (session != null && server != null && message != null && !call.isRunningOrStreaming()) {
+                var fetch by remember(id) { mutableStateOf(false) }
+                ActivityButton(if (fetch) "Fechar registro do motor" else "Consultar entrada e saída no motor") { fetch = !fetch }
+                if (fetch) {
+                    val response by androidx.compose.runtime.produceState<Result<List<String>>?>(null,server,session,message,call.callID) {
+                        value = try {
+                            Result.success(ai.opencode.server.live.requestToolText(server,session,message,call.callID))
+                        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (e: Exception) { Result.failure(e) }
+                    }
+                    val pages = response?.getOrNull()
+                    if (pages == null) Text(if (response == null) "Consultando…" else "Registro indisponível. Feche e tente novamente.",
+                        style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
+                    else pages.forEachIndexed { index, text ->
+                        ActivityPages(if (index == 0) "Entrada original" else "Saída original · $index", if (index==0) "json" else language, text)
                     }
                 }
             }
+            call.error?.let { ActivityPages("Erro completo", null, it) }
         }
-        if (hasResult) {
-            if (hasInput) HorizontalDivider(thickness = 0.5.dp, color = colors.border)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(colors.userBubble.copy(alpha = colors.userBubble.alpha * 0.6f))
-                    .padding(TranscriptMetrics.standard),
-                verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered),
-            ) {
-                if (output.isNotEmpty()) FoldedCode(entry, "$id-output", output, colors.secondaryText)
-                if (call.decline != null) {
-                    call.declineReason?.let { reason ->
-                        SelectionContainer { Text(reason, style = TranscriptFonts.toolFont, color = colors.secondaryText) }
-                    }
-                } else {
-                    call.error?.let { error ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OpenCodeIcon("exclamationmark.circle.fill", contentDescription = null, Modifier.padding(top = 1.dp), size = 14.dp, tint = colors.danger)
-                            SelectionContainer { Text(error, style = TranscriptFonts.toolFont, color = colors.danger) }
-                        }
-                    }
-                }
-            }
-        }
-        val file = call.fileReference
+        val file = if (remote) null else call.fileReference
         if (file != null && !call.isRunningOrStreaming()) {
             HorizontalDivider(thickness = 0.5.dp, color = colors.border)
             Row(
@@ -626,17 +608,43 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
 }
 
 @Composable
-private fun WrappedCode(text: String, color: Color, maxLines: Int = Int.MAX_VALUE) {
-    Text(text, Modifier.fillMaxWidth(), style = TranscriptFonts.toolFont, color = color, maxLines = maxLines, overflow = TextOverflow.Clip)
+private fun ActivityButton(label: String, action: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = action),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.text)
+        OpenCodeIcon("chevron.right", null, size = 14.dp, tint = OpenCodeTheme.colors.tertiaryText)
+    }
 }
 
-// Answered questions
+@Composable
+private fun ActivityPages(label: String, language: String?, value: String, always: Boolean = false) {
+    var visible by remember(label) { mutableStateOf(false) }
+    if (!always) ActivityButton(if (visible) "Ocultar · $label" else label) { visible = !visible }
+    if (!visible && !always) return
+    var index by remember(label) { mutableStateOf(0) }
+    val size = 4096
+    val last = (value.length - 1).coerceAtLeast(0) / size
+    val page = index.coerceIn(0,last)
+    fun boundary(offset: Int): Int = if (offset in 1 until value.length && value[offset].isLowSurrogate()) offset-1 else minOf(offset,value.length)
+    val text = value.substring(boundary(page*size), boundary((page+1)*size))
+    if (page > 0) ActivityButton("Página anterior · ${page+1}/${last+1}") { index = page - 1 }
+    if (language == "diff") {
+        DiffPreview(remember(text) { DiffPreviewLines.lines(text, Int.MAX_VALUE) }, wraps = true)
+    } else {
+        val palette = SyntaxHighlighter.Palette.current
+        val styled = remember(text, language, palette) {
+            buildAnnotatedString {
+                append(text)
+                SyntaxHighlighter.applyHighlighting(text, language = language) { start, end, kind ->
+                    addStyle(SpanStyle(color = palette.color(kind)), start, end)
+                }
+            }
+        }
+        SelectionContainer { Text(styled, style = TranscriptFonts.toolFont, color = OpenCodeTheme.colors.text) }
+    }
+    if (page < last) ActivityButton("Próxima página · ${page+1}/${last+1}") { index = page + 1 }
+}
 
-/**
- * iOS `inlineQuestionView`: “Reply to Maya · Send it”, opening to the draft or question as a muted
- * quote and the options as offered, yours primary with a ✓. The answer leaves the header as it
- * opens, so it shows once.
- */
 @Composable
 private fun InlineQuestionView(entry: TranscriptEntry, id: String, call: OpenCodeToolCall, questions: List<OpenCodeQuestion>) {
     val disclosure = LocalTranscriptRowContext.current.disclosure

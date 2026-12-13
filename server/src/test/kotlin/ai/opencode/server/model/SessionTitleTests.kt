@@ -15,6 +15,7 @@ import java.time.Instant
 
 /** The session title rule: a real title wins, else the first prompt, else the placeholder. */
 class SessionTitleTests {
+    @Test fun emptyMessageUsesFirstPrompt() { assertEquals("Meu projeto",SessionTitle.display(" Empty message ","Meu projeto")) }
     @get:Rule val isolation = TestIsolationRule()
 
     private fun session(title: String = SessionTitle.placeholder, firstPrompt: String? = null, id: String = "ses_a") =

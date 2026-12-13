@@ -75,6 +75,22 @@ internal suspend fun requestTranscript(server: OpenCodeServer, sessionID: String
     return withContext(Dispatchers.Default) { decodeTranscriptPage(data.data, TranscriptContextCapture.current.current()).items }
 }
 
+/** A single user-requested tool, kept out of the bounded timeline and its durable snapshots. */
+suspend fun requestToolText(server: OpenCodeServer, sessionID: String, messageID: String, callID: String): List<String> {
+    val segment = Regex("[A-Za-z0-9_-]+")
+    require(sessionID.matches(segment) && messageID.matches(segment))
+    val response = perform("/api/session/$sessionID/message/$messageID", followsRedirects = false, server = server)
+    return withContext(Dispatchers.Default) {
+        val message = decoded(response.data, "message") { MessagePayload.decode(it.obj().req("data") { d -> d }) }
+        check(message.id == messageID)
+        val state = message.content.orEmpty().single { it.type == "tool" && it.id == callID }.state ?: error("Sem dados")
+        buildList {
+            add(state.input?.displayText.orEmpty())
+            state.content?.forEach { if (it.type == "text") it.text?.let(::add) }
+        }
+    }
+}
+
 internal suspend fun requestMessage(server: OpenCodeServer, sessionID: String, messageID: String): List<OpenCodeTranscriptItem> {
     val data = perform("/api/session/$sessionID/message/$messageID", server = server)
     return withContext(Dispatchers.Default) {

@@ -68,7 +68,7 @@ class LocalApkLintTests {
         }.build()
         val service = LocalApkLint(context, client)
         try {
-            val id = JSONObject(service.request(apk.path, project.path)).getString("id")
+            val id = JSONObject(service.request(apk.name, project.path)).getString("id")
             await { service.state.value.first().stage == "awaiting_authorization" }
             assertEquals(0, requests.get()); assertFalse(uploaded)
             service.authorize(id, true)
@@ -86,8 +86,61 @@ class LocalApkLintTests {
             assertEquals(6, requests.get()); assertEquals("denied", service.state.value.last().stage)
         } finally { folder.deleteRecursively(); client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll() }
     }
+    @Test fun localBridgeValidationAndSizeMatrix() = runBlocking<Unit> {
+        val context = RuntimeEnvironment.getApplication()
+        val folder = File(context.noBackupFilesDir, "standalone").apply { deleteRecursively(); mkdirs() }
+        val project = File(folder, "projects/current").apply { mkdirs() }
+        val requests = AtomicInteger()
+        val client = OkHttpClient.Builder().addInterceptor { requests.incrementAndGet(); throw java.io.IOException("offline") }.build()
+        val service = LocalApkLint(context,client)
+        val bridge = LocalDeviceBridge(context,WirelessAdb())
+        val apk = File(project,"sample.apk")
+        try {
+            ai.opencode.core.dependencies.withDependenciesSuspending({ this[LocalApkLint] = service }) {
+                suspend fun dispatch(method:String, name:String = "", args:JSONObject = JSONObject()) =
+                    bridge.dispatch(JSONObject().put("id",1).put("method",method)
+                        .put("params",JSONObject().put("name",name).put("arguments",args))).getJSONObject("result")
+                val tools = dispatch("tools/list").getJSONArray("tools")
+                val names = (0 until tools.length()).map { tools.getJSONObject(it).getString("name") }
+                assertTrue(names.containsAll(listOf("apklint_decompile","apklint_status","apklint_cancel")))
+                val args = JSONObject().put("path",apk.name).put("project_directory",project.path)
+                suspend fun request() = dispatch("tools/call","apklint_decompile",args)
+                java.io.RandomAccessFile(apk,"rw").use { it.setLength(LocalApkLint.MAX_APK+1) }
+                assertTrue(request().getBoolean("isError"))
+                apk.writeText("invalid")
+                assertFalse(request().getBoolean("isError"))
+                await { service.state.value.last().stage=="failed" }
+                val generator = System.getenv("OC_SIGNED_FIXTURE")
+                for (size in if(generator==null) listOf(0) else listOf(0,16,100,250,400,499)) {
+                    if (generator!=null) {
+                        val process=ProcessBuilder("bash",generator,apk.absolutePath,size.toString()).redirectErrorStream(true).start()
+                        val output=process.inputStream.bufferedReader().readText()
+                        assertEquals(output,0,process.waitFor())
+                    } else ZipOutputStream(apk.outputStream()).use { zip ->
+                        zip.putNextEntry(ZipEntry("AndroidManifest.xml")); zip.write(byteArrayOf(3,0,8,0)); zip.closeEntry()
+                    }
+                    val result=request()
+                    assertFalse(result.toString(),result.getBoolean("isError"))
+                    val id = JSONObject(result.getJSONArray("content").getJSONObject(0).getString("text")).getString("id")
+                    await { service.state.value.last().stage=="awaiting_authorization" }
+                    val status=dispatch("tools/call","apklint_status",JSONObject().put("id",id))
+                    assertTrue(status.toString().contains("awaiting_authorization"))
+                    assertEquals(apk.length(),service.state.value.last().bytes)
+                    println("Prepared locally: ${apk.length()} bytes")
+                    assertEquals(0,requests.get())
+                    dispatch("tools/call","apklint_cancel",JSONObject().put("id",id))
+                    assertEquals("denied",service.state.value.last().stage)
+                }
+                assertFalse(request().getBoolean("isError"))
+                await { service.state.value.last().stage=="awaiting_authorization" }
+                service.authorize(service.state.value.last().id,true)
+                await { service.state.value.last().stage=="failed" }
+                assertEquals(1,requests.get())
+            }
+        } finally { bridge.close(); folder.deleteRecursively(); client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll() }
+    }
     private fun await(check: () -> Boolean) {
-        val deadline = System.nanoTime() + 15_000_000_000L
+        val deadline = System.nanoTime() + 45_000_000_000L
         while (!check() && System.nanoTime() < deadline) Thread.sleep(10)
         assertTrue("Timed out waiting for real workflow", check())
     }

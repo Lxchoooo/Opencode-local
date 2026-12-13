@@ -1,6 +1,6 @@
 <resources>
 <string name="local_apklint_title">Toolvito transfers</string>
-<string name="local_apklint_note">Authorized APKs only, up to 500 MB. jadx Java source and Download ZIP. Files are sent only after approval. No automatic local fallback.</string>
+<string name="local_apklint_note">Authorized APKs only, up to 500 MiB. jadx Java source and Download ZIP. Files are sent only after approval. No automatic local fallback.</string>
 <string name="local_apklint_preparing">Preparing file snapshot</string>
 <string name="local_apklint_awaiting">Waiting for your authorization</string>
 <string name="local_apklint_uploading">Uploading to Toolvito</string>

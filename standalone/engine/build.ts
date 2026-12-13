@@ -1,3 +1,4 @@
+import { patch } from "./port"
 import path from "node:path"
 import { modelsSnapshotPlugin, bundledModelsSnapshot } from "../../core/script/models-snapshot"
 import type { BunPlugin } from "bun"
@@ -16,6 +17,7 @@ const runtimeSource=[
  '}; export const loadRuntimeModules=()=>modules',
 ].join("\n")
 const portability:BunPlugin={name:"android-bionic", setup(build){
+  build.onLoad({filter:/core\/src\/(environment\/local|tool\/plugin\/(edit|read|patch|grep|glob)|tool\/runtime|file-write)\.ts$/},async ({path})=>({contents:patch(path,await Bun.file(path).text()),loader:"ts"}))
   build.onLoad({filter:/plugin[/\\]src[/\\]runtime-modules\.ts$/},()=>({contents:runtimeSource,loader:"ts"}))
   build.onLoad({filter:/[/\\]internal[/\\]httpApi(?:Scalar|Swagger)\.js$/},()=>({contents:'export const css="";export const javascript=""',loader:"js"}))
   build.onLoad({filter:/platform-node-shared[/\\]dist[/\\]NodeWS\.js$/},()=>({contents:'export { createWebSocketStream, extension, Receiver, Sender, subprotocol, WebSocket, WebSocketServer } from "ws"',loader:"js"}))

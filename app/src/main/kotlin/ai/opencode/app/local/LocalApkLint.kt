@@ -44,13 +44,19 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     private val mutable = MutableStateFlow<List<JobInfo>>(emptyList())
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val activeCalls = ConcurrentHashMap<Job, Call>()
     private val tasks = ConcurrentHashMap<String, Job>()
     private val folder = File(context.noBackupFilesDir, "standalone/apklint-jobs").apply { mkdirs() }
     private val http by lazy { network ?: OkHttpClient.Builder().connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).proxy(Proxy.NO_PROXY).connectTimeout(20, TimeUnit.SECONDS).readTimeout(90, TimeUnit.SECONDS).writeTimeout(90, TimeUnit.SECONDS).followRedirects(false).retryOnConnectionFailure(false).build() }
     private var lastProgress = 0L
     private fun track(id: String, task: Job) {
         tasks[id] = task
-        task.invokeOnCompletion { tasks.remove(id, task) }
+        task.invokeOnCompletion {
+            if (task.isCancelled && tasks[id] === task && current(id).stage in setOf("preparing","uploading","processing","downloading","extracting"))
+                fail(id, CancellationException("Operação cancelada"))
+            activeCalls.remove(task)
+            tasks.remove(id, task)
+        }
     }
     init {
         mutable.value = folder.listFiles().orEmpty().filter { it.extension == "json" }.sortedByDescending { it.lastModified() }.take(16).mapNotNull { file -> runCatching {
@@ -70,10 +76,14 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     fun status(id: String?): String = if (id == null) JSONArray(mutable.value.map(::toJson)).toString() else toJson(current(id)).toString()
     suspend fun request(path: String, projectDirectory: String): String = withContext(Dispatchers.IO) {
         val projects = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
-        val project = File(projectDirectory).canonicalFile
-        require(project.isDirectory && project.toPath().startsWith(projects.toPath())) { "Informe o diretório real do projeto atual dentro de projects" }
-        val file = File(path).canonicalFile
-        require(file.isFile && file.extension.equals("apk", true) && file.length() in 1..MAX_APK) { "Selecione um APK válido de até 500 MB" }
+        val project = (if (projectDirectory == ".") File(projects, LocalDeviceSettings(context).project)
+            else projects.resolve(projectDirectory)).canonicalFile
+        require(project.isDirectory && project != projects && project.toPath().startsWith(projects.toPath())) { "Informe o diretório real do projeto atual dentro de projects" }
+        val file = project.resolve(path).canonicalFile
+        require(file.toPath().startsWith(project.toPath()) || file.toPath().startsWith(android.os.Environment.getExternalStorageDirectory().canonicalFile.toPath())) {
+            "Selecione um APK no projeto ou no armazenamento compartilhado"
+        }
+        require(file.isFile && file.extension.equals("apk", true) && file.length() in 1..MAX_APK) { "Selecione um APK válido de até 500 MiB" }
         val id = UUID.randomUUID().toString()
         val initial = JobInfo(id, file.name, project.path, file.length(), "", "preparing", total = file.length())
         synchronized(this@LocalApkLint) {
@@ -96,11 +106,11 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
                     require(manifest != null && !manifest.isDirectory && manifest.size in 1..16777216) { "APK inválido: AndroidManifest.xml ausente ou inválido" }
                 }
                 val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                publish(current(id).copy(stage = "awaiting_authorization", sha256 = hash, bytes = copied, detail = "Autorize no aplicativo o envio deste arquivo ao Toolvito. Motor: jadx; saída: Download ZIP. https://apklint.com/terms"))
+                publish(current(id).copy(stage = "awaiting_authorization", sha256 = hash, bytes = copied, detail = "Autorize no aplicativo o envio deste arquivo ao Toolvito. Motor: jadx; saída: Download ZIP. https://toolvito.com/terms/"))
             } catch (e: Exception) { fail(id, e) }
         })
-        context.startActivity(Intent(context, LocalTransfersActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        toJson(initial).toString()
+        runCatching { context.startActivity(Intent(context, LocalTransfersActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        toJson(initial.copy(detail = "Abra Transferências no app para autorizar. Consulte apklint_status com o id recebido.")).toString()
     }
     @Synchronized fun authorize(id: String, allowed: Boolean) {
         val info = current(id)
@@ -109,7 +119,14 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         publish(info.copy(stage = "uploading", bytes = 0, total = info.size))
         track(id, scope.launch { try { execute(id) } catch (e: CancellationException) { fail(id, IllegalStateException("Tarefa interrompida; o serviço pode já ter recebido o arquivo")) } catch (e: Exception) { fail(id, e) } })
     }
-    fun cancel(id: String) { tasks.remove(id)?.cancel(); val info = current(id); if (info.stage == "awaiting_authorization") authorize(id, false) }
+    @Synchronized fun cancel(id: String) {
+        val info = current(id)
+        if (info.stage == "awaiting_authorization") { authorize(id, false); return }
+        tasks[id]?.let { job ->
+            job.cancel()
+            activeCalls.remove(job)?.cancel()
+        }
+    }
     private fun fail(id: String, e: Exception) {
         val job = current(id)
         val message = when (e) {
@@ -118,14 +135,21 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
             is java.io.IOException -> e.javaClass.simpleName
             else -> e.message?.replace(Regex("https?://[^ ]+"), "[URL]")
         }
-        val failed = job.copy(stage = "failed", detail = (job.stage + " · " + (message ?: "Erro")).take(500)); runCatching { publish(failed) }.onFailure { publish(failed, persist = false) }; File(folder, "$id.apk").delete(); File(folder, "$id.zip").delete() }
+        val failed = job.copy(stage = if (tasks[id]?.isCancelled == true) "interrupted" else "failed", detail = (job.stage + " · " + (message ?: "Erro")).take(500)); runCatching { publish(failed) }.onFailure { publish(failed, persist = false) }; File(folder, "$id.apk").delete(); File(folder, "$id.zip").delete() }
     private fun progress(id: String, bytes: Long, total: Long) {
         val now = System.currentTimeMillis()
         if (now - lastProgress < 250 && bytes != total) return
         lastProgress = now
         publish(current(id).copy(bytes = bytes, total = total), persist = false)
     }
-    private suspend fun call(request: Request): Response = runInterruptible(Dispatchers.IO) { http.newCall(request).execute() }
+    private suspend fun call(request: Request): Response {
+        val job = currentCoroutineContext().job
+        val call = http.newCall(request)
+        activeCalls[job] = call
+
+        job.ensureActive()
+        return call.execute().also { if (!job.isActive) { it.close(); job.ensureActive() } }
+    }
     private class ApiFailure(val code: Int, val retrySeconds: Long) : java.io.IOException("Toolvito HTTP $code. Aguarde $retrySeconds segundos. Nenhum processamento local foi iniciado.")
     private suspend fun json(url: String, body: JSONObject? = null, token:String?=null, key:String?=null): JSONObject {
         val request = Request.Builder().url(url).header("User-Agent", "OpenCode-Android/0.7 (+https://toolvito.com/developer-tools/android-and-apk/apk-decompiler/)")
@@ -289,9 +313,19 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
             SecureZipExtraction.extract(zip, partial) { bytes, entries ->
                 check(coroutineJob.isActive) { "Extração cancelada" }; progress(id, bytes, 0)
             }
+            var javaFiles = 0
+            var example: String? = null
+            for (source in partial.walkTopDown()) {
+                coroutineJob.ensureActive()
+                if (source.isFile && source.extension.equals("java",true) && source.length()>0) {
+                    javaFiles++
+                    if (example == null) example = source.relativeTo(partial).invariantSeparatorsPath
+                }
+            }
+            require(javaFiles > 0) { "O ZIP recebido não contém fontes Java não vazios. Não foi possível confirmar o resultado do JADX." }
             check(!destination.exists() && partial.renameTo(destination)) { "Não foi possível finalizar a pasta descompilada" }
             rememberToken(id,null)
-            publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = "ZIP extraído no projeto; arquivos disponíveis para ler, pesquisar e editar"))
+            publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = "JADX extraiu $javaFiles arquivo(s) Java. Verifique o conteúdo de $example"))
         } finally { zip.delete(); if (partial.exists()) partial.deleteRecursively() }
     }
     companion object Key : DependencyKey<LocalApkLint> {

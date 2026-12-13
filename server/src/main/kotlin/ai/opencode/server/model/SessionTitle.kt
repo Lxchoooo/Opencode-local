@@ -38,7 +38,7 @@ object SessionTitle {
     /** Whether [title] names nothing: empty, or the placeholder (in any case). */
     fun isPlaceholder(title: String?): Boolean {
         val trimmed = title?.trimmedWhitespace().orEmpty()
-        return trimmed.isEmpty() || trimmed.equals(placeholder, ignoreCase = true) || trimmed.equals(displayPlaceholder, ignoreCase = true)
+        return trimmed.isEmpty() || trimmed.equals("Empty message", ignoreCase = true) || trimmed.equals(placeholder, ignoreCase = true) || trimmed.equals(displayPlaceholder, ignoreCase = true)
     }
 
     /**

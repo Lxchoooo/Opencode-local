@@ -1,13 +1,13 @@
 # Build e instalação
 
-A entrega 0.7.2-recovery usa o identificador ai.opencode.standalone.recovery e inclui os binários ARM64 verificados em app/src/main/jniLibs/arm64-v8a. Para recompilar a interface com esses binários, configure JDK e SDK conforme abaixo, gere sua chave local se ela ainda não existir e execute o build otimizado.
+A entrega 0.8.0-preview usa o identificador ai.opencode.standalone.recovery e inclui os binários ARM64 verificados em app/src/main/jniLibs/arm64-v8a. Para recompilar a interface com esses binários, configure JDK e SDK conforme abaixo, gere sua chave local se ela ainda não existir e execute o build otimizado.
 
 ```sh
 mkdir -p .local
 if [ ! -f .local/debug.keystore ]; then
   keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=OpenCode Local' -keyalg RSA -keysize 2048 -validity 10000
 fi
-OC_VERSION_CODE=9 OC_VERSION_NAME=0.7.2-recovery CI=true ./gradlew :app:assembleOptimized
+OC_VERSION_CODE=10 OC_VERSION_NAME=0.8.0-preview CI=true ./gradlew :app:assembleOptimized
 ```
 
 O resultado fica em app/build/outputs/apk/optimized/app-optimized.apk. Sua chave gerada será diferente da assinatura do APK entregue. Para atualizar uma instalação, as assinaturas precisam coincidir. A chave privada da entrega não faz parte do arquivo de fontes. As instruções seguintes também cobrem a reconstrução dos componentes nativos.

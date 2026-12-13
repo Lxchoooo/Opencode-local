@@ -177,17 +177,7 @@ $command"""
             }
             try {
                 stream.openInputStream().use { input ->
-                    val output = java.io.ByteArrayOutputStream()
-                    val bytes = ByteArray(4096)
-                    var truncated = false
-                    while (true) {
-                        val n = input.read(bytes)
-                        if (n < 0) break
-                        val keep = minOf(n, 65536 - output.size())
-                        if (keep > 0) output.write(bytes, 0, keep)
-                        if (keep < n) truncated = true
-                    }
-                    output.toString("UTF-8") + if (truncated) "\n[limite de saída de 64 KiB atingido]" else ""
+                    CommandCapture.read(input)
                 }
             } finally {
                 complete.set(true)

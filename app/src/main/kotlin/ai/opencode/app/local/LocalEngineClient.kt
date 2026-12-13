@@ -133,6 +133,8 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_CONFIG" to agentConfiguration.path,
                         "TERM" to "xterm-256color",
                         "LANG" to "pt_BR.UTF-8",
+                        "OC_STRATEGY" to settings.strategy,
+                        "OC_RECOVERY" to File(root, "editor-backups").absolutePath,
                         "ANDROID_ROOT" to "/system",
                         "ANDROID_DATA" to "/data",
                         "OPENCODE_PASSWORD" to password,

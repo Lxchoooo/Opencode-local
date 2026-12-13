@@ -57,6 +57,8 @@ class LocalSettingsActivity : ComponentActivity() {
     private var draft by mutableStateOf("")
     private var discard by mutableStateOf(false)
     private var editorReload by mutableStateOf<String?>(null)
+    private var strategy by mutableStateOf("Deep")
+    private var responseLanguage by mutableStateOf("")
     private var project by mutableStateOf("default")
     private var projects by mutableStateOf<List<String>>(emptyList())
     private var projectConfig by mutableStateOf(false)
@@ -140,6 +142,8 @@ class LocalSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         connectPort = intent.getStringExtra("connectPort").orEmpty()
         lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { warp } }.onSuccess { warpReady = true }.onFailure { status = getString(R.string.local_settings_error) } }
+        strategy = device.strategy
+        responseLanguage = device.responseLanguage
         lowMemory = LocalPerformance(this).lowMemory
         project = device.project; projectConfig = device.projectConfiguration
         status = ""
@@ -391,6 +395,19 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                                             } }
                                             Note(R.string.local_settings_agents_note)
+                                            SettingsRow(title = "Execução", symbol = "gearshape", value = strategy, onClick = {
+                                                strategy = device.strategies[(device.strategies.indexOf(strategy)+1)%device.strategies.size]
+                                                device.strategy = strategy
+                                            })
+                                            Text(when(strategy) {
+                                                "Fast" -> "Gravação protegida e verificação direta."
+                                                "Max" -> "Verifica antes e depois de gravar, mantém uma cópia anterior de cada arquivo de projeto e valida JSON."
+                                                else -> "Confere a integridade do arquivo temporário antes de gravar."
+                                            }, style = SettingsText.summary, modifier = Modifier.padding(horizontal=16.dp, vertical=8.dp))
+                                            SettingsRow(title = "Idioma das respostas", symbol = "globe", value = responseLanguage, onClick = {
+                                                responseLanguage = device.languages[(device.languages.indexOf(responseLanguage)+1)%device.languages.size]
+                                                device.responseLanguage = responseLanguage
+                                            })
                                             SettingsRow(title = getString(R.string.local_settings_project), symbol = null, value = project)
                                             OpenCodeTextField(newProject, { newProject = it }, label = getString(R.string.local_settings_project_id), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
                                             Action(R.string.local_settings_create_project) { operation {
