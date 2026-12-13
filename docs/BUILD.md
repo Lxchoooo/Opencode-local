@@ -1,5 +1,17 @@
 # Build e instalação
 
+A entrega 0.7.2-recovery usa o identificador ai.opencode.standalone.recovery e inclui os binários ARM64 verificados em app/src/main/jniLibs/arm64-v8a. Para recompilar a interface com esses binários, configure JDK e SDK conforme abaixo, gere sua chave local se ela ainda não existir e execute o build otimizado.
+
+```sh
+mkdir -p .local
+if [ ! -f .local/debug.keystore ]; then
+  keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=OpenCode Local' -keyalg RSA -keysize 2048 -validity 10000
+fi
+OC_VERSION_CODE=9 OC_VERSION_NAME=0.7.2-recovery CI=true ./gradlew :app:assembleOptimized
+```
+
+O resultado fica em app/build/outputs/apk/optimized/app-optimized.apk. Sua chave gerada será diferente da assinatura do APK entregue. Para atualizar uma instalação, as assinaturas precisam coincidir. A chave privada da entrega não faz parte do arquivo de fontes. As instruções seguintes também cobrem a reconstrução dos componentes nativos.
+
 Ferramentas usadas: Linux x86_64; JDK Temurin 17; Gradle wrapper original 9.8.2; AGP 9.4.1; Kotlin 2.4.21; SDK platform android-37.1, build-tools 36.0.0; NDK r27c 27.2.12479018; Bun 1.4.4; Rust 1.91.1; CMake 3.31.6, Ninja 1.11.1 e Go 1.23.12 para a biblioteca de pareamento. As versões da interface não foram substituídas. Digests e commits: standalone/SOURCES.lock.json, manifesto runtime e SHA256SUMS da entrega.
 
 ## Compilar
@@ -33,7 +45,7 @@ keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass 
 
 O caminho esperado é app/build/outputs/apk/debug/app-debug.apk. A chave local de debug não é incluída na entrega. Para testes nativos no host: `cc -shared -fPIC -O2 standalone/native/pty.c -o work/pty.so` e `python3 standalone/tests/test_pty.py "$PWD/work/pty.so"`.
 
-A CI `.github/workflows/standalone.yml` é manual, faz cross-build ARM64 e armazena artefatos da execução. Não foi disparada externamente. Não usa assinatura Anomaly, Play Store, publicação de release ou segredos. Os workflows originais da UI foram preservados como fornecidos; não os acione para distribuir esta variante. O build local tem logs em docs/standalone-evidence.
+A CI `.github/workflows/standalone.yml` é manual, faz cross-build ARM64 e armazena artefatos da execução. Não foi disparada externamente. Não usa assinatura Anomaly, Play Store, publicação de release ou segredos. Os workflows originais da UI foram preservados como fornecidos. Para distribuir sua variante por eles, configure no seu fork as contas e a assinatura necessárias. O build local tem logs em docs/standalone-evidence.
 
 Versões e hashes estão fixados/documentados. Ainda não se alega reprodução bit a bit do APK: assinatura de debug depende da chave, e a comparação em duas máquinas/paths não foi feita. Os checksums publicados identificam exatamente os artefatos entregues.
 
