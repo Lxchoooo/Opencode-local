@@ -20,7 +20,11 @@ jobs:
         shell: bash
         run: |
           sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018'
-          git clone --depth 1 --branch v2.4.4 https://github.com/anomalyco/opencode.git work/engine
+          engine_url="$(jq -r .engine.url standalone/SOURCES.lock.json)"
+          engine_commit="$(jq -r .engine.commit standalone/SOURCES.lock.json)"
+          git init work/engine
+          git -C work/engine fetch --depth 1 "$engine_url" "$engine_commit"
+          git -C work/engine checkout --detach FETCH_HEAD
           git clone --depth 1 --branch v2.52.0 https://github.com/git/git.git work/git
           git clone --depth 1 --branch 15.1.0 https://github.com/BurntSushi/ripgrep.git work/ripgrep
           git clone --depth 1 --branch android-13.0.0_r1 https://android.googlesource.com/platform/external/boringssl work/boringssl
