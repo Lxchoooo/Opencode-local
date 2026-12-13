@@ -63,6 +63,21 @@ class ComposerAutocompleteTests {
 
     private val visibleAgents = sampleAgents.filter { !it.hidden && it.mode != "primary" }
 
+    @Test fun choosingModelMentionPreservesSurroundingText() = sessionTest { h ->
+        val model=OpenCodeModel("example","router","Example",catalogID="alias",catalogStatus="beta")
+        val row=modelMentionRows(listOf(model),"example").single()
+        val trigger=AutocompleteTrigger(AutocompleteTrigger.Mode.Mention,"example","at:3",3,11)
+        val store=h.makeStore(exhaustive=false,configureState={ initial ->
+            initial.copy(models=listOf(model)).withDraft("🦊 @example fim").ac { menu ->
+                menu.copy(activeTrigger=trigger,rows=listOf(row),selectedRowID=row.id)
+            }
+        })
+        store.send(autocomplete(ComposerAutocompleteAction.RowChosen(row.id)))
+        assertEquals("🦊  fim",store.state.draft)
+        assertTrue(store.state.autocomplete.activeTrigger==null)
+        store.receive(Action.ModelPicked(model))
+    }
+
     @Test fun typingAtLoadsCatalogFiltersAndCancelsStaleFileSearches() = sessionTest { h ->
         val clock = TestClock()
         val findQueries = LockIsolated(listOf<String>())

@@ -1,7 +1,12 @@
 <resources>
     <string name="local_low_memory">Modo de baixo consumo de memória</string>
     <string name="local_low_memory_note">No modo econômico, a WebView inativa é liberada após 15 segundos. O motor desliga a compilação JIT, o que pode deixar algumas operações mais lentas. Reinicie o motor para aplicar. O consumo depende da conversa e das ferramentas.</string>
-    <string name="local_memory_monitor">Monitorar PSS real a cada 10 segundos nesta tela</string>
     <string name="local_memory_cleanup">Remover temporários expirados do navegador</string>
     <string name="local_memory_cleaned">Temporários expirados removidos; projetos e conversas preservados.</string>
+    <string name="local_memory_monitor">Medir PSS a cada 10 segundos com o app visível</string>
+    <string name="local_memory_window">Até 60 amostras em memória. O gráfico e o pico usam apenas leituras com motor ativo e todos os processos visíveis medidos. O Android pode ocultar processos. Laranja indica mais de 300 MiB.</string>
+    <string name="local_memory_total">PSS visível · %1$d/%2$d</string>
+    <string name="local_memory_peak">Pico · %1$d amostras</string>
+    <string name="local_memory_details">Detalhes dos processos</string>
+    <string name="local_memory_clear">Limpar medições</string>
 </resources>

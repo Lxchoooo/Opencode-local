@@ -36,7 +36,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,7 +46,6 @@ import java.io.File
 class LocalSettingsActivity : ComponentActivity() {
     private val device by lazy { LocalDeviceSettings(this) }
     private var lowMemory by mutableStateOf(true)
-    private var monitorMemory by mutableStateOf(false)
     private var busy by mutableStateOf(false)
     private var status by mutableStateOf("")
     private var output by mutableStateOf("")
@@ -473,19 +471,44 @@ class LocalSettingsActivity : ComponentActivity() {
                                             SettingsToggleRow(title = getString(R.string.local_low_memory), checked = lowMemory, onCheckedChange = { lowMemory = it; LocalPerformance(this@LocalSettingsActivity).lowMemory = it })
                                             Note(R.string.local_low_memory_note)
                                             Action(R.string.local_settings_restart) { operation { restart() } }
-                                            SettingsToggleRow(title = getString(R.string.local_memory_monitor), checked = monitorMemory, onCheckedChange = { monitorMemory = it })
-                                            LaunchedEffect(monitorMemory) {
-                                                if (monitorMemory) this@LocalSettingsActivity.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                                                    while (monitorMemory) {
-                                                        output = withContext(Dispatchers.IO) { LocalMemorySnapshot.capture(this@LocalSettingsActivity, dependency(LocalEngineClient).pid()).toString(2) }
-                                                        delay(10000)
+                                            val monitor=ForegroundMemoryMonitor
+                                            val tracking by monitor.running.collectAsState()
+                                            val history by monitor.history.collectAsState()
+                                            SettingsToggleRow(title = getString(R.string.local_memory_monitor), checked = tracking,
+                                                onCheckedChange = { monitor.enable(applicationContext,it) })
+                                            Note(R.string.local_memory_window)
+                                            history.points.lastOrNull()?.let { point ->
+                                                fun memorySize(value:Long?)=value?.let { String.format("%.1f MiB",it/1024.0) } ?: "—"
+                                                val comparable=history.points.filter { it.comparable }
+                                                val peak=comparable.maxOfOrNull { it.pss!! }
+                                                SettingsRow(title=getString(R.string.local_memory_total,point.measured,point.observed),symbol=null,
+                                                    value=memorySize(point.pss),showsChevron=false)
+                                                SettingsRow(title=getString(R.string.local_settings_engine),symbol=null,value=memorySize(point.engine),showsChevron=false)
+                                                SettingsRow(title=getString(R.string.local_memory_peak,comparable.size),symbol=null,value=memorySize(peak),showsChevron=false)
+                                                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(88.dp).padding(12.dp)) {
+                                                    val points=history.points
+                                                    val top=maxOf(300L*1024L,peak ?: 0L)
+                                                    val step=size.width/60f
+                                                    points.forEachIndexed { i,reading ->
+                                                        if(reading.comparable) {
+                                                            val amount=reading.pss!!
+                                                            val height=size.height*amount.toFloat()/top
+                                                            drawRect(if(amount>300L*1024) androidx.compose.ui.graphics.Color(0xFFE18748)
+                                                                else androidx.compose.ui.graphics.Color(0xFF368B83),
+                                                                androidx.compose.ui.geometry.Offset(step*i,size.height-height),
+                                                                androidx.compose.ui.geometry.Size(step*.82f,height))
+                                                        }
                                                     }
                                                 }
+                                                var details by remember { mutableStateOf(false) }
+                                                SettingsButtonRow(title=getString(R.string.local_memory_details),onClick={details=!details})
+                                                if(details) SelectionContainer { Text(history.details,style=SettingsText.summary,modifier=Modifier.padding(12.dp)) }
+                                                SettingsButtonRow(title=getString(R.string.local_memory_clear),onClick={monitor.clear()})
                                             }
                                             Action(R.string.local_memory_cleanup) { operation { withContext(Dispatchers.IO) { LocalPerformance(this@LocalSettingsActivity).cleanup() }; output = getString(R.string.local_memory_cleaned) } }
                                             Note(R.string.local_memory_note)
                                             Action(R.string.local_memory_measure) { operation {
-                                                output = withContext(Dispatchers.IO) { LocalMemorySnapshot.capture(this@LocalSettingsActivity, dependency(LocalEngineClient).pid()).toString(2) }
+                                                monitor.measure(applicationContext)
                                             } }
                                             Action(R.string.app_local_engine_stop) { operation { dependency(LocalEngineClient).stop(); stopService(Intent(this@LocalSettingsActivity, LocalEngineService::class.java)) } }
                                         }

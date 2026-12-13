@@ -740,7 +740,6 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
 private fun ColumnScope.ProjectNotes(project: String, chat: String) {
     val notes = remember { shared(ChatWorkspace.notes) }
     val enabled = remember { shared(ChatWorkspace.enabled) }
-    val temporary = SharedKey.fileStorage<Set<String>>(FileDirectory.Documents,"temporary-sessions-v1.json",emptySet())
     val exclude = remember { shared(ChatWorkspace.exclude) }
     val active by enabled.flow.collectAsState()
     val blocked by exclude.flow.collectAsState()

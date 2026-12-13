@@ -20,6 +20,27 @@ class LocalDeviceBridgeTests {
         val bridge = LocalDeviceBridge(context, WirelessAdb())
         try { body(bridge) } finally { bridge.close() }
     }
+    @Test fun adbRootPermissionIsIndependentOfLocalRoot() = fixture { bridge ->
+        runBlocking {
+            suspend fun call(name: String) = bridge.dispatch(JSONObject().put("id", 1).put("method", "tools/call")
+                .put("params", JSONObject().put("name", name).put("arguments", JSONObject().put("command", "id"))))
+                .getJSONObject("result")
+            suspend fun status() = JSONObject(call("adb_status").getJSONArray("content").getJSONObject(0).getString("text"))
+            bridge.allowRoot = false
+            bridge.allowAdb = true
+            bridge.allowAdbRoot = true
+            val enabled = status()
+            assertTrue(enabled.getBoolean("adbRootChatAllowed"))
+            assertFalse(enabled.getBoolean("rootChatAllowed"))
+            assertFalse(enabled.getBoolean("connected"))
+            assertTrue(call("adb_root_shell").getBoolean("isError"))
+            assertTrue(call("root_shell").getBoolean("isError"))
+            bridge.allowAdbRoot = false
+            val revoked = status()
+            assertTrue(revoked.getBoolean("adbChatAllowed"))
+            assertFalse(revoked.getBoolean("adbRootChatAllowed"))
+        }
+    }
     @Test fun mcpRequiresTokenAndRejectsBrowserOrigins() = fixture { bridge ->
         val config = bridge.configuration()
         assertFalse(config.getJSONObject("timeout").has("execution"))

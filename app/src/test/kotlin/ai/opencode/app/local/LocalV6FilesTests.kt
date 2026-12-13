@@ -15,6 +15,26 @@ import java.util.zip.ZipOutputStream
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class LocalV6FilesTests {
+    @Test fun memoryHistoryNeverTreatsPartialSamplesAsComplete() {
+        val sample=org.json.JSONObject("""{"timestampMs":1,"processes":[{"role":"ui","pssKiB":100},{"role":"engine","pssKiB":220}],"partialPssKiB":320,"measuredPssProcesses":2,"observedProcesses":2}""")
+        var history=ForegroundMemoryMonitor.History()
+        repeat(70) { history=history.append(sample.put("timestampMs",it)) }
+        assertEquals(60,history.points.size)
+        assertEquals(10L,history.points.first().time)
+        assertTrue(history.points.last().comparable)
+        assertFalse(history.append(sample.put("observedProcesses",3)).points.last().comparable)
+        sample.getJSONArray("processes").getJSONObject(1).put("role","app-or-engine-child")
+        assertFalse(history.append(sample.put("observedProcesses",2)).points.last().comparable)
+    }
+
+    @Test fun firstScheduleHandlesMidnightAndDst() {
+        val now=java.time.ZonedDateTime.parse("2026-03-07T23:55:00-05:00[America/New_York]")
+        assertEquals(15_000L,ScheduledMaintenance.firstDelay(-1,now))
+        assertEquals(10*60_000L,ScheduledMaintenance.firstDelay(5,now))
+        assertEquals(130*60_000L,ScheduledMaintenance.firstDelay(185,now))
+        assertThrows(IllegalArgumentException::class.java) { ScheduledMaintenance.firstDelay(1440,now) }
+    }
+
     private fun fixture(block: (File, LocalFiles) -> Unit) {
         val root = Files.createTempDirectory("v6-files").toFile()
         try { block(root, LocalFiles(root)) } finally { root.deleteRecursively() }

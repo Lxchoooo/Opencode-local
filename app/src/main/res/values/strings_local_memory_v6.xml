@@ -1,7 +1,12 @@
 <resources>
     <string name="local_low_memory">Low memory mode</string>
     <string name="local_low_memory_note">Low memory releases the idle browser after 15 seconds. The engine disables JIT compilation, which can slow down some operations. Restart the engine to apply. Usage depends on the conversation and tools.</string>
-    <string name="local_memory_monitor">Monitor real PSS every 10 seconds on this screen</string>
     <string name="local_memory_cleanup">Remove expired browser temporary files</string>
     <string name="local_memory_cleaned">Expired temporary files removed; projects and conversations preserved.</string>
+    <string name="local_memory_monitor">Sample PSS every 10 seconds while the app is visible</string>
+    <string name="local_memory_window">Up to 60 samples, kept in memory. The chart and peak include only readings with the engine running and all visible processes measured. Android may hide processes. Orange indicates more than 300 MiB.</string>
+    <string name="local_memory_total">Visible PSS · %1$d/%2$d</string>
+    <string name="local_memory_peak">Peak · %1$d samples</string>
+    <string name="local_memory_details">Process details</string>
+    <string name="local_memory_clear">Clear measurements</string>
 </resources>

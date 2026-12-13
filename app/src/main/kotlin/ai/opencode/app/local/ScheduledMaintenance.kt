@@ -34,6 +34,16 @@ class ScheduledMaintenance(context: Context, parameters: WorkerParameters) : Cor
     companion object {
         const val NAME = "standalone-storage-audit-v1"
         val lock = Any()
+
+        internal fun firstDelay(minute: Int, now: java.time.ZonedDateTime): Long {
+            if (minute == -1) return 15_000L
+            require(minute in 0..1439)
+            val time = java.time.LocalTime.of(minute / 60, minute % 60)
+            val today = now.toLocalDate()
+            fun at(day: java.time.LocalDate) = day.atTime(time).atZone(now.zone)
+            val start = at(today).takeIf { it.isAfter(now) } ?: at(today.plusDays(1))
+            return java.time.Duration.between(now,start).toMillis()
+        }
     }
 }
 
@@ -45,6 +55,8 @@ internal fun AutomationSettings() {
     val jobs by remember { manager.getWorkInfosForUniqueWorkFlow(ScheduledMaintenance.NAME) }.collectAsState(emptyList())
     val active = jobs.firstOrNull { !it.state.isFinished }
     var period by remember { mutableIntStateOf(prefs.getInt("hours",24)) }
+    var minute by remember { mutableIntStateOf(prefs.getInt("minute",-1)) }
+    val host = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
@@ -53,17 +65,28 @@ internal fun AutomationSettings() {
     val fmt = remember { DateFormat.getDateTimeInstance() }
     fun change(start: Boolean, delete: Boolean = false) {
         if (running) return
+        val hours=period
+        val startMinute=minute
         running = true
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     if (start) {
-                        val request = PeriodicWorkRequestBuilder<ScheduledMaintenance>(period.toLong(),TimeUnit.HOURS)
-                            .setInitialDelay(15,TimeUnit.SECONDS).setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build()).build()
+                        val request = PeriodicWorkRequestBuilder<ScheduledMaintenance>(hours.toLong(),TimeUnit.HOURS)
+                            .setInitialDelay(ScheduledMaintenance.firstDelay(startMinute,java.time.ZonedDateTime.now()),TimeUnit.MILLISECONDS).setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build()).build()
+                        val before=prefs.getString("work",null)
                         synchronized(ScheduledMaintenance.lock) {
-                            check(prefs.edit().putString("work",request.id.toString()).putInt("hours",period).commit())
+                            check(prefs.edit().putString("work",request.id.toString()).commit())
                         }
-                        manager.enqueueUniquePeriodicWork(ScheduledMaintenance.NAME,ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,request).result.get()
+                        try {
+                            manager.enqueueUniquePeriodicWork(ScheduledMaintenance.NAME,ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,request).result.get()
+                        } catch (failure:Exception) {
+                            synchronized(ScheduledMaintenance.lock) {
+                                if(prefs.getString("work",null)==request.id.toString()) prefs.edit().putString("work",before).commit()
+                            }
+                            throw failure
+                        }
+                        check(prefs.edit().putInt("hours",hours).putInt("minute",startMinute).commit())
                     } else {
                         manager.cancelUniqueWork(ScheduledMaintenance.NAME).result.get()
                         synchronized(ScheduledMaintenance.lock) {
@@ -73,6 +96,7 @@ internal fun AutomationSettings() {
                         }
                     }
                 }
+                if(delete) { period=24;minute=-1 }
                 revision++
                 error = false
             } catch (e: CancellationException) { throw e }
@@ -88,9 +112,18 @@ internal fun AutomationSettings() {
                     value = next?.let { stringResource(R.string.auto_next,fmt.format(Date(it))) }, showsChevron = false)
                 Row(Modifier.fillMaxWidth().padding(horizontal=8.dp)) {
                     listOf(6,12,24,168).forEach { h ->
-                        TextButton(onClick = { period = h }) { Text((if (period == h) "✓ " else "") + "$h h") }
+                        TextButton(enabled=!running,onClick = { period = h }) { Text((if (period == h) "✓ " else "") + "$h h") }
                     }
                 }
+                val displayTime = if(minute<0) stringResource(R.string.auto_soon)
+                    else java.time.LocalTime.of(minute/60,minute%60).toString()
+                SettingsButtonRow(title=stringResource(R.string.auto_start,displayTime),enabled=!running,onClick={
+                    val now=java.time.LocalTime.now()
+                    val initial=if(minute<0) now.plusHours(1) else java.time.LocalTime.of(minute/60,minute%60)
+                    android.app.TimePickerDialog(host,{ _,hour,min -> minute=hour*60+min },
+                        initial.hour,initial.minute,android.text.format.DateFormat.is24HourFormat(host)).show()
+                })
+                if(minute>=0) SettingsButtonRow(title=stringResource(R.string.auto_soon),enabled=!running,onClick={minute=-1})
                 SettingsButtonRow(title = stringResource(R.string.auto_save), enabled = !running,onClick = {change(true)})
                 if (active != null) SettingsButtonRow(title = stringResource(R.string.auto_pause),enabled = !running,onClick = {change(false)})
                 if (active != null || prefs.contains("hours")) SettingsButtonRow(title = stringResource(R.string.auto_remove),enabled = !running,onClick = {change(false,true)})

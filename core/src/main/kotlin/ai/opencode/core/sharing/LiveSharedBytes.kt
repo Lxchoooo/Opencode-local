@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.KeyStore
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -130,15 +132,22 @@ internal class LiveSharedBytes private constructor(private val context: Context)
 
     private fun writeAtomically(target: File, data: ByteArray?) {
         if (data == null) {
-            target.delete()
+            Files.deleteIfExists(target.toPath())
             return
         }
-        target.parentFile?.mkdirs()
-        val temp = File(target.parentFile, "${target.name}.tmp")
-        temp.writeBytes(data)
-        if (!temp.renameTo(target)) {
-            target.delete()
-            temp.renameTo(target)
+        val directory = requireNotNull(target.parentFile).toPath()
+        Files.createDirectories(directory)
+        // A unique sibling prevents another process from truncating this write.
+        // Never unlink a valid snapshot before its replacement succeeds.
+        val temp = Files.createTempFile(directory, ".oc-shared-", ".tmp")
+        try {
+            temp.toFile().outputStream().use { stream ->
+                stream.write(data)
+                stream.fd.sync()
+            }
+            Files.move(temp, target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(temp)
         }
     }
 
