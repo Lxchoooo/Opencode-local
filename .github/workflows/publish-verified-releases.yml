@@ -1,0 +1,51 @@
+name: Publish verified APKs
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-verified-releases.yml'
+      - '.github/release/*.sha256'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-verified-apks
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and attach release files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_MIRROR: https://opencode-arm64-download-050.willbyes-3268.chatgpt.site/download
+        run: |
+          set -euo pipefail
+          for manifest in .github/release/*.sha256; do
+            version="$(basename "$manifest" .sha256)"
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            tag="v$version"
+            draft="$(gh release view "$tag" --json isDraft --jq .isDraft)"
+            if [[ "$draft" != true ]]; then
+              continue
+            fi
+            stage="$(mktemp -d)"
+            cp "$manifest" "$stage/SHA256SUMS"
+            while read -r digest filename; do
+              [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+              [[ "$filename" == "OpenCode-$version-arm64.apk" || "$filename" == "OpenCode-$version-fontes.zip" ]]
+              if [[ "$version" == 0.7.0 ]]; then
+                git fetch --no-tags origin github-release-assets-v0.7.0
+                git show "FETCH_HEAD:$filename" >"$stage/$filename"
+              else
+                curl --fail --silent --show-error --location --retry 3 "$RELEASE_MIRROR/$filename" -o "$stage/$filename"
+              fi
+            done < "$manifest"
+            (cd "$stage" && sha256sum --check SHA256SUMS)
+            gh release upload "$tag" "$stage/"* --clobber
+            gh release edit "$tag" --draft=false
+          done
