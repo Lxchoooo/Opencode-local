@@ -130,6 +130,9 @@ class LocalApkLintTests {
                     assertEquals(0,requests.get())
                     dispatch("tools/call","apklint_cancel",JSONObject().put("id",id))
                     assertEquals("denied",service.state.value.last().stage)
+                    val denied=dispatch("tools/call","apklint_status",JSONObject().put("id",id).put("wait_stage","preparing"))
+                    assertTrue(denied.getBoolean("isError"))
+                    assertTrue(denied.toString().contains("denied"))
                 }
                 assertFalse(request().getBoolean("isError"))
                 await { service.state.value.last().stage=="awaiting_authorization" }

@@ -9,6 +9,7 @@
 </p>
 
 # OpenCode Warp Android
+[Alterações do motor em validação e limites verificados](docs/ENGINE_VALIDATION.md)
 
 Variante independente do OpenCode para Android. A interface é baseada no Android oficial 0.9.4 e roda com o motor OpenCode 2.5.1 no próprio aparelho. O projeto reúne chat, agentes, arquivos, terminal e integração com ferramentas MCP.
 

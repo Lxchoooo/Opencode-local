@@ -5,7 +5,7 @@ The patch case uses a model identifier that selects the upstream Patch tool.
 import os, pathlib, subprocess, threading, http.server, json, time, selectors, urllib.request, urllib.error, base64, gzip, argparse, tempfile
 parser = argparse.ArgumentParser(description='Local deterministic protocol test for the host build of standalone/engine')
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
-parser.add_argument('case', choices=['edit', 'loop', 'rollback', 'patch'])
+parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch'])
 args = parser.parse_args()
 fixture_parent = pathlib.Path('work').resolve()
 fixture_parent.mkdir(exist_ok=True)
@@ -15,6 +15,16 @@ root.mkdir()
 print('FIXTURE_ROOT', root, flush=True)
 subprocess.run(['git', 'init', '-q', str(root)], check=True)
 requests = []
+import hashlib
+sample = "import {twice} from './math'\nfunction calc(value:number){ return twice(value) }\n"
+if args.case == 'intel':
+    (root / 'main.ts').write_text(sample)
+    (root / 'math.ts').write_text("export function twice(x:number){ return x*2 }\n")
+intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) for action,opts in [
+    ('symbols',{}), ('map',{}), ('references',dict(line=2,column=15)),
+    ('definition',dict(line=2,column=37)), ('diagnostics',{}),
+    ('rename_local',dict(line=2,column=15,newName='amount',revision=hashlib.sha256(sample.encode()).hexdigest()))
+]]
 if args.case == 'loop':
     (root / 'quotes.py').write_text('‘olá’')
 model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch') else 'chat'
@@ -35,7 +45,13 @@ class Model(http.server.BaseHTTPRequestHandler):
         messages = [m for m in body.get('messages', []) if m.get('role') == 'tool']
         if messages:
             print('RESULT', str(messages[-1])[:400], flush=True)
-        calls = {'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
+        calls = {'checks':[
+            ('task_checks', {'steps':[{'id':'build','command':'printf ready'}, {'id':'test','command':'test 2 = 2','after':['build']}]}),
+            ('shell',{'command':'test 2 = 2','description':'premature'}),
+            ('shell',{'command':'printf ready','description':'build'}),
+            ('shell',{'command':'test 2 = 2','description':'test'}),
+            ('task_checks',{}), ('write',{'path':'file.txt','content':'change'}), ('task_checks',{})
+        ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         if tools and i < len(calls):
             name, params = calls[i]
@@ -98,7 +114,19 @@ try:
     assert 'FIXTURE_REPLY_OK' in rendered, 'No assistant reply'
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
-    if args.case == 'edit':
+    if args.case == 'checks':
+        results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
+        assert 'Dependências pendentes' in results[1]
+        assert json.loads(results[4])['checksPassed']
+        assert not json.loads(results[6])['checksPassed']
+    elif args.case == 'intel':
+        assert (root / 'main.ts').read_text() == sample.replace('value','amount')
+        results = [json.loads(msg['content']) for msg in requests[-1]['messages'] if msg['role']=='tool']
+        assert results[1]['rows'][0]['resolved']==str(root/'math.ts')
+        assert results[2]['count']==2
+        assert results[3]['rows'][0]['file']==str(root/'math.ts')
+        assert results[4]['count']==0
+    elif args.case == 'edit':
         assert 'return 42' in (root / 'test.py').read_text()
         assert 'Análise lexical' in transcript
     elif args.case == 'loop':

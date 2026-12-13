@@ -64,6 +64,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -514,6 +515,37 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall)
                 var unavailable by remember(url) { mutableStateOf(false) }
                 ActivityButton(if (unavailable) url else "Abrir no GitHub ↗") {
                     unavailable = runCatching { uri.openUri(url) }.isFailure
+                }
+                val read = LocalRunReader.current
+                if (read != null && ActivityReports.operation(call)?.kind == "action" && RunMonitor.accepts(url)) {
+                    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+                    var watching by remember(url) { mutableStateOf(false) }
+                    var live by remember(url) { mutableStateOf<ActivityReport?>(null) }
+                    var warning by remember(url) { mutableStateOf<String?>(null) }
+                    ActivityButton(if (watching) "Parar acompanhamento" else "Acompanhar execução") { watching = !watching }
+                    if (watching) androidx.compose.runtime.LaunchedEffect(url,lifecycle) {
+                        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                            while (watching) {
+                                try {
+                                    val snapshot = RunMonitor.refresh(url,read)
+                                    live = ActivityReports.report(call.copy(output=listOf(snapshot.result)))
+                                    warning = snapshot.warning
+                                    if (snapshot.finished || warning != null) { watching=false; break }
+                                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                catch (e: Exception) {
+                                    warning = if (e is IllegalStateException) e.message else "Consulta interrompida. Confira a conexão."
+                                    watching=false
+                                    break
+                                }
+                                kotlinx.coroutines.delay(15000)
+                            }
+                        }
+                    }
+                    live?.let { current ->
+                        Text("Última consulta · "+current.state, style=OpenCodeTextStyles.footnote, color=if(current.failed) colors.danger else colors.text)
+                        current.facts.filterNot { it.endsWith("ms · chamada") }.forEach { Text(it,style=TranscriptFonts.toolFont,color=colors.secondaryText) }
+                    }
+                    warning?.let { Text(it,style=TranscriptFonts.toolFont,color=colors.danger) }
                 }
                 if (unavailable) SelectionContainer { Text(url, style = TranscriptFonts.toolFont) }
             }

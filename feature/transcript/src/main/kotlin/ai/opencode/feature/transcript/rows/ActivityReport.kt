@@ -45,6 +45,15 @@ internal object ActivityReports {
             "adb_root_shell" -> Operation("ADB · root", "terminal", "device")
             "adb_shell" -> Operation("ADB", "terminal", "device")
             "root_shell" -> Operation("Root · su", "terminal", "device")
+            "task_checks" -> Operation("Verificações", "gearshape", "checks")
+            "code_intel" -> when (call.input.obj?.get("action")?.string) {
+                "rename_local" -> Operation("Renomear símbolo local", "pencil", "intel")
+                "map" -> Operation("Mapear dependências", "arrow.triangle.branch", "intel")
+                "definition" -> Operation("Localizar definição", "magnifyingglass", "intel")
+                "references" -> Operation("Buscar referências", "magnifyingglass", "intel")
+                "diagnostics" -> Operation("Diagnóstico do código", "doc.text", "intel")
+                else -> Operation("Listar símbolos", "magnifyingglass", "intel")
+            }
             "code_inspect" -> Operation("Analisar código", "magnifyingglass", "search")
             else -> null
         }
@@ -146,6 +155,10 @@ internal object ActivityReports {
                 }
                 if (id != null && base != null) link = "$base/actions/runs/$id"
                 facts += listOfNotNull(input("workflow_id") ?: run.field("name"), id?.let { "#$it" }).joinToString(" · ")
+                if (run.field("status") == "completed") {
+                    val elapsed = runCatching { Duration.between(Instant.parse(run.field("run_started_at")),Instant.parse(run.field("updated_at"))).seconds }.getOrNull()
+                    if (elapsed != null && elapsed >= 0) facts += "${elapsed}s até a última atualização"
+                }
                 val jobs = (run["jobs"] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
                 for (job in jobs.take(8)) {
                     val steps = (job["steps"] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
@@ -162,6 +175,34 @@ internal object ActivityReports {
                     val ref = input("ref") ?: input("branch") ?: "HEAD"
                     val path = call.inputPath
                     if (path != null && "$ref/$path".matches(Regex("[a-zA-Z0-9_./-]+")) && ".." !in "$ref/$path") link = "$base/blob/$ref/$path"
+                }
+            }
+            "intel" -> {
+                val sources = call.input.obj?.get("files")?.displayText
+                if (sources != null) facts += sources.take(160)
+                result.field("count")?.let { facts += "$it ocorrência(s)" }
+                result.field("next")?.let { facts += "Próxima página a partir de $it" }
+            }
+            "checks" -> if (!failed && call.status == OpenCodeToolCall.Status.Completed) {
+                val steps = (result["steps"] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
+                val passed = steps.count { it.field("state") == "passed" }
+                state = when {
+                    steps.isEmpty() -> "Sem verificações registradas"
+                    steps.any { it.field("state") == "failed" } -> "Falhou"
+                    steps.any { it.field("state") == "interrupted" } -> "Interrompido"
+                    passed == steps.size && result.field("checksPassed") == "true" -> "Verificações passaram"
+                    else -> "Verificações pendentes"
+                }
+                if (steps.isNotEmpty()) facts += "$passed de ${steps.size} passaram"
+                steps.filter { it.field("state") != "passed" }.take(3).forEach {
+                    val label = when (it.field("state")) {
+                        "failed" -> it.field("exit")?.let { code -> "saída $code" } ?: "falha"
+                        "running" -> "em execução"
+                        "interrupted" -> "interrompida"
+                        "background" -> "sem confirmação final"
+                        else -> if (it.field("ready") == "false") "aguarda dependências" else "pendente"
+                    }
+                    facts += "${it.field("id")} · $label"
                 }
             }
             "transfer" -> {

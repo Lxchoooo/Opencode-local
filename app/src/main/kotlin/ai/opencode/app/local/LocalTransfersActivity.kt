@@ -72,11 +72,16 @@ class LocalTransfersActivity : ComponentActivity() {
                             if (item.detail.isNotBlank()) Text(item.detail, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                             if (item.result.isNotBlank()) Text(item.result, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                             if (item.resumeAllowed && item.stage in setOf("failed","interrupted")) {
-                                SettingsButtonRow(title = getString(R.string.task_resume), onClick = { jobs.resume(item.id) })
+                                var failure by remember(item.id) { mutableStateOf<String?>(null) }
+                                val busy = items.any { it.stage !in setOf("failed","done","denied","interrupted") }
+                                SettingsButtonRow(title = getString(R.string.task_resume), enabled = !busy, onClick = {
+                                    failure = try { jobs.resume(item.id); null }
+                                    catch (e: Exception) { e.message ?: "Falha ao retomar a transferência" }
+                                })
+                                failure?.let { Text(it,style=SettingsText.summary,color=OpenCodeTheme.colors.danger,modifier=Modifier.padding(16.dp)) }
                             }
                             if (item.stage == "awaiting_authorization" && confirm != item.id) {
                                 SettingsRow(getString(R.string.task_method),null,showsChevron = false)
-                                SettingsButtonRow(title = getString(R.string.task_local), enabled = false, onClick = {})
                                 SettingsRow(getString(R.string.task_cloud),"globe",SettingsTint.Blue, value = "Toolvito · jadx · ZIP") { confirm = item.id }
                                 SettingsButtonRow(title = getString(R.string.local_settings_cancel), onClick = { jobs.authorize(item.id,false) })
                             }

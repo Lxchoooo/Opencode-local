@@ -8,6 +8,7 @@ import ai.opencode.core.sharing.SharedKey
 import ai.opencode.core.sharing.shared
 import android.content.Intent
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.*
@@ -61,7 +62,7 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     init {
         mutable.value = folder.listFiles().orEmpty().filter { it.extension == "json" }.sortedByDescending { it.lastModified() }.take(16).mapNotNull { file -> runCatching {
             val j = JSONObject(file.readText()); UUID.fromString(j.getString("id")); if (j.getString("stage") !in setOf("done", "failed", "denied")) { File(folder, "${j.getString("id")}.apk").delete(); File(folder, "${j.getString("id")}.zip").delete() }; JobInfo(j.getString("id"), j.getString("file"), j.getString("project"), j.getLong("size"), j.getString("sha256"), if (j.getString("stage") in setOf("done", "failed", "denied")) j.getString("stage") else "interrupted", detail = j.optString("detail"), result = j.optString("result"), remoteID = j.optString("remoteID"), resumeAllowed = j.optBoolean("resumeAllowed"), started = j.optLong("started",file.lastModified()))
-        }.getOrNull() }
+        }.getOrNull() }.asReversed()
     }
     private fun publish(info: JobInfo, persist: Boolean = true) = synchronized(this) {
         mutable.value = (mutable.value.filterNot { it.id == info.id } + info).takeLast(16)
@@ -74,6 +75,15 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     private fun current(id: String) = mutable.value.first { it.id == id }
     fun toJson(j: JobInfo): JSONObject = JSONObject().put("id", j.id).put("remoteID", j.remoteID).put("resumeAllowed", j.resumeAllowed).put("started",j.started).put("file", j.file).put("project", j.project).put("size", j.size).put("sha256", j.sha256).put("stage", j.stage).put("bytes", j.bytes).put("total", j.total).put("detail", j.detail).put("result", j.result)
     fun status(id: String?): String = if (id == null) JSONArray(mutable.value.map(::toJson)).toString() else toJson(current(id)).toString()
+    suspend fun observe(id: String?, previous: String?): String {
+        if (previous.isNullOrBlank()) return status(id)
+        require(!id.isNullOrBlank()) { "Informe o id para acompanhar uma etapa" }
+        val active = setOf("preparing", "uploading", "processing", "downloading", "extracting")
+        if (previous in active && current(id).stage == previous) {
+            withTimeoutOrNull(15000L) { state.first { jobs -> jobs.find { it.id == id }?.stage != previous } }
+        }
+        return status(id)
+    }
     suspend fun request(path: String, projectDirectory: String): String = withContext(Dispatchers.IO) {
         val projects = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
         val project = (if (projectDirectory == ".") File(projects, LocalDeviceSettings(context).project)
@@ -254,7 +264,10 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
     }
     @Synchronized fun resume(id: String) {
         val info = current(id)
-        if (!info.resumeAllowed || info.stage !in setOf("failed","interrupted") || tasks.isNotEmpty()) return
+        check(info.resumeAllowed && info.stage in setOf("failed","interrupted")) { "A tarefa não permite retomada" }
+        check(tasks.isEmpty() && mutable.value.none { it.stage !in setOf("done","failed","denied","interrupted") }) {
+            "Há outra transferência ativa ou aguardando autorização"
+        }
         require(info.remoteID.matches(Regex("[a-zA-Z0-9_-]{1,200}")))
         publish(info.copy(stage = "processing", detail = ""))
         track(id, scope.launch {
