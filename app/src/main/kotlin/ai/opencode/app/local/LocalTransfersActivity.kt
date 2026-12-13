@@ -94,7 +94,7 @@ class LocalTransfersActivity : ComponentActivity() {
                             SettingsSection {
                                 SettingsRow(title = task.name, symbol = if (task.name.startsWith("browser_")) "globe" else "terminal",
                                     tint = SettingsTint.Indigo, value = "$time · $stateLabel$duration", showsChevron = false)
-                                if (task.completed==null && task.name in setOf("adb_shell","adb_root_shell","root_shell"))
+                                if (task.completed==null && task.name in setOf("adb_shell","adb_root_shell","root_shell","workflow"))
                                     SettingsButtonRow(title=getString(R.string.local_settings_cancel),onClick={LocalTaskHistory.cancel(task.id)})
                             }
                         }

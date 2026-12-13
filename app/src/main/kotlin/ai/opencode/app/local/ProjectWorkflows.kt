@@ -57,6 +57,7 @@ internal class ProjectWorkflows(private val files: LocalFiles, project: String) 
             currentCoroutineContext().ensureActive()
             check(commandSlots.tryAcquire()) { "3 comandos em execução" }
             val record=LocalTaskHistory.start("workflow")
+            LocalTaskHistory.register(record,null,currentCoroutineContext().job)
             var ok=false
             try {
                 onStep("Etapa ${i+1}/${plan.commands.size}")
