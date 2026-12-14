@@ -7,7 +7,47 @@ export function patch(file: string, source: string) {
   function importAdapter(module: string, values: string) {
     source = `import { ${values} } from ${JSON.stringify(import.meta.dir + "/" + module + ".ts")}\n` + source
   }
-  if (file.endsWith("/schema/src/job.ts")) {
+  if (file.endsWith("/plugin/provider/openrouter.ts")) {
+    importAdapter("managed-device", "managedDevice")
+    importAdapter("openrouter-catalog", "openRouterCatalog, openRouterRefresh")
+    source = 'import { Money } from "@opencode/schema/money"\n' + source
+    replace("      initial: undefined as ReadonlySet<string> | undefined,", `      initial: undefined as ReturnType<typeof openRouterCatalog> | undefined,
+      interval: managedDevice() ? openRouterRefresh : undefined,`)
+    replace("      const allowed = discovered.current\n      if (!allowed) return", `      const catalog = discovered.current
+      if (!catalog) return
+      const allowed = new Set(catalog.ids)
+      if (managedDevice() && models.provider.get(Provider.ID.openrouter)?.provider.package === openrouterPackage) {
+        for (const { id, name, capabilities, limit, released, cost } of catalog.models) {
+          if (models.get(Provider.ID.openrouter, id)) continue
+          models.update(Provider.ID.openrouter, id, (model) => {
+            model.type = "chat"
+            model.name = name
+            model.capabilities = structuredClone(capabilities)
+            model.time = { released }
+            model.limit = { ...limit }
+            model.cost = cost ? [{
+              input: Money.USDPerMillionTokens.make(cost.input),
+              output: Money.USDPerMillionTokens.make(cost.output),
+              cache: {
+                read: Money.USDPerMillionTokens.make(cost.read),
+                write: Money.USDPerMillionTokens.make(cost.write),
+              },
+            }] : []
+          })
+        }
+      }`)
+    replace(`      // Decode each item tolerantly so one malformed entry cannot discard the whole list.
+      Effect.map(
+        (response): ReadonlySet<string> =>
+          new Set(
+            response.data.flatMap((raw) => {
+              const model = Option.getOrUndefined(decodeUserModel(raw))
+              return model ? [model.id] : []
+            }),
+          ),
+      ),`, "      Effect.map((response) => openRouterCatalog(response.data)),")
+    replace('const decodeUserModel = Schema.decodeUnknownOption(Schema.Struct({ id: Schema.NonEmptyString }))\n', '')
+  } else if (file.endsWith("/schema/src/job.ts")) {
     replace('"video", "codemode"]).annotate', '"video", "codemode", "android_wait"]).annotate')
     replace("export const Info = Schema.Union([Shell, Subagent, Image, Video, CodeMode])", `export const AndroidWait = Schema.Struct({ kind: Schema.tag("android_wait"), ...Base,
   tool: Schema.Literals(["github_action_wait", "apklint_wait"]),

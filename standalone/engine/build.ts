@@ -21,7 +21,7 @@ if(new Bun.CryptoHasher("sha256").update(await Bun.file(compiler).arrayBuffer())
 const portability:BunPlugin={name:"android-bionic", setup(build){
   build.onResolve({filter:/^oc-pinned-typescript$/},()=>({path:compiler}))
   build.onResolve({filter:/^oc-managed-device$/},()=>({path:path.join(import.meta.dir,"managed-device.ts")}))
-  build.onLoad({filter:/packages\/(?:core\/src\/(?:environment\/local|tool\/plugin\/(?:edit|read|write|patch|grep|glob|shell)|tool\/(?:runtime|mcp)|job(?:\/(?:list|recovery))?|session\/(?:execution\/restart|background|compaction-background|subagent-completion)|file-write|permission|shell)|schema\/src\/job|server\/src\/process)\.ts$/},async ({path})=>({contents:patch(path,await Bun.file(path).text()),loader:"ts"}))
+  build.onLoad({filter:/packages\/(?:core\/src\/(?:plugin\/provider\/openrouter|environment\/local|tool\/plugin\/(?:edit|read|write|patch|grep|glob|shell)|tool\/(?:runtime|mcp)|job(?:\/(?:list|recovery))?|session\/(?:execution\/restart|background|compaction-background|subagent-completion)|file-write|permission|shell)|schema\/src\/job|server\/src\/process)\.ts$/},async ({path})=>({contents:patch(path,await Bun.file(path).text()),loader:"ts"}))
   build.onLoad({filter:/plugin[/\\]src[/\\]runtime-modules\.ts$/},()=>({contents:runtimeSource,loader:"ts"}))
   build.onLoad({filter:/[/\\]internal[/\\]httpApi(?:Scalar|Swagger)\.js$/},()=>({contents:'export const css="";export const javascript=""',loader:"js"}))
   build.onLoad({filter:/platform-node-shared[/\\]dist[/\\]NodeWS\.js$/},()=>({contents:'export { createWebSocketStream, extension, Receiver, Sender, subprotocol, WebSocket, WebSocketServer } from "ws"',loader:"js"}))

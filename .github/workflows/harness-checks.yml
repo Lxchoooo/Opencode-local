@@ -46,6 +46,7 @@ jobs:
           mkdir -p "$native_dir"
           bash standalone/scripts/build-engine.sh
           bun test standalone/tests
+          python3 standalone/tests/openrouter-refresh.py "$native_dir/libopencode.so"
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o "$native_dir/libocpty.so"
           python3 standalone/tests/test_pty.py "$native_dir/libocpty.so"
           for fixture in checks background edit loop patch rollback intel syntax review permissions checkpoint write_checkpoint shell_environment github_wait_restart apklint_wait_restart wait_cancel wait_revoked wait_reapprove wait_compaction; do
