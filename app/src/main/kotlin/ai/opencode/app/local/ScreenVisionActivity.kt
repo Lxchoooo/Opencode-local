@@ -160,7 +160,7 @@ class ScreenVisionActivity : ComponentActivity() {
         }
         windowParams = params
         view.setContent { OpenCodeAppTheme { Surface(color = OpenCodeTheme.colors.groupedCanvas) {
-            Column(Modifier.fillMaxSize().padding(8.dp)) {
+            Column(Modifier.fillMaxSize().padding(if (size == 3) 4.dp else 8.dp)) {
                 if (size == 3) TextButton(onClick = { size = 1; resize() }) { Text("↗") }
                 else Row {
                     TextButton(onClick = { size = (size + 1) % 4; resize() }) { Text("↔") }
@@ -171,12 +171,14 @@ class ScreenVisionActivity : ComponentActivity() {
                     }) { Text("↗") }
                     TextButton(onClick = { runtime.stop(); windows.removeView(view); overlay = null; finish() }) { Text("×") }
                 }
-                if (size != 3) {
-                    Slider(alpha, onValueChange = { alpha = it; params.alpha = alpha; windows.updateViewLayout(view, params) }, valueRange = .4f..1f)
+                if (size == 0) Text(answer.takeLast(300), maxLines = 2)
+                if (size == 1 || size == 2) {
+                    if (size == 2) Slider(alpha, onValueChange = { alpha = it; params.alpha = alpha; windows.updateViewLayout(view, params) }, valueRange = .4f..1f)
                     Text(answer.takeLast(8000), modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))
-                    OutlinedTextField(draft, onValueChange = { draft = it }, label = { Text(stringResource(R.string.vision_message)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(draft, onValueChange = { draft = it }, label = { Text(stringResource(R.string.vision_message)) }, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(enabled = !sending && draft.isNotBlank(), onClick = { send() }) { Text(stringResource(R.string.vision_send)) }
-                    Text("↘", Modifier.align(Alignment.End).padding(8.dp).pointerInput(Unit) {
+                    Text("↘", Modifier.size(48.dp).pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
                             val bounds = windows.currentWindowMetrics.bounds
@@ -186,6 +188,7 @@ class ScreenVisionActivity : ComponentActivity() {
                             preferences.edit().putInt("width",params.width).putInt("height",params.height).apply()
                         }
                     })
+                    }
                 }
             }
         } } }
