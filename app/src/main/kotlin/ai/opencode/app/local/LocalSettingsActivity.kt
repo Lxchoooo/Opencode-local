@@ -5,6 +5,8 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.ui.OpenCodeAppTheme
 import ai.opencode.core.ui.*
 import ai.opencode.feature.settings.*
+import ai.opencode.server.OpenCodeClient
+import ai.opencode.server.OpenCodeClientError
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import android.Manifest
@@ -13,6 +15,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -134,6 +137,47 @@ class LocalSettingsActivity : ComponentActivity() {
                 } } finally { file.delete() }
             }
         }
+    }
+    private val jsonSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importConversation(uri, markdown = false)
+    }
+    private val markdownSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importConversation(uri, markdown = true)
+    }
+
+    private fun importConversation(uri: Uri, markdown: Boolean) = operation {
+        val selectedProject = project
+        val payload = try {
+            withContext(Dispatchers.IO) {
+                val text = contentResolver.openInputStream(uri)?.use(LocalSessionImport::read)
+                    ?: throw LocalSessionImport.Invalid()
+                val directory = WorkspaceRoot(device.files.resolve("projects")).project(selectedProject).path
+                if (markdown) {
+                    val title = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0)?.substringBeforeLast('.') else null }
+                    LocalSessionImport.markdown(
+                        text, title.orEmpty().ifBlank { getString(R.string.local_settings_import_markdown) },
+                        directory, System.currentTimeMillis(),
+                    )
+                } else {
+                    LocalSessionImport.json(text, directory)
+                }
+            }
+        } catch (_: LocalSessionImport.Invalid) {
+            throw IllegalArgumentException(getString(R.string.local_settings_import_invalid))
+        } catch (_: LocalSessionImport.TooLarge) {
+            throw IllegalArgumentException(getString(R.string.local_settings_import_size))
+        }
+        val engine = dependency(LocalEngineClient).start()
+        val imported = try {
+            dependency(OpenCodeClient).importSession(engine, payload)
+        } catch (error: OpenCodeClientError) {
+            if (error.statusCode == 409) throw IllegalStateException(getString(R.string.local_settings_import_duplicate))
+            if (error.statusCode == 400) throw IllegalArgumentException(getString(R.string.local_settings_import_invalid))
+            throw error
+        }
+        sessions = listOf(LocalSessionFiles.Session(imported.id, imported.title)) + sessions.filter { it.id != imported.id }
+        output = getString(R.string.local_settings_import_done, imported.title, selectedProject)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -382,6 +426,12 @@ class LocalSettingsActivity : ComponentActivity() {
                                             }
                                             Note(R.string.local_settings_export_note)
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
+                                            Action(R.string.local_settings_import_json) {
+                                                jsonSessionImporter.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                                            }
+                                            Action(R.string.local_settings_import_markdown) {
+                                                markdownSessionImporter.launch(arrayOf("text/markdown", "text/plain", "application/octet-stream"))
+                                            }
                                         }
                                         2 -> {
                                             Action(R.string.local_agents_title) { startActivity(Intent(this@LocalSettingsActivity, LocalAgentsActivity::class.java)) }

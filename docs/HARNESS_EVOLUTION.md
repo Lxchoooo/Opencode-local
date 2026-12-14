@@ -62,6 +62,12 @@ O teste opcional `standalone/tests/real-model.py` usa o motor Linux e um modelo 
 
 ## Prévia ARM64
 
+### Importação de conversas na versão 0.8.6
+
+Em **Configurações locais → Arquivos**, use **Importar conversa em JSON** ou **Importar conversa em Markdown**. Exporte as conversas na instalação antiga e selecione esses arquivos na nova. A importação grava no projeto selecionado e aceita arquivos UTF-8 de até 8 MiB. O JSON aceita o formato de exportação da sessão e a resposta completa do motor. O Markdown recupera os turnos identificáveis e conserva saídas de ferramentas e comandos como texto. Autorizações da origem, vínculos com sessões antigas e checkpoints de trabalho ficam fora da importação.
+
+A prévia continua no pacote `ai.opencode.standalone.harness` e usa o certificado SHA-256 `3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f`. O build local da prévia usa `.local/opencode-preview.keystore`, fora do Git e separado do keystore dos builds de depuração comuns. Em outro ambiente, provisione o mesmo keystore como arquivo privado com `OC_PREVIEW_KEYSTORE` e configure `OC_PREVIEW_STORE_PASSWORD`, `OC_PREVIEW_KEY_PASSWORD` e `OC_PREVIEW_KEY_ALIAS` conforme necessário. A checagem `bash standalone/scripts/verify-preview-signing.sh APK` confirma a continuidade do certificado antes de distribuir. [Validação de assinatura](../standalone/scripts/verify-preview-signing.sh)
+
 ### Catálogo OpenRouter na versão 0.8.5
 
 O motor consulta `/models/user` com a conta OpenRouter conectada a cada 30 segundos enquanto estiver em execução. O catálogo específico da conta restringe os modelos disponíveis. O motor reaproveita as definições do OpenCode para IDs conhecidos e cria as entradas novas de chat com metadados do provedor. A publicação de `model.updated` invalida a lista do seletor no Android. As entradas novas só oferecem ajuste de esforço local até que existam variantes nativas explícitas no catálogo do OpenCode. [Especificação do OpenRouter](https://openrouter.ai/openapi.json)

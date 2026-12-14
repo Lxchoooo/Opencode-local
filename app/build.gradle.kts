@@ -29,7 +29,17 @@ android {
     }
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/*.so" } }
     // The release bundle is built unsigned; release.yml signs it with the Play upload key.
-    signingConfigs.getByName("debug") { storeFile = rootProject.file(".local/debug.keystore") }
+    signingConfigs.getByName("debug") {
+        storeFile = rootProject.file(".local/debug.keystore")
+        if (localPreview) {
+            val previewStore = providers.environmentVariable("OC_PREVIEW_KEYSTORE").orNull
+                ?.let(rootProject::file) ?: rootProject.file(".local/opencode-preview.keystore")
+            storeFile = previewStore
+            providers.environmentVariable("OC_PREVIEW_STORE_PASSWORD").orNull?.let { storePassword = it }
+            providers.environmentVariable("OC_PREVIEW_KEY_PASSWORD").orNull?.let { keyPassword = it }
+            providers.environmentVariable("OC_PREVIEW_KEY_ALIAS").orNull?.let { keyAlias = it }
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
