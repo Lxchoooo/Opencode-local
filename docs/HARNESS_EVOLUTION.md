@@ -16,6 +16,7 @@ A implementação parte de `37a10e0b4a610e4dac9cae148e7f5e3d96e120bb` de OpenCod
 - Os cartões distinguem espera, falha, interrupção, conclusão e estado desconhecido. O seletor usa 16 PNGs transparentes de 64 px por família de modelo ou provedor. As marcas alternativas para modelos sem logotipo específico usam desenhos próprios. As marcas dos provedores reaproveitam os vetores distribuídos pelo aplicativo.
 - A ficha de sessão distingue a última contagem de tokens informada, o percentual estimado a partir da janela de catálogo do modelo e a ausência de medição. O painel de segundo plano mostra observações recuperadas mesmo quando o cartão original está fora da janela da transcrição.
 - O serviço do motor consulta a saúde do endpoint local autenticado. Três falhas consecutivas permitem recuperar um processo vivo que deixou de responder. O histórico mantém até 24 eventos com tipos, códigos e contagens, sem preservar conteúdo bruto de stderr. Uma recuperação reinicia o processo e não reexecuta comandos ou solicitações externas.
+- O histórico de tarefas nativas salva até 48 entradas com tipo, horário, duração e estado. Na próxima abertura, uma entrada que ficou em execução aparece como interrompida. Nenhum comando, URL, credencial ou conteúdo da tarefa é salvo nesse histórico. A persistência do histórico de diagnóstico é assíncrona. As esperas que podem ser retomadas usam o registro SQLite do motor.
 - O lançador mantém o JIT do Bun disponível para a FFI do terminal, inclusive no perfil de pouca memória. O motor mantém `--smol`, o carregamento seletivo e a configuração de descarte de locais ociosos. O consumo no dispositivo precisa de nova medição com o terminal habilitado.
 
 ## Referência do Codex
@@ -36,12 +37,12 @@ O registro e a concorrência das ferramentas, a fila de entradas, a compactaçã
 | --- | --- |
 | Bun 1.4.4 | 15 testes passaram, incluindo revisão seletiva por SHA-256, replanejamento, concorrência, atualização do esforço e recuperação após SIGKILL |
 | Motor em Linux | 12 cenários com um provedor determinístico passaram, incluindo espera sem novas chamadas ao provedor, retorno do Shell, sessão filha de revisão, bloqueio de privilégio herdado, edição, patch com reversão, recuperação de Write e Edit, restauração seletiva e completa e análise das quatro linguagens |
-| JVM Android | App com 232 aprovados, servidor com 382 aprovados e dois ignorados, seletor com 217 aprovados, transcrição com 15 aprovados e grupo de sessão com 20 aprovados. A suíte completa de sessão ficou presa em `ComposerIdentityTests` no Robolectric |
+| JVM Android, rodada inicial | App com 232 aprovados, servidor com 382 aprovados e dois ignorados, seletor com 217 aprovados, transcrição com 15 aprovados e grupo de sessão com 20 aprovados. A suíte completa de sessão ficou presa em `ComposerIdentityTests` no Robolectric nessa rodada |
 | PTY nativo em Linux | 4 testes passaram, cobrindo terminal, código de saída, redimensionamento e sinais |
 | Motor ARM64 sob QEMU | Streaming e Shell autenticado, registro e replanejamento de verificações, retomada após Shell em segundo plano e restauração de transação multifarquivo passaram. A libc veio da imagem oficial do Android 35 e o Shell pertenceu ao host. O teste de espera em segundo plano cumpriu as asserções e exigiu o encerramento forçado do processo emulado após o teste |
 | GitHub público | API retornou execução concluída e job associado ao mesmo ID. A fixture JVM cobre recuperação de aviso e paginação de 26 jobs [Execução](https://github.com/openai/codex/actions/runs/49165087363) |
 | Toolvito | Três APKs sintéticos assinados foram enviados ao serviço. O servidor processou os arquivos e os ZIPs verificados por tamanho e SHA-256 continham `Fixture.java` |
-| OpenCode Zen | `deepseek-v4.1-flash-free` retornou HTTP 429 nas três consultas autorizadas, separadas pelos intervalos indicados pelo serviço. Os valores de `Retry-After` foram 9.544, 4.366 e 4.292 segundos. Última resposta em 14/12/2026 às 02:48:49 UTC. Sem aprovação de capacidades para Zen |
+| OpenCode Zen | `deepseek-v4.1-flash-free` retornou HTTP 429 em quatro consultas, separadas pelos intervalos indicados pelo serviço. Os valores de `Retry-After` foram 9.544, 4.366, 4.292 e 4.367 segundos. Última resposta em 14/12/2026 às 13:46:55 UTC. Sem aprovação de capacidades para Zen |
 | Qwen3 0.6B Q8, local em Linux | Inferência, streaming e Read passaram. O modelo escolheu Edit para criar o arquivo, enviou uma edição sem mudanças e encerrou sem gravar o arquivo solicitado. O cenário completo falhou [Artefato do modelo](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a) |
 | Qwen3 1.7B Q8, local em Linux | Inferência, streaming, Read e Write passaram. A gravação criou um checkpoint, mas incluiu um rótulo extra. A resposta afirmou ter conferido o conteúdo e a transcrição registrou apenas a leitura da fonte. O cenário completo falhou [Artefato do modelo](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/90862c4b9d2787eaed51d12237eafdfe7c5f6077) |
 
@@ -49,13 +50,19 @@ Os cenários adicionais passaram em Linux para retomada de GitHub Actions e APKL
 
 A bateria JVM focada desta revisão teve 382 aprovações do servidor e duas ignoradas, 17 aprovações de transcrição, três de APKLint e duas de sessão e contexto. A prova de GitHub Actions usou relógio virtual para verificar que o acompanhamento segue ativo ao cruzar dez minutos e entrega uma execução concluída após doze minutos com consultas espaçadas. A prova de retomada do APKLint restaurou um registro de processamento, verificou o ZIP e o Java publicado e observou três requisições `GET`. Também cobriu autorização ou processamento pendente sem credencial válida e uma observação cancelada antes de recuperar a transferência.
 
+Passaram nove testes focados do aplicativo para histórico de tarefas, APKLint e workflows locais. O teste de histórico carregou o registro privado, preservou o estado interrompido e registrou o resultado de uma nova tarefa. A suíte de sessão voltou a concluir a execução. Nas últimas rodadas completas, passaram 894 a 895 dos 896 testes. Os testes de composição, troca de servidor e biblioteca de prompts exibiram resultados intermitentes entre rodadas. A checagem isolada do compositor passou.
+
 Na prova do Toolvito, os tamanhos de entrada foram 8.647, 16.785.863 e 492.839.367 bytes. A maior transferência usou oito partes e o ZIP retornado tinha 482.206 bytes. O teste usou o protocolo público em Linux com APKs produzidos para esta tarefa. O teste JVM com respostas determinísticas cobre consentimento e entrega do resultado ao consumidor. A matriz local de preparação também alcançou 499 MiB sem iniciar upload. O limite de entrada do app permanece em 500 MiB. A página pública do serviço anuncia 500 MB por arquivo. [Toolvito](https://toolvito.com/developer-tools/android-and-apk/apk-decompiler/)
 
 As leituras de PSS do processo Linux durante os cenários variaram conforme a ferramenta, de 132.533 kB a 252.390 kB entre os picos amostrados. Essa série não mede o consumo agregado do Android nem demonstra redução antes/depois. Os limites de paginação e concorrência são observáveis no código e nos testes determinísticos.
 
+No cenário de retomada do GitHub com o motor ARM64 sob QEMU, as seis amostras de PSS variaram de 217.326 a 282.140 kB. As amostras cobrem o processo emulado e excluem o processo Kotlin do aplicativo.
+
 O teste opcional `standalone/tests/real-model.py` usa o motor Linux e um modelo em um endpoint compatível com OpenAI no loopback. O modelo recebe o objetivo e escolhe as ferramentas. O teste exige a sequência Read, Write e releitura, a resposta por streaming, o conteúdo gravado e a preservação da fonte. Ele roda fora do CI comum e usa apenas arquivos sintéticos. Os dois testes usaram `llama.cpp` b8175 em Linux, com temperatura zero e contexto de 16.384 tokens. O Qwen3 0.6B levou 80,91 s e o Qwen3 1.7B levou 96,71 s, incluindo a inicialização do motor e a leitura dos resultados.
 
 ## Prévia ARM64
+
+O APK otimizado `0.8.3-harness-preview` tem 106.515.585 bytes e SHA-256 `255b2ac861fc209a987568993fd3d4c0d8da250442bb42445e324403c934129c`. Foram verificados a assinatura v2, o alinhamento ZIP, 13 bibliotecas ARM64 alinhadas a 16 KiB e os sete hashes do runtime. O pacote usa a mesma assinatura local de teste da prévia anterior.
 
 O APK de depuração `0.8.3-harness-preview` usa o pacote `ai.opencode.standalone.harness`, código de versão `83` e assinatura local de teste. Tem 256.851.301 bytes. A verificação confirmou assinatura v2, alinhamento ZIP e ELF de 16 KiB para 13 bibliotecas ARM64 e os sete hashes do runtime. Seu SHA-256 é `ec2a2a7ff91c0d9e341561c1d16aeb57be9acac28e48e469d7411c654670837c`.
 
@@ -63,7 +70,7 @@ O build `optimized` aceita `-PstandaloneLocalPreview=true` para instalar como `a
 
 O build `0.8.2-harness-preview` produziu um APK de 106.504.905 bytes com API mínima 33. `apksigner` validou a assinatura v2, `zipalign` validou o arquivo e `verify-apk-runtime.py` confirmou 13 bibliotecas AArch64 com segmentos de carregamento alinhados a 16 KiB e os sete hashes do runtime. O mesmo verificador integra o workflow manual. O workflow comum verifica o núcleo em Linux e as suítes JVM sem credenciais de serviços externos.
 
-O SHA-256 do APK gerado é `1a298aa251f757047e1f7e2c297f295c84b4e2ac41b1afd4858eab17fa81e331`. O pacote local tem 756.254 bytes a mais que o APK oficial 0.8.1. Esse tamanho não mede o consumo de memória em execução.
+O SHA-256 da prévia 0.8.2 é `1a298aa251f757047e1f7e2c297f295c84b4e2ac41b1afd4858eab17fa81e331`. Seu pacote tem 756.254 bytes a mais que o APK oficial 0.8.1. Esse tamanho não mede o consumo de memória em execução.
 
 Na tentativa de instalação, o emulador oficial rejeitou a imagem ARM64 no host x86-64. Uma imagem Android 35 x86-64 com tradução ARM chegou ao ADB e calculou o mesmo SHA-256 no APK transferido. O serviço de pacotes retornou erro durante a inicialização e o processo de sistema do emulador reiniciou antes de instalar o aplicativo. O teste em aparelho ARM64 permanece pendente.
 
