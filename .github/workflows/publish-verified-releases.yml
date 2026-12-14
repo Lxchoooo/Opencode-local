@@ -1,0 +1,34 @@
+name: Publish verified ARM64 preview 0.8.5
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: opencode-publish-preview-085
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/github-release-assets-v0.8.5-harness-preview' && github.repository == 'taldoshawn/Opencode-local'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate, attach and publish the APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.8.5-harness-preview
+          filename=OpenCode-0.8.5-harness-preview-arm64.apk
+          expected=95b7fdc0c22621309572a6842e6db872e69225d2acb82a25c01690bc05df6216
+          cat "$filename".part-* > "$filename"
+          sha256sum --check "$filename.sha256"
+          [[ "$(sha256sum "$filename" | cut -d ' ' -f 1)" == "$expected" ]]
+          [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == true ]]
+          gh release upload "$tag" "$filename" "$filename.sha256"
+          gh api "repos/$GH_REPO/releases/481852895/assets" | jq -e \
+            --arg file "$filename" --arg digest "sha256:$expected" \
+            'any(.[]; .name == $file and .state == "uploaded" and .size == 106518301 and .digest == $digest) and any(.[]; .name == ($file + ".sha256") and .state == "uploaded" and .size == 107)'
+          gh release edit "$tag" --draft=false --prerelease --latest=false
