@@ -22,6 +22,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowChoreographer
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
@@ -29,6 +30,8 @@ import java.util.concurrent.TimeUnit
 class PromptRenderTests {
     @get:Rule val isolation=TestIsolationRule()
     @Test fun promptScopeDuplicationAndDraft() {
+        val framesPaused = ShadowChoreographer.isPaused()
+        ShadowChoreographer.setPaused(true)
         val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity=controller.get()
         val saved=shared(ChatWorkspace.prompts)
@@ -38,17 +41,18 @@ class PromptRenderTests {
         fun descendants(node:SemanticsNode):List<SemanticsNode> = listOf(node)+node.children.flatMap(::descendants)
         fun nodes()=owner?.rootSemanticsNode?.let(::descendants).orEmpty()
         fun text(node:SemanticsNode)=node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
-        fun waitFor(label:String):SemanticsNode {
+        fun waitFor(label:String, ready: (SemanticsNode) -> Boolean = { true }):SemanticsNode {
             repeat(100) {
                 shadowOf(Looper.getMainLooper()).idleFor(32,TimeUnit.MILLISECONDS)
-                nodes().firstOrNull { text(it).contains(label) }?.let { return it }
+                nodes().firstOrNull { text(it).contains(label) && ready(it) }?.let { return it }
                 Thread.sleep(3)
             }
             error("Missing $label in "+nodes().map(::text))
         }
         fun click(label:String) {
-            waitFor(label)
-            val node=nodes().first { text(it).contains(label) && !it.config.contains(SemanticsProperties.Disabled) }
+            val node=waitFor(label) {
+                !it.config.contains(SemanticsProperties.Disabled) && it.config.contains(SemanticsActions.OnClick)
+            }
             check(node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()==true)
         }
         try {
@@ -70,6 +74,7 @@ class PromptRenderTests {
         } finally {
             saved.set(emptyMap())
             controller.pause().stop().destroy()
+            ShadowChoreographer.setPaused(framesPaused)
         }
     }
 }
