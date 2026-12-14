@@ -119,8 +119,10 @@ class ScreenVision {
             val text = if (needsOcr) {
                 val client = recognizer ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { recognizer = it }
                 val result = suspendCoroutine<com.google.mlkit.vision.text.Text> { continuation ->
-                    client.process(InputImage.fromBitmap(bitmap, 0)).addOnSuccessListener { continuation.resume(it) }
-                        .addOnFailureListener { continuation.resumeWithException(it) }
+                    client.process(InputImage.fromBitmap(bitmap, 0)).addOnCompleteListener { task ->
+                        if (task.isSuccessful) continuation.resume(task.result)
+                        else continuation.resumeWithException(task.exception ?: java.util.concurrent.CancellationException("OCR cancelled"))
+                    }
                 }
                 result.textBlocks.flatMap { it.lines }.joinToString("\n") { line ->
                     val left = line.boundingBox?.left ?: 0
