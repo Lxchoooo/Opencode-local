@@ -10,6 +10,8 @@ val appLanguages = listOf(
     "sv", "tg", "th", "tk", "tr", "uk", "uz", "vi", "zh-rCN", "zh-rTW",
 )
 
+val localPreview = providers.gradleProperty("standaloneLocalPreview").map(String::toBoolean).getOrElse(false)
+
 android {
     namespace = "ai.opencode.app"
     testBuildType = providers.gradleProperty("standaloneTestBuildType").getOrElse("debug")
@@ -30,7 +32,7 @@ android {
     signingConfigs.getByName("debug") { storeFile = rootProject.file(".local/debug.keystore") }
     buildTypes {
         debug {
-            applicationIdSuffix = ".recovery"
+            applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
         }
         release {
             // R8 is what makes Compose fast in release: it strips the debug-only paths, inlines
@@ -51,7 +53,7 @@ android {
         create("optimized") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
-            applicationIdSuffix = ".recovery"
+            applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
             signingConfig = signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = true
