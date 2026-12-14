@@ -119,11 +119,14 @@ with tempfile.TemporaryDirectory(prefix='openrouter-refresh-') as state, \
                 ready.register(engine.stdout, selectors.EVENT_READ)
                 assert ready.select(90 if args.qemu else 45), 'Engine readiness timeout'
                 url = json.loads(engine.stdout.readline())['url']
-            headers = {'Authorization': 'Basic ' + base64.b64encode(b'opencode:fixture-lease').decode()}
+            headers = {'Authorization': 'Basic ' + base64.b64encode(b'opencode:fixture-lease').decode(),
+                       'Content-Type': 'application/json'}
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-            def api(path):
-                return opener.open(urllib.request.Request(url + path, headers=headers), timeout=120 if args.qemu else 10)
+            def api(path, data=None):
+                payload = json.dumps(data).encode() if data is not None else None
+                request = urllib.request.Request(url + path, data=payload, headers=headers)
+                return opener.open(request, timeout=120 if args.qemu else 10)
 
             def catalog(expected):
                 with api('/api/model') as result:
@@ -135,7 +138,15 @@ with tempfile.TemporaryDirectory(prefix='openrouter-refresh-') as state, \
             assert all(m['cost'][0]['input'] == m['cost'][0]['output'] == 0 for m in initial.values())
             assert all(m['capabilities']['tools'] and m['variants'] == [] for m in initial.values())
             assert all(m['limit']['context'] == 1048576 for m in initial.values())
-            print('Two free GLM entries resolved through the authenticated catalog.', flush=True)
+            with api('/api/session', {}) as result:
+                session = json.load(result)['data']['id']
+            model_ref = {'providerID': 'openrouter', 'id': latest}
+            with api(f'/api/session/{session}/model', {'model': model_ref}):
+                pass
+            with api(f'/api/session/{session}') as result:
+                selected = json.load(result)['data']['model']
+            assert all(selected[key] == value for key, value in model_ref.items()), selected
+            print('Both free GLMs resolved and GLM Latest was selected by its exact ID.', flush=True)
 
             event = threading.Event()
 

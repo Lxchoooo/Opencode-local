@@ -62,6 +62,16 @@ O teste opcional `standalone/tests/real-model.py` usa o motor Linux e um modelo 
 
 ## Prévia ARM64
 
+### Catálogo OpenRouter na versão 0.8.5
+
+O motor consulta `/models/user` com a conta OpenRouter conectada a cada 30 segundos enquanto estiver em execução. O catálogo específico da conta restringe os modelos disponíveis. O motor reaproveita as definições do OpenCode para IDs conhecidos e cria as entradas novas de chat com metadados do provedor. A publicação de `model.updated` invalida a lista do seletor no Android. As entradas novas só oferecem ajuste de esforço local até que existam variantes nativas explícitas no catálogo do OpenCode. [Especificação do OpenRouter](https://openrouter.ai/openapi.json)
+
+O catálogo público confirmou preços de entrada e saída zerados para `z-ai/glm-5.3:free` e `~z-ai/glm-latest:free`. A fixture autenticada verificou os dois IDs, o surgimento de um lançamento, a retirada de um modelo e o evento de atualização sem reiniciar o motor, em Linux e no motor Bionic ARM64 sob QEMU. Passaram também 17 testes Bun e 17 testes Kotlin de decodificação de eventos. A inferência remota dos dois modelos e a instalação em aparelho físico seguem sem teste. [Catálogo público](https://openrouter.ai/api/v1/models) · [Teste integrado](../standalone/tests/openrouter-refresh.py)
+
+O APK otimizado `0.8.5-harness-preview` tem 106.518.301 bytes, código de versão `85` e o mesmo pacote e a mesma assinatura de teste da prévia 0.8.4. A verificação confirmou assinatura v2, alinhamento ZIP e ELF de 16 KiB, 13 bibliotecas ARM64 e os sete hashes do runtime. Seu SHA-256 é `95b7fdc0c22621309572a6842e6db872e69225d2acb82a25c01690bc05df6216`.
+
+### Versões anteriores
+
 O APK otimizado `0.8.4-harness-preview` inclui o histórico persistente de tarefas. Usa o pacote `ai.opencode.standalone.harness`, código de versão `84`, API mínima 33 e a assinatura local de teste. Tem 106.517.965 bytes. A verificação confirmou assinatura v2, alinhamento ZIP e ELF de 16 KiB, 13 bibliotecas ARM64 e os sete hashes do runtime. Seu SHA-256 é `b3f0804b271e263769c37eddff6a18e09c2a8eef114bb3420d2c09d7326d3f58`.
 
 O APK otimizado `0.8.3-harness-preview` tem 106.515.585 bytes e SHA-256 `255b2ac861fc209a987568993fd3d4c0d8da250442bb42445e324403c934129c`. Foram verificados a assinatura v2, o alinhamento ZIP, 13 bibliotecas ARM64 alinhadas a 16 KiB e os sete hashes do runtime. O pacote usa a mesma assinatura local de teste da prévia anterior.
@@ -80,7 +90,7 @@ Na tentativa de instalação, o emulador oficial rejeitou a imagem ARM64 no host
 
 | Área | Arquivos |
 | --- | --- |
-| Motor, verificação e ferramentas | `standalone/engine/checks.ts`, `analysis.ts`, `effort.ts`, `guard.ts`, `port.ts`, `syntax.ts`, `patch-journal.ts`, `android-wait-job.ts`, `managed-device.ts`, `pty.ts` |
+| Motor, verificação e ferramentas | `standalone/engine/checks.ts`, `analysis.ts`, `effort.ts`, `guard.ts`, `port.ts`, `syntax.ts`, `patch-journal.ts`, `android-wait-job.ts`, `managed-device.ts`, `openrouter-catalog.ts`, `pty.ts` |
 | Bundling e dependências | `standalone/engine/build.ts`, `standalone/SOURCES.lock.json`, `standalone/scripts/build-engine.sh`, `build-spake.sh`, `core/src/main/assets/licenses/standalone-syntax.txt` |
 | Integrações Android | `LocalApkLint.kt`, `LocalDeviceBridge.kt`, `GithubRunReader.kt`, `LocalEngineClient.kt`, `LocalEngineService.kt` |
 | Configuração, agentes e rede | `LocalDeviceSettings.kt`, `LocalAgentFiles.kt`, `LocalAgentsActivity.kt`, `LocalSettingsActivity.kt`, `LocalNetworkSettings.kt`, `LocalWarpManager.kt`, `InstallerWarpPolicy.kt`, remoção de `LocalQuotaWatcher.kt` |
