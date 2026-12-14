@@ -104,7 +104,7 @@ class LocalApkLint(
     }
     suspend fun awaitResult(id: String): String {
         reattachCommittedWait(id)
-        val result = withTimeoutOrNull(15 * 60_000L) {
+        val result = withTimeoutOrNull(90 * 60_000L) {
             state.first { jobs ->
                 val job = jobs.firstOrNull { it.id == id }
                 job == null || job.stage in terminalStages

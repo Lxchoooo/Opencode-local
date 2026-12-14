@@ -122,6 +122,29 @@ class ActivityReportTests {
         assertNull(snapshot.warning)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun longWorkflowRemainsAttachedAndStablePollsBackOff() = runTest {
+        val link = "https://github.com/alice/android/actions/runs/123"
+        val reads = mutableListOf<Long>()
+        val monitor = GitHubRunMonitor(backgroundScope) { path ->
+            if ("/jobs?" in path) """{"total_count":0,"jobs":[]}"""
+            else {
+                reads.add(testScheduler.currentTime)
+                if (testScheduler.currentTime >= 12 * 60_000L) {
+                    """{"id":123,"repository":{"full_name":"alice/android"},"status":"completed","conclusion":"success"}"""
+                } else """{"id":123,"repository":{"full_name":"alice/android"},"status":"in_progress"}"""
+            }
+        }
+        val outcome = async { monitor.await(link) }
+        advanceTimeBy(10 * 60_000L)
+        assertTrue(monitor.watches.value.getValue(link).active)
+        assertFalse(outcome.isCompleted)
+        assertEquals(listOf(0L, 15_000L, 45_000L, 105_000L, 225_000L), reads.take(5))
+        advanceTimeBy(4 * 60_000L)
+        assertTrue(outcome.await().snapshot!!.finished)
+        assertTrue(reads.size < 12)
+    }
+
     @Test fun missingToolStatusAndMissingExitAreNotCompleted() {
         assertEquals(OpenCodeToolCall.Status.Unknown, OpenCodeToolCall.Status.tool(null))
         assertEquals(OpenCodeToolCall.Status.Unknown, OpenCodeToolCall.Status.tool("future-status"))

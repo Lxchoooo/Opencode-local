@@ -8,7 +8,8 @@ export type AndroidWait = { tool: "github_action_wait" | "apklint_wait"; target:
 type Bridge = { url: string; authorization: string }
 let bridge: Bridge | undefined
 const maxResponse = 512 * 1024
-export const waitWindow = 16 * 60_000
+// Keep the local bridge's 90-minute observation window inside the engine's deadline.
+export const waitWindow = 91 * 60_000
 
 // Only the Android launcher can opt its private database into managed recovery. The SQLite
 // lock lives in a separate database, held until exit and released by the OS on process death.

@@ -36,7 +36,7 @@ class GitHubRunMonitor(
         if (link in jobs) return true
         if (jobs.size >= 3) return false
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            val finished = withTimeoutOrNull(10 * 60_000L) {
+            val finished = withTimeoutOrNull(90 * 60_000L) {
                 watch(link)
                 true
             }
@@ -82,6 +82,8 @@ class GitHubRunMonitor(
     private suspend fun watch(link: String) {
         var transientFailures = 0
         var incompleteJobReads = 0
+        var lastResult: String? = null
+        var pollInterval = 15_000L
         while (true) {
             val snapshot = try {
                 RunMonitor.refresh(link, read)
@@ -99,7 +101,9 @@ class GitHubRunMonitor(
             val retryJobs = snapshot.retryAfterMillis
             if (retryJobs == null) incompleteJobReads = 0 else incompleteJobReads++
             if (snapshot.finished && (retryJobs == null || incompleteJobReads >= 5)) return
-            val backoff = if (retryJobs == null) 15_000L else 15_000L shl (incompleteJobReads - 1).coerceAtMost(4)
+            pollInterval = if (snapshot.result == lastResult) (2 * pollInterval).coerceAtMost(120_000L) else 15_000L
+            lastResult = snapshot.result
+            val backoff = if (retryJobs == null) pollInterval else 15_000L shl (incompleteJobReads - 1).coerceAtMost(4)
             delay(maxOf(backoff, retryJobs ?: 0L))
         }
     }
