@@ -5,7 +5,7 @@ The patch case uses a model identifier that selects the upstream Patch tool.
 import os, pathlib, subprocess, threading, http.server, json, time, selectors, urllib.request, urllib.error, base64, gzip, argparse, tempfile
 parser = argparse.ArgumentParser(description='Local deterministic protocol test for the host build of standalone/engine')
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
-parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions'])
+parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint'])
 args = parser.parse_args()
 fixture_parent = pathlib.Path('work').resolve()
 fixture_parent.mkdir(exist_ok=True)
@@ -16,6 +16,11 @@ print('FIXTURE_ROOT', root, flush=True)
 subprocess.run(['git', 'init', '-q', str(root)], check=True)
 if args.case in ('review', 'permissions'):
     (root / 'changed.txt').write_text('Expected value was removed.\n')
+if args.case == 'checkpoint':
+    (root / 'original.txt').write_text('before\n')
+    (root / 'deleted.txt').write_text('keep me\n')
+if args.case == 'write_checkpoint':
+    (root / 'existing.txt').write_text('before\n')
 requests = []
 background_command = (
     'i=0; while [ ! -e .git/fixture-release ] && [ "$i" -lt 200 ]; '
@@ -50,7 +55,7 @@ intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) 
 ]]
 if args.case == 'loop':
     (root / 'quotes.py').write_text('‘olá’')
-model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch') else 'chat'
+model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch', 'checkpoint') else 'chat'
 
 class Model(http.server.BaseHTTPRequestHandler):
 
@@ -74,7 +79,18 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
             ('task_checks',{}), ('write',{'path':'file.txt','content':'change'}), ('task_checks',{})
-        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
+        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], 'checkpoint':[
+            ('patch', {'patchText': (
+                '*** Begin Patch\n*** Add File: checkpoint.txt\n+temporary\n'
+                '*** Update File: original.txt\n*** Move to: renamed.txt\n@@\n-before\n+after\n'
+                '*** Delete File: deleted.txt\n*** End Patch'
+            )}),
+            ('file_recovery', {}),
+        ], 'write_checkpoint': [
+            ('write', {'path': 'created.txt', 'content': 'new'}),
+            ('edit', {'path': 'existing.txt', 'oldString': 'before', 'newString': 'after'}),
+            ('file_recovery', {}),
+        ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         reply = 'FIXTURE_REPLY_OK'
         if args.case == 'background':
@@ -105,6 +121,16 @@ class Model(http.server.BaseHTTPRequestHandler):
                     'prompt': 'INDEPENDENT_REVIEW_INPUT: requirement preserve expected value; inspect changed.txt.',
                 })]
                 reply = 'FIXTURE_REVIEW_PENDING'
+        if args.case == 'checkpoint' and i >= 2:
+            state = json.loads(messages[1]['content'])['checkpoints']
+            checkpoint_id = state[0]['id']
+            calls += [
+                ('file_recovery', {'restore': checkpoint_id, 'files': ['checkpoint.txt']}),
+                ('file_recovery', {'restore': checkpoint_id}),
+            ]
+        if args.case == 'write_checkpoint' and i >= 3:
+            state = json.loads(messages[2]['content'])['checkpoints']
+            calls += [('file_recovery', {'restore': item['id']}) for item in state]
         if tools and i < len(calls):
             name, params = calls[i]
             delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'fixture-tool-' + str(i), 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(params)}}]}
@@ -196,6 +222,27 @@ try:
         invalidated = json.loads(results[6])
         assert not invalidated['checksPassed']
         assert {step['state'] for step in invalidated['steps']} == {'stale'}
+    elif args.case == 'checkpoint':
+        messages = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
+        listed = json.loads(messages[1])['checkpoints']
+        assert listed[0]['state'] == 'committed'
+        partial = json.loads(messages[2])
+        restored = json.loads(messages[3])
+        assert partial['id'] == restored['id'] == listed[0]['id']
+        assert partial['state'] == restored['state'] == 'restored'
+        assert partial['restored'] == ['checkpoint.txt']
+        assert set(restored['restored']) == {'original.txt', 'renamed.txt', 'deleted.txt'}
+        assert not (root / 'checkpoint.txt').exists() and not (root / 'renamed.txt').exists()
+        assert (root / 'original.txt').read_text() == 'before\n'
+        assert (root / 'deleted.txt').read_text() == 'keep me\n'
+    elif args.case == 'write_checkpoint':
+        messages = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
+        listed = json.loads(messages[2])['checkpoints']
+        assert len(listed) == 2 and all(item['state'] == 'committed' for item in listed)
+        restored = [json.loads(item) for item in messages[3:]]
+        assert {name for item in restored for name in item['restored']} == {'created.txt', 'existing.txt'}
+        assert not (root / 'created.txt').exists()
+        assert (root / 'existing.txt').read_text() == 'before\n'
     elif args.case == 'permissions':
         assert not (root / 'escalated.txt').exists()
         assert 'Action denied by parent session policy' in transcript

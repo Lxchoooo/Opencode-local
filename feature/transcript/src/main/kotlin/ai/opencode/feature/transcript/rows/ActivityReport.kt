@@ -46,6 +46,7 @@ internal object ActivityReports {
             "adb_root_shell" -> Operation("ADB · root", "terminal", "device")
             "adb_shell" -> Operation("ADB", "terminal", "device")
             "root_shell" -> Operation("Root · su", "terminal", "device")
+            "file_recovery" -> Operation("Recuperação de arquivos", "clock", "file_recovery")
             "task_checks" -> Operation("Verificações", "gearshape", "checks")
             "code_intel" -> when (call.input.obj?.get("action")?.string) {
                 "rename_local" -> Operation("Renomear símbolo local", "pencil", "intel")
@@ -235,6 +236,17 @@ internal object ActivityReports {
                     facts += "${it.field("id")} · $label"
                 }
             }
+            "file_recovery" -> if (call.status == OpenCodeToolCall.Status.Completed && !failed) {
+                state = when (result.field("state")) {
+                    "restored" -> "Restauração concluída"
+                    "conflict" -> "Conflito de revisão"
+                    else -> "Checkpoints consultados"
+                }
+                val restored = (result["restored"] as? JsonArray)?.size
+                val conflicts = (result["conflicts"] as? JsonArray)?.size
+                restored?.let { facts += "$it arquivo(s) restaurado(s)" }
+                conflicts?.takeIf { it > 0 }?.let { facts += "$it conflito(s)" }
+            }
             "transfer" -> {
                 if (!failed && call.status == OpenCodeToolCall.Status.Completed) {
                     state = status(result.field("stage")) ?: "Consultar andamento"
@@ -254,6 +266,7 @@ internal object ActivityReports {
                 } else facts += listOfNotNull(call.inputPath, input("pattern"), input("inspect"))
             }
         }
+        call.metadata["transactionID"]?.string?.let { facts += "Checkpoint $it" }
         val patch = result.field("patch")
         if (patch != null) {
             val counts = patch.lineSequence().groupingBy { it.firstOrNull() }.eachCount()
@@ -262,6 +275,6 @@ internal object ActivityReports {
         val start = call.startedAt
         val end = call.completedAt
         if (start != null && end != null && end >= start) facts += "${Duration.between(start,end).toMillis()} ms · chamada"
-        return ActivityReport(state, failed || state == "Falhou", facts.filter { it.isNotBlank() }.map { it.take(250) }, link, patch)
+        return ActivityReport(state, failed || state == "Falhou" || state == "Conflito de revisão", facts.filter { it.isNotBlank() }.map { it.take(250) }, link, patch)
     }
 }

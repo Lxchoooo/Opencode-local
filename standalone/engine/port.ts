@@ -9,6 +9,7 @@ export function patch(file: string, source: string) {
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {
     source = 'import { checks } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
+    source = 'import { listPatches, patchPaths, restorePatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\nimport { Bom } from "@opencode/util/bom"\n'+source
     replace("    yield* ctx.tool",`
     const access = yield* FileAccess.Service
     const workingDirectory = yield* Environment.workingDirectoryResolver
@@ -23,6 +24,36 @@ export function patch(file: string, source: string) {
         if (!cwd.environment.local) return yield* new ToolFailure({message:"Verificações exigem diretório local."})
         return yield* Effect.try({try:()=>({output:checks(context.sessionID,cwd.absolute,input)}),
           catch:e=>new ToolFailure({message:String(e)})})
+      })
+    })).pipe(Effect.orDie)
+    yield* ctx.tool.transform(editor => editor.add({
+      name:"file_recovery",
+      options:{codemode:false},
+      description:"List recoverable local file checkpoints with {}, or restore a checkpoint with its ID and optional exact relative paths in files. Restore is subject to edit permissions and refuses if a target changed after the patch.",
+      input:Schema.Struct({restore:Schema.optionalKey(Schema.String),files:Schema.optionalKey(Schema.Array(Schema.String))}),
+      output:Schema.String,
+      execute:(input,context)=>Effect.gen(function* () {
+        const cwd = yield* workingDirectory
+        if (!cwd.environment.local) return yield* new ToolFailure({message:"O diário exige projeto local."})
+        const run = <A>(operation: () => A) => Effect.try({try:operation,catch:error=>new ToolFailure({message:String(error)})})
+        if (input.restore === undefined) return {output:JSON.stringify({checkpoints:yield* run(()=>listPatches(cwd.absolute))})}
+        const id = input.restore
+        const files = yield* run(()=>patchPaths(cwd.absolute,id,input.files))
+        return yield* Effect.gen(function* () {
+          const targets = yield* Effect.forEach(files, file => fileWrite.target(file,context))
+          if (targets.some((target,index)=>!target.environment.local || target.absolute!==files[index])) {
+            return yield* new ToolFailure({message:"O destino da restauração foi alterado."})
+          }
+          if (targets.length > 0) yield* permission.assert({
+            action:"edit",
+            resources:targets.map(target=>target.resource),
+            metadata:{filepath:targets.map(target=>target.resource).join(", "),transactionID:id},
+            ...Permission.invocation(context),
+          })
+          const result = yield* Effect.tryPromise({try:()=>restorePatch(cwd.absolute,id,input.files),
+            catch:error=>new ToolFailure({message:String(error)})}).pipe(Effect.uninterruptible)
+          return {output:JSON.stringify({ ...result, state:result.conflicts.length ? "conflict" : "restored" }),metadata:{transactionID:id}}
+        }).pipe(fileMutation.withLock(files),Effect.mapError(toolFailure("Falha ao restaurar patch")))
       })
     })).pipe(Effect.orDie)
     yield* ctx.tool.transform(editor => editor.add({
@@ -76,11 +107,11 @@ export function patch(file: string, source: string) {
         const read=()=>FileMutation.readEditableText(target.environment.files,target.absolute)
         const current=yield* read()
         if(current.bom || current.text!==before) return yield* new ToolFailure({message:"Conflito de revisão após autorização"})
-        const result=yield* fileWrite.commit(target,report.replacement)
+        const result=yield* fileWrite.commit(target,report.replacement,{ sessionID:context.sessionID,before })
         const actual=(yield* read()).text
         if(actual!==(result.formatted??report.replacement))
           return yield* new ToolFailure({message:"Arquivo divergente após gravação. Releia antes de prosseguir."})
-        return {output:report.output,metadata:{files:[fileDiff(target.resource,before,actual)]}}
+        return {output:report.output,metadata:{files:[fileDiff(target.resource,before,actual)],...(result.transactionID ? {transactionID:result.transactionID} : {})}}
       }).pipe(fileMutation.withLock(input.files),Effect.mapError(toolFailure("Falha ao analisar código")))
     })).pipe(Effect.orDie)
     yield* ctx.tool`)
@@ -90,7 +121,13 @@ export function patch(file: string, source: string) {
       const reread = yield* FileMutation.readEditableText(target.environment.files, target.absolute)
       if (reread.text !== source || reread.bom !== original.bom)
         return yield* new ToolFailure({message:"Conflito após a autorização. Releia o arquivo antes de editar."})
-      const result = yield* fileWrite.commit(target, replaced)`)
+      const result = yield* fileWrite.commit(target, replaced, {
+        sessionID: context.sessionID, before: Bom.join(source,original.bom),
+      })`)
+    replace("metadata: { files: [diff] },", "metadata: { files: [diff], ...(result.transactionID ? { transactionID: result.transactionID } : {}) },")
+  } else if (file.endsWith("/tool/plugin/write.ts")) {
+    replace('output: \`${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}\`,',
+      'output: \`${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}\`,\n                ...(written.transactionID ? { metadata: { transactionID: written.transactionID } } : {}),')
   } else if (file.endsWith("/tool/plugin/shell.ts")) {
     source = 'import { beginShell, finishShell, trackShell } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\n'+source
     replace("if (!result.capture) return yield* new Shell.NotFoundError({ id: info.id })",`
@@ -205,6 +242,8 @@ export function patch(file: string, source: string) {
     replace("ToolSearch.bounded(input.limit ?? FileSystem.DEFAULT_SEARCH_LIMIT,", "ToolSearch.bounded((input.skip ?? 0)+(input.limit ?? FileSystem.DEFAULT_SEARCH_LIMIT),")
     replace("result.items.map(", "result.items.slice(input.skip ?? 0).map(")
   } else if (file.endsWith("/tool/plugin/patch.ts")) {
+    source = 'import { startPatch, restorePatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\n'+source
+    replace("const access = yield* FileAccess.Service", "const access = yield* FileAccess.Service\n    const workingDirectory = yield* Environment.workingDirectoryResolver")
     replace("const patchFiles = prepared.map",`
       const previous = new Map()
       const snapshot = (target:any) => FileMutation.readOptionalText(target.environment.files,target.absolute).pipe(
@@ -229,15 +268,59 @@ export function patch(file: string, source: string) {
       for (const {target,content} of previous.values()) {
         if ((yield* snapshot(target))!==content) return yield* new ToolFailure({message:"Arquivo alterado após confirmação: "+target.resource})
       }
+      const cwd = yield* workingDirectory
+      const record = <A>(operation: () => A) => Effect.try({try:operation,
+        catch:error=>new ToolFailure({message:String(error)})})
+      const transaction = cwd.environment.local && targets.every(target=>target.environment.local)
+        ? yield* record(()=>startPatch(cwd.absolute,context.sessionID,
+            [...previous.values()].map(({target,content})=>({file:target.absolute,content})),
+            [...updates.values()].map(({target,content})=>({file:target.absolute,content}))))
+        : undefined
+      const mark = (file: string, content: string | null) => record(()=>transaction?.finish(file,content))
+      const intent = (file: string) => record(()=>transaction?.begin(file))
       const touched = new Map()
       yield* Effect.forEach(
                 prepared,`)
+    replace('if (change.type === "delete")\n                      yield* change.target.environment.files',`
+                    if (change.type === "delete") yield* intent(change.target.absolute)
+                    if (change.type === "delete")
+                      yield* change.target.environment.files`)
+    replace('if (change.type !== "delete") {\n                      const written',`
+                    if (change.type === "delete") yield* mark(change.target.absolute,null)
+                    if (change.type !== "delete") {
+                      const written`)
+    replace('yield* written.environment.files\n                        .write',`
+                      yield* intent(written.absolute)
+                      yield* written.environment.files
+                        .write`)
+    replace('if (moveTarget && recased)\n                      yield* change.target.environment.files',`
+                    if (change.type !== "delete") yield* mark((recased ? change.target : target).absolute,change.content)
+                    if (moveTarget && recased)
+                      yield* change.target.environment.files`)
+    replace('if (moveTarget && !recased)\n                      yield* change.target.environment.files',`
+                    if (moveTarget && !recased) yield* intent(change.target.absolute)
+                    if (moveTarget && !recased)
+                      yield* change.target.environment.files`)
     replace("completed.push(target.resource)",`
+      if (moveTarget && !recased) yield* mark(change.target.absolute,null)
       touched.set(FileAccess.key(target),change.type==="delete" ? null : change.content)
       if (moveTarget) touched.set(FileAccess.key(change.target),null)
       completed.push(target.resource)`)
     replace("              )\n              const formatted = new Map<string, string>()",`
-      ).pipe(Effect.catch(error => Effect.gen(function* () {
+      ).pipe(
+      Effect.tap(() => record(()=>transaction?.settle(true))),
+      Effect.onExit(exit => Effect.sync(() => {
+        if (exit._tag === "Success") return
+        try { transaction?.settle(false) } catch { console.error("Falha ao finalizar diário de patch") }
+      })),
+      Effect.catch(error => Effect.gen(function* () {
+        if (transaction) {
+          const recovered = yield* Effect.tryPromise({try:()=>restorePatch(cwd.absolute,transaction.id),
+            catch:restoreError=>new ToolFailure({message:error.message+" · Transação "+transaction.id+" · "+String(restoreError)})})
+            .pipe(Effect.uninterruptible)
+          return yield* new ToolFailure({message:error.message+" · Transação "+transaction.id+" · Reversão: "+
+            (recovered.conflicts.length ? "conflito em "+recovered.conflicts.join(", ") : recovered.restored.length+" arquivo(s)")})
+        }
         const unresolved = []
         for (const [key, expected] of [...touched].reverse()) {
           const {target,content}=previous.get(key)
@@ -252,12 +335,39 @@ export function patch(file: string, source: string) {
         return yield* new ToolFailure({message:error.message+" · Reversão de operações concluídas: "+(unresolved.length ? "verifique "+unresolved.join(", ") : touched.size+" restauradas")})
       })))
       const formatted = new Map<string, string>()`)
+    replace("metadata: { files },", "metadata: { files, ...(transaction ? { transactionID: transaction.id } : {}) },")
   } else if (file.endsWith("/file-write.ts")) {
+    source = 'import { startPatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\n'+source
+    replace('readonly formatted?: string', 'readonly formatted?: string\n  readonly transactionID?: string')
+    replace("    content: string,\n  ) => Effect.Effect<Written",`
+    content: string,
+    checkpoint?: { sessionID: string, before: string | null },
+  ) => Effect.Effect<Written`)
+    replace("const access = yield* FileAccess.Service", "const access = yield* FileAccess.Service\n    const workingDirectory = yield* Environment.workingDirectoryResolver")
+    replace('function* (target: FileAccess.Target, content: string) {\n      const written = yield* fileMutation.writeTextPreservingBom({ target, content })',`
+    function* (target: FileAccess.Target, content: string, checkpoint?: { sessionID: string, before: string | null }) {
+      const cwd = yield* workingDirectory
+      const record = <A>(operation: () => A) => Effect.try({try:operation,catch:cause=>new Environment.Failed({path:target.absolute,cause})})
+      const tx = checkpoint && cwd.environment.local && target.environment.local
+        ? yield* record(()=>startPatch(cwd.absolute,checkpoint.sessionID,[{file:target.absolute,content:checkpoint.before}],
+            [{file:target.absolute,content}]))
+        : undefined
+      const changed = yield* Effect.gen(function* () {
+        yield* record(()=>tx?.begin(target.absolute))
+        const result = yield* fileMutation.writeTextPreservingBom({ target, content })
+        yield* record(()=>tx?.finish(target.absolute,Bom.join(Bom.split(content).text,result.bom)))
+        yield* record(()=>tx?.settle(true))
+        return result
+      }).pipe(Effect.onExit(exit=>Effect.sync(()=>{
+        if (exit._tag === "Success") return
+        try { tx?.settle(false) } catch { console.error("Falha ao finalizar diário da gravação") }
+      })))
+      const written = { ...changed, ...(tx ? { transactionID: tx.id } : {}) }`)
     replace("return yield* commit(resolved, input.content)",`
       const again = yield* FileMutation.readOptionalText(resolved.environment.files, resolved.absolute)
       if (current?.text !== again?.text || current?.bom !== again?.bom)
         return yield* new Environment.Failed({path: resolved.absolute, cause: new Error("Conflito após a autorização. Releia o arquivo.")})
-      return yield* commit(resolved, input.content)`)
+      return yield* commit(resolved, input.content, {sessionID:context.sessionID,before:current ? Bom.join(current.text,current.bom) : null})`)
   }
   return source
 }

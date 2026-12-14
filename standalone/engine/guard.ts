@@ -19,20 +19,24 @@ async function revision(file: string) {
 }
 
 // Same-volume staging. A new file is installed without overwriting a racing creator.
-export async function safeWrite(file: string, bytes: Uint8Array, mode = process.env.OC_STRATEGY ?? "Deep") {
-  const effort = currentEffort(mode)
+export async function safeWrite(file: string, bytes: Uint8Array,
+  mode: string | { expectedRevision: string | null, restoreMode?: number } = process.env.OC_STRATEGY ?? "Deep") {
+  const recovery = typeof mode === "object" ? mode : undefined
+  const effort = currentEffort(typeof mode === "string" ? mode : undefined)
   const before = await revision(file)
+  if (recovery && recovery.expectedRevision !== (before?.key ?? null)) throw Error("Conflito de revisão durante o restauro")
   const staged = path.join(path.dirname(file), ".oc-"+randomUUID())
   const hash = createHash("sha256").update(bytes).digest("hex")
   const handle = await fs.open(staged, "wx", 0o600)
   try {
     try {
       await handle.writeFile(bytes)
-      if (before) await handle.chmod(before.mode)
+      const permissions = recovery?.restoreMode ?? before?.mode
+      if (permissions !== undefined) await handle.chmod(permissions)
       await handle.sync()
     } finally { await handle.close() }
     if (await digest(staged) !== hash) throw Error("Falha de integridade antes da gravação")
-    if (effort === "thorough" && file.endsWith(".json") && bytes.length <= 4*1024*1024 && !file.endsWith("tsconfig.json")) {
+    if (!recovery && effort === "thorough" && file.endsWith(".json") && bytes.length <= 4*1024*1024 && !file.endsWith("tsconfig.json")) {
       JSON.parse(new TextDecoder().decode(bytes))
     }
     if (before && process.env.OC_RECOVERY && file.startsWith(path.dirname(process.env.OC_RECOVERY)+"/projects/")) {

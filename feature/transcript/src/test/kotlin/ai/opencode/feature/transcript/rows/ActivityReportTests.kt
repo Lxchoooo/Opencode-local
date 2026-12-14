@@ -20,6 +20,14 @@ class ActivityReportTests {
         input = OpenCodeJSONValue.Object(mapOf("owner" to "alice","repo" to "android","workflow_id" to "app.yml").mapValues { OpenCodeJSONValue.Str(it.value) }),
         output = listOf(result), metadata = emptyMap(), startedAt = Instant.EPOCH, completedAt = Instant.ofEpochMilli(275),
     )
+    @Test fun patchRecoveryConflictIsNotReportedAsRestored() {
+        val report = ActivityReports.report(runCall(
+            """{"state":"conflict","restored":[],"conflicts":["main.kt"]}""",
+        ).copy(name = "file_recovery"))
+        assertTrue(report.failed)
+        assertEquals("Conflito de revisão", report.state)
+        assertTrue(report.facts.contains("1 conflito(s)"))
+    }
     @Test fun evidenceRequiresAllSteps() {
         val report = ActivityReports.report(runCall("""{"steps":[{"id":"build","state":"failed","exit":7},{"id":"test","state":"pending","ready":false}],"checksPassed":true}""").copy(name="task_checks"))
         assertTrue(report.failed)
