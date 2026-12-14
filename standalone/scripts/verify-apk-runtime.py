@@ -48,16 +48,21 @@ def verify(path):
             raise ValueError(f"Missing runtime libraries: {sorted(RUNTIME - expected.keys())}")
         if any(name.startswith("lib/") and not name.startswith("lib/arm64-v8a/") for name in entries):
             raise ValueError("Unexpected native ABI in standalone APK")
-        for name, digest in expected.items():
-            entry = f"lib/arm64-v8a/{name}"
-            if entries.count(entry) != 1:
-                raise ValueError(f"Missing or duplicate APK entry: {entry}")
+        prefix = "lib/arm64-v8a/"
+        natives = [entry for entry in entries if entry.startswith(prefix) and entry.endswith(".so")]
+        if len(natives) != len(set(natives)):
+            raise ValueError("Duplicate native APK entry")
+        if not {prefix + name for name in expected}.issubset(natives):
+            raise ValueError("APK is missing a runtime library from its manifest")
+        for entry in natives:
+            name = entry.removeprefix(prefix)
             with apk.open(entry) as library:
                 verify_elf(library, name)
-                library.seek(0)
-                if hashlib.file_digest(library, "sha256").hexdigest() != digest:
-                    raise ValueError(f"Runtime checksum mismatch: {name}")
-    print(f"Verified {len(RUNTIME)} ARM64 runtime libraries against the APK manifest")
+                if name in expected:
+                    library.seek(0)
+                    if hashlib.file_digest(library, "sha256").hexdigest() != expected[name]:
+                        raise ValueError(f"Runtime checksum mismatch: {name}")
+    print(f"Verified {len(natives)} aligned ARM64 libraries and {len(RUNTIME)} runtime checksums")
 
 
 if __name__ == "__main__":

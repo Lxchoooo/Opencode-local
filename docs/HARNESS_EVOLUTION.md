@@ -42,7 +42,9 @@ As leituras de PSS do processo Linux durante os cenários variaram conforme a fe
 
 O build `optimized` aceita `-PstandaloneLocalPreview=true` para instalar como `ai.opencode.standalone.harness`. A prévia local usa uma chave de teste e instala em um pacote separado da versão oficial. O motor foi compilado a partir desta revisão. As seis bibliotecas auxiliares foram extraídas do APK oficial 0.8.1 após conferir o SHA-256 do pacote publicado e cada digest do manifesto original. [Manifesto do pacote original](../.github/release/0.8.1.sha256)
 
-O workflow manual verifica a assinatura com `apksigner`, o alinhamento do ZIP com `zipalign` e os sete ELF ARM64, seu alinhamento de carregamento de 16 KiB e seus hashes com `verify-apk-runtime.py`. O workflow comum verifica o núcleo em Linux e as suítes JVM sem credenciais de serviços externos.
+O build `0.8.2-harness-preview` produziu um APK de 106.504.905 bytes com API mínima 33. `apksigner` validou a assinatura v2, `zipalign` validou o arquivo e `verify-apk-runtime.py` confirmou 13 bibliotecas AArch64 com segmentos de carregamento alinhados a 16 KiB e os sete hashes do runtime. O mesmo verificador integra o workflow manual. O workflow comum verifica o núcleo em Linux e as suítes JVM sem credenciais de serviços externos.
+
+O SHA-256 do APK gerado é `1a298aa251f757047e1f7e2c297f295c84b4e2ac41b1afd4858eab17fa81e331`. O pacote local tem 756.254 bytes a mais que o APK oficial 0.8.1. Esse tamanho não mede o consumo de memória em execução.
 
 ## Arquivos principais
 
