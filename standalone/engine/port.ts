@@ -4,7 +4,114 @@ export function patch(file: string, source: string) {
     if (source.split(anchor).length !== 2) throw Error("Android port: unexpected "+file+" near "+anchor)
     source = source.replace(anchor, () => next)
   }
-  if (file.endsWith("/environment/local.ts")) {
+  function importAdapter(module: string, values: string) {
+    source = `import { ${values} } from ${JSON.stringify(import.meta.dir + "/" + module + ".ts")}\n` + source
+  }
+  if (file.endsWith("/schema/src/job.ts")) {
+    replace('"video", "codemode"]).annotate', '"video", "codemode", "android_wait"]).annotate')
+    replace("export const Info = Schema.Union([Shell, Subagent, Image, Video, CodeMode])", `export const AndroidWait = Schema.Struct({ kind: Schema.tag("android_wait"), ...Base,
+  tool: Schema.Literals(["github_action_wait", "apklint_wait"]),
+}).annotate({ identifier: "Job.AndroidWait" })
+
+export const Info = Schema.Union([Shell, Subagent, Image, Video, CodeMode, AndroidWait])`)
+  } else if (file.endsWith("/job/recovery.ts")) {
+    replace("export const OutstandingItem = Schema.Union([", `const AndroidWait = Schema.Struct({
+  kind: Schema.Literal("android_wait"), sessionID: SessionSchema.ID,
+  tool: Schema.Literals(["github_action_wait", "apklint_wait"]), target: Schema.String,
+})
+export const OutstandingItem = Schema.Union([
+  AndroidWait,`)
+    replace("export const RecoverySchema = Schema.Union([", `export const RecoverySchema = Schema.Union([
+  Schema.Struct({ ...AndroidWait.fields, agent: Agent.ID, messageID: SessionMessage.ID,
+    callID: Tool.CallID, deadline: Schema.Finite }),`)
+  } else if (file.endsWith("/core/src/job.ts")) {
+    replace('if (recovery.kind === "codemode") return "Code Mode script"', `if (recovery.kind === "codemode") return "Code Mode script"
+  if (recovery.kind === "android_wait") return recovery.tool === "github_action_wait" ? "GitHub Actions" : "APKLint"`)
+  } else if (file.endsWith("/job/list.ts")) {
+    replace('  if (recovery.kind === "codemode")', `  if (recovery.kind === "android_wait") return {
+    kind: "android_wait", id: input.id, sessionID: recovery.sessionID, status: input.status, time,
+    ...(title !== undefined ? { title } : {}), tool: recovery.tool,
+  }
+  if (recovery.kind === "codemode")`)
+  } else if (file.endsWith("/session/background.ts")) {
+    replace('    if (recovery.kind === "codemode") return recovery', `    if (recovery.kind === "codemode") return recovery
+    if (recovery.kind === "android_wait") return { kind: "android_wait", sessionID: recovery.sessionID, tool: recovery.tool, target: recovery.target }`)
+  } else if (file.endsWith("/session/compaction-background.ts")) {
+    replace('          if (recovery.kind === "video")', `          if (recovery.kind === "android_wait") return [{ kind: "android_wait", sessionID: recovery.sessionID, tool: recovery.tool, target: recovery.target }]
+          if (recovery.kind === "video")`)
+  } else if (file.endsWith("/session/subagent-completion.ts")) {
+    replace('  if (item.kind === "video")', `  if (item.kind === "android_wait") return "- " + item.tool + " (" + clean(item.target) + location + ")"
+  if (item.kind === "video")`)
+  } else if (file.endsWith("/tool/mcp.ts")) {
+    importAdapter("managed-device", "managedDevice, androidWait")
+    importAdapter("android-wait-job", "startAndroidWait")
+    replace("                    const result = yield* mcp\n", `                    if (managedDevice() && tool.server === "android_device" && !context.automation && !context.codemode &&
+                        (tool.name === "github_action_wait" || tool.name === "apklint_wait")) {
+                      const waiting = androidWait(tool.name, input)
+                      if (!waiting) return yield* new ToolFailure({ message: "Expected a canonical Actions run URL or an APKLint UUID." })
+                      const observing = startAndroidWait(waiting, context)
+                      if (!observing) return yield* new ToolFailure({ message: "Android wait services are unavailable." })
+                      return yield* observing
+                    }
+                    const result = yield* mcp\n`)
+  } else if (file.endsWith("/session/execution/restart.ts")) {
+    importAdapter("managed-device", "managedDevice")
+    importAdapter("android-wait-job", "configureAndroidWaits, deliver as deliverAndroidWait, track as trackAndroidWait")
+    replace("      const maxAttempts = options?.maxAttempts ?? DEFAULT_MAX_ATTEMPTS", `      const maxAttempts = options?.maxAttempts ?? DEFAULT_MAX_ATTEMPTS
+      if (managedDevice()) configureAndroidWaits({ jobs, sessions, execution })`)
+    replace("  readonly resumeSuspendedSessions: Effect.Effect<void>", `  readonly resumeSuspendedSessions: Effect.Effect<void>
+  readonly resumeAndroidWaits: Effect.Effect<void>`)
+    replace('        const state = background.status === "running" ? "cancelled" : background.status', `        const state = background.status === "running" ? "cancelled" : background.status
+        if (recovery.kind === "android_wait") return {
+          description: "Android observation",
+          text: "The Android observation was interrupted.",
+          metadata: { source: "android_wait", jobID: background.id, state },
+        }`)
+    replace("        resumeSuspendedSessions: Effect.gen(function* () {", `        resumeAndroidWaits: Effect.gen(function* () {
+          const services = { jobs, sessions, execution }
+          for (const background of yield* jobs.pendingBackground) {
+            const saved = background.recovery
+            if (saved.kind !== "android_wait") continue
+            const session = yield* store.get(saved.sessionID)
+            if (!session || session.revert) {
+              yield* jobs.completeBackground(background.notificationID)
+              continue
+            }
+            if (background.status !== "running") {
+              yield* deliverAndroidWait(services, background, saved)
+              continue
+            }
+            const authorize = Effect.gen(function* () {
+              const plugins = yield* Plugin.Service
+              yield* plugins.awaitActivation
+              const permission = yield* Permission.Service
+              yield* permission.assert({
+                action: "android_device_" + saved.tool, resources: ["*"], save: ["*"],
+                metadata: { input: saved.tool === "github_action_wait" ? { url: saved.target } : { id: saved.target } },
+                ...Permission.invocation({ sessionID: saved.sessionID, agent: saved.agent, messageID: saved.messageID, id: saved.callID }),
+              })
+            }).pipe(instances.provide(session), Effect.timeout(Math.max(1, saved.deadline - Date.now())))
+            yield* trackAndroidWait(services, saved, background, authorize)
+          }
+          // Recover an admitted completion if the previous engine died between the outbox commit and the wake.
+          const admitted = yield* db.selectDistinct({ sessionID: SessionInboxTable.session_id }).from(SessionInboxTable)
+            .where(and(eq(SessionInboxTable.wake_on_restart, true), eq(SessionInboxTable.type, "synthetic"),
+              sql\`json_extract(\${SessionInboxTable.payload}, '$.metadata.source') = 'android_wait'\`))
+            .all().pipe(Effect.orDie)
+          for (const { sessionID } of admitted) yield* wake(sessionID)
+        }),
+        resumeSuspendedSessions: Effect.gen(function* () {`)
+  } else if (file.endsWith("/packages/server/src/process.ts")) {
+    importAdapter("managed-device", "managedDevice")
+    replace("    yield* status.ready", `    yield* status.ready
+    if (!lifecycle && managedDevice()) {
+      yield* Effect.forkIn(Context.get(context, SessionRestart.Service).resumeAndroidWaits, applicationScope)
+    }`)
+  } else if (file.endsWith("/core/src/shell.ts")) {
+    importAdapter("managed-device", "stripManagedCredentials")
+    replace("        if (before) yield* before(invocation)", `        if (before) yield* before(invocation)
+        if (target.local) stripManagedCredentials(invocation.env)`)
+  } else if (file.endsWith("/environment/local.ts")) {
     source = 'import { safeWrite } from '+JSON.stringify(import.meta.dir+"/guard.ts")+'\n'+source
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {

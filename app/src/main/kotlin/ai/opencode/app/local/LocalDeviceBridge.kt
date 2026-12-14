@@ -212,9 +212,9 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
                         "root_shell" -> { check(commandPermit.tryAcquire()) { "Executor ocupado; aguarde o comando atual" }; try { check(allowRoot) { "Root no chat desativado nas configurações" }; val r = ManualShell.run(params.getJSONObject("arguments").getString("command"), root = true); "${r.text}\nexit=${r.exit}" } finally { commandPermit.release() } }
                         else -> error("Ferramenta desconhecida")
                     }
-                    LocalTaskHistory.end(trace, true)
                     val transferError = name in setOf("apklint_status", "apklint_wait") && value.startsWith("{") &&
                         JSONObject(value).optString("stage") in setOf("failed","denied","interrupted")
+                    LocalTaskHistory.end(trace, !transferError)
                     content(value, transferError)
                     } catch (error: Exception) {
                         LocalTaskHistory.end(trace, false)

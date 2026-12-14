@@ -78,6 +78,12 @@
     <string name="server_tool_shell_killed">Shell was killed</string>
     <string name="server_tool_shell_exit_code">Command exited with code %1$d</string>
     <string name="server_notice_session_update">Session update</string>
+    <string name="server_notice_observation_finished">Operation succeeded</string>
+    <string name="server_notice_observation_failed">Operation failed</string>
+    <string name="server_notice_observation_action_required">Action required</string>
+    <string name="server_notice_observation_interrupted">Interrupted</string>
+    <string name="server_notice_observation_waiting">Still pending</string>
+    <string name="server_notice_observation_unverified">Outcome unverified</string>
 
     <!-- ConnectionFailureDetail.kt -->
     <string name="server_connection_failed">Connection failed</string>

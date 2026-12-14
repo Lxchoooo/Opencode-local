@@ -28,6 +28,18 @@ class ActivityReportTests {
         assertEquals("Conflito de revisão", report.state)
         assertTrue(report.facts.contains("1 conflito(s)"))
     }
+    @Test fun acceptedObservationShowsTheRunLinkAndWaitingState() {
+        val url = "https://github.com/alice/android/actions/runs/123"
+        val report = ActivityReports.report(runCall("Monitoring GitHub Actions ($url) in the background.").copy(
+            name = "android_device_github_action_wait",
+            input = OpenCodeJSONValue.Object(mapOf("url" to OpenCodeJSONValue.Str(url))),
+            metadata = mapOf("androidWait" to OpenCodeJSONValue.Str("github_action_wait"),
+                "jobID" to OpenCodeJSONValue.Str("aw123")),
+        ))
+        assertEquals("Monitoring started", report.state)
+        assertEquals(url, report.link)
+        assertFalse(report.failed)
+    }
     @Test fun evidenceRequiresAllSteps() {
         val report = ActivityReports.report(runCall("""{"steps":[{"id":"build","state":"failed","exit":7},{"id":"test","state":"pending","ready":false}],"checksPassed":true}""").copy(name="task_checks"))
         assertTrue(report.failed)

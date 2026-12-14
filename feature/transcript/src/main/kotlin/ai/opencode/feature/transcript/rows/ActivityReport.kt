@@ -1,5 +1,7 @@
 package ai.opencode.feature.transcript.rows
 
+import ai.opencode.core.strings.localized
+import ai.opencode.feature.transcript.R
 import ai.opencode.server.model.OpenCodeToolCall
 import kotlinx.serialization.json.*
 import java.time.Duration
@@ -131,6 +133,13 @@ internal object ActivityReports {
 
     fun report(call: OpenCodeToolCall): ActivityReport {
         fun input(k: String) = call.input.obj?.get(k)?.string?.take(240)
+        val observation = call.metadata["androidWait"]?.string
+        val jobID = call.metadata["jobID"]?.string
+        if (call.status == OpenCodeToolCall.Status.Completed && jobID != null &&
+            observation in setOf("github_action_wait", "apklint_wait")) {
+            val runLink = input("url")?.takeIf(RunMonitor::accepts)
+            return ActivityReport(localized(R.string.transcript_observation_started), false, listOfNotNull(input("id"), jobID), runLink)
+        }
         val op = operation(call)
         val data = if (op == null) null else call.output.firstOrNull()?.takeIf { it.length <= 512000 }?.let {
             runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull()

@@ -295,9 +295,10 @@ data class OpenCodeJob(
     val isRunning: Boolean,
     val childSessionID: String? = null,
     val startedAt: Instant? = null,
+    val title: String? = null,
 ) {
     enum class Kind(val rawValue: String) {
-        Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), Unknown("");
+        Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), AndroidWait("android_wait"), Unknown("");
 
         companion object {
             fun of(raw: String): Kind = entries.firstOrNull { it.rawValue == raw } ?: Unknown

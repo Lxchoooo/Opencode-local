@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.sharing.SharedKey
+import ai.opencode.core.sharing.SharedStore
 import android.app.Application
 import org.robolectric.RuntimeEnvironment
 import kotlinx.coroutines.CoroutineStart
@@ -146,6 +148,70 @@ class LocalApkLintTests {
             }
         } finally { bridge.close(); folder.deleteRecursively(); client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll() }
     }
+
+    @Test fun restartedWaitReattachesOnlyTheCommittedJobAndUsesGet() = runBlocking<Unit> {
+        val context = RuntimeEnvironment.getApplication()
+        val folder = File(context.noBackupFilesDir, "standalone").apply { deleteRecursively(); mkdirs() }
+        val project = File(folder, "projects/current").apply { mkdirs() }
+        val records = File(folder, "apklint-jobs").apply { mkdirs() }
+        val store = SharedStore.inMemory()
+        val tokens = JSONObject()
+        fun persisted(stage: String, allowed: Boolean, withToken: Boolean = true): String {
+            val id = java.util.UUID.randomUUID().toString()
+            File(records, "$id.json").writeText(JSONObject()
+                .put("id", id).put("remoteID", id).put("resumeAllowed", allowed).put("stage", stage)
+                .put("file", "fixture.apk").put("project", project.path).put("size", 100)
+                .put("sha256", "0".repeat(64)).toString())
+            if (withToken) tokens.put(id, "fixture-job-token")
+            return id
+        }
+        val committed = persisted("processing", true)
+        val downloadCancelled = persisted("downloading", true)
+        val uploading = persisted("uploading", false)
+        val cancelled = persisted("interrupted", true)
+        val missingToken = persisted("processing", true, withToken = false)
+        store.reference(SharedKey.keychain("toolvito-job-tokens-v1", "{}")).set(tokens.toString())
+        val calls = AtomicInteger()
+        val archive = ByteArrayOutputStream().also { output ->
+            ZipOutputStream(output).use { zip ->
+                zip.putNextEntry(ZipEntry("sources/Fixture.java")); zip.write("class Fixture {}".toByteArray()); zip.closeEntry()
+            }
+        }.toByteArray()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            calls.incrementAndGet()
+            check(request.method == "GET")
+            val content = when (request.url.encodedPath) {
+                "/v1/jobs/$committed" -> {
+                    check(request.header("Authorization") == "Bearer fixture-job-token")
+                    """{"status":"ready","result":{"files":[{"index":0,"name":"jadx.zip","sha256":"${LocalFiles.digest(archive)}","bytes":${archive.size}}]}}""".toByteArray()
+                }
+                "/v1/jobs/$committed/download" -> """{"url":"/v1/download/fixture"}""".toByteArray()
+                "/v1/download/fixture" -> { check(request.header("Authorization") == null); archive }
+                else -> error("Unexpected request path ${request.url.encodedPath}")
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(content.toResponseBody()).build()
+        }.build()
+        try {
+            val service = LocalApkLint(context, client, store)
+            service.cancel(downloadCancelled)
+            for (id in listOf(uploading, cancelled, missingToken, downloadCancelled)) {
+                val interrupted = JSONObject(service.awaitResult(id))
+                assertEquals("interrupted", interrupted.getString("stage"))
+            }
+            val restarted = LocalApkLint(context, client, store)
+            assertEquals("interrupted", JSONObject(restarted.awaitResult(downloadCancelled)).getString("stage"))
+            assertEquals(0, calls.get())
+            val result = JSONObject(restarted.awaitResult(committed))
+            assertEquals(result.getString("detail"), "done", result.getString("stage"))
+            assertEquals("class Fixture {}", File(result.getString("result"), "sources/Fixture.java").readText())
+            assertEquals(3, calls.get())
+            assertFalse(restarted.status(committed).contains("fixture-job-token"))
+            assertEquals("done", JSONObject(restarted.awaitResult(committed)).getString("stage"))
+            assertEquals(3, calls.get())
+        } finally { folder.deleteRecursively(); client.dispatcher.executorService.shutdown(); client.connectionPool.evictAll() }
+    }
+
     private fun await(check: () -> Boolean) {
         val deadline = System.nanoTime() + 45_000_000_000L
         while (!check() && System.nanoTime() < deadline) Thread.sleep(10)

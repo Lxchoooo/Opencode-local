@@ -153,3 +153,5 @@ Android standalone 0.6: managed-local primary-agent picker follows persisted cus
 ## Android standalone · 0.7 recovery
 
 See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.
+
+Android standalone decodes `android_wait` jobs from the local engine. Its synthetic notices describe the identified operation and distinguish confirmed results, waiting and missing evidence from the observation's own lifecycle.

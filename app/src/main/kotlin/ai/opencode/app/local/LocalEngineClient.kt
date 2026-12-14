@@ -96,6 +96,8 @@ private class EngineOwner(private val context: Context) {
     fun stop() {
         if (LocalNetworkSettings.warpEnabled()) warp.stop()
         child?.let {
+            // Release the old observer sockets before a replacement engine reattaches the same jobs.
+            LocalTaskHistory.revoke("github_action_wait", "apklint_wait")
             runCatching { it.outputStream.close() }
             it.destroy()
             readers.launch { delay(3000); if (it.isAlive) it.destroyForcibly() }
@@ -164,8 +166,10 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_CONFIG_PROJECT_DISABLE" to if (settings.projectConfiguration) "0" else "1",
                         "OPENCODE_CONFIG_CONTENT" to instructionConfig,
                         "OPENCODE_CONFIG" to agentConfiguration.path,
+                        "OPENCODE_FLAGS" to "compaction_jobs",
                         "TERM" to "xterm-256color",
                         "LANG" to "pt_BR.UTF-8",
+                        "OC_ANDROID_MANAGED" to "1",
                         "OC_HARNESS_EFFORT_FILE" to settings.harnessEffortFile().path,
                         "OC_RECOVERY" to File(root, "editor-backups").absolutePath,
                         "ANDROID_ROOT" to "/system",
@@ -175,7 +179,7 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_DISABLE_FFF" to "1",
                         "OPENCODE_DISABLE_FILEWATCHER" to "1",
                     ))
-                    if (LocalPerformance(context).lowMemory) environment()["BUN_JSC_useJIT"] = "false"
+                    // Bun FFI uses the JIT for the Android terminal. The runtime already starts with --smol.
                     val proxy = selectedProxy
                     if (proxy.isNotEmpty()) { environment()["HTTPS_PROXY"] = proxy; environment()["HTTP_PROXY"] = proxy }
                     environment()["NO_PROXY"] = "127.0.0.1,localhost,::1"

@@ -7,7 +7,8 @@ parser = argparse.ArgumentParser(description='Local deterministic protocol test 
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
-parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint'])
+wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
+parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
@@ -28,6 +29,62 @@ if args.case == 'write_checkpoint':
 if args.case == 'checks':
     (root / 'file.txt').write_text('source\n')
 requests = []
+wait_is_apk = args.case == 'apklint_wait_restart'
+wait_tool = 'apklint_wait' if wait_is_apk else 'github_action_wait'
+wait_field = 'id' if wait_is_apk else 'url'
+wait_target = 'c1086627-6a04-40b7-aa94-37f924ab54a8' if wait_is_apk else 'https://github.com/openai/codex/actions/runs/1234'
+wait_args = {wait_field: wait_target}
+wait_release = threading.Event()
+wait_cancelled = threading.Event()
+wait_calls = []
+wait_errors = []
+wait_token = 'Bearer ' + 'A' * 43
+
+
+class DeviceBridge(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        if self.path != '/mcp' or self.headers.get('Authorization') != wait_token:
+            self.send_error(401)
+            return
+        request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        method = request['method']
+        if method.startswith('notifications/'):
+            if method == 'notifications/cancelled' and request['params']['requestId'] in wait_calls:
+                wait_cancelled.set()
+            self.send_response(202)
+            self.end_headers()
+            return
+        if method == 'initialize':
+            result = {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {}},
+                      'serverInfo': {'name': 'Fixture device bridge', 'version': '1'}}
+        elif method == 'tools/list':
+            result = {'tools': [{'name': wait_tool, 'description': 'Observe the fixture operation',
+                                'inputSchema': {'type': 'object', 'properties': {wait_field: {'type': 'string'}},
+                                                'required': [wait_field]}}]}
+        elif method == 'tools/call' and request['params'] == {'name': wait_tool, 'arguments': wait_args}:
+            wait_calls.append(request['id'])
+            wait_release.wait(120)
+            data = {'id': wait_target, 'stage': 'done'} if wait_is_apk else {'html_url': wait_target, 'finished': True, 'conclusion': 'success'}
+            data['proof'] = 'ANDROID_WAIT_ACTUAL_RESULT'
+            result = {'content': [{'type': 'text', 'text': json.dumps(data)}]}
+        else:
+            wait_errors.append(request)
+            self.send_error(400)
+            return
+        response = json.dumps({'jsonrpc': '2.0', 'id': request['id'], 'result': result}).encode()
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
 background_command = (
     'i=0; while [ ! -e .git/fixture-release ] && [ "$i" -lt 200 ]; '
     'do sleep 0.1; i=$((i+1)); done; test -e .git/fixture-release && printf BACKGROUND_RESULT_OK'
@@ -88,7 +145,11 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
             ('task_checks',{}),
-        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], 'checkpoint':[
+        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
+        'shell_environment': [('shell', {'command': (
+            'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
+            '&& test -n "$OPENCODE_SESSION_ID" && printf "SHELL_ENVIRONMENT_OK"'), 'description': 'Check launcher isolation'})],
+        'checkpoint':[
             ('patch', {'patchText': (
                 '*** Begin Patch\n*** Add File: checkpoint.txt\n+temporary\n'
                 '*** Update File: original.txt\n*** Move to: renamed.txt\n@@\n-before\n+after\n'
@@ -102,6 +163,14 @@ class Model(http.server.BaseHTTPRequestHandler):
         ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         reply = 'FIXTURE_REPLY_OK'
+        if args.case in wait_cases:
+            context = json.dumps(body.get('messages', []))
+            if 'You MUST summarize the conversation above' in context:
+                reply = '## Objective\n- Preserve the ongoing fixture observation.'
+            elif 'ANDROID_WAIT_ACTUAL_RESULT' not in context and 'Permission to observe this operation was revoked' not in context:
+                reply = 'FIXTURE_WAITING_FOR_EVENT'
+                if not i and '<background-work>' not in context:
+                    calls = [('android_device_' + wait_tool, wait_args)]
         if args.case == 'checks' and i >= 5:
             plan = json.loads(messages[4]['content'])['plan']
             calls += [
@@ -188,18 +257,41 @@ if args.case in ('review', 'permissions'):
         ]}
 (base / 'opencode.json').write_text(json.dumps(config))
 env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/usr/bin:/bin', 'BUN_JSC_useJIT': 'false', 'HOME': str(base), 'TMPDIR': str(base), 'SHELL': '/bin/sh', 'XDG_CONFIG_HOME': str(base / 'config'), 'XDG_DATA_HOME': str(base / 'data'), 'XDG_STATE_HOME': str(base / 'state'), 'XDG_CACHE_HOME': str(base / 'cache'), 'OPENCODE_PASSWORD': 'fixture-lease', 'OPENCODE_CONFIG': str(base / 'opencode.json'), 'OPENCODE_ANDROID_PTY': str(args.native_dir.resolve() / 'libocpty.so'), 'OPENCODE_DISABLE_FFF': '1', 'OPENCODE_DISABLE_FILEWATCHER': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1'}
+if args.case == 'shell_environment' and not args.qemu:
+    env.pop('BUN_JSC_useJIT')  # Bun's terminal FFI needs the native JIT.
+device = None
+if args.case in (*wait_cases, 'shell_environment'):
+    device = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DeviceBridge)
+    threading.Thread(target=device.serve_forever, daemon=True).start()
+    bridge = {'type': 'remote', 'url': f'http://127.0.0.1:{device.server_port}/mcp',
+              'headers': {'Authorization': wait_token}, 'oauth': False, 'protocol': 'legacy', 'codemode': False}
+    env['OPENCODE_CONFIG_CONTENT'] = json.dumps({'mcp': {'servers': {'android_device': bridge}}})
+    env['OC_ANDROID_MANAGED'] = '1'
+    env['OPENCODE_FLAGS'] = 'compaction_jobs'
 runner = []
 if args.qemu:
     runner = [str(args.qemu.resolve()), '-L', str(args.bionic_root.resolve()),
               '-E', 'LD_LIBRARY_PATH=/apex/com.android.runtime/lib64/bionic']
-p = subprocess.Popen([*runner, str(args.native_dir.resolve() / 'libopencode.so'), 'serve', '--stdio'], env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(base / 'engine-stderr.log', 'w'))
+command = [*runner, str(args.native_dir.resolve() / 'libopencode.so'), 'serve', '--stdio']
+
+
+def start_engine():
+    with (base / 'engine-stderr.log').open('a') as errors:
+        return subprocess.Popen(command, env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors)
+
+
+def ready(engine):
+    with selectors.DefaultSelector() as sel:
+        sel.register(engine.stdout, selectors.EVENT_READ)
+        assert sel.select(120 if args.qemu else 60), 'readiness timeout'
+        line = engine.stdout.readline()
+        print('READY', line.decode()[:200], flush=True)
+        return json.loads(line)['url']
+
+
+p = start_engine()
 try:
-    sel = selectors.DefaultSelector()
-    sel.register(p.stdout, selectors.EVENT_READ)
-    assert sel.select(120 if args.qemu else 60), 'readiness timeout'
-    line = p.stdout.readline()
-    print('READY', line.decode()[:200], flush=True)
-    endpoint = json.loads(line)['url']
+    endpoint = ready(p)
 
     def api(path, method='GET', data=None):
         headers = {'Authorization': 'Basic ' + base64.b64encode(b'opencode:fixture-lease').decode(), 'Content-Type': 'application/json'}
@@ -222,6 +314,69 @@ try:
         print('MEM', next((x.strip() for x in open(f'/proc/{p.pid}/smaps_rollup') if x.startswith('Pss:'))), flush=True)
         messages = api(f'/api/session/{session}/message')
         rendered = json.dumps(messages)
+        if args.case in wait_cases and not released and wait_calls and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
+            jobs = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
+            assert len(jobs) == 1 and jobs[0]['status'] == 'running', jobs
+            if args.case == 'wait_cancel':
+                calls_before_cancel = len(requests)
+                api(f"/api/experimental/job/{jobs[0]['id']}/cancel", 'POST')
+                assert wait_cancelled.wait(15), 'No cancellation of the active device bridge request'
+                time.sleep(2)
+                assert len(wait_calls) == 1 and not wait_errors
+                assert len(requests) == calls_before_cancel, 'Cancellation unexpectedly invoked the model'
+                break
+            if args.case == 'wait_compaction':
+                api(f'/api/session/{session}/compact', 'POST', {})
+                for _ in range(40):
+                    history = api(f'/api/session/{session}/message')['data']
+                    completed = next((item for item in history if item.get('type') == 'compaction' and item.get('status') == 'completed'), None)
+                    if completed:
+                        break
+                    time.sleep(0.5)
+                assert completed, history
+                assert completed['metadata']['background'] == [
+                    {'kind': 'android_wait', 'sessionID': session, 'tool': wait_tool, 'target': wait_target},
+                ], completed
+                assert len(wait_calls) == 1
+                wait_release.set()
+                released = True
+                continue
+            if not args.qemu:
+                duplicate = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=30)
+                assert duplicate.returncode and b'owns this data directory' in duplicate.stderr
+            p.kill()
+            p.wait(timeout=15)
+            p.stdin.close()
+            before = len(requests)
+            if args.case in ('wait_revoked', 'wait_reapprove'):
+                config['agents'] = {'build': {'mode': 'primary', 'permissions': [
+                    {'action': 'android_device_' + wait_tool, 'resource': '*',
+                     'effect': 'deny' if args.case == 'wait_revoked' else 'ask'},
+                ]}}
+                (base / 'opencode.json').write_text(json.dumps(config))
+            p = start_engine()
+            endpoint = ready(p)
+            released = True
+            if args.case == 'wait_revoked':
+                continue
+            deadline = time.monotonic() + (100 if args.qemu else 40)
+            if args.case == 'wait_reapprove':
+                while time.monotonic() < deadline:
+                    pending = api(f'/api/session/{session}/permission')['data']
+                    if pending:
+                        break
+                    time.sleep(0.2)
+                assert len(pending) == 1 and pending[0]['metadata']['input'] == wait_args, pending
+                assert len(wait_calls) == 1 and len(requests) == before, 'Operation resumed before approval'
+                api(f"/api/session/{session}/permission/{pending[0]['id']}/reply", 'POST', {'decision': 'once'})
+            while len(wait_calls) != 2 and time.monotonic() < deadline:
+                time.sleep(0.2)
+            assert len(wait_calls) == 2 and wait_calls[0] != wait_calls[1], 'The known observation was not reattached'
+            time.sleep(2)
+            assert len(requests) == before, 'Unexpected inference while resuming the observation'
+            jobs_after = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
+            assert len(jobs_after) == 1 and jobs_after[0]['id'] == jobs[0]['id'], jobs_after
+            wait_release.set()
         if args.case == 'background' and not released and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
             model_calls = len(requests)
             time.sleep(2)
@@ -230,10 +385,31 @@ try:
             released = True
         if 'FIXTURE_REPLY_OK' in rendered:
             break
-    assert 'FIXTURE_REPLY_OK' in rendered, 'No assistant reply'
+    assert 'FIXTURE_REPLY_OK' in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
-    if args.case == 'background':
+    if args.case in wait_cases:
+        assert not wait_errors, wait_errors
+        if args.case == 'wait_revoked':
+            assert len(wait_calls) == 1, wait_calls
+            assert rendered.count('Permission to observe this operation was revoked') == 1, rendered
+        elif args.case != 'wait_cancel':
+            assert released and rendered.count('ANDROID_WAIT_ACTUAL_RESULT') == 1, rendered
+        print('ANDROID_WAIT_FIXTURE_OK', args.case, flush=True)
+    elif args.case == 'shell_environment':
+        assert any(m.get('role') == 'tool' and m.get('content', '').splitlines()[0:1] == ['SHELL_ENVIRONMENT_OK']
+                   for request in requests for m in request.get('messages', [])), transcript
+        if not args.qemu:
+            terminal = api('/api/pty', 'POST', {'command': '/bin/sh', 'cwd': str(root), 'args': ['-c',
+                'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
+                '&& test -n "$TERM" && printf "PTY_ENVIRONMENT_OK" > terminal-result.txt']})['data']
+            marker = root / 'terminal-result.txt'
+            deadline = time.monotonic() + 20
+            while not marker.is_file() and time.monotonic() < deadline:
+                time.sleep(0.1)
+            api(f"/api/pty/{terminal['id']}", 'DELETE')
+            assert marker.read_text() == 'PTY_ENVIRONMENT_OK'
+    elif args.case == 'background':
         assert released, 'The command was never released by the fixture'
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
         assert json.loads(results[-1])['checksPassed'], results
@@ -318,6 +494,7 @@ try:
     else:
         assert 'print(42)' in (root / 'other.py').read_text()
 finally:
+    wait_release.set()
     p.stdin.close()
     try:
         p.wait(timeout=10)
@@ -325,4 +502,6 @@ finally:
         p.kill()
         p.wait()
     model.shutdown()
+    if device:
+        device.shutdown()
     print('EXIT', p.returncode, flush=True)
