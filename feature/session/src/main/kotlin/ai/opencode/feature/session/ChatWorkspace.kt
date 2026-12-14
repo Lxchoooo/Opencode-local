@@ -35,6 +35,7 @@ import java.util.UUID
 object SessionTools {
     data class Local(
         val accepts:(OpenCodeServer)->Boolean,
+        val vision:(String)->Unit = {},
         val harnessEffort: kotlinx.coroutines.flow.StateFlow<ai.opencode.server.model.HarnessEffort>,
         val setHarnessEffort: suspend (ai.opencode.server.model.HarnessEffort) -> Unit,
         val grants:()->Map<String,Boolean>,
@@ -240,6 +241,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
         Column(Modifier.fillMaxWidth().fillMaxHeight(.91f).imePadding().padding(horizontal = 16.dp)) {
             if(chat in isolated) TextButton(onClick={confirmEnd=true}) { Text(stringResource(R.string.lab_end)) }
             Text(stringResource(R.string.lab_title), style = OpenCodeTextStyles.headline)
+            if (local != null) TextButton(onClick = { local.vision(session.id) }) { Text(stringResource(R.string.session_screen_vision)) }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(tabs.size) { index ->
                     TextButton(onClick = { page = index }) {

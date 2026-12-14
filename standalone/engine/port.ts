@@ -84,6 +84,12 @@ export const OutstandingItem = Schema.Union([
   if (item.kind === "video")`)
   } else if (file.endsWith("/tool/mcp.ts")) {
     importAdapter("managed-device", "managedDevice, androidWait")
+    importAdapter("screen-scope", "screenScope")
+    replace("args: (input ?? {}) as Record<string, unknown>,", `args: managedDevice() && tool.server === "android_device" && tool.name.startsWith("screen_")
+                          ? screenScope(input, context.sessionID) : (input ?? {}) as Record<string, unknown>,`)
+    replace(".callTool({ server: tool.server, name: tool.name, args: input.args, sessionID: input.sessionID })", `.callTool({ server: tool.server, name: tool.name,
+            args: managedDevice() && tool.server === "android_device" && tool.name.startsWith("screen_")
+              ? screenScope(input.args, input.sessionID) : input.args, sessionID: input.sessionID })`)
     importAdapter("android-wait-job", "startAndroidWait")
     replace("                    const result = yield* mcp\n", `                    if (managedDevice() && tool.server === "android_device" && !context.automation && !context.codemode &&
                         (tool.name === "github_action_wait" || tool.name === "apklint_wait")) {

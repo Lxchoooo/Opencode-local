@@ -424,6 +424,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 } }
                                                 Action(R.string.local_settings_new_folder) { operation { withContext(Dispatchers.IO) { device.files.createFolder(location, name) }; name = ""; loadFolder(location) } }
                                             }
+                                            Action(R.string.vision_title) { startActivity(Intent(this@LocalSettingsActivity, ScreenVisionActivity::class.java)) }
                                             Note(R.string.local_settings_export_note)
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
                                             Action(R.string.local_settings_import_json) {

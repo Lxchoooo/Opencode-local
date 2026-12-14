@@ -217,6 +217,12 @@ internal fun SessionHeaderControls(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val localVision = SessionTools.local
+        if (model.sessionID != null && localVision?.accepts(store.state.server) == true) {
+            FloatingControl(SFSymbol.Eye, stringResource(R.string.session_screen_vision)) {
+                localVision.vision(model.sessionID!!)
+            }
+        }
         when {
             onBack != null -> BackControl(onBack)
             onCatchUpOpen == null -> navigationIcon()

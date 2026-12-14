@@ -82,6 +82,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.mlkit.text)
     testImplementation(libs.conscrypt.jvm)
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.test.junit)

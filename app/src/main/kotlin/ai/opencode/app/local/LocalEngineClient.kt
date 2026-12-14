@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
 import ai.opencode.server.OpenCodeServer
+import android.content.Intent
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -232,6 +233,8 @@ private class EngineOwner(private val context: Context) {
                 val bridge = dependency(LocalDeviceBridge)
                 ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
                     accepts={ candidate -> endpoint==candidate && child?.isAlive==true },
+                    vision={ session -> context.startActivity(Intent(context, ScreenVisionActivity::class.java)
+                        .putExtra("session_id",session).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     harnessEffort = harnessEffort,
                     setHarnessEffort = { effort ->
                         effortMutex.withLock {
