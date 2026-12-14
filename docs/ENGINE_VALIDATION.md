@@ -16,15 +16,15 @@ Para Java, Kotlin, Python e Rust, `code_intel` também tem análise sintática p
 
 ## Evidência de execução
 
-`task_checks` registra até 32 comandos e ordena as dependências no motor. Os IDs são únicos. Referências ausentes e ciclos são rejeitados. Exemplo de entrada para um projeto que tenha os dois scripts indicados e um npm disponível no Shell:
+`task_checks` registra até 32 comandos e ordena as dependências no motor. Os IDs são únicos. Referências ausentes e ciclos são rejeitados. Em um projeto com os scripts indicados e npm disponível no Shell, o plano pode usar a seguinte entrada.
 
 ```json
-{"steps":[{"id":"unit","command":"npm test"},{"id":"integration","command":"npm run integration","after":["unit"]}]}
+{"steps":[{"id":"unit","command":"npm test","criterion":"Testes unitários passam","priority":50},{"id":"integration","command":"npm run integration","after":["unit"]}]}
 ```
 
-O agente executa os comandos pelo Shell normal, no diretório padrão e sem alterar a linha registrada. A consulta com `{}` mostra saídas, dependências e interrupções. A substituição do plano exige o identificador atual em `replace`. O diário privado em `XDG_STATE_HOME/oc-checks` armazena hashes dos comandos, identificadores e resultados. Use IDs sem segredos.
+O agente executa os comandos pelo Shell normal, no diretório padrão e sem alterar a linha registrada. A consulta com `{}` mostra saídas, dependências e interrupções. `next` lista as etapas disponíveis, ordenadas por `priority`. A substituição do plano exige seu identificador atual em `replace`, preserva etapas compatíveis em execução e pode manter a evidência das etapas que continuam válidas. O diário privado em `XDG_STATE_HOME/oc-checks` armazena hashes dos comandos, identificadores e resultados. Use IDs sem segredos.
 
-O Shell registra o resultado real de um comando de verificação, inclusive quando o job termina em segundo plano. As evidências usam uma revisão por metadados do diretório local. Mudanças na área coberta deixam os resultados desatualizados. Revisão indisponível, etapa interrompida ou saída desconhecida não comprovam execução bem-sucedida. O escopo devolvido pela ferramenta informa diretórios excluídos e a política de links simbólicos.
+O Shell registra o resultado real de um comando de verificação, inclusive quando o job termina em segundo plano. A opção `inputs` aceita até oito arquivos locais autorizados por etapa para comparação por SHA-256. Sem `inputs`, a revisão usa metadados do diretório local. Mudanças na área coberta invalidam a etapa e suas dependentes. Revisão indisponível, etapa interrompida ou saída desconhecida deixam a verificação sem confirmação. O escopo devolvido pela ferramenta informa os diretórios excluídos e a política de links simbólicos.
 
 ## Acompanhamento de Actions
 

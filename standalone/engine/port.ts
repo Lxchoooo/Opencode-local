@@ -8,23 +8,35 @@ export function patch(file: string, source: string) {
     source = 'import { safeWrite } from '+JSON.stringify(import.meta.dir+"/guard.ts")+'\n'+source
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {
-    source = 'import { checks } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
+    source = 'import { checks, checkInputPaths } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
     source = 'import { listPatches, patchPaths, restorePatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\nimport { Bom } from "@opencode/util/bom"\n'+source
     replace("    yield* ctx.tool",`
     const access = yield* FileAccess.Service
     const workingDirectory = yield* Environment.workingDirectoryResolver
     yield* ctx.tool.transform(editor=>editor.add({
       name:"task_checks",options:{codemode:false},
-      description:"Register a verification dependency graph before running Shell. IDs must be unique; after lists dependencies. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. To replace a plan supply its current ID in replace.",
+      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result and priority from 0 to 100. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
       input:Schema.Struct({replace:Schema.optionalKey(Schema.String),steps:Schema.optionalKey(Schema.Array(
-        Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String))}))) }),
+        Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String)),
+          inputs:Schema.optionalKey(Schema.Array(Schema.String)),criterion:Schema.optionalKey(Schema.String),
+          priority:Schema.optionalKey(Schema.Int)}))) }),
       output:Schema.String,
       execute:(input,context)=>Effect.gen(function* () {
         const cwd = yield* workingDirectory
         if (!cwd.environment.local) return yield* new ToolFailure({message:"Verificações exigem diretório local."})
+        if (input.steps) {
+          const steps = input.steps
+          const paths = yield* Effect.try({try:()=>checkInputPaths(cwd.absolute,steps),
+            catch:e=>new ToolFailure({message:String(e)})})
+          for (const file of paths) {
+            const target = yield* access.authorizeRead(file,context)
+            if (!target.environment.local || target.absolute !== file)
+              return yield* new ToolFailure({message:"Entradas de verificação exigem caminhos locais sem links."})
+          }
+        }
         return yield* Effect.try({try:()=>({output:checks(context.sessionID,cwd.absolute,input)}),
           catch:e=>new ToolFailure({message:String(e)})})
-      })
+      }).pipe(Effect.mapError(toolFailure("Falha ao consultar plano")))
     })).pipe(Effect.orDie)
     yield* ctx.tool.transform(editor => editor.add({
       name:"file_recovery",

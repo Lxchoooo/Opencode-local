@@ -1,12 +1,16 @@
-"""Run against an isolated Linux host build, never an installed app or user workspace.
+"""Run an isolated engine fixture on Linux or QEMU/Bionic with the host shell.
 The provider is a deterministic test fixture. No external API is called.
 The patch case uses a model identifier that selects the upstream Patch tool.
 """
 import os, pathlib, subprocess, threading, http.server, json, time, selectors, urllib.request, urllib.error, base64, gzip, argparse, tempfile
-parser = argparse.ArgumentParser(description='Local deterministic protocol test for the host build of standalone/engine')
+parser = argparse.ArgumentParser(description='Local deterministic protocol test for standalone/engine')
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
+parser.add_argument('--qemu', type=pathlib.Path)
+parser.add_argument('--bionic-root', type=pathlib.Path)
 parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint'])
 args = parser.parse_args()
+if bool(args.qemu) != bool(args.bionic_root):
+    parser.error('--qemu and --bionic-root must be supplied together')
 fixture_parent = pathlib.Path('work').resolve()
 fixture_parent.mkdir(exist_ok=True)
 base = pathlib.Path(tempfile.mkdtemp(prefix='chat-fixture-', dir=fixture_parent))
@@ -21,6 +25,8 @@ if args.case == 'checkpoint':
     (root / 'deleted.txt').write_text('keep me\n')
 if args.case == 'write_checkpoint':
     (root / 'existing.txt').write_text('before\n')
+if args.case == 'checks':
+    (root / 'file.txt').write_text('source\n')
 requests = []
 background_command = (
     'i=0; while [ ! -e .git/fixture-release ] && [ "$i" -lt 200 ]; '
@@ -74,11 +80,14 @@ class Model(http.server.BaseHTTPRequestHandler):
         if messages:
             print('RESULT', str(messages[-1])[:400], flush=True)
         calls = {'checks':[
-            ('task_checks', {'steps':[{'id':'build','command':'printf ready'}, {'id':'test','command':'test 2 = 2','after':['build']}]}),
+            ('task_checks', {'steps':[
+                {'id':'build','command':'printf ready','inputs':['file.txt'],'criterion':'Exit 0','priority':30},
+                {'id':'test','command':'test 2 = 2','after':['build']},
+            ]}),
             ('shell',{'command':'test 2 = 2','description':'premature'}),
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
-            ('task_checks',{}), ('write',{'path':'file.txt','content':'change'}), ('task_checks',{})
+            ('task_checks',{}),
         ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], 'checkpoint':[
             ('patch', {'patchText': (
                 '*** Begin Patch\n*** Add File: checkpoint.txt\n+temporary\n'
@@ -93,6 +102,16 @@ class Model(http.server.BaseHTTPRequestHandler):
         ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         reply = 'FIXTURE_REPLY_OK'
+        if args.case == 'checks' and i >= 5:
+            plan = json.loads(messages[4]['content'])['plan']
+            calls += [
+                ('task_checks', {'replace': plan, 'steps': [
+                    {'id':'build','command':'printf ready','inputs':['file.txt'],'criterion':'Exit 0','priority':60},
+                    {'id':'test','command':'test 2 = 2','after':['build']},
+                ]}),
+                ('write', {'path':'file.txt','content':'change'}),
+                ('task_checks', {}),
+            ]
         if args.case == 'background':
             notified = any('<background-result' in str(m.get('content')) and 'BACKGROUND_RESULT_OK' in str(m.get('content'))
                            for m in body.get('messages', []) if m.get('role') != 'tool')
@@ -169,11 +188,15 @@ if args.case in ('review', 'permissions'):
         ]}
 (base / 'opencode.json').write_text(json.dumps(config))
 env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/usr/bin:/bin', 'BUN_JSC_useJIT': 'false', 'HOME': str(base), 'TMPDIR': str(base), 'SHELL': '/bin/sh', 'XDG_CONFIG_HOME': str(base / 'config'), 'XDG_DATA_HOME': str(base / 'data'), 'XDG_STATE_HOME': str(base / 'state'), 'XDG_CACHE_HOME': str(base / 'cache'), 'OPENCODE_PASSWORD': 'fixture-lease', 'OPENCODE_CONFIG': str(base / 'opencode.json'), 'OPENCODE_ANDROID_PTY': str(args.native_dir.resolve() / 'libocpty.so'), 'OPENCODE_DISABLE_FFF': '1', 'OPENCODE_DISABLE_FILEWATCHER': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1'}
-p = subprocess.Popen([str(args.native_dir.resolve() / 'libopencode.so'), 'serve', '--stdio'], env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(base / 'engine-stderr.log', 'w'))
+runner = []
+if args.qemu:
+    runner = [str(args.qemu.resolve()), '-L', str(args.bionic_root.resolve()),
+              '-E', 'LD_LIBRARY_PATH=/apex/com.android.runtime/lib64/bionic']
+p = subprocess.Popen([*runner, str(args.native_dir.resolve() / 'libopencode.so'), 'serve', '--stdio'], env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(base / 'engine-stderr.log', 'w'))
 try:
     sel = selectors.DefaultSelector()
     sel.register(p.stdout, selectors.EVENT_READ)
-    assert sel.select(60), 'readiness timeout'
+    assert sel.select(120 if args.qemu else 60), 'readiness timeout'
     line = p.stdout.readline()
     print('READY', line.decode()[:200], flush=True)
     endpoint = json.loads(line)['url']
@@ -194,7 +217,7 @@ try:
     api(f'/api/session/{session}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
     print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
     released = False
-    for i in range(100):
+    for i in range(240 if args.qemu else 100):
         time.sleep(1)
         print('MEM', next((x.strip() for x in open(f'/proc/{p.pid}/smaps_rollup') if x.startswith('Pss:'))), flush=True)
         messages = api(f'/api/session/{session}/message')
@@ -217,9 +240,14 @@ try:
         assert 'BACKGROUND_RESULT_OK' in rendered and '<background-result' in rendered
     elif args.case == 'checks':
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
+        registered = json.loads(results[0])
+        assert registered['next'] == ['build'] and registered['steps'][0]['inputs'] == ['file.txt'], registered
         assert 'Dependências pendentes' in results[1]
         assert json.loads(results[4])['checksPassed']
-        invalidated = json.loads(results[6])
+        replanned = json.loads(results[5])
+        assert replanned['checksPassed'] and replanned['plan'] != registered['plan'], replanned
+        assert replanned['steps'][0]['priority'] == 60, replanned
+        invalidated = json.loads(results[7])
         assert not invalidated['checksPassed']
         assert {step['state'] for step in invalidated['steps']} == {'stale'}
     elif args.case == 'checkpoint':

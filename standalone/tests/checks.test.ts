@@ -1,8 +1,8 @@
 import { test, expect, afterEach } from "bun:test"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { checks, beginShell, trackShell, finishShell } from "../engine/checks"
+import { checks, checkInputPaths, beginShell, trackShell, finishShell } from "../engine/checks"
 
 const previous = process.env.XDG_STATE_HOME
 const dirs: string[] = []
@@ -62,9 +62,11 @@ test("external changes and changes made during checks invalidate evidence", () =
   run(1)({ exit: 0 })
   expect(state().checksPassed).toBeTrue()
   const late = run(0)
+  expect(() => checks("one", root, { steps: [{ ...steps[0], command: "npm test --changed" }, steps[1]],
+    replace: state().plan })).toThrow("etapa em execução")
   checks("one", root, { steps, replace: state().plan })
   late({ exit: 0 })
-  expect(state().steps[0].state).toBe("pending")
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["passed", "pending"])
 })
 
 test("checks with an inaccessible revision never report verified", () => {
@@ -75,4 +77,51 @@ test("checks with an inaccessible revision never report verified", () => {
   finish({ exit: 0 })
   expect(state().steps[0].state).toBe("unverified")
   expect(state().checksPassed).toBeFalse()
+})
+
+test("declared inputs isolate invalidation, preserve priorities and propagate stale dependencies", () => {
+  const { root, source, run, state } = fixture()
+  const independent = { id: "lint", command: "npm run lint", inputs: ["lint.json"], priority: 100 }
+  writeFileSync(join(root, "lint.json"), "{}")
+  checks("one", root, { steps: [
+    { ...steps[0], inputs: ["source.ts"], criterion: "Exit 0", priority: 50 },
+    { ...steps[1], inputs: ["lint.json"] },
+    independent,
+  ] })
+  expect(state().next).toEqual(["lint", "unit"])
+  expect(state().steps[0].criterion).toBe("Exit 0")
+  run(0)({ exit: 0 })
+  beginShell("one", root, independent.command)!({ exit: 0 })
+  const finish = run(1)
+  writeFileSync(source, "new data")
+  expect(() => run(0)).toThrow("dependente ainda está em execução")
+  finish({ exit: 0 })
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["stale", "stale", "passed"])
+  run(0)({ exit: 0 })
+  run(1)({ exit: 0 })
+  writeFileSync(source, "external edit")
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["stale", "stale", "passed"])
+})
+
+test("exact input paths reject traversal and do not follow links", () => {
+  const { root, source, run, state } = fixture()
+  expect(() => checkInputPaths(root, [{ ...steps[0], inputs: ["../private"] }])).toThrow("relativos exatos")
+  symlinkSync(source, join(root, "source-link"))
+  checks("one", root, { steps: [{ ...steps[0], inputs: ["source-link"] }] })
+  run(0)({ exit: 0 })
+  expect(state().steps[0].state).toBe("unverified")
+})
+
+test("replanning carries forward evidence only for unchanged steps and prerequisites", () => {
+  const { root, run, state } = fixture()
+  const lint = { id: "lint", command: "npm run lint" }
+  checks("one", root, { steps: [...steps, lint] })
+  run(0)({ exit: 0 })
+  run(1)({ exit: 0 })
+  beginShell("one", root, lint.command)!({ exit: 0 })
+  checks("one", root, { replace: state().plan, steps: [
+    { ...steps[0], command: "npm test --changed" }, steps[1], { ...lint, priority: 90 },
+  ] })
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["pending", "pending", "passed"])
+  expect(state().next).toEqual(["unit"])
 })
