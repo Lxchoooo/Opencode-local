@@ -13,6 +13,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class ScreenVisionTests {
     private fun element(text: String) = ScreenVision.Element("0", text, Rect(0,0,100,50), null, "TextView")
+    @Test fun selectedRegionExcludesOutsideHierarchyText() {
+        val vision = ScreenVision()
+        vision.enable("ses_region", ScreenVision.Mode.Region)
+        vision.region = Rect(0,0,5000,5000)
+        vision.hierarchy("fixture.app", listOf(
+            element("inside").copy(bounds=Rect(0,0,20,20)),
+            element("outside").copy(id="1",bounds=Rect(80,80,100,100)),
+        ),false,100,100)
+        val elements = vision.read("ses_region").getJSONArray("elements")
+        assertEquals(1,elements.length())
+        assertEquals("inside",elements.getJSONObject(0).getString("text"))
+        vision.stop()
+    }
     @Test fun readingsRequireExplicitSessionAndStopRevokesIt() {
         val vision = ScreenVision()
         assertThrows(IllegalStateException::class.java) { vision.read("ses_test") }

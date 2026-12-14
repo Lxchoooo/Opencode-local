@@ -219,7 +219,8 @@ internal fun SessionHeaderControls(
     ) {
         val localVision = SessionTools.local
         if (model.sessionID != null && localVision?.accepts(store.state.server) == true) {
-            FloatingControl(SFSymbol.Eye, stringResource(R.string.session_screen_vision)) {
+            val visionActive = localVision.visionActive.collectAsState().value
+            FloatingControl(if (visionActive) SFSymbol.Eye else SFSymbol.EyeSlash, stringResource(R.string.session_screen_vision)) {
                 localVision.vision(model.sessionID!!)
             }
         }

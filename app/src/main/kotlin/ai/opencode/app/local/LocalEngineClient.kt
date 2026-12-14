@@ -233,6 +233,7 @@ private class EngineOwner(private val context: Context) {
                 val bridge = dependency(LocalDeviceBridge)
                 ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
                     accepts={ candidate -> endpoint==candidate && child?.isAlive==true },
+                    visionActive = dependency(ScreenVision).isActive,
                     vision={ session -> context.startActivity(Intent(context, ScreenVisionActivity::class.java)
                         .putExtra("session_id",session).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     harnessEffort = harnessEffort,

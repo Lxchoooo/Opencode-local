@@ -41,6 +41,10 @@ class ScreenVisionActivity : ComponentActivity() {
     private var sessions by mutableStateOf<List<LocalSessionFiles.Session>>(emptyList())
     private var problem by mutableStateOf("")
     private var overlay: ComposeView? = null
+    private class OverlayLifecycle : androidx.lifecycle.LifecycleOwner {
+        override val lifecycle = androidx.lifecycle.LifecycleRegistry(this)
+    }
+    private var overlayLifecycle: OverlayLifecycle? = null
     private var selection: View? = null
     private var windowParams: WindowManager.LayoutParams? = null
     private var size by mutableIntStateOf(1)
@@ -142,7 +146,9 @@ class ScreenVisionActivity : ComponentActivity() {
     private fun floating() {
         if (!overlayPermission() || overlay != null || session.isBlank()) return
         val view = ComposeView(this)
-        view.setViewTreeLifecycleOwner(this)
+        val owner = OverlayLifecycle()
+        overlayLifecycle = owner
+        view.setViewTreeLifecycleOwner(owner)
         view.setViewTreeSavedStateRegistryOwner(this)
         overlay = view
         val preferences = getSharedPreferences("screen-window", MODE_PRIVATE)
@@ -194,6 +200,7 @@ class ScreenVisionActivity : ComponentActivity() {
             }
         }
         windows.addView(view, params)
+        owner.lifecycle.currentState = androidx.lifecycle.Lifecycle.State.RESUMED
         size = preferences.getInt("size", 1).coerceIn(0,3); resize()
         if (preferences.contains("width")) {
             params.width = preferences.getInt("width",params.width).coerceAtMost(windows.currentWindowMetrics.bounds.width())
@@ -275,6 +282,7 @@ class ScreenVisionActivity : ComponentActivity() {
     override fun onConfigurationChanged(config: android.content.res.Configuration) { super.onConfigurationChanged(config); resize() }
     override fun onDestroy() {
         runtime.highlight = null
+        overlayLifecycle?.lifecycle?.currentState = androidx.lifecycle.Lifecycle.State.DESTROYED
         overlay?.let { windows.removeView(it) }; selection?.let { windows.removeView(it) }
         super.onDestroy()
     }

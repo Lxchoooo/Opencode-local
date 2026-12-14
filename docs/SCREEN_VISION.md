@@ -24,7 +24,7 @@ A janela oferece 180 × 100 dp, 280 × 240 dp, até 70% da largura e altura, e b
 
 ## Validação e limites
 
-Passaram quatro testes Kotlin cobrindo autorização por sessão, revogação, diferenças da hierarquia, comparação de pixels idênticos e alterados, autorização independente de imagem e validade do destaque. Passaram 18 testes Bun, incluindo a substituição de argumentos de sessão e as regressões existentes do harness. O motor Android ARM64 foi recompilado com essa vinculação de sessão.
+Passaram cinco testes Kotlin cobrindo autorização por sessão, revogação, diferenças da hierarquia, comparação de pixels idênticos e alterados, filtro de região, autorização independente de imagem e validade do destaque. Passaram 18 testes Bun, incluindo a substituição de argumentos de sessão e as regressões existentes do harness. O motor Android ARM64 foi recompilado com essa vinculação de sessão.
 
 O ambiente não tem aparelho conectado. O emulador HarnessBridge recusou a inicialização por espaço disponível, inclusive após reduzir a partição solicitada e liberar caches de compilação. Permanecem pendentes leitura real de aplicativos, reconhecimento OCR no dispositivo, tela protegida, recorte com rotação, teclado e toque na janela, respostas por streaming na janela flutuante, inferência com imagens reais, revogação pelo sistema e medições agregadas de memória, CPU e bateria. A compilação e os testes internos não comprovam esses resultados.
 
