@@ -56,11 +56,13 @@ Na prova do Toolvito, os tamanhos de entrada foram 8.647, 16.785.863 e 492.839.3
 
 As leituras de PSS do processo Linux durante os cenários variaram conforme a ferramenta, de 132.533 kB a 252.390 kB entre os picos amostrados. Essa série não mede o consumo agregado do Android nem demonstra redução antes/depois. Os limites de paginação e concorrência são observáveis no código e nos testes determinísticos.
 
-No cenário de retomada do GitHub com o motor ARM64 sob QEMU, as seis amostras de PSS variaram de 217.326 a 282.140 kB. As amostras cobrem o processo emulado e excluem o processo Kotlin do aplicativo.
+No cenário de retomada do GitHub com o motor ARM64 sob QEMU, as seis amostras de PSS variaram de 217.326 a 282.140 kB. Uma segunda prova com JIT validou o terminal nativo ARM64 e registrou pico amostrado de 442.448 kB. As amostras incluem a sobrecarga do processo emulado e excluem o processo Kotlin do aplicativo. A meta de 300 MB agregados ainda depende de medição em dispositivo.
 
 O teste opcional `standalone/tests/real-model.py` usa o motor Linux e um modelo em um endpoint compatível com OpenAI no loopback. O modelo recebe o objetivo e escolhe as ferramentas. O teste exige a sequência Read, Write e releitura, a resposta por streaming, o conteúdo gravado e a preservação da fonte. Ele roda fora do CI comum e usa apenas arquivos sintéticos. Os dois testes usaram `llama.cpp` b8175 em Linux, com temperatura zero e contexto de 16.384 tokens. O Qwen3 0.6B levou 80,91 s e o Qwen3 1.7B levou 96,71 s, incluindo a inicialização do motor e a leitura dos resultados.
 
 ## Prévia ARM64
+
+O APK otimizado `0.8.4-harness-preview` inclui o histórico persistente de tarefas. Usa o pacote `ai.opencode.standalone.harness`, código de versão `84`, API mínima 33 e a assinatura local de teste. Tem 106.517.965 bytes. A verificação confirmou assinatura v2, alinhamento ZIP e ELF de 16 KiB, 13 bibliotecas ARM64 e os sete hashes do runtime. Seu SHA-256 é `b3f0804b271e263769c37eddff6a18e09c2a8eef114bb3420d2c09d7326d3f58`.
 
 O APK otimizado `0.8.3-harness-preview` tem 106.515.585 bytes e SHA-256 `255b2ac861fc209a987568993fd3d4c0d8da250442bb42445e324403c934129c`. Foram verificados a assinatura v2, o alinhamento ZIP, 13 bibliotecas ARM64 alinhadas a 16 KiB e os sete hashes do runtime. O pacote usa a mesma assinatura local de teste da prévia anterior.
 
