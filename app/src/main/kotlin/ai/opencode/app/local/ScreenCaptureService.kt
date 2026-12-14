@@ -37,7 +37,7 @@ class ScreenCaptureService : Service() {
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(NotificationChannel("screen-vision", getString(R.string.vision_title), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 0, Intent(this, ScreenCaptureService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
-        startForeground(731, Notification.Builder(this, "screen-vision").setSmallIcon(android.R.drawable.ic_menu_view)
+        startForeground(731, Notification.Builder(this, "screen-vision").setSmallIcon(ai.opencode.app.R.drawable.ic_notification)
             .setContentTitle(getString(R.string.vision_active)).setOngoing(true)
             .addAction(Notification.Action.Builder(null, getString(R.string.vision_stop), stop).build()).build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         if (projection != null) { runtime.stop(); stopSelf(); return START_NOT_STICKY }

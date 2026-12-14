@@ -68,7 +68,7 @@ class ScreenVisionActivity : ComponentActivity() {
             if (active) {
                 manager.createNotificationChannel(android.app.NotificationChannel("screen-reading",app.getString(R.string.vision_title),android.app.NotificationManager.IMPORTANCE_LOW))
                 val stop = android.app.PendingIntent.getService(app, 0, Intent(app, ScreenCaptureService::class.java).setAction("stop"),android.app.PendingIntent.FLAG_IMMUTABLE)
-                manager.notify(732,android.app.Notification.Builder(app,"screen-reading").setSmallIcon(android.R.drawable.ic_menu_view)
+                manager.notify(732,android.app.Notification.Builder(app,"screen-reading").setSmallIcon(ai.opencode.app.R.drawable.ic_notification)
                     .setContentTitle(app.getString(R.string.vision_active)).setOngoing(true)
                     .addAction(android.app.Notification.Action.Builder(null,app.getString(R.string.vision_stop),stop).build()).build())
             } else manager.cancel(732)
