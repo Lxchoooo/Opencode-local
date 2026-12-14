@@ -51,6 +51,8 @@ class LocalEngineService : Service() {
                             sendBroadcast(Intent(RECOVERED).setPackage(packageName))
                         }
                         backoff = 3000L
+                    } else {
+                        client.checkHealth()
                     }
                     delay(5000)
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }

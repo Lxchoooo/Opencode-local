@@ -2,6 +2,8 @@ package ai.opencode.app.local
 
 import android.app.Application
 import org.robolectric.RuntimeEnvironment
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import okhttp3.*
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -71,8 +73,10 @@ class LocalApkLintTests {
             val id = JSONObject(service.request(apk.name, project.path)).getString("id")
             await { service.state.value.first().stage == "awaiting_authorization" }
             assertEquals(0, requests.get()); assertFalse(uploaded)
+            val waiting = async(start = CoroutineStart.UNDISPATCHED) { JSONObject(service.awaitResult(id)) }
+            assertFalse(waiting.isCompleted)
             service.authorize(id, true)
-            await { service.state.value.first().stage in setOf("done", "failed") }
+            assertEquals("done", waiting.await().getString("stage"))
             val result = service.state.value.first()
             assertEquals(result.detail, "done", result.stage)
             assertEquals("class Fixture {}", File(result.result, "sources/Fixture.java").readText())
@@ -102,7 +106,7 @@ class LocalApkLintTests {
                         .put("params",JSONObject().put("name",name).put("arguments",args))).getJSONObject("result")
                 val tools = dispatch("tools/list").getJSONArray("tools")
                 val names = (0 until tools.length()).map { tools.getJSONObject(it).getString("name") }
-                assertTrue(names.containsAll(listOf("apklint_decompile","apklint_status","apklint_cancel")))
+                assertTrue(names.containsAll(listOf("apklint_decompile","apklint_status","apklint_cancel","apklint_wait","github_action_wait")))
                 val args = JSONObject().put("path",apk.name).put("project_directory",project.path)
                 suspend fun request() = dispatch("tools/call","apklint_decompile",args)
                 java.io.RandomAccessFile(apk,"rw").use { it.setLength(LocalApkLint.MAX_APK+1) }

@@ -23,8 +23,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Android-native port of the wgcf/wireproxy WARP adapter embedded in instalar-termux. */
-class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
-    enum class Phase { Off, Registering, Connecting, Connected, Rotating, Waiting, Failed }
+class LocalWarpManager(private val context: Context) {
+    enum class Phase { Off, Registering, Connecting, Connected, Rotating, Failed }
     data class State(val phase: Phase = Phase.Off, val ip: String = "", val detail: String = "")
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
@@ -35,19 +35,14 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
     private val processes = ConcurrentHashMap.newKeySet<Process>()
     private val directory = File(context.noBackupFilesDir, "standalone/warp-wg").apply { mkdirs(); android.system.Os.chmod(path, 448) }
     private val profileFile = File(directory, "wgcf-profile.conf")
-    private val usedFile = File(directory, "used64")
     private var endpointIndex = 0
     @Volatile private var front: WarpSwitchboard? = null
     @Volatile private var current: Slot? = null
     private var retired: Slot? = null
     private var retireJob: Job? = null
-    @Volatile override var lastFlipMs: Long = 0; private set
-    @Volatile override var lastRotationMs: Long = 0; private set
     private val binary by lazy { mapOf("wgcf" to executable("libocwgcf.so"), "wireproxy" to executable("libocwireproxy.so")) }
     private data class Slot(val process: Process, val port: Int, val config: File, val ip: String)
     fun hasProfile(): Boolean = profileFile.isFile
-    override fun waiting(milliseconds: Long) { mutable.value = State(Phase.Waiting, current?.ip.orEmpty(), "${milliseconds / 1000}s") }
-    override fun recoveryFailed() { mutable.value = State(Phase.Failed, current?.ip.orEmpty(), "recovery") }
 
     suspend fun ensureConnected(): String = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -61,10 +56,8 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
             LocalNetworkSettings.setWarpEnabled(true)
         }
     }
-    override suspend fun rotate(quota: Boolean): Boolean = withContext(Dispatchers.IO) {
-        mutex.withLock { connectLocked(true, quota) }
-        if (quota) delay(16000) // old pooled provider connections must close before automatic resume
-        true
+    suspend fun rotate() = withContext(Dispatchers.IO) {
+        mutex.withLock { connectLocked(true) }
     }
     suspend fun disable() = withContext(Dispatchers.IO) { mutex.withLock { LocalNetworkSettings.setWarpEnabled(false); stop() } }
     @Synchronized fun stop() {
@@ -114,7 +107,7 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
             check(success)
         } finally { temporary.deleteRecursively() }
     }
-    private suspend fun connectLocked(rotation: Boolean, quota: Boolean = false) {
+    private suspend fun connectLocked(rotation: Boolean) {
         if (!rotation && current?.process?.isAlive == true && front != null && mutable.value.phase == Phase.Connected) return
         retired?.let(::closeSlot); retired = null; retireJob?.cancel(); retireJob = null
         val generation = epoch.get()
@@ -126,8 +119,6 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
             val old = current
             mutable.value = State(if (rotation) Phase.Rotating else Phase.Connecting, old?.ip.orEmpty())
             val oldKey = old?.ip?.let { InstallerWarpPolicy.networkKey(it) }
-            val used = readUsed().toMutableMap()
-            if (quota && oldKey != null) { used[oldKey] = System.currentTimeMillis(); saveUsed(used) }
             repeat(8) {
                 currentCoroutineContext().ensureActive(); check(epoch.get() == generation)
                 val endpoint = InstallerWarpPolicy.endpoints[endpointIndex++ % InstallerWarpPolicy.endpoints.size]
@@ -145,12 +136,12 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
                 }
                 if (ip != null) {
                     val key = InstallerWarpPolicy.networkKey(ip!!)
-                    if ((!rotation || key != oldKey) && (!rotation || key !in used)) {
+                    if (!rotation || key != oldKey) {
                         val ready = candidate!!.copy(ip = ip!!)
                         synchronized(this) {
                             check(epoch.get() == generation)
                             checkNotNull(front).select(port)
-                            current = ready; candidate = null; lastFlipMs = System.currentTimeMillis(); if (rotation) lastRotationMs = lastFlipMs
+                            current = ready; candidate = null
                             mutable.value = State(Phase.Connected, ready.ip)
                             retired = old
                             if (old != null) retireJob = cleanup.launch { delay(15000); synchronized(this@LocalWarpManager) { if (retired === old) { closeSlot(old); retired = null } } }
@@ -186,22 +177,6 @@ class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
             }
         } finally { client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown() }
     }
-    @Synchronized override fun permitAutomaticRotation(): Boolean {
-        val file = File(directory, "auto-attempts")
-        val now = System.currentTimeMillis()
-        val recent = if (file.isFile && file.length() < 4096) file.readLines().mapNotNull { it.toLongOrNull() }.filter { now - it in 0..1800000L } else emptyList()
-        if (recent.size >= 5) return false
-        writePrivate(file, (recent + now).joinToString("\n")); return true
-    }
-    private fun readUsed(): Map<String, Long> = runCatching {
-        check(!usedFile.exists() || usedFile.length() < 65536)
-        usedFile.takeIf { it.exists() }?.readLines()?.takeLast(256)?.mapNotNull { line ->
-            val parts = line.split(' '); val time = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
-            val key = parts.getOrNull(1) ?: return@mapNotNull null
-            if (System.currentTimeMillis() - time in 0 until 86400000L && key.matches(Regex("[0-9a-f]{8,32}"))) key to time else null
-        }?.toMap().orEmpty()
-    }.getOrDefault(emptyMap())
-    private fun saveUsed(value: Map<String, Long>) = writePrivate(usedFile, value.entries.toList().takeLast(256).joinToString("\n") { "${it.value} ${it.key}" })
     private fun closeSlot(slot: Slot) {
         slot.process.destroy(); if (slot.process.isAlive) slot.process.destroyForcibly()
         processes.remove(slot.process); slot.config.delete()

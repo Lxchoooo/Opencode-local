@@ -64,6 +64,14 @@ data class OpenCodeModelRef(
     fun sameModel(other: OpenCodeModelRef): Boolean = id == other.id && providerID == other.providerID
 }
 
+enum class HarnessEffort(val id: String) {
+    Light("light"), Standard("standard"), Thorough("thorough");
+
+    companion object {
+        fun fromID(id: String?) = entries.firstOrNull { it.id == id }
+    }
+}
+
 data class OpenCodeModel(
     val modelID: String,
     val providerID: String,

@@ -1,39 +1,78 @@
-import {test,expect,afterAll} from "bun:test"
-import {mkdtempSync,rmSync} from "node:fs"
-import {join} from "node:path"
-import {tmpdir} from "node:os"
-import {checks,begin} from "../engine/checks"
+import { test, expect, afterEach } from "bun:test"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+import { checks, beginShell, trackShell, finishShell } from "../engine/checks"
 
-const previous=process.env.XDG_STATE_HOME
-const dir=mkdtempSync(join(tmpdir(),"oc-steps-"))
-process.env.XDG_STATE_HOME=dir
-afterAll(()=>{
-  rmSync(dir,{recursive:true,force:true})
-  if(previous)process.env.XDG_STATE_HOME=previous
-  else delete process.env.XDG_STATE_HOME
+const previous = process.env.XDG_STATE_HOME
+const dirs: string[] = []
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+  if (previous === undefined) delete process.env.XDG_STATE_HOME
+  else process.env.XDG_STATE_HOME = previous
 })
-const steps=[{id:"unit",command:"npm test"},{id:"integration",command:"npm run integration",after:["unit"]}]
-const run=(i:number)=>begin("one","shell",{command:steps[i].command})!
-const state=()=>JSON.parse(checks("one",{}))
 
-test("plan guards, dependencies and stale concurrent completion",()=>{
-  expect(()=>checks("one",{steps:steps.toReversed()})).toThrow()
-  checks("one",{steps})
-  expect(()=>checks("one",{steps})).toThrow()
-  expect(()=>run(1)).toThrow()
-  const first=run(0),second=run(0)
-  second({exitCode:7});first({exitCode:0})
-  expect(state().steps[0].exit).toBe(7)
-  run(0)({exitCode:0})
-  run(1)({shellID:"pending",exitCode:0})
+const steps = [{ id: "unit", command: "npm test" }, { id: "integration", command: "npm run integration", after: ["unit"] }]
+function fixture() {
+  const dir = mkdtempSync(join(tmpdir(), "oc-steps-"))
+  dirs.push(dir)
+  process.env.XDG_STATE_HOME = join(dir, "state")
+  const root = join(dir, "project")
+  mkdirSync(root)
+  const source = join(root, "source.ts")
+  writeFileSync(source, "original")
+  const run = (index: number) => beginShell("one", root, steps[index].command)!
+  const state = () => JSON.parse(checks("one", root, {}))
+  return { root, source, run, state }
+}
+
+test("topological ordering, verification dependencies, and background shell completion", () => {
+  const { root, run, state } = fixture()
+  expect(() => checks("one", root, { steps: [
+    { ...steps[0], after: ["integration"] }, steps[1],
+  ] })).toThrow("cíclica")
+  checks("one", root, { steps: steps.toReversed() })
+  expect(() => checks("one", root, { steps })).toThrow()
+  expect(() => run(1)).toThrow("Dependências")
+  trackShell("shell-1", run(0))
+  expect(() => run(0)).toThrow("em execução")
   expect(state().checksPassed).toBeFalse()
-  run(1)({exitCode:0})
+  finishShell("shell-1", { exit: 0 })
+  run(1)({ exit: 7 })
+  expect(state().steps[1].exit).toBe(7)
+  expect(state().checksPassed).toBeFalse()
+  trackShell("shell-2", run(1))
+  finishShell("shell-2")
+  expect(state().steps[1].state).toBe("interrupted")
+  run(1)({ exit: 0 })
   expect(state().checksPassed).toBeTrue()
-  expect(JSON.parse(checks("other",{})).steps).toEqual([])
-  run(0)({exitCode:0})
+  expect(JSON.parse(checks("other", root, {})).steps).toEqual([])
+})
+
+test("external changes and changes made during checks invalidate evidence", () => {
+  const { root, source, run, state } = fixture()
+  checks("one", root, { steps })
+  run(0)({ exit: 0 })
+  const finish = run(1)
+  writeFileSync(source, "editor changed this")
+  finish({ exit: 0 })
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["stale", "stale"])
+  expect(() => run(1)).toThrow("Dependências")
+  run(0)({ exit: 0 })
+  run(1)({ exit: 0 })
+  expect(state().checksPassed).toBeTrue()
+  const late = run(0)
+  checks("one", root, { steps, replace: state().plan })
+  late({ exit: 0 })
+  expect(state().steps[0].state).toBe("pending")
+})
+
+test("checks with an inaccessible revision never report verified", () => {
+  const { root, run, state } = fixture()
+  checks("one", root, { steps })
+  const finish = run(0)
+  rmSync(root, { recursive: true })
+  finish({ exit: 0 })
+  expect(state().steps[0].state).toBe("unverified")
   expect(state().checksPassed).toBeFalse()
-  const late=run(1)
-  begin("one","edit",{})
-  late({exitCode:0})
-  expect(state().steps.every((s:any)=>s.state==="pending")).toBeTrue()
 })

@@ -8,26 +8,32 @@ export function patch(file: string, source: string) {
     source = 'import { safeWrite } from '+JSON.stringify(import.meta.dir+"/guard.ts")+'\n'+source
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {
-    source = 'import { checks } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
+    source = 'import { checks } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
     replace("    yield* ctx.tool",`
     const access = yield* FileAccess.Service
+    const workingDirectory = yield* Environment.workingDirectoryResolver
     yield* ctx.tool.transform(editor=>editor.add({
       name:"task_checks",options:{codemode:false},
-      description:"For multi-step tasks register ordered verification steps before running Shell. Each id is unique, after lists earlier ids, command is the exact foreground shell command in the default workdir. Executes nothing. Use Shell normally, then call with {} to inspect evidence before claiming completion. Changes invalidate checks. To replace a plan supply its current plan id in replace.",
+      description:"Register a verification dependency graph before running Shell. IDs must be unique; after lists dependencies. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. To replace a plan supply its current ID in replace.",
       input:Schema.Struct({replace:Schema.optionalKey(Schema.String),steps:Schema.optionalKey(Schema.Array(
         Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String))}))) }),
       output:Schema.String,
-      execute:(input,context)=>Effect.try({try:()=>({output:checks(context.sessionID,input)}),
-        catch:e=>new ToolFailure({message:String(e)})})
+      execute:(input,context)=>Effect.gen(function* () {
+        const cwd = yield* workingDirectory
+        if (!cwd.environment.local) return yield* new ToolFailure({message:"Verificações exigem diretório local."})
+        return yield* Effect.try({try:()=>({output:checks(context.sessionID,cwd.absolute,input)}),
+          catch:e=>new ToolFailure({message:String(e)})})
+      })
     })).pipe(Effect.orDie)
     yield* ctx.tool.transform(editor => editor.add({
       name:"code_intel",
       options:{codemode:false},
-      description:"TypeScript language service for JS, TS, JSX, TSX. List authorized files explicitly, primary first. Actions: symbols, map (import graph), diagnostics, definition, references, rename_local. Positions are one-based UTF-16 line/column. For rename_local pass newName and revision from a prior query. No external libraries loaded. Use skip for pages.",
+      description:"Inspect authorized source files, primary first. JS/TS supports symbols, map, diagnostics, definition, references and rename_local with a revision and newName. Java, Kotlin, Python and Rust support syntax-only symbols, map, parser diagnostics and identifier_occurrences with symbol. Do not mix JS/TS with other languages. Positions are one-based; use skip for pages.",
       input:Schema.Struct({
         files:Schema.Array(Schema.String), action:Schema.String,
         line:Schema.optionalKey(Schema.Int), column:Schema.optionalKey(Schema.Int),
         newName:Schema.optionalKey(Schema.String), revision:Schema.optionalKey(Schema.String),
+        symbol:Schema.optionalKey(Schema.String),
         skip:Schema.optionalKey(Schema.Int)
       }),
       output:Schema.String,
@@ -39,8 +45,10 @@ export function patch(file: string, source: string) {
         let remaining=4*1024*1024
         for(const file of input.files){
           const target=yield* access.authorizeRead(file,context)
-          if(!/\\.[cm]?[jt]sx?$/i.test(target.absolute) || !target.environment.local || targets.some(t=>t.absolute===target.absolute))
-            return yield* new ToolFailure({message:"Selecione fontes JS/TS locais sem repetição"})
+          if(!/\\.(?:[cm]?[jt]sx?|java|kts?|pyi?|rs)$/i.test(target.absolute) ||
+              !target.environment.local || targets.some(t=>t.absolute===target.absolute)) {
+            return yield* new ToolFailure({message:"Selecione fontes locais suportadas sem repetição"})
+          }
           const data=yield* target.environment.files.read(target.absolute,{offset:0,length:remaining+1})
           if(data.bytes.length>remaining || data.info.size!==data.bytes.length)
             return yield* new ToolFailure({message:"Reduza o conjunto de análise para 4 MiB ou menos."})
@@ -50,7 +58,15 @@ export function patch(file: string, source: string) {
           targets.push(target)
           sources.push({file:target.absolute,text})
         }
-        const report=yield* Effect.tryPromise({try:async()=>analyze(sources,input,(await import("oc-pinned-typescript")).default),catch:e=>new ToolFailure({message:String(e)})})
+        const report=yield* Effect.tryPromise({
+          try:async()=>{
+            const scripts=sources.filter(s=>/\\.[cm]?[jt]sx?$/i.test(s.file))
+            if(scripts.length===sources.length) return analyze(sources,input,(await import("oc-pinned-typescript")).default)
+            if(scripts.length) throw Error("Separe JS/TS das outras linguagens.")
+            return { ...(await (await import(${JSON.stringify(import.meta.dir+"/syntax.ts")})).analyzeSyntax(sources,input)), replacement:undefined }
+          },
+          catch:e=>new ToolFailure({message:String(e)})
+        })
         if(report.replacement===undefined) return {output:report.output}
         const target=yield* fileWrite.target(input.files[0],context)
         if(target.absolute!==targets[0].absolute) return yield* new ToolFailure({message:"Destino alterado"})
@@ -75,18 +91,100 @@ export function patch(file: string, source: string) {
       if (reread.text !== source || reread.bom !== original.bom)
         return yield* new ToolFailure({message:"Conflito após a autorização. Releia o arquivo antes de editar."})
       const result = yield* fileWrite.commit(target, replaced)`)
+  } else if (file.endsWith("/tool/plugin/shell.ts")) {
+    source = 'import { beginShell, finishShell, trackShell } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\n'+source
+    replace("if (!result.capture) return yield* new Shell.NotFoundError({ id: info.id })",`
+    if (!result.capture) {
+      finishShell(info.id)
+      return yield* new Shell.NotFoundError({ id: info.id })
+    }
+    finishShell(info.id, ShellResult.output(result))`)
+    replace("let data: Data | undefined",`
+    let data: Data | undefined
+    let finishCheck: ReturnType<typeof beginShell>
+    let trackedShell: string | undefined`)
+    replace("finalTimeout.value = prepared.timeout",`
+                  if (input.workdir === undefined && prepared.target.environment.local &&
+                      prepared.target.absolute === workingDirectory.absolute && invocation.command === input.command) {
+                    finishCheck = yield* Effect.try({
+                      try: () => beginShell(context.sessionID, prepared.target.absolute, input.command),
+                      catch: error => new ToolFailure({ message: String(error) }),
+                    })
+                  }
+                  finalTimeout.value = prepared.timeout`)
+    replace("const started = yield* Effect.gen(function* () {",`
+            trackedShell = info.id
+            trackShell(info.id, finishCheck)
+            const started = yield* Effect.gen(function* () {`)
+    replace('Effect.onExit((exit) => (data === undefined || Exit.isSuccess(exit) ? Effect.void : cancel(data)))',`
+        Effect.onExit((exit) => {
+          if (Exit.isSuccess(exit)) return Effect.void
+          return Effect.sync(() => {
+            if (trackedShell !== undefined) finishShell(trackedShell)
+            else if (finishCheck) {
+              try { finishCheck() } catch { console.error("Falha ao atualizar verificações") }
+            }
+          }).pipe(Effect.andThen(data === undefined ? Effect.void : cancel(data)))
+        })`)
+    replace("if (!Schema.is(ID)(data.shellID)) return", "finishShell(data.shellID)\n        if (!Schema.is(ID)(data.shellID)) return")
   } else if (file.endsWith("/tool/runtime.ts")) {
-    source = 'import { begin } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { attempt } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
+    source = 'import { attempt } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
     replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))",`
-      const retry = attempt(context.sessionID,effectiveName(tool),decoded)
-      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação. Inspecione a causa ou altere a entrada antes de tentar novamente."})
-      const record=yield* Effect.try({try:()=>begin(context.sessionID,effectiveName(tool),decoded),catch:settleError})
-      const result = yield* tool.execute(decoded,context).pipe(
-        Effect.onExit(exit=>Effect.sync(()=>{try{record?.(exit._tag==="Success"?exit.value.output:undefined)}catch{console.error("Falha ao atualizar verificações")}})),
+      const name = effectiveName(tool)
+      const retry = attempt(context.sessionID,name,decoded)
+      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+"). Inspecione a causa e corrija a entrada, ou aguarde antes de tentar novamente."})
+      const result = yield* tool.execute(decoded, context).pipe(
         Effect.mapError(settleError),
-        Effect.tapError(() => Effect.sync(() => retry.fail())))
-      if(effectiveName(tool)==="shell" && result.output?.exitCode!=null && result.output.exitCode!==0) retry.fail()
+        Effect.tapError(error => Effect.sync(() => {
+          if (error.error === undefined) retry.fail("tool")
+        })))
+      if (name === "shell" && result.output?.shellID) {
+        // The command is still running.
+      } else if (name === "shell" && result.output?.exitCode !== 0) retry.fail("shell")
+      else if (result.output?.isError === true) retry.fail("integration")
       else retry.pass()`)
+  } else if (file.endsWith("/permission.ts")) {
+    replace("return PermissionPolicy.fromRules(agent?.permissions ?? missingAgentPermissions, session.permissions ?? [])",`
+      return {
+        policy: PermissionPolicy.fromRules(agent?.permissions ?? missingAgentPermissions, session.permissions ?? []),
+        parentID: session.parentID,
+      }`)
+    replace("const base = yield* configured(input.sessionID, input.agent)",`
+      const initial = yield* configured(input.sessionID, input.agent)
+      const base = initial.policy
+      let parentID = initial.parentID
+      const ancestors: PermissionPolicy.Policy[] = []
+      const visited = new Set([input.sessionID])
+      while (parentID !== undefined) {
+        if (visited.has(parentID) || visited.size >= 64) {
+          return { effect: "deny" as const, message: "Invalid parent session chain", policy: base }
+        }
+        visited.add(parentID)
+        const parent = yield* configured(parentID).pipe(
+          Effect.catchTag("Session.NotFoundError", () => Effect.succeed(undefined)),
+        )
+        if (parent === undefined) {
+          return { effect: "deny" as const, message: "Parent session unavailable", policy: base }
+        }
+        if (PermissionPolicy.evaluateAll(parent.policy, input.action, input.resources, options) === "deny") {
+          return { effect: "deny" as const, message: "Action denied by parent session policy", policy: parent.policy }
+        }
+        ancestors.push(parent.policy)
+        parentID = parent.parentID
+      }`)
+    replace("const effective = saveDenied ? base : PermissionPolicy.fallback(base, yield* savedPolicy())",`
+      const saved = saveDenied ? undefined : yield* savedPolicy()
+      const effective = saved === undefined ? base : PermissionPolicy.fallback(base, saved)
+      const ancestorNeedsApproval = ancestors.some(ancestor =>
+        PermissionPolicy.evaluateAll(
+          saved === undefined ? ancestor : PermissionPolicy.fallback(ancestor, saved),
+          input.action,
+          input.resources,
+          options,
+        ) === "ask",
+      )`)
+    replace('if (event.effect !== "deny" && policy?.effect === "ask")',`
+      if (event.effect !== "deny" && (policy?.effect === "ask" || ancestorNeedsApproval))`)
   } else if (file.endsWith("/tool/plugin/read.ts")) {
     source = 'import { inspect } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
     replace("const LocationInput = Schema.Struct({",`const LocationInput = Schema.Struct({

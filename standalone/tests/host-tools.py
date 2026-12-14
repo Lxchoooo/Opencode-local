@@ -5,7 +5,7 @@ The patch case uses a model identifier that selects the upstream Patch tool.
 import os, pathlib, subprocess, threading, http.server, json, time, selectors, urllib.request, urllib.error, base64, gzip, argparse, tempfile
 parser = argparse.ArgumentParser(description='Local deterministic protocol test for the host build of standalone/engine')
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
-parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch'])
+parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions'])
 args = parser.parse_args()
 fixture_parent = pathlib.Path('work').resolve()
 fixture_parent.mkdir(exist_ok=True)
@@ -14,12 +14,35 @@ root = base / 'project'
 root.mkdir()
 print('FIXTURE_ROOT', root, flush=True)
 subprocess.run(['git', 'init', '-q', str(root)], check=True)
+if args.case in ('review', 'permissions'):
+    (root / 'changed.txt').write_text('Expected value was removed.\n')
 requests = []
+background_command = (
+    'i=0; while [ ! -e .git/fixture-release ] && [ "$i" -lt 200 ]; '
+    'do sleep 0.1; i=$((i+1)); done; test -e .git/fixture-release && printf BACKGROUND_RESULT_OK'
+)
 import hashlib
 sample = "import {twice} from './math'\nfunction calc(value:number){ return twice(value) }\n"
 if args.case == 'intel':
     (root / 'main.ts').write_text(sample)
     (root / 'math.ts').write_text("export function twice(x:number){ return x*2 }\n")
+syntax_sources = {
+    "Sample.java": "import java.util.List; class Sample { void check() {} }",
+    "Sample.kt": "import kotlin.math.PI\nclass Sample { fun check() = PI }",
+    "sample.py": "import os\nclass Sample:\n    def check(self):\n        return os.name\n",
+    "sample.rs": "use std::time::Duration; struct Sample; fn check() {}",
+}
+if args.case == 'syntax':
+    for name, source in syntax_sources.items():
+        (root / name).write_text(source)
+    (root / 'broken.py').write_text('def invalid(')
+syntax = [
+    ('code_intel', {'files': list(syntax_sources), 'action': action, **extras})
+    for action, extras in [('symbols', {}), ('map', {}), ('identifier_occurrences', {'symbol': 'check'})]
+] + [
+    ('code_intel', {'files': ['broken.py'], 'action': 'diagnostics'}),
+    ('code_intel', {'files': ['Sample.kt'], 'action': 'rename_local', 'newName': 'changed'}),
+]
 intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) for action,opts in [
     ('symbols',{}), ('map',{}), ('references',dict(line=2,column=15)),
     ('definition',dict(line=2,column=37)), ('diagnostics',{}),
@@ -51,14 +74,43 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
             ('task_checks',{}), ('write',{'path':'file.txt','content':'change'}), ('task_checks',{})
-        ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
+        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
+        reply = 'FIXTURE_REPLY_OK'
+        if args.case == 'background':
+            notified = any('<background-result' in str(m.get('content')) and 'BACKGROUND_RESULT_OK' in str(m.get('content'))
+                           for m in body.get('messages', []) if m.get('role') != 'tool')
+            calls = [
+                ('task_checks', {'steps': [{'id': 'background', 'command': background_command}]}),
+                ('shell', {'command': background_command, 'description': 'background fixture', 'background': True}),
+                ('task_checks', {}),
+            ]
+            if not notified and i >= 2:
+                reply = 'FIXTURE_WAITING_FOR_EVENT'
+                calls = calls[:2]
+        if args.case in ('review', 'permissions'):
+            incoming = [str(m.get('content')) for m in body.get('messages', []) if m.get('role') == 'user']
+            if any('INDEPENDENT_REVIEW_INPUT' in message for message in incoming):
+                calls = [('read', {'path': 'changed.txt'})]
+                reply = 'FIXTURE_INDEPENDENT_FINDING: removed expected value'
+                if args.case == 'permissions':
+                    calls = [('shell', {'command': 'printf escalation > escalated.txt', 'description': 'Test parent denial'})]
+                    reply = 'FIXTURE_INDEPENDENT_FINDING: Shell denied'
+            elif any('<background-result' in message and 'FIXTURE_INDEPENDENT_FINDING' in message for message in incoming):
+                calls = []
+            else:
+                calls = [('subagent', {
+                    'agent': 'android-review',
+                    'description': 'Review the fixture changes',
+                    'prompt': 'INDEPENDENT_REVIEW_INPUT: requirement preserve expected value; inspect changed.txt.',
+                })]
+                reply = 'FIXTURE_REVIEW_PENDING'
         if tools and i < len(calls):
             name, params = calls[i]
             delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'fixture-tool-' + str(i), 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(params)}}]}
             finish = 'tool_calls'
         else:
-            delta = {'role': 'assistant', 'content': 'FIXTURE_REPLY_OK'}
+            delta = {'role': 'assistant', 'content': reply}
             finish = 'stop'
         if body.get('stream'):
             self.send_response(200)
@@ -78,6 +130,17 @@ class Model(http.server.BaseHTTPRequestHandler):
 model = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Model)
 threading.Thread(target=model.serve_forever, daemon=True).start()
 config = {'model': 'fixture/' + model_name, 'providers': {'fixture': {'name': 'Local fixture', 'package': '@opencode/ai/providers/openai-compatible', 'settings': {'baseURL': f'http://127.0.0.1:{model.server_port}/v1', 'apiKey': 'local-fixture-key'}, 'models': {model_name: {'name': 'Fixture', 'limit': {'context': 16384, 'output': 1024}}}}}}
+if args.case in ('review', 'permissions'):
+    config['agents'] = {'android-review': {
+        'mode': 'subagent', 'description': 'Independent fixture reviewer', 'system': 'Review read-only.',
+        'permissions': [{'action': '*', 'resource': '*', 'effect': 'deny'},
+                        {'action': 'read', 'resource': '*', 'effect': 'allow'}],
+    }}
+    if args.case == 'permissions':
+        config['agents']['android-review']['permissions'].append({'action': 'shell', 'resource': '*', 'effect': 'allow'})
+        config['agents']['build'] = {'mode': 'primary', 'permissions': [
+            {'action': 'shell', 'resource': '*', 'effect': 'deny'},
+        ]}
 (base / 'opencode.json').write_text(json.dumps(config))
 env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/usr/bin:/bin', 'BUN_JSC_useJIT': 'false', 'HOME': str(base), 'TMPDIR': str(base), 'SHELL': '/bin/sh', 'XDG_CONFIG_HOME': str(base / 'config'), 'XDG_DATA_HOME': str(base / 'data'), 'XDG_STATE_HOME': str(base / 'state'), 'XDG_CACHE_HOME': str(base / 'cache'), 'OPENCODE_PASSWORD': 'fixture-lease', 'OPENCODE_CONFIG': str(base / 'opencode.json'), 'OPENCODE_ANDROID_PTY': str(args.native_dir.resolve() / 'libocpty.so'), 'OPENCODE_DISABLE_FFF': '1', 'OPENCODE_DISABLE_FILEWATCHER': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1'}
 p = subprocess.Popen([str(args.native_dir.resolve() / 'libopencode.so'), 'serve', '--stdio'], env=env, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(base / 'engine-stderr.log', 'w'))
@@ -104,21 +167,62 @@ try:
     print('SESSION', session, flush=True)
     api(f'/api/session/{session}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
     print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
+    released = False
     for i in range(100):
         time.sleep(1)
         print('MEM', next((x.strip() for x in open(f'/proc/{p.pid}/smaps_rollup') if x.startswith('Pss:'))), flush=True)
         messages = api(f'/api/session/{session}/message')
         rendered = json.dumps(messages)
+        if args.case == 'background' and not released and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
+            model_calls = len(requests)
+            time.sleep(2)
+            assert len(requests) == model_calls, 'Unexpected inference during the wait'
+            (root / '.git' / 'fixture-release').touch()
+            released = True
         if 'FIXTURE_REPLY_OK' in rendered:
             break
     assert 'FIXTURE_REPLY_OK' in rendered, 'No assistant reply'
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
-    if args.case == 'checks':
+    if args.case == 'background':
+        assert released, 'The command was never released by the fixture'
+        results = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
+        assert json.loads(results[-1])['checksPassed'], results
+        assert 'BACKGROUND_RESULT_OK' in rendered and '<background-result' in rendered
+    elif args.case == 'checks':
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
         assert 'Dependências pendentes' in results[1]
         assert json.loads(results[4])['checksPassed']
-        assert not json.loads(results[6])['checksPassed']
+        invalidated = json.loads(results[6])
+        assert not invalidated['checksPassed']
+        assert {step['state'] for step in invalidated['steps']} == {'stale'}
+    elif args.case == 'permissions':
+        assert not (root / 'escalated.txt').exists()
+        assert 'Action denied by parent session policy' in transcript
+        assert 'FIXTURE_INDEPENDENT_FINDING' in rendered and '<background-result' in rendered
+    elif args.case == 'review':
+        child_requests = [request for request in requests if any(
+            'INDEPENDENT_REVIEW_INPUT' in str(message.get('content'))
+            for message in request.get('messages', []) if message.get('role') == 'user'
+        )]
+        assert child_requests, 'No independent review session'
+        child_tools = {
+            tool.get('function', {}).get('name')
+            for request in child_requests for tool in request.get('tools', [])
+        }
+        assert 'read' in child_tools and not child_tools.intersection({'shell', 'write', 'edit', 'subagent'}), child_tools
+        assert 'Expected value was removed.' in json.dumps(child_requests)
+        assert 'FIXTURE_INDEPENDENT_FINDING' in rendered and '<background-result' in rendered
+    elif args.case == 'syntax':
+        messages = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
+        symbols, imports, occurrences, diagnostics = map(json.loads, messages[:4])
+        assert symbols['analysis'] == 'syntax' and symbols['semantic'] is False
+        assert {row['language'] for row in symbols['rows'] if row['name'] == 'check'} == {'java', 'kotlin', 'python', 'rust'}, symbols
+        assert imports['count'] == 4 and all(row['resolved'] is None for row in imports['rows']), imports
+        assert occurrences['count'] == 4, occurrences
+        assert diagnostics['rows'] and diagnostics['rows'][0]['kind'] in {'error', 'missing'}, diagnostics
+        assert 'semântico' in messages[4], messages[4]
+        assert (root / 'Sample.kt').read_text() == syntax_sources['Sample.kt']
     elif args.case == 'intel':
         assert (root / 'main.ts').read_text() == sample.replace('value','amount')
         results = [json.loads(msg['content']) for msg in requests[-1]['messages'] if msg['role']=='tool']

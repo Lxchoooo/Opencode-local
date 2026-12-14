@@ -3,6 +3,7 @@ package ai.opencode.app.local
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.log.AppLog
 import ai.opencode.server.OpenCodeServer
 import android.content.Context
 import kotlinx.coroutines.CancellationException
@@ -12,6 +13,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,12 +38,13 @@ class LocalEngineClient(
     val stop: () -> Unit,
     val pid: () -> Long?,
     val available: Boolean = true,
+    val checkHealth: suspend () -> Unit = {},
 ) {
     companion object Key : DependencyKey<LocalEngineClient> {
         override val liveValue: LocalEngineClient
             get() {
                 val owner = EngineOwner(dependency(AppContext))
-                return LocalEngineClient(owner::start, owner::stop, owner::pid)
+                return LocalEngineClient(owner::start, owner::stop, owner::pid, checkHealth = owner::checkHealth)
             }
         override val testValue = LocalEngineClient(
             start = { error("Local engine is disabled under tests") }, stop = {}, pid = { null }, available = false,
@@ -50,17 +54,46 @@ class LocalEngineClient(
 
 private class EngineOwner(private val context: Context) {
     private val mutex = Mutex()
+    private val effortMutex = Mutex()
+    private val harnessEffort = kotlinx.coroutines.flow.MutableStateFlow(ai.opencode.server.model.HarnessEffort.Standard)
     private val readers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var child: Process? = null
     @Volatile private var endpoint: OpenCodeServer? = null
     @Volatile private var enginePid: Long? = null
     private var failedAt = 0L
+    private var lastProbeAt = 0L
+    private var failedProbes = 0
+    private val diagnostics = EngineDiagnostics(context)
     private val warp by lazy { dependency(LocalWarpManager) }
-    private var quotaWatcher: LocalQuotaWatcher? = null
     fun pid(): Long? = enginePid?.takeIf { child?.isAlive == true }
 
+    suspend fun checkHealth(): Unit = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val server = endpoint ?: return@withLock
+            val process = child?.takeIf { it.isAlive } ?: return@withLock
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastProbeAt < 15_000L) return@withLock
+            lastProbeAt = now
+            val auth = "Basic " + Base64.getEncoder().encodeToString("opencode:${server.password}".toByteArray())
+            val code = try { probe(URL("${server.url}/api/info"), auth, 2000) }
+                catch (_: java.io.IOException) { null }
+            currentCoroutineContext().ensureActive()
+            if (endpoint != server || child !== process || !process.isAlive) return@withLock
+            if (code == 200) {
+                failedProbes = 0
+            } else {
+                failedProbes++
+                diagnostics.record("health_probe", "status=${code ?: "unreachable"} consecutive=$failedProbes")
+                if (failedProbes >= 3) {
+                    diagnostics.record("engine_unresponsive", "pid=${enginePid ?: 0}")
+                    failedAt = now
+                    stop()
+                }
+            }
+        }
+    }
+
     fun stop() {
-        quotaWatcher?.stop(); quotaWatcher = null
         if (LocalNetworkSettings.warpEnabled()) warp.stop()
         child?.let {
             runCatching { it.outputStream.close() }
@@ -86,10 +119,10 @@ private class EngineOwner(private val context: Context) {
             val root = File(context.noBackupFilesDir, "standalone").apply { mkdirs() }.canonicalFile
             val home = File(root, "home").apply { mkdirs() }
             val settings = LocalDeviceSettings(context)
+            harnessEffort.value = settings.readHarnessEffort()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
             val instructionConfig = settings.prepareInstructions(workspace)
             val agentFiles = LocalAgentFiles(settings.files)
-            val hasManagedAgents = agentFiles.listMetadata().isNotEmpty()
             val agentConfiguration = agentFiles.writeRuntimeConfiguration()
             val native = File(context.applicationInfo.nativeLibraryDir)
             val manifest = Properties().apply {
@@ -133,7 +166,7 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_CONFIG" to agentConfiguration.path,
                         "TERM" to "xterm-256color",
                         "LANG" to "pt_BR.UTF-8",
-                        "OC_STRATEGY" to settings.strategy,
+                        "OC_HARNESS_EFFORT_FILE" to settings.harnessEffortFile().path,
                         "OC_RECOVERY" to File(root, "editor-backups").absolutePath,
                         "ANDROID_ROOT" to "/system",
                         "ANDROID_DATA" to "/data",
@@ -184,14 +217,24 @@ private class EngineOwner(private val context: Context) {
                             registration.outputStream.use { it.write(JSONObject().put("config", deviceConfig).toString().toByteArray()) }
                             check(registration.responseCode in 200..299) { "Android MCP registration failed" }
                         } finally { registration.disconnect() }
-                        if (hasManagedAgents) awaitAgentPlugin(server, auth, emulatedTest)
+                        awaitAgentPlugin(server, auth, emulatedTest)
                         server
                     }
                 }
                 endpoint = server
+                lastProbeAt = android.os.SystemClock.elapsedRealtime()
+                failedProbes = 0
+                diagnostics.record("engine_ready", "pid=${enginePid ?: 0}")
                 val bridge = dependency(LocalDeviceBridge)
                 ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
                     accepts={ candidate -> endpoint==candidate && child?.isAlive==true },
+                    harnessEffort = harnessEffort,
+                    setHarnessEffort = { effort ->
+                        effortMutex.withLock {
+                            withContext(Dispatchers.IO) { settings.writeHarnessEffort(effort) }
+                            harnessEffort.value = effort
+                        }
+                    },
                     grants={ mapOf("ADB" to bridge.allowAdb, "ADB root" to bridge.allowAdbRoot, "su" to bridge.allowRoot) },
                     revoke={ name -> when(name) {
                         "ADB" -> { bridge.allowAdb=false; bridge.allowAdbRoot=false }
@@ -208,9 +251,9 @@ private class EngineOwner(private val context: Context) {
                         ProjectArchive(device,project).update(file.relativeTo(root).invariantSeparatorsPath,true,sessionID)
                     }
                 )
-                if (LocalNetworkSettings.warpEnabled()) quotaWatcher = LocalQuotaWatcher(server, warp, readers).also { it.start() }
                 server
             } catch (error: Throwable) {
+                diagnostics.record("engine_start_failed", "type=${error.javaClass.simpleName}")
                 failedAt = android.os.SystemClock.elapsedRealtime()
                 process.outputStream.close()
                 process.destroyForcibly()
@@ -268,7 +311,18 @@ private class EngineOwner(private val context: Context) {
         val ready = CompletableDeferred<String>()
         readers.launch {
             val buffer = ByteArray(4096)
-            runCatching { process.errorStream.use { stream -> while (stream.read(buffer) >= 0) Unit } }
+            var bytes = 0L
+            runCatching {
+                process.errorStream.use { stream ->
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        bytes += count
+                    }
+                }
+            }
+            val exit = runCatching { process.exitValue() }.getOrNull()
+            diagnostics.record("engine_stderr_closed", "bytes=$bytes exit=${exit ?: "unknown"}")
         }
         readers.launch {
             try {
@@ -298,14 +352,30 @@ private class EngineOwner(private val context: Context) {
         }
     }
 
-    private fun probe(url: URL, authorization: String?): Int {
+    private fun probe(url: URL, authorization: String?, timeoutMs: Int = 5000): Int {
         val connection = url.openConnection(Proxy.NO_PROXY) as HttpURLConnection
         return try {
             connection.instanceFollowRedirects = false
-            connection.connectTimeout = 5000
-            connection.readTimeout = 5000
+            connection.connectTimeout = timeoutMs
+            connection.readTimeout = timeoutMs
             if (authorization != null) connection.setRequestProperty("Authorization", authorization)
             connection.responseCode
         } finally { connection.disconnect() }
     }
+}
+
+internal class EngineDiagnostics(context: Context) {
+    private val prefs = context.getSharedPreferences("engine-diagnostics-v1", Context.MODE_PRIVATE)
+
+    @Synchronized
+    fun record(event: String, fields: String) {
+        val line = "${java.time.Instant.now()} $event $fields"
+        AppLog.app.info("$event $fields")
+        runCatching {
+            val rows = prefs.getString("events", "").orEmpty().lineSequence().filter { it.isNotBlank() }.toList()
+            prefs.edit().putString("events", (rows + line).takeLast(24).joinToString("\n")).apply()
+        }.onFailure { AppLog.app.notice("engine_diagnostics_store_failed") }
+    }
+
+    fun read(): String = prefs.getString("events", "").orEmpty()
 }

@@ -84,6 +84,18 @@ class LocalApkLint(private val context: Context, private val network: OkHttpClie
         }
         return status(id)
     }
+    suspend fun awaitResult(id: String): String {
+        current(id)
+        val result = withTimeoutOrNull(15 * 60_000L) {
+            state.first { jobs ->
+                val job = jobs.firstOrNull { it.id == id }
+                job == null || job.stage in setOf("done", "failed", "denied", "interrupted")
+            }.firstOrNull { it.id == id }
+        }
+        return if (result != null) toJson(result).toString()
+        else toJson(current(id)).put("waitExpired", true).toString()
+    }
+
     suspend fun request(path: String, projectDirectory: String): String = withContext(Dispatchers.IO) {
         val projects = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
         val project = (if (projectDirectory == ".") File(projects, LocalDeviceSettings(context).project)

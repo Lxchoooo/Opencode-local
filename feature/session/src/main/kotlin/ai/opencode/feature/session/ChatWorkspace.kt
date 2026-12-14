@@ -35,6 +35,8 @@ import java.util.UUID
 object SessionTools {
     data class Local(
         val accepts:(OpenCodeServer)->Boolean,
+        val harnessEffort: kotlinx.coroutines.flow.StateFlow<ai.opencode.server.model.HarnessEffort>,
+        val setHarnessEffort: suspend (ai.opencode.server.model.HarnessEffort) -> Unit,
         val grants:()->Map<String,Boolean>,
         val revoke:(String)->Unit,
         val archive:(String,String,String)->Unit
@@ -476,7 +478,10 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                                             OpenCodeToolCall.Status.Completed -> OpenCodeIcon(SFSymbol.CheckmarkCircle,null)
                                             OpenCodeToolCall.Status.Error -> OpenCodeIcon(SFSymbol.ExclamationmarkTriangle,null)
                                             OpenCodeToolCall.Status.Running -> CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp)
-                                            OpenCodeToolCall.Status.Streaming -> OpenCodeIcon(SFSymbol.Clock,null)
+                                            OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Waiting ->
+                                                OpenCodeIcon(SFSymbol.Clock, null)
+                                            OpenCodeToolCall.Status.Interrupted, OpenCodeToolCall.Status.Unverified, OpenCodeToolCall.Status.Unknown ->
+                                                OpenCodeIcon(SFSymbol.ExclamationmarkTriangle, null)
                                         }
                                     }
                                     TextButton(onClick={details=!details}) {

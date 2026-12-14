@@ -57,7 +57,6 @@ class LocalSettingsActivity : ComponentActivity() {
     private var draft by mutableStateOf("")
     private var discard by mutableStateOf(false)
     private var editorReload by mutableStateOf<String?>(null)
-    private var strategy by mutableStateOf("Deep")
     private var responseLanguage by mutableStateOf("")
     private var project by mutableStateOf("default")
     private var projects by mutableStateOf<List<String>>(emptyList())
@@ -142,7 +141,6 @@ class LocalSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         connectPort = intent.getStringExtra("connectPort").orEmpty()
         lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { warp } }.onSuccess { warpReady = true }.onFailure { status = getString(R.string.local_settings_error) } }
-        strategy = device.strategy
         responseLanguage = device.responseLanguage
         lowMemory = LocalPerformance(this).lowMemory
         project = device.project; projectConfig = device.projectConfiguration
@@ -221,7 +219,6 @@ class LocalSettingsActivity : ComponentActivity() {
         var code by remember { mutableStateOf("") }
         var command by remember { mutableStateOf("") }
         var proxy by remember { mutableStateOf("") }
-        var warpAuto by remember { mutableStateOf(LocalNetworkSettings.warpAuto()) }
         val warpState by if (warpReady) warp.state.collectAsState() else remember { mutableStateOf(LocalWarpManager.State()) }
         val listState = rememberLazyListState()
         val scroll = rememberOpenCodeLargeTopBarScrollBehavior(listState)
@@ -395,15 +392,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                                             } }
                                             Note(R.string.local_settings_agents_note)
-                                            SettingsRow(title = "Execução", symbol = "gearshape", value = strategy, onClick = {
-                                                strategy = device.strategies[(device.strategies.indexOf(strategy)+1)%device.strategies.size]
-                                                device.strategy = strategy
-                                            })
-                                            Text(when(strategy) {
-                                                "Fast" -> "Gravação protegida e verificação direta."
-                                                "Max" -> "Verifica antes e depois de gravar, mantém uma cópia anterior de cada arquivo de projeto e valida JSON."
-                                                else -> "Confere a integridade do arquivo temporário antes de gravar."
-                                            }, style = SettingsText.summary, modifier = Modifier.padding(horizontal=16.dp, vertical=8.dp))
                                             SettingsRow(title = "Idioma das respostas", symbol = "globe", value = responseLanguage, onClick = {
                                                 responseLanguage = device.languages[(device.languages.indexOf(responseLanguage)+1)%device.languages.size]
                                                 device.responseLanguage = responseLanguage
@@ -474,6 +462,10 @@ class LocalSettingsActivity : ComponentActivity() {
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }
+                                            Action(R.string.local_engine_diagnostics) {
+                                                output = EngineDiagnostics(this@LocalSettingsActivity).read()
+                                                    .ifBlank { getString(R.string.local_engine_diagnostics_empty) }
+                                            }
                                             Action(R.string.local_warp_title) { page = 6 }
                                             Note(R.string.local_warp_priority)
                                             Note(R.string.app_local_proxy_note)
@@ -538,11 +530,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 LocalWarpManager.Phase.Connecting -> R.string.local_warp_connecting
                                                 LocalWarpManager.Phase.Connected -> R.string.local_warp_connected
                                                 LocalWarpManager.Phase.Rotating -> R.string.local_warp_rotating
-                                                LocalWarpManager.Phase.Waiting -> R.string.local_warp_waiting
                                                 LocalWarpManager.Phase.Failed -> R.string.local_warp_failed
                                             }
-                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = listOf(warpState.ip, warpState.detail.takeIf { warpState.phase == LocalWarpManager.Phase.Waiting }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
-                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto, onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
+                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = warpState.ip)
                                             Action(R.string.local_warp_connect, !busy && warpReady) {
                                                 if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
                                                 else operation { warp.enable(); restart() }
@@ -550,7 +540,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
                                             Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate() } }
                                             Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
-                                            Note(R.string.local_warp_auto_note)
                                             Note(R.string.local_warp_description)
                                             Action(R.string.local_warp_terms_link) { launchSettings(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/"))) }
                                             Note(R.string.local_settings_restart_note)
