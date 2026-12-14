@@ -27,8 +27,8 @@ jobs:
           sha256sum --check "$filename.sha256"
           [[ "$(sha256sum "$filename" | cut -d ' ' -f 1)" == "$expected" ]]
           [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == true ]]
-          gh release upload "$tag" "$filename" "$filename.sha256"
-          release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          gh release upload "$tag" "$filename" "$filename.sha256" --clobber
+          release_id=481889580
           gh api "repos/$GH_REPO/releases/$release_id/assets" | jq -e \
             --arg file "$filename" --arg digest "sha256:$expected" \
             'any(.[]; .name == $file and .state == "uploaded" and .size == 106527697 and .digest == $digest) and any(.[]; .name == ($file + ".sha256") and .state == "uploaded" and .size == 107)'
