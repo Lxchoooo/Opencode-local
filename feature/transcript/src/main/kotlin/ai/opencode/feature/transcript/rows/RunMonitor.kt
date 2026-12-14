@@ -81,6 +81,7 @@ class GitHubRunMonitor(
 
     private suspend fun watch(link: String) {
         var transientFailures = 0
+        var incompleteJobReads = 0
         while (true) {
             val snapshot = try {
                 RunMonitor.refresh(link, read)
@@ -95,8 +96,11 @@ class GitHubRunMonitor(
             }
             transientFailures = 0
             publish(link, RunWatch(true, snapshot, snapshot.warning))
-            if (snapshot.finished) return
-            delay(maxOf(15_000L, snapshot.retryAfterMillis ?: 0L))
+            val retryJobs = snapshot.retryAfterMillis
+            if (retryJobs == null) incompleteJobReads = 0 else incompleteJobReads++
+            if (snapshot.finished && (retryJobs == null || incompleteJobReads >= 5)) return
+            val backoff = if (retryJobs == null) 15_000L else 15_000L shl (incompleteJobReads - 1).coerceAtMost(4)
+            delay(maxOf(backoff, retryJobs ?: 0L))
         }
     }
 }

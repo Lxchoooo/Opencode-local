@@ -83,6 +83,33 @@ class ActivityReportTests {
         assertTrue(fetched.any { it.endsWith("page=2") })
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun completedWorkflowRetriesTemporaryJobFailureBeforeDelivering() = runTest {
+        val link = "https://github.com/alice/android/actions/runs/123"
+        var jobReads = 0
+        val monitor = GitHubRunMonitor(backgroundScope) { path ->
+            if ("/jobs?" !in path) {
+                """{"id":123,"repository":{"full_name":"alice/android"},"status":"completed","conclusion":"failure"}"""
+            } else {
+                jobReads++
+                if (jobReads == 1) throw RunReadException("Rate limited", 45_000)
+                """{"total_count":1,"jobs":[{"run_id":123,"id":1,"name":"Kotlin","conclusion":"failure"}]}"""
+            }
+        }
+        val outcome = async { monitor.await(link) }
+        runCurrent()
+        assertTrue(monitor.watches.value.getValue(link).active)
+        advanceTimeBy(44_999)
+        assertEquals(1, jobReads)
+        assertFalse(outcome.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        val snapshot = outcome.await().snapshot!!
+        assertTrue(snapshot.finished)
+        assertTrue(snapshot.result.contains("Kotlin"))
+        assertNull(snapshot.warning)
+    }
+
     @Test fun missingToolStatusAndMissingExitAreNotCompleted() {
         assertEquals(OpenCodeToolCall.Status.Unknown, OpenCodeToolCall.Status.tool(null))
         assertEquals(OpenCodeToolCall.Status.Unknown, OpenCodeToolCall.Status.tool("future-status"))
