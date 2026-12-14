@@ -20,7 +20,7 @@ A leitura inclui revisão, idade, aplicativo, posições, relações de parentes
 
 O ImageReader descarta quadros antigos. O processamento começa em até dois quadros por segundo e reduz para um a cada três segundos após quadros idênticos. A comparação é feita sobre os pixels, antes do OCR. Imagens repetidas não são reenviadas ao modelo. A resolução é limitada a 1600 pixels no maior eixo e a 2400 pixels no modo detalhado. O recorte é expresso em coordenadas normalizadas.
 
-A janela oferece 180 × 100 dp, 280 × 240 dp, até 70% da largura e altura, e bolha de 56 dp. O controle inferior permite redimensionar. Posição, tamanho e modo são lembrados localmente. A transparência é ajustável. O histórico opcional conserva até quatro leituras com miniaturas na memória. As imagens não são gravadas em disco. Sobreposições podem ocultar trechos na captura da tela inteira. A captura de um aplicativo específico pode reduzir esse efeito.
+A janela oferece 180 × 100 dp, 280 × 240 dp, até 70% da largura e altura, e bolha de 56 dp. O controle inferior permite redimensionar. Posição, tamanho e modo são lembrados localmente. A transparência é ajustável. O histórico opcional conserva até quatro leituras com miniaturas na memória. A camada de captura não grava imagens em disco. Quando o usuário autoriza enviar imagens ao modelo e a ferramenta as entrega, elas passam a integrar os resultados persistentes da conversa no OpenCode e ficam sujeitas à retenção do provedor. O apagamento da memória de captura não apaga esse histórico de conversa. Sobreposições podem ocultar trechos na captura da tela inteira. A captura de um aplicativo específico pode reduzir esse efeito.
 
 ## Validação e limites
 
