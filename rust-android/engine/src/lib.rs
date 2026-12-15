@@ -1,3 +1,4 @@
+pub mod archive;
 pub mod checkpoints;
 mod files;
 pub mod github;

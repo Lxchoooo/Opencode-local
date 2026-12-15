@@ -1,7 +1,7 @@
 name: Rust Android independent preview
 on:
   push:
-    branches: ['rust/android-native', 'rust/github-actions', 'rust/github-resume', 'rust/mcp', 'rust/code-outline']
+    branches: ['rust/android-native', 'rust/github-actions', 'rust/github-resume', 'rust/mcp', 'rust/code-outline', 'rust/project-archive']
     paths: ['rust-android/**', '!rust-android/**/*.md', '!rust-android/README.md', '.github/workflows/rust-android.yml']
   pull_request:
     paths: ['rust-android/**', '.github/workflows/rust-android.yml']
@@ -140,15 +140,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" > rust-android/apk-badging.txt
           test "$(unzip -Z1 "$APK" | grep -c '^lib/')" -eq 1
           ! unzip -Z1 "$APK" | grep -E 'libopencode\.so|libjsc|libflutter|libhermes|assets/standalone'
-          cp "$APK" rust-android/OpenCode-Local-Rust-0.7.0-arm64-UNSIGNED.apk
+          cp "$APK" rust-android/OpenCode-Local-Rust-0.8.0-arm64-UNSIGNED.apk
           cd rust-android
-          sha256sum OpenCode-Local-Rust-0.7.0-arm64-UNSIGNED.apk > SHA256SUMS
-          wc -c OpenCode-Local-Rust-0.7.0-arm64-UNSIGNED.apk | tee apk-size.txt
+          sha256sum OpenCode-Local-Rust-0.8.0-arm64-UNSIGNED.apk > SHA256SUMS
+          wc -c OpenCode-Local-Rust-0.8.0-arm64-UNSIGNED.apk | tee apk-size.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenCode-Local-Rust-0.7.0-arm64-UNSIGNED
+          name: OpenCode-Local-Rust-0.8.0-arm64-UNSIGNED
           path: |
-            rust-android/OpenCode-Local-Rust-0.7.0-arm64-UNSIGNED.apk
+            rust-android/OpenCode-Local-Rust-0.8.0-arm64-UNSIGNED.apk
             rust-android/SHA256SUMS
             rust-android/apk-size.txt
             rust-android/native-elf.txt

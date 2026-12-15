@@ -6,6 +6,7 @@ use jni::{
     JNIEnv,
 };
 use opencode_rust_engine::{
+    archive::{self, ArchiveStats, ImportedTree},
     provider::{self, Model},
     recovery::TurnJournal,
     storage::Library,
@@ -13,7 +14,9 @@ use opencode_rust_engine::{
 };
 use serde::{Deserialize, Serialize};
 use std::{
+    fs::File,
     io::Read,
+    os::fd::FromRawFd,
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -57,6 +60,8 @@ const CHECKS: i32 = 31;
 const OPEN_OUTLINE: i32 = 32;
 const NEXT_OUTLINE: i32 = 33;
 const BACK_TO_EDITOR: i32 = 34;
+const IMPORT_PROJECT: i32 = 35;
+const EXPORT_PROJECT: i32 = 36;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -103,7 +108,14 @@ impl Default for Preferences {
     }
 }
 
+enum ArchiveResult {
+    Imported(String, ImportedTree),
+    Exported(ArchiveStats),
+    Cancelled,
+}
+
 enum Message {
+    Archive(Result<ArchiveResult, String>),
     Engine(Event),
     Catalog(Result<Vec<Model>, String>),
     Checks(String, Result<serde_json::Value, String>),
@@ -146,6 +158,7 @@ struct App {
     draft: String,
     notice: String,
     directory: PathBuf,
+    archive_selection: Option<i32>,
     editor: Option<Editor>,
     transcript: String,
     current: String,
@@ -185,6 +198,7 @@ impl App {
             notice: String::new(),
             directory: ".".into(),
             editor: None,
+            archive_selection: None,
             transcript: String::new(),
             current: String::new(),
             approval: None,
@@ -371,9 +385,7 @@ impl App {
     }
 
     fn submit(&mut self, env: &mut JNIEnv, resume: bool) -> Result<(), String> {
-        if self.job.is_some() {
-            return Err("Já há uma tarefa em execução.".into());
-        }
+        self.require_idle()?;
         if self.preferences.model.is_empty() {
             return Err("Selecione ou informe um modelo em Ajustes.".into());
         }
@@ -520,7 +532,9 @@ impl App {
     }
 
     fn require_idle(&self) -> Result<(), String> {
-        if self.job.is_some() {
+        if self.archive_selection.is_some() {
+            Err("Conclua a transferência do projeto primeiro.".into())
+        } else if self.job.is_some() {
             Err("Conclua ou interrompa a tarefa atual primeiro.".into())
         } else {
             Ok(())
@@ -807,6 +821,15 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                         ("Importar", IMPORT_CHAT),
                         ("Exportar JSON", EXPORT_JSON),
                         ("Exportar MD", EXPORT_MD),
+                    ],
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[
+                        ("Importar projeto TAR", IMPORT_PROJECT),
+                        ("Exportar projeto TAR", EXPORT_PROJECT),
                     ],
                 )?;
                 for project in app.library.projects() {
@@ -1487,6 +1510,20 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
                 .map_err(|error| error.to_string())?;
             return Ok(false);
         }
+        IMPORT_PROJECT | EXPORT_PROJECT => {
+            app.require_idle()?;
+            let views = app.views.as_ref().ok_or("Interface indisponível.")?;
+            env.call_method(
+                views.activity.as_obj(),
+                "chooseProjectArchive",
+                "(I)V",
+                &[JValue::Int(action)],
+            )
+            .map_err(|error| error.to_string())?;
+            app.archive_selection = Some(action);
+            app.notice = "Aguardando o arquivo de projeto…".into();
+            return Ok(false);
+        }
         IMPORT_CHAT | IMPORT_FILE => {
             app.require_idle()?;
             pick(env, app, action)?;
@@ -1686,6 +1723,41 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                         }
                     }
                 }
+                Message::Archive(result) => {
+                    app.archive_selection = None;
+                    match result {
+                        Ok(ArchiveResult::Imported(name, tree)) => {
+                            let files = tree.stats.files;
+                            let result = app
+                                .library
+                                .register_archive(&name, tree)
+                                .and_then(|_| app.restore());
+                            match result {
+                                Ok(()) => {
+                                    app.screen = Screen::Projects;
+                                    app.directory = ".".into();
+                                    app.file_results = None;
+                                    app.editor = None;
+                                    app.draft.clear();
+                                    app.notice = format!("Projeto importado. {files} arquivo(s).");
+                                    rebuild = true;
+                                }
+                                Err(error) => app.notice = error,
+                            }
+                        }
+                        Ok(ArchiveResult::Exported(stats)) => {
+                            app.notice = format!(
+                                "Projeto exportado. {} arquivo(s), {} KiB.",
+                                stats.files,
+                                stats.bytes.div_ceil(1024)
+                            );
+                        }
+                        Ok(ArchiveResult::Cancelled) => {
+                            app.notice = "Transferência cancelada.".into()
+                        }
+                        Err(error) => app.notice = error,
+                    }
+                }
                 Message::Engine(Event::Delta(text)) => {
                     append_tail(&mut app.current, &text, 24 * 1024)
                 }
@@ -1732,6 +1804,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
             app.catalog_running
                 || app.checks_loading
                 || app.outline_loading
+                || app.archive_selection.is_some()
                 || (app.job.is_some() && app.approval.is_none()),
         )
     })
@@ -1779,6 +1852,57 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeImport(
         }
         if let Err(error) = render(&mut env, &activity, app) {
             show_native_error(&mut env, &activity, &error.to_string());
+        }
+    });
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeArchive(
+    mut env: JNIEnv,
+    _: JObject,
+    operation: jint,
+    name: JString,
+    descriptor: jint,
+) {
+    // ParcelFileDescriptor.detachFd transfers ownership even when the selection expired.
+    let file = (descriptor >= 0).then(|| unsafe { File::from_raw_fd(descriptor) });
+    let name: String = env.get_string(&name).map(Into::into).unwrap_or_default();
+    with_app(|app| {
+        if app.archive_selection != Some(operation) {
+            return;
+        }
+        let Some(file) = file else {
+            let result = if name.is_empty() {
+                Ok(ArchiveResult::Cancelled)
+            } else {
+                Err(name)
+            };
+            let _ = app.outbox.try_send(Message::Archive(result));
+            return;
+        };
+        let root = app.home.clone();
+        let workspace = app.library.workspace_path();
+        let sender = app.outbox.clone();
+        let transfer = std::thread::Builder::new()
+            .name("oc-project-archive".into())
+            .stack_size(512 * 1024)
+            .spawn(move || {
+                let result = if operation == IMPORT_PROJECT {
+                    let title = name.strip_suffix(".tar").unwrap_or(&name).to_owned();
+                    archive::import(&root, file).map(|tree| ArchiveResult::Imported(title, tree))
+                } else {
+                    Workspace::open(&workspace)
+                        .and_then(|workspace| workspace.export_archive(&file))
+                        .map(ArchiveResult::Exported)
+                        .map_err(|error| {
+                            format!("O arquivo exportado pode estar incompleto. {error}")
+                        })
+                };
+                let _ = sender.send(Message::Archive(result));
+            });
+        if let Err(error) = transfer {
+            app.archive_selection = None;
+            app.notice = error.to_string();
         }
     });
 }

@@ -20,3 +20,4 @@ tree-sitter-java = "0.23"
 tree-sitter-kotlin-ng = "1"
 tree-sitter-python = "0.25"
 tree-sitter-rust = "0.24"
+tar = { version = "0.4", default-features = false }

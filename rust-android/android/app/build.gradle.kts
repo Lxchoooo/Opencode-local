@@ -6,8 +6,8 @@ android {
         applicationId = "ai.opencode.local.rust"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.7.0-rust-preview"
+        versionCode = 8
+        versionName = "0.8.0-rust-preview"
         ndk { abiFilters += providers.gradleProperty("testAbi").orElse("arm64-v8a").get() }
     }
     signingConfigs {

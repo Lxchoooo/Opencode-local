@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Debug;
+import android.os.ParcelFileDescriptor;
 import android.view.View;
 import android.widget.Toast;
 
@@ -25,8 +26,11 @@ public final class MainActivity extends Activity {
     private native boolean nativePoll();
     private native void nativeDestroy();
     private native void nativeImport(int operation, String name, byte[] data);
+    private native void nativeArchive(int operation, String name, int descriptor);
     private byte[] pendingExport;
     private static final int SAVE_DOCUMENT = 80;
+    private static final int IMPORT_PROJECT = 35;
+    private static final int EXPORT_PROJECT = 36;
 
     public int dp(int value) {
         return Math.round(getResources().getDisplayMetrics().density * value);
@@ -75,9 +79,50 @@ public final class MainActivity extends Activity {
         startActivityForResult(intent, SAVE_DOCUMENT);
     }
 
+    public void chooseProjectArchive(int operation) {
+        boolean exporting = operation == EXPORT_PROJECT;
+        Intent intent = new Intent(exporting ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType(exporting ? "application/x-tar" : "*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        if (exporting) intent.putExtra(Intent.EXTRA_TITLE, "OpenCode-Project.tar");
+        startActivityForResult(intent, operation);
+    }
+
+    private void transferArchive(int operation, Uri uri) {
+        new Thread(() -> {
+            try {
+                String name = "Projeto importado.tar";
+                if (operation == IMPORT_PROJECT) {
+                    try (Cursor cursor = getContentResolver().query(uri,
+                            new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                        if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) {
+                            name = cursor.getString(0);
+                        }
+                    }
+                }
+                try (ParcelFileDescriptor descriptor = getContentResolver()
+                        .openFileDescriptor(uri, operation == EXPORT_PROJECT ? "wt" : "r")) {
+                    if (descriptor == null) throw new java.io.IOException("Documento indisponível.");
+                    nativeArchive(operation, name, descriptor.detachFd());
+                }
+            } catch (java.io.IOException | SecurityException exception) {
+                nativeArchive(operation, "Falha ao acessar o arquivo de projeto.", -1);
+            }
+        }, "oc-project-document").start();
+    }
+
     @Override
     protected void onActivityResult(int operation, int result, Intent intent) {
         super.onActivityResult(operation, result, intent);
+        if (operation == IMPORT_PROJECT || operation == EXPORT_PROJECT) {
+            if (result == RESULT_OK && intent != null && intent.getData() != null)
+                transferArchive(operation, intent.getData());
+            else
+                nativeArchive(operation, "", -1);
+            handler.removeCallbacks(poll);
+            handler.post(poll);
+            return;
+        }
         byte[] export = pendingExport;
         if (operation == SAVE_DOCUMENT) pendingExport = null;
         if (result != RESULT_OK || intent == null || intent.getData() == null) return;

@@ -193,6 +193,55 @@ impl Library {
         index.projects.push(project.clone());
         self.add_conversation(index, &project.id, "Nova conversa", None)
     }
+    pub fn register_archive(
+        &mut self,
+        name: &str,
+        mut tree: crate::archive::ImportedTree,
+    ) -> Result<(), String> {
+        if tree.root != self.root.join("projects").join(&tree.id) {
+            return Err("O arquivo importado não pertence a esta biblioteca.".into());
+        }
+        if self.index.projects.len() >= 32 || self.index.conversations.len() >= 128 {
+            return Err("A biblioteca de projetos ou conversas está cheia.".into());
+        }
+        let name = clipped(name.trim(), 96);
+        let name = if name.is_empty() {
+            "Projeto importado".into()
+        } else {
+            name
+        };
+        let mut index = self.index.clone();
+        index.projects.push(Project {
+            id: tree.id.clone(),
+            name,
+        });
+        match self.add_conversation(index, &tree.id, "Nova conversa", None) {
+            Ok(()) => {
+                tree.keep();
+                Ok(())
+            }
+            Err(error) => {
+                // Persist can report a directory sync error after replacing the index.
+                match Self::open(&self.root) {
+                    Ok(persisted)
+                        if persisted
+                            .projects()
+                            .iter()
+                            .any(|project| project.id == tree.id) =>
+                    {
+                        self.index = persisted.index;
+                        tree.keep();
+                        Ok(())
+                    }
+                    Ok(_) => Err(error),
+                    Err(_) => {
+                        tree.keep();
+                        Err(error)
+                    }
+                }
+            }
+        }
+    }
     pub fn new_conversation(&mut self, project: &str, title: &str) -> Result<(), String> {
         self.add_conversation(self.index.clone(), project, title, None)
     }

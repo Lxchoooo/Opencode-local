@@ -123,6 +123,20 @@ a versão gravada em disco. Os resultados são sintáticos. Referências
 resolvidas, renomeação semântica e diagnósticos de compilador ainda
 precisam de serviços de linguagem.
 
+## Transferência de projetos
+
+Em **Projetos**, use **Importar projeto TAR** ou **Exportar projeto TAR**.
+O seletor do Android concede acesso apenas ao documento escolhido. Um
+arquivo TAR importado cria um projeto e uma conversa novos. A exportação
+inclui arquivos do projeto selecionado, inclusive binários, sem incluir
+conversas, tokens, checkpoints ou metadados Git.
+
+O motor Rust copia os arquivos em fluxo. Aceita TAR sem compressão,
+com até 2.048 entradas e 64 MiB de arquivos. Links simbólicos, entradas
+especiais e caminhos fora do projeto são rejeitados. A importação só
+registra o projeto depois de concluir a extração. Um erro de gravação
+no provedor do Android pode deixar o documento de destino incompleto.
+
 ## Construção
 
 O projeto independente fica neste diretório. Execute `cargo test --locked
