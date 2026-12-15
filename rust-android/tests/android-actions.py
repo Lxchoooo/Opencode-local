@@ -47,6 +47,19 @@ def wait_for_text(text, name):
     return wait_for_node(lambda node: node.get("text") == text, name)
 
 
+def scroll_to(matches, name):
+    for attempt in range(6):
+        nodes = snapshot(f"{name}-{attempt}")
+        if any(matches(node) for node in nodes):
+            return nodes
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", nodes[0].attrib["bounds"]))
+        x = str((x1 + x2) // 2)
+        lower = str(y1 + ((y2 - y1) * 7 // 8))
+        upper = str(y1 + ((y2 - y1) * 3 // 8))
+        adb("shell", "input", "swipe", x, lower, x, upper, "450")
+    raise AssertionError(f"Scroll target missing: {name}")
+
+
 def type_text(text):
     adb("shell", "input", "text", text)
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
@@ -110,6 +123,16 @@ settings = snapshot("settings")
 assert any(node.get("text") == "https://openrouter.ai/api/v1" for node in settings)
 assert any("Token GitHub opcional" in node.get("text", "") for node in settings)
 assert any(node.get("text") == "Servidor MCP HTTPS opcional" for node in settings)
+wait_for_node(lambda node: re.fullmatch(r"[1-9]\d* modelos retornados pelo provedor\.", node.get("text", "")), "live-provider-catalog")
+search = scroll_to(lambda node: node.get("class") == "android.widget.EditText"
+                   and node.get("text") == "Buscar modelos", "find-catalog-search")
+click(search, hint="Buscar modelos")
+type_text("z-ai/glm-5.3:free")
+click(scroll_to(lambda node: node.get("text") == "Filtrar catálogo", "find-catalog-filter"), text="Filtrar catálogo")
+scroll_to(lambda node: "z-ai/glm-5.3:free" in node.get("text", "")
+          and "Texto sem custo no catálogo" in node.get("text", ""), "found-glm-free")
+click(snapshot("return-to-settings"), text="Ajustes")
+settings = snapshot("settings-from-top")
 click(settings, text="https://openrouter.ai/api/v1")
 adb("shell", "input", "keycombination", "113", "29")
 type_text("https://127.0.0.1:1/v1")
