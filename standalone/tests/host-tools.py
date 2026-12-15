@@ -17,7 +17,7 @@ fixture_parent.mkdir(exist_ok=True)
 base = pathlib.Path(tempfile.mkdtemp(prefix='chat-fixture-', dir=fixture_parent))
 root = base / 'project'
 root.mkdir()
-print('FIXTURE_ROOT', root, flush=True)
+print('FIXTURE_CASE', args.case, 'ROOT', root, flush=True)
 subprocess.run(['git', 'init', '-q', str(root)], check=True)
 if args.case in ('review', 'permissions'):
     (root / 'changed.txt').write_text('Expected value was removed.\n')
@@ -174,12 +174,27 @@ class Model(http.server.BaseHTTPRequestHandler):
                 if not i and '<background-work>' not in context:
                     calls = [('android_device_' + wait_tool, wait_args)]
         if args.case == 'goal_review':
-            reviewed = any('Bounded goal review (one pass)' in str(m.get('content')) for m in body.get('messages', []))
-            calls = [('task_checks', {'goal': 'Verify isolated calculation', 'supervise': True,
+            context = json.dumps(body.get('messages', []), ensure_ascii=False)
+            reviewing = 'Stop acting as the assistant. You are now the reviewer' in context
+            reviewed = 'Continue working toward the active goal.' in context
+            calls = [('task_checks', {'goal': 'Verify isolated calculation',
                 'requirements': [{'id': 'test', 'description': 'Verify fixture result'}],
                 'steps': [{'id': 'test', 'command': 'test 42 = 42', 'covers': ['test'], 'inputs': ['goal.py']}]}),
-                ('code_intel', {'action': 'context_search', 'files': ['goal.py'], 'query': 'calculate total'})]
-            if reviewed:
+                ('code_intel', {'action': 'context_search', 'files': ['goal.py'], 'query': 'calculate total', 'budgetBytes': 1024})]
+            if reviewing:
+                reports = []
+                for message in messages:
+                    try:
+                        report = json.loads(message.get('content', ''))
+                        if isinstance(report, dict) and 'requirementsCovered' in report:
+                            reports.append(report)
+                    except (TypeError, ValueError):
+                        pass
+                verified = bool(reports and reports[-1]['requirementsCovered'])
+                calls = []
+                reply = json.dumps({'verdict': 'done', 'reason': 'Verified fixture evidence'} if verified else
+                                   {'verdict': 'continue', 'reason': 'Missing command evidence', 'next_step': 'Run the registered fixture test'})
+            elif reviewed:
                 calls += [('shell', {'command': 'test 42 = 42', 'description': 'Validate fixture'}), ('task_checks', {})]
             else:
                 reply = 'FIXTURE_PREMATURE_REPLY'
@@ -319,7 +334,10 @@ try:
     session = api('/api/session', 'POST', {})['data']['id']
     print('SESSION', session, flush=True)
     api(f'/api/session/{session}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
-    print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
+    if args.case == 'goal_review':
+        print('GOAL', api(f'/api/session/{session}/command', 'POST', {'name': 'goal', 'text': 'Verify isolated calculation', 'delivery': 'steer'}), flush=True)
+    else:
+        print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
     released = False
     for i in range(240 if args.qemu else 100):
         time.sleep(1)
@@ -395,6 +413,12 @@ try:
             assert len(requests) == model_calls, 'Unexpected inference during the wait'
             (root / '.git' / 'fixture-release').touch()
             released = True
+        if args.case == 'goal_review':
+            goal_state = api('/api/rpc/opencode.goal/get', 'POST', {'input': {'sessionID': session}})['output']
+            if goal_state and goal_state['status'] == 'paused':
+                raise AssertionError('Native goal paused: ' + str(goal_state))
+            if not goal_state or goal_state['status'] != 'complete':
+                continue
         if 'FIXTURE_REPLY_OK' in rendered:
             break
     assert 'FIXTURE_REPLY_OK' in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
@@ -427,13 +451,17 @@ try:
         assert json.loads(results[-1])['checksPassed'], results
         assert 'BACKGROUND_RESULT_OK' in rendered and '<background-result' in rendered
     elif args.case == 'goal_review':
-        results = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
-        assert json.loads(results[0])['supervision'] == 'armed', results
+        primary = [request for request in requests if request.get('tools') and 'Stop acting as the assistant. You are now the reviewer' not in json.dumps(request.get('messages', []))]
+        results = [msg['content'] for msg in primary[-1]['messages'] if msg['role'] == 'tool']
+        assert json.loads(results[0])['requirementsCovered'] is False, results
         assert json.loads(results[1])['rows'][0]['line'] == 1, results
+        assert len(results[1].encode()) <= 1024, results
         assert json.loads(results[-1])['requirementsCovered'], results
-        assert json.loads(results[-1])['supervision'] == 'review-spent', results
-        assert 'FIXTURE_PREMATURE_REPLY' in rendered and 'Bounded goal review (one pass)' in rendered
-        assert len([m for m in messages['data'] if m.get('type') == 'synthetic' and 'Bounded goal review (one pass)' in json.dumps(m)]) == 1, rendered
+        assert 'FIXTURE_PREMATURE_REPLY' in rendered, rendered
+        assert goal_state['status'] == 'complete' and goal_state['rounds'] >= 1, goal_state
+        reviewers = [request for request in requests if 'Stop acting as the assistant. You are now the reviewer' in json.dumps(request.get('messages', []))]
+        assert len(reviewers) >= 2, 'Missing native goal reviewer requests'
+        print('NATIVE_GOAL_REVIEW_OK', goal_state, flush=True)
     elif args.case == 'checks':
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
         registered = json.loads(results[0])
@@ -513,6 +541,14 @@ try:
         assert not (root / 'bad.json').exists()
     else:
         assert 'print(42)' in (root / 'other.py').read_text()
+except Exception:
+    # Fixture credentials and content are synthetic. Preserve useful diagnostics
+    # for real integration failures instead of only a timeout assertion.
+    print('FIXTURE_FAILURE', args.case, flush=True)
+    print('ENGINE_STDERR', (base / 'engine-stderr.log').read_text(errors='replace')[-16000:], flush=True)
+    if 'rendered' in globals():
+        print('LAST_TRANSCRIPT', rendered[-16000:], flush=True)
+    raise
 finally:
     wait_release.set()
     p.stdin.close()

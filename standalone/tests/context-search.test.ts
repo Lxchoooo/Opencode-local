@@ -24,3 +24,27 @@ test("context search bounds retained evidence and validates input", () => {
   expect(() => searchContext([source], "!")).toThrow()
   expect(() => searchContext([source], "search", -1)).toThrow()
 })
+
+
+test("context pages respect UTF-8 budgets and make forward progress past large results", () => {
+  const text = Array.from({ length: 100 }, (_, i) => i % 4 === 0 ? "fun procurar() {} // " + "á".repeat(500) : "漢".repeat(500)).join("\n")
+  const sources = [{ file: "/" + "x".repeat(3000) + ".kt", text: "fun procurar() {}" }, { file: "a.kt", text }]
+  let next = 0, pages = 0, omitted = 0, seen = new Set<number>()
+  do {
+    const output = searchContext(sources, "procurar", next, 1024).output
+    expect(Buffer.byteLength(output) <= 1024).toBeTrue()
+    const result = JSON.parse(output)
+    omitted += result.omittedOversize
+    for (const row of result.rows) {
+      expect(seen.has(row.line)).toBeFalse()
+      seen.add(row.line)
+    }
+    if (result.next === undefined) break
+    expect(result.next > next).toBeTrue()
+    next = result.next
+    expect(++pages < 64).toBeTrue()
+  } while (true)
+  expect(omitted).toBe(1)
+  expect(seen.size).toBe(25)
+  expect(() => searchContext(sources, "procurar", 0, 999)).toThrow()
+})

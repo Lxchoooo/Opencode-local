@@ -2,6 +2,8 @@ package ai.opencode.feature.session
 
 import ai.opencode.core.sharing.shared
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.core.ui.OpenCodeTheme
@@ -41,35 +43,41 @@ class PromptRenderTests {
         fun descendants(node:SemanticsNode):List<SemanticsNode> = listOf(node)+node.children.flatMap(::descendants)
         fun nodes()=owner?.rootSemanticsNode?.let(::descendants).orEmpty()
         fun text(node:SemanticsNode)=node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
-        fun waitFor(label:String, ready: (SemanticsNode) -> Boolean = { true }):SemanticsNode {
+        fun waitFor(tag:String, ready: (SemanticsNode) -> Boolean = { true }):SemanticsNode {
             repeat(100) {
                 shadowOf(Looper.getMainLooper()).idleFor(32,TimeUnit.MILLISECONDS)
-                nodes().firstOrNull { text(it).contains(label) && ready(it) }?.let { return it }
+                nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag)==tag && ready(it) }?.let { return it }
                 Thread.sleep(3)
             }
-            error("Missing $label in "+nodes().map(::text))
+            error("Missing $tag in "+nodes().map { it.config.getOrNull(SemanticsProperties.TestTag) to text(it) })
         }
-        fun click(label:String) {
-            val node=waitFor(label) {
+        fun click(tag:String) {
+            val node=waitFor(tag) {
                 !it.config.contains(SemanticsProperties.Disabled) && it.config.contains(SemanticsActions.OnClick)
             }
             check(node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()==true)
+        }
+        fun scrollTo(index:Int) {
+            val list=waitFor("prompt-library") { it.config.contains(SemanticsActions.ScrollToIndex) }
+            check(list.config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index)==true)
         }
         try {
             activity.setContent {
                 val view=LocalView.current
                 owner=view.javaClass.getMethod("getSemanticsOwner").invoke(view) as SemanticsOwner
                 OpenCodeTheme(reduceMotion=true) {
-                    Column { PromptLibrary("demo","") {draft=it} }
+                    Column(Modifier.fillMaxSize()) { PromptLibrary("demo","") {draft=it} }
                 }
             }
-            waitFor("Local prompt")
+            scrollTo(1)
+            waitFor("prompt-entry-a")
             Assert.assertTrue(nodes().none { text(it).contains("Private prompt") })
-            click("Insert in draft")
+            click("prompt-insert-a")
             Assert.assertEquals("Insert this",draft)
-            click("Duplicate")
+            click("prompt-duplicate-a")
             shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS)
-            click("Save")
+            scrollTo(0)
+            click("prompt-save")
             Assert.assertEquals(2,saved.value.values.count { it[0]=="demo" })
         } finally {
             saved.set(emptyMap())

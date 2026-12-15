@@ -2,7 +2,7 @@ import { test, expect, afterEach } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { checks, checkInputPaths, beginShell, trackShell, finishShell, bindReviewTurn, completionReview } from "../engine/checks"
+import { checks, checkInputPaths, beginShell, trackShell, finishShell } from "../engine/checks"
 
 const previous = process.env.XDG_STATE_HOME
 const dirs: string[] = []
@@ -152,29 +152,29 @@ test("requirements track coverage without certifying the user's goal", () => {
 })
 
 
-test("goal review is opt-in, scoped, and spent once across replans", () => {
+test("native goal owns supervision and evidence does not carry to a new objective", () => {
   const { root, run, state } = fixture()
   const requirements = [{ id: "test", description: "Unit tests" }]
-  const input = { steps: [{ ...steps[0], covers: ["test"] }], requirements, goal: "Test changes", supervise: true }
-  bindReviewTurn("one", root, undefined)
-  expect(() => checks("one", root, input)).toThrow("turno local ativo")
-  bindReviewTurn("one", root, "turn-a")
+  const input = { steps: [{ ...steps[0], covers: ["test"] }], requirements, goal: "First objective" }
+  expect(() => checks("one", root, { ...input, supervise: true })).toThrow("/goal")
   checks("one", root, input)
-  expect(state().supervision).toBe("armed")
-  expect(completionReview("other", root, "turn-a")).toBe(undefined)
-  expect(completionReview("one", root, "old-turn")).toBe(undefined)
-  const finish = run(0)
-  expect(completionReview("one", root, "turn-a")).toBe(undefined)
-  finish({ exit: 1 })
-  expect(completionReview("one", root, "turn-a")?.includes("unit:failed")).toBeTrue()
-  expect(state().supervision).toBe("review-spent")
-  checks("one", root, { ...input, replace: state().plan })
-  expect(completionReview("one", root, "turn-a")).toBe(undefined)
-  bindReviewTurn("one", root, "turn-b")
-  expect(state().supervision).toBe("inactive")
-  expect(completionReview("one", root, "turn-b")).toBe(undefined)
-  checks("one", root, { ...input, replace: state().plan })
   run(0)({ exit: 0 })
-  expect(completionReview("one", root, "turn-b")).toBe(undefined)
-  bindReviewTurn("one", root, undefined)
+  expect(state().requirementsCovered).toBeTrue()
+  checks("one", root, { ...input, goal: "Different objective", replace: state().plan })
+  expect(state().steps[0].state).toBe("pending")
+  expect(state().requirementsCovered).toBeFalse()
+})
+
+test("a different working directory cannot invalidate or disclose the original plan", () => {
+  const { root, run, state } = fixture()
+  const other = join(root, "other")
+  mkdirSync(other)
+  checks("one", root, { goal: "Original goal", steps })
+  run(0)({ exit: 0 })
+  const prior = state()
+  const foreign = JSON.parse(checks("one", other, {}))
+  expect(foreign.verificationStatus).toBe("wrong-project")
+  expect(foreign.steps).toEqual([])
+  expect(foreign.goal).toBe(undefined)
+  expect(state()).toEqual(prior)
 })

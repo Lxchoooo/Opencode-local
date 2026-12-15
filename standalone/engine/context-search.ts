@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 
 type Source = { file: string, text: string }
-type Candidate = { file: string, line: number, score: number, snippet: string, revision: string }
+type Candidate = { file: string, line: number, score: number, snippet: string, revision: string, snippetTruncated?: boolean }
 const terms = (value: string) => value.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
   .toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 const maxRows = 64
@@ -10,7 +10,8 @@ const maxBytes = 4 * 1024 * 1024
 
 // Operates only on source bytes already authorized and read by code_intel. No
 // background filesystem traversal, global source cache or external service.
-export function searchContext(sources: readonly Source[], query: string, skip = 0) {
+export function searchContext(sources: readonly Source[], query: string, skip = 0, budgetBytes = 8192) {
+  if (!Number.isInteger(budgetBytes) || budgetBytes < 1024 || budgetBytes > 16384) throw Error("Orcamento entre 1024 e 16384 bytes")
   if (query.length > 160 || !Number.isInteger(skip) || skip < 0 || skip >= maxRows) throw Error("Consulta ou pagina invalida")
   const wanted = [...new Set(terms(query).filter(word => word.length >= 2))]
   if (!wanted.length || wanted.length > 12) throw Error("Use de um a doze termos de pesquisa")
@@ -31,27 +32,48 @@ export function searchContext(sources: readonly Source[], query: string, skip = 
       if (scanned++ >= maxLines) { limited = true; break }
       if (lines[i].length > 4096) limited = true
       const text = lines[i].slice(0, 4096)
-      const lineTerms = new Set(terms(text))
+      const tokens = terms(text)
+      const lineTerms = new Set(tokens)
       const matched = wanted.filter(word => lineTerms.has(word))
       if (!matched.length) continue
       const score = matched.length * 5 + wanted.filter(word => fileTerms.has(word)).length * 2 +
         (matched.length === wanted.length ? 4 : 0) +
+        (wanted.length > 1 && tokens.join(" ").includes(wanted.join(" ")) ? 3 : 0) +
         (/\b(?:class|interface|def|fn|fun|function|struct|trait|enum)\b/.test(text) ? 2 : 0)
       const row = { file: source.file, line: i + 1, score, revision,
         snippet: lines.slice(Math.max(0, i - 1), i + 2).map((line, j) =>
           (Math.max(0, i - 1) + j + 1) + ": " + line.slice(0, 320)).join("\n") }
       // Bound retained candidates during the scan, not just the returned page.
-      const overlap = rows.findIndex(other => other.file === row.file && Math.abs(other.line - row.line) <= 2)
-      if (overlap >= 0) {
-        if (compare(row, rows[overlap]) < 0) rows.splice(overlap, 1)
-        else continue
-      }
+      const overlaps = rows.filter(other => other.file === row.file && Math.abs(other.line - row.line) <= 2)
+      if (overlaps.some(other => compare(row, other) >= 0)) continue
+      for (const other of overlaps) rows.splice(rows.indexOf(other), 1)
       rows.push(row)
       rows.sort(compare)
       if (rows.length > maxRows) { rows.pop(); limited = true }
     }
   }
-  const page = rows.slice(skip, skip + 10)
-  return { output: JSON.stringify({ scope: "Authorized source bytes only; lexical relevance, not resolved references.",
-    scanned: Math.min(scanned, maxLines), limited, rows: page, next: skip + page.length < rows.length ? skip + page.length : undefined }) }
+  const page: Candidate[] = []
+  let cursor = skip
+  let omittedOversize = 0
+  const serialize = (items: Candidate[], end: number, omitted: number) => JSON.stringify({
+    scope: "Authorized source bytes only; lexical relevance, not resolved references.",
+    scanned: Math.min(scanned, maxLines), limited, candidates: rows.length, budgetBytes,
+    omittedOversize: omitted, rows: items, next: end < rows.length ? end : undefined,
+  })
+  // Budget the actual UTF-8 JSON (including metadata and escaping). Reserve room
+  // for counters; if a path alone cannot fit, advance past it explicitly.
+  while (cursor < rows.length && page.length < 10) {
+    const row = rows[cursor]
+    if (Buffer.byteLength(serialize([...page, row], cursor + 1, omittedOversize)) <= budgetBytes - 64) {
+      page.push(row); cursor++; continue
+    }
+    if (page.length) break
+    const compact = { ...row, snippet: "", snippetTruncated: true }
+    if (Buffer.byteLength(serialize([compact], cursor + 1, omittedOversize)) <= budgetBytes - 64) page.push(compact)
+    else omittedOversize++
+    cursor++
+  }
+  const output = serialize(page, cursor, omittedOversize)
+  if (Buffer.byteLength(output) > budgetBytes) throw Error("Resposta excede o orcamento")
+  return { output }
 }

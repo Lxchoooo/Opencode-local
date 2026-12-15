@@ -13,19 +13,9 @@ type Entry = {
   id: string, key: string, after: string[], state: State, exit?: number, at?: number,
   token?: string, owner?: string, revision?: string, inputs?: string[], criterion?: string, priority?: number, covers?: string[],
 }
-type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[],
-  goal?: string, reviewTurn?: string, reviewedTurn?: string }
+type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[], goal?: string }
 type CheckInput = { steps?: readonly Step[], replace?: string, requirements?: readonly Requirement[],
   goal?: string, supervise?: boolean }
-// Only the native runner can bind an active user turn. Never activate a plan for a
-// different project, child agent or later user message based on stale tool history.
-const turns = new Map<string, { root: string, turn: string }>()
-export function bindReviewTurn(session: string, root: string, turn?: string) {
-  turns.delete(session)
-  if (!turn) return
-  turns.set(session, { root, turn })
-  if (turns.size > 256) turns.delete(turns.keys().next().value!)
-}
 type ShellResult = { exit?: number, signal?: string, killed?: string, timeout?: boolean }
 const epoch = randomUUID()
 const hash = (s: string) => createHash("sha256").update(s).digest("hex")
@@ -244,7 +234,7 @@ function replan(previous: Journal, plan: Journal) {
   const earlier = new Map(previous.steps.map(step => [step.id, step]))
   for (const step of plan.steps) {
     const old = earlier.get(step.id)
-    if (!old || previous.root !== plan.root || old.key !== step.key || old.criterion !== step.criterion ||
+    if (!old || previous.root !== plan.root || previous.goal !== plan.goal || old.key !== step.key || old.criterion !== step.criterion ||
         JSON.stringify([...old.after].sort()) !== JSON.stringify(step.after) ||
         JSON.stringify(old.inputs) !== JSON.stringify(step.inputs) ||
         JSON.stringify(old.covers) !== JSON.stringify(step.covers) ||
@@ -264,6 +254,12 @@ export function checks(session: string, root: string, input: CheckInput) {
   const store = journal(session, stateHome)
   let plan = store.load()
   const revision = revisions(root)
+  if (input.supervise === true) throw Error("Use o comando nativo /goal para supervisao; task_checks registra evidencias, nao inicia execucao.")
+  if (plan?.root && plan.root !== root && !input.steps) {
+    return JSON.stringify({ plan: plan.id, checksPassed: false, requirementsCovered: false, goalVerified: false,
+      verificationStatus: "wrong-project", steps: [], requirements: [], next: [],
+      evidenceNote: "O plano pertence a outro diretorio. Use replace para criar um plano neste projeto; nenhuma evidencia anterior foi alterada." })
+  }
   if ((input.requirements !== undefined || input.goal !== undefined || input.supervise !== undefined) && !input.steps) {
     throw Error("Requisitos e supervisao exigem um plano de etapas")
   }
@@ -274,18 +270,8 @@ export function checks(session: string, root: string, input: CheckInput) {
     if (plan && input.replace !== plan.id) throw Error("Plano já existente. Consulte sem steps e use replace com o ID atual.")
     const steps = linkedSteps(input.steps)
     const requirements = validateRequirements(input.requirements ?? (plan?.root === root ? plan.requirements : undefined) ?? [], steps)
-    const active = turns.get(session)
-    const turn = active?.root === root ? active.turn : undefined
-    const sameRoot = plan?.root === root
-    const goal = input.goal ?? (sameRoot ? plan?.goal : undefined)
-    const reviewTurn = input.supervise === true ? turn : input.supervise !== false &&
-      sameRoot && plan?.reviewTurn === turn ? turn : undefined
-    if (input.supervise === true && (!turn || !goal || requirements.length === 0)) {
-      throw Error("Supervisao exige objetivo, requisitos e turno local ativo")
-    }
-    const replacement: Journal = { id: randomUUID(), root, steps, requirements, goal, reviewTurn,
-      // Replacing a plan cannot reset a review already spent on this user turn.
-      reviewedTurn: plan?.reviewedTurn }
+    const goal = input.goal ?? (plan?.root === root ? plan.goal : undefined)
+    const replacement: Journal = { id: randomUUID(), root, steps, requirements, goal }
     if (plan) {
       refresh(plan, plan.root === root ? revision : () => undefined)
       replan(plan, replacement)
@@ -306,8 +292,6 @@ export function checks(session: string, root: string, input: CheckInput) {
   return JSON.stringify({
     plan: plan?.id,
     goal: plan?.goal,
-    supervision: plan?.reviewTurn && plan.reviewTurn === turns.get(session)?.turn && plan.root === root
-      ? plan.reviewedTurn === plan.reviewTurn ? "review-spent" : "armed" : "inactive",
     checksPassed,
     requirements,
     requirementsCovered,
@@ -323,33 +307,6 @@ export function checks(session: string, root: string, input: CheckInput) {
       inputs: step.inputs, criterion: step.criterion, priority: step.priority, covers: step.covers,
     })) ?? [],
   })
-}
-
-// One bounded review pass, not a command executor. Persist before returning the
-// reminder so a restart or replan cannot create an unbounded continuation loop.
-export function completionReview(session: string, root: string, turn: string): string | undefined {
-  const active = turns.get(session)
-  const stateHome = process.env.XDG_STATE_HOME
-  if (!stateHome || active?.root !== root || active.turn !== turn) return
-  try {
-    const store = journal(session, stateHome)
-    const plan = store.load()
-    if (!plan || plan.root !== root || plan.reviewTurn !== turn || plan.reviewedTurn === turn ||
-        !plan.requirements?.length || plan.steps.some(step => step.state === "running")) return
-    refresh(plan, revisions(root))
-    const missing = plan.requirements.filter(req => {
-      const linked = plan.steps.filter(step => step.covers?.includes(req.id))
-      return !linked.length || linked.some(step => step.state !== "passed")
-    }).map(req => req.id)
-    const pending = plan.steps.filter(step => step.state !== "passed").map(step => step.id + ":" + step.state)
-    if (!missing.length && !pending.length) return
-    plan.reviewedTurn = turn
-    store.save(plan)
-    return "Bounded goal review (one pass): task_checks has incomplete command evidence. " +
-      JSON.stringify({ missing, pending }) + ". Inspect current evidence against the original user request. " +
-      "Continue only within the user's authorized scope and normal permissions. Do not repeat failed or denied actions blindly. " +
-      "If blocked, awaiting input, or unable to verify, report that explicitly rather than claiming completion."
-  } catch { return undefined }
 }
 
 export function beginShell(session: string, root: string, command: string) {

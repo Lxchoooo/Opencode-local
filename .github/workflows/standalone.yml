@@ -5,6 +5,9 @@ on:
     branches: [harness-reliability-088]
 permissions:
   contents: read
+concurrency:
+  group: standalone-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   arm64:
     runs-on: ubuntu-24.04
@@ -64,6 +67,11 @@ jobs:
           export BORINGSSL_SOURCE="$PWD/work/boringssl" GOOGLETEST_SOURCE="$PWD/work/googletest"
           export GO_EXECUTABLE="$(command -v go)"
           bash standalone/scripts/build-spake.sh
+          python3 standalone/scripts/stage-manifest.py
+          bash standalone/scripts/build-warp.sh arm64-v8a
+          for library in libopencode.so libocpty.so libocspake.so libgit.so librg.so libocwgcf.so libocwireproxy.so; do
+            test -s "app/src/main/jniLibs/arm64-v8a/$library"
+          done
           python3 standalone/scripts/stage-manifest.py
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o work/libocpty-host.so
           python3 standalone/tests/test_pty.py "$PWD/work/libocpty-host.so"

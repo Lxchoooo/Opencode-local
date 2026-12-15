@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
@@ -707,15 +708,15 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
 internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (String) -> Unit) {
     val store = remember { shared(ChatWorkspace.prompts) }
     val saved by store.flow.collectAsState()
-    var id by remember { mutableStateOf("") }
-    var title by remember { mutableStateOf("") }
-    var tags by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
-    var global by remember { mutableStateOf(false) }
+    var id by remember(project) { mutableStateOf("") }
+    var title by remember(project) { mutableStateOf("") }
+    var tags by remember(project) { mutableStateOf("") }
+    var body by remember(project) { mutableStateOf("") }
+    var global by remember(project) { mutableStateOf(false) }
     fun load(key: String, data: List<String>) {
         id = key; title = data[1]; tags = data[2]; body = data[3]; global = data[0] == "*"
     }
-    LazyColumn(Modifier.weight(1f)) {
+    LazyColumn(Modifier.weight(1f).testTag("prompt-library")) {
         item {
             OpenCodeTextField(title,{ title = it.take(96) },label=stringResource(R.string.lab_name))
             OpenCodeTextField(tags,{ tags = it.take(128) },label=stringResource(R.string.lab_tags))
@@ -724,7 +725,7 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
                 Checkbox(global,{global=it});Text(stringResource(R.string.lab_global))
             }
             Row {
-                TextButton(enabled=title.isNotBlank() && body.isNotBlank() && (id.isNotBlank() || saved.size < 128),onClick={
+                TextButton(modifier=Modifier.testTag("prompt-save"),enabled=title.isNotBlank() && body.isNotBlank() && (id.isNotBlank() || saved.size < 128),onClick={
                     val key = id.ifBlank { UUID.randomUUID().toString() }
                     store.update { it + (key to listOf(if (global) "*" else project,title,tags,body)) }
                     load("",listOf(project,"","",""))
@@ -734,11 +735,11 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
             }
         }
         items(saved.entries.filter { (_,value) -> value.size == 4 && value[0] in setOf("*",project) && value.drop(1).any { it.contains(query,true) } }, key={it.key}) { (key,value) ->
-            Text(value[1]+" · "+value[2])
+            Text(value[1]+" · "+value[2],modifier=Modifier.testTag("prompt-entry-$key"))
             Row {
                 TextButton(onClick={load(key,value)}) { Text(stringResource(ai.opencode.core.R.string.common_edit)) }
-                TextButton(onClick={load("",value)}) { Text(stringResource(R.string.lab_duplicate)) }
-                TextButton(onClick={insert(value[3])}) { Text(stringResource(R.string.lab_insert)) }
+                TextButton(modifier=Modifier.testTag("prompt-duplicate-$key"),onClick={load("",value)}) { Text(stringResource(R.string.lab_duplicate)) }
+                TextButton(modifier=Modifier.testTag("prompt-insert-$key"),onClick={insert(value[3])}) { Text(stringResource(R.string.lab_insert)) }
             }
         }
     }
