@@ -1,0 +1,10 @@
+# Harness reliability review (0.8.8 base)
+
+This review hardens the existing Android adapters without replacing the pinned OpenCode engine or changing its permission model. It is not a claim of Claude Code parity.
+
+- `task_checks`: optional `requirements` and step `covers` make uncovered requirements visible. Changed requirement descriptions invalidate the associated check and downstream evidence. `checksPassed` remains backward compatible and means the commands passed; `goalVerified` is deliberately false because the harness cannot infer whether an arbitrary command establishes the user's actual goal. `verificationStatus`, `requirementsCovered`, and `evidenceNote` expose this distinction. Existing plans remain readable. Requirement text is stored in the private checks journal.
+- `file_recovery`: later, confirmed restoration receipts permit earlier checkpoints to be restored in sequence, even across multiple verified restoration steps. Matching hashes alone is insufficient: exact revision identity, recorded provenance, file mode, and normal authorization checks are retained. Unconfirmed writes and external edits still conflict. In-project changes now fail explicitly if checkpoint storage is unavailable or the existing size/retention bounds cannot be met; split large edits or resolve pending recovery records. External or remote edits are not covered by this local journal. Shell side effects are not universally reversible.
+- Repeated exact tool failures: report the number of failures and remaining cooldown, preserve session isolation, and remove expired entries. This is not semantic loop detection.
+- CI: the private review branch triggers the existing host-engine/Android-unit and signed ARM64 debug APK workflows; no release or website publication is added.
+
+The changes need verification with the pinned Bun runtime and upstream source, the full host tool fixtures, and an actual Android device. The longer-term items (independent model-based review, adaptive context management, project indexing/LSP, safe resumable orchestration, per-session effort, and comparable real-model benchmarks) remain separate work.

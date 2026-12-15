@@ -1,6 +1,8 @@
 name: Standalone ARM64 (manual, no publication)
 on:
   workflow_dispatch:
+  push:
+    branches: [harness-reliability-088]
 permissions:
   contents: read
 jobs:

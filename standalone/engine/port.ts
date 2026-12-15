@@ -168,11 +168,11 @@ export const OutstandingItem = Schema.Union([
     const workingDirectory = yield* Environment.workingDirectoryResolver
     yield* ctx.tool.transform(editor=>editor.add({
       name:"task_checks",options:{codemode:false},
-      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result and priority from 0 to 100. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
-      input:Schema.Struct({replace:Schema.optionalKey(Schema.String),steps:Schema.optionalKey(Schema.Array(
+      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result, priority from 0 to 100 and covers for linked requirement IDs. Optional requirements [{id,description}] persist across replans unless explicitly replaced. Successful commands are evidence, not proof of goal completion: inspect uncovered requirements, actual outputs and changed files before claiming success. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
+      input:Schema.Struct({replace:Schema.optionalKey(Schema.String),requirements:Schema.optionalKey(Schema.Array(Schema.Struct({id:Schema.String,description:Schema.String}))),steps:Schema.optionalKey(Schema.Array(
         Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String)),
           inputs:Schema.optionalKey(Schema.Array(Schema.String)),criterion:Schema.optionalKey(Schema.String),
-          priority:Schema.optionalKey(Schema.Int)}))) }),
+          priority:Schema.optionalKey(Schema.Int),covers:Schema.optionalKey(Schema.Array(Schema.String))}))) }),
       output:Schema.String,
       execute:(input,context)=>Effect.gen(function* () {
         const cwd = yield* workingDirectory
@@ -194,7 +194,7 @@ export const OutstandingItem = Schema.Union([
     yield* ctx.tool.transform(editor => editor.add({
       name:"file_recovery",
       options:{codemode:false},
-      description:"List recoverable local file checkpoints with {}, or restore a checkpoint with its ID and optional exact relative paths in files. Restore is subject to edit permissions and refuses if a target changed after the patch.",
+      description:"List recoverable local file checkpoints with {}, or restore a checkpoint with its ID and optional exact relative paths in files. Restore is subject to edit permissions and refuses external changes. Restore successive checkpoints newest-first; verified restoration receipts permit older checkpoints without accepting external edits.",
       input:Schema.Struct({restore:Schema.optionalKey(Schema.String),files:Schema.optionalKey(Schema.Array(Schema.String))}),
       output:Schema.String,
       execute:(input,context)=>Effect.gen(function* () {
@@ -334,7 +334,7 @@ export const OutstandingItem = Schema.Union([
     replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))",`
       const name = effectiveName(tool)
       const retry = attempt(context.sessionID,name,decoded)
-      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+"). Inspecione a causa e corrija a entrada, ou aguarde antes de tentar novamente."})
+      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+", "+retry.count+" tentativas). Inspecione a causa e corrija a entrada; o bloqueio desta operação expira em "+Math.ceil(retry.retryAfterMs/1000)+"s."})
       const result = yield* tool.execute(decoded, context).pipe(
         Effect.mapError(settleError),
         Effect.tapError(error => Effect.sync(() => {

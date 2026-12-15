@@ -17,6 +17,7 @@ type Entry = {
   published: FileRevision
   pending: boolean
   touched: boolean
+  restoredRevision?: FileRevision
 }
 type Record = {
   owner: string
@@ -162,9 +163,11 @@ function store(root: string) {
 
 export function startPatch(root: string, session: string, snapshots: { file: string, content: string | null }[],
   writes: { file: string, content: string | null }[]) {
-  if (!process.env.XDG_STATE_HOME || root === path.parse(root).root ||
-      snapshots.some(entry => !within(root, entry.file))) return
-  if (snapshots.length > 64 || snapshots.reduce((bytes, entry) => bytes + Buffer.byteLength(JSON.stringify(entry.content)), 0) > limit) return
+  if (root === path.parse(root).root || snapshots.some(entry => !within(root, entry.file))) return
+  if (!process.env.XDG_STATE_HOME) throw Error("Armazenamento de recuperação indisponível; nenhuma edição iniciada")
+  if (snapshots.length > 64 || snapshots.reduce((bytes, entry) => bytes + Buffer.byteLength(JSON.stringify(entry.content)), 0) > limit) {
+    throw Error("Checkpoint excede os limites; divida a edição antes de continuar")
+  }
   const files = snapshots.map(({ file, content }) => {
     const original = revision(root, file)
     if (original?.hash !== (content === null ? undefined : sha(content))) throw Error("Revisão alterada antes do patch")
@@ -172,10 +175,10 @@ export function startPatch(root: string, session: string, snapshots: { file: str
   })
   for (const { file, content } of writes) {
     if (!within(root, file)) throw Error("Destino fora do projeto")
-    if (content !== null && Buffer.byteLength(content) > limit) return
+    if (content !== null && Buffer.byteLength(content) > limit) throw Error("Destino excede o limite do checkpoint")
   }
   const journal = store(root)
-  if (!journal.makeRoom()) return
+  if (!journal.makeRoom()) throw Error("Diário de recuperação cheio de transações pendentes; resolva-as antes de editar")
   const id = randomUUID()
   const record: Record = { owner, session, created: Date.now(), state: "applying", files }
   journal.keep(id, snapshots.map(entry => entry.content))
@@ -246,7 +249,31 @@ async function restoreFiles(root: string, id: string, selected?: readonly string
       entries.some(({ entry, before }) => (before === null ? undefined : sha(before)) !== entry.original?.hash)) {
     throw Error("Integridade do snapshot da transação não confirmada")
   }
-  const conflicts = entries.filter(({ entry }) => !same(revision(root, path.join(root, entry.file)), entry.published))
+  // A later, completed restoration may have recreated exactly the publication
+  // of an older checkpoint with a new inode/timestamps. Trust only the exact
+  // revision recorded by that restoration, never content equality alone.
+  const receipts = journal.list().filter(item => item.id !== id && item.created >= record.created &&
+    item.state !== "applying" && item.state !== "interrupted").map(item => journal.read(item.id))
+  function matches(entry: Entry, current: FileRevision) {
+    if (same(current, entry.published)) return true
+    if (entry.pending || !entry.touched || current === null || entry.published === null) return false
+    if (current.hash !== entry.published.hash || current.mode !== entry.published.mode) return false
+    const seen = new Set<string>()
+    const queue = [entry.published]
+    for (let from = queue.shift(); from; from = queue.shift()) {
+      if (seen.has(from.key)) continue
+      seen.add(from.key)
+      if (same(from, current)) return true
+      for (const later of receipts) for (const saved of later.files) {
+        if (saved.file === entry.file && !saved.pending && !saved.touched &&
+            saved.restoredRevision && same(saved.original, from) &&
+            saved.restoredRevision.hash === from.hash && saved.restoredRevision.mode === from.mode &&
+            !seen.has(saved.restoredRevision.key)) queue.push(saved.restoredRevision)
+      }
+    }
+    return false
+  }
+  const conflicts = entries.filter(({ entry }) => !matches(entry, revision(root, path.join(root, entry.file))))
   if (conflicts.length) {
     record.state = "conflict"
     journal.write(id, record)
@@ -256,7 +283,7 @@ async function restoreFiles(root: string, id: string, selected?: readonly string
   for (const { entry, before } of entries) {
     const file = path.join(root, entry.file)
     const current = revision(root, file)
-    if (!same(current, entry.published)) {
+    if (!matches(entry, current)) {
       record.state = "conflict"
       journal.write(id, record)
       return { id, restored, conflicts: [entry.file] }
@@ -272,6 +299,7 @@ async function restoreFiles(root: string, id: string, selected?: readonly string
       }
       const after = revision(root, file)
       if (after?.hash !== entry.original?.hash || after?.mode !== entry.original?.mode) throw Error("Restauro não confirmado: " + entry.file)
+      entry.restoredRevision = after
       restored.push(entry.file)
     }
     entry.pending = false

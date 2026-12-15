@@ -37,23 +37,29 @@ function normalize(_key: string, value: unknown) {
   return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))
 }
 
-export function attempt(session: string, name: string, args: unknown, mode = process.env.OC_STRATEGY) {
+export function attempt(session: string, name: string, args: unknown, mode = process.env.OC_STRATEGY, now = Date.now) {
   const key = createHash("sha256").update(JSON.stringify([session, name, args], normalize)).digest("hex")
   const effort = currentEffort(mode)
   const threshold = effort === "thorough" ? 2 : effort === "light" ? 4 : 3
   function active() {
     const failure = failures.get(key)
-    if (failure && failure.until > Date.now()) return failure
+    if (failure && failure.until > now()) return failure
     failures.delete(key)
   }
   const previous = active()
   return {
     blocked: (previous?.count ?? 0) >= threshold,
     kind: previous?.kind,
+    count: previous?.count ?? 0,
+    retryAfterMs: Math.max(0, (previous?.until ?? 0) - now()),
     fail(kind = "tool") {
       const count = (active()?.count ?? 0) + 1
       failures.delete(key)
-      failures.set(key, { count, until: Date.now() + ttl, kind })
+      const time = now()
+      for (const [expired, failure] of failures) {
+        if (failure.until <= time) failures.delete(expired)
+      }
+      failures.set(key, { count, until: time + ttl, kind })
       if (failures.size > limit) failures.delete(failures.keys().next().value!)
     },
     pass() { failures.delete(key) },

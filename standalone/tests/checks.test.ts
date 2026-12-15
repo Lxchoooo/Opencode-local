@@ -125,3 +125,28 @@ test("replanning carries forward evidence only for unchanged steps and prerequis
   expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["pending", "pending", "passed"])
   expect(state().next).toEqual(["unit"])
 })
+
+
+test("requirements track coverage without certifying the user's goal", () => {
+  const { root, run, state } = fixture()
+  const requirements = [{ id: "build", description: "Compile the project" }, { id: "test", description: "Run the test suite" }]
+  const first = { ...steps[0], covers: ["test"] }
+  expect(() => checks("one", root, { steps: [{ ...first, covers: ["missing"] }], requirements })).toThrow("requisito inexistente")
+  checks("one", root, { steps: [first], requirements })
+  run(0)({ exit: 0 })
+  expect(state().checksPassed).toBeTrue()
+  expect(state().requirementsCovered).toBeFalse()
+  expect(state().goalVerified).toBeFalse()
+  expect(state().verificationStatus).toBe("coverage-incomplete")
+  expect(state().requirements.map((req: { state: string }) => req.state)).toEqual(["uncovered", "commands-passed"])
+  const second = { ...steps[1], covers: ["build"] }
+  checks("one", root, { steps: [first, second], replace: state().plan })
+  expect(state().steps[0].state).toBe("passed")
+  run(1)({ exit: 0 })
+  expect(state().requirementsCovered).toBeTrue()
+  expect(state().goalVerified).toBeFalse()
+  expect(state().verificationStatus).toBe("commands-passed")
+  checks("one", root, { steps: [first, second], replace: state().plan, requirements: [requirements[0], { ...requirements[1], description: "Run all integration tests" }] })
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["pending", "pending"])
+  expect(state().requirementsCovered).toBeFalse()
+})

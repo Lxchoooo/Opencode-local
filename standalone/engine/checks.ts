@@ -5,14 +5,15 @@ import { currentEffort } from "./effort"
 
 type Step = {
   id: string, command: string, after?: readonly string[],
-  inputs?: readonly string[], criterion?: string, priority?: number,
+  inputs?: readonly string[], criterion?: string, priority?: number, covers?: readonly string[],
 }
+type Requirement = { id: string, description: string }
 type State = "pending" | "running" | "passed" | "failed" | "interrupted" | "stale" | "unverified"
 type Entry = {
   id: string, key: string, after: string[], state: State, exit?: number, at?: number,
-  token?: string, owner?: string, revision?: string, inputs?: string[], criterion?: string, priority?: number,
+  token?: string, owner?: string, revision?: string, inputs?: string[], criterion?: string, priority?: number, covers?: string[],
 }
-type Journal = { id: string, root?: string, steps: Entry[] }
+type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[] }
 type ShellResult = { exit?: number, signal?: string, killed?: string, timeout?: boolean }
 const epoch = randomUUID()
 const hash = (s: string) => createHash("sha256").update(s).digest("hex")
@@ -127,6 +128,8 @@ function journal(session: string, stateHome: string) {
       }
       finally { fs.closeSync(fd) }
       fs.renameSync(tmp, file)
+      const parent = fs.openSync(dir, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY)
+      try { fs.fsyncSync(parent) } finally { fs.closeSync(parent) }
     } finally { fs.rmSync(tmp, { force: true }) }
   }
   return { load, save }
@@ -160,7 +163,7 @@ function linkedSteps(input: readonly Step[]) {
   if (input.length < 1 || input.length > 32) throw Error("Escolha de uma a 32 verificações")
   const keys = new Set<string>()
   const byID = new Map<string, Entry>()
-  for (const { id, command, after = [], inputs, criterion, priority } of input) {
+  for (const { id, command, after = [], inputs, criterion, priority, covers } of input) {
     const key = hash(command)
     if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || byID.has(id) || keys.has(key) ||
         !command.trim() || command.length > 8192 || after.length > 32 ||
@@ -173,12 +176,16 @@ function linkedSteps(input: readonly Step[]) {
         part === "" || part === "." || part === "..") || /[\x00-\x1f*?\[\]\\]/.test(file)))) {
       throw Error("Use de um a oito caminhos relativos exatos em inputs")
     }
+    if (covers && (covers.length > 32 || covers.some(id => !/^[a-zA-Z0-9_-]{1,48}$/.test(id)))) {
+      throw Error("Identificadores de requisitos inválidos")
+    }
     keys.add(key)
     byID.set(id, {
       id, key, after: [...new Set(after)].sort(), state: "pending",
       ...(inputs && { inputs: [...new Set(inputs)].sort() }),
       ...(criterion !== undefined && { criterion }),
       ...(priority !== undefined && { priority }),
+      ...(covers !== undefined && { covers: [...new Set(covers)].sort() }),
     })
   }
   const sorted: Entry[] = []
@@ -203,13 +210,33 @@ export function checkInputPaths(root: string, steps: readonly Step[]) {
   return [...new Set(inputs)].map(input => path.join(root, input))
 }
 
+function validateRequirements(input: readonly Requirement[], steps: readonly Entry[]) {
+  if (input.length > 32) throw Error("Escolha no máximo 32 requisitos")
+  const requirements = new Map<string, string>()
+  for (const { id, description } of input) {
+    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || requirements.has(id) ||
+        !description.trim() || description.length > 320 || /[\x00-\x1f]/.test(description)) {
+      throw Error("Requisito inválido ou duplicado")
+    }
+    requirements.set(id, description)
+  }
+  for (const step of steps) {
+    if (step.covers?.some(id => !requirements.has(id))) throw Error("Etapa referencia requisito inexistente")
+  }
+  return [...requirements].map(([id, description]) => ({ id, description }))
+}
+
 function replan(previous: Journal, plan: Journal) {
+  const oldRequirements = new Map(previous.requirements?.map(req => [req.id, req.description]))
+  const newRequirements = new Map(plan.requirements?.map(req => [req.id, req.description]))
   const earlier = new Map(previous.steps.map(step => [step.id, step]))
   for (const step of plan.steps) {
     const old = earlier.get(step.id)
     if (!old || previous.root !== plan.root || old.key !== step.key || old.criterion !== step.criterion ||
         JSON.stringify([...old.after].sort()) !== JSON.stringify(step.after) ||
-        JSON.stringify(old.inputs) !== JSON.stringify(step.inputs) || !ready(plan, step)) continue
+        JSON.stringify(old.inputs) !== JSON.stringify(step.inputs) ||
+        JSON.stringify(old.covers) !== JSON.stringify(step.covers) ||
+        step.covers?.some(id => oldRequirements.get(id) !== newRequirements.get(id)) || !ready(plan, step)) continue
     const { state, revision, at, exit, owner, token } = old
     Object.assign(step, { state, revision, at, exit, owner, token })
   }
@@ -219,15 +246,18 @@ function replan(previous: Journal, plan: Journal) {
   }
 }
 
-export function checks(session: string, root: string, input: { steps?: readonly Step[], replace?: string }) {
+export function checks(session: string, root: string, input: { steps?: readonly Step[], replace?: string, requirements?: readonly Requirement[] }) {
   const stateHome = process.env.XDG_STATE_HOME
   if (!stateHome) throw Error("Diretório de estado indisponível")
   const store = journal(session, stateHome)
   let plan = store.load()
   const revision = revisions(root)
+  if (input.requirements !== undefined && !input.steps) throw Error("Requisitos exigem um plano de etapas")
   if (input.steps) {
     if (plan && input.replace !== plan.id) throw Error("Plano já existente. Consulte sem steps e use replace com o ID atual.")
-    const replacement = { id: randomUUID(), root, steps: linkedSteps(input.steps) }
+    const steps = linkedSteps(input.steps)
+    const requirements = validateRequirements(input.requirements ?? (plan?.root === root ? plan.requirements : undefined) ?? [], steps)
+    const replacement: Journal = { id: randomUUID(), root, steps, requirements }
     if (plan) {
       refresh(plan, plan.root === root ? revision : () => undefined)
       replan(plan, replacement)
@@ -238,15 +268,28 @@ export function checks(session: string, root: string, input: { steps?: readonly 
     refresh(plan, plan.root === root ? revision : () => undefined)
     store.save(plan)
   }
+  const checksPassed = !!plan && plan.steps.every(step => step.state === "passed")
+  const requirements = (plan?.requirements ?? []).map(requirement => {
+    const linked = plan!.steps.filter(step => step.covers?.includes(requirement.id))
+    return { ...requirement, checks: linked.map(step => step.id),
+      state: linked.length === 0 ? "uncovered" : linked.every(step => step.state === "passed") ? "commands-passed" : "pending" }
+  })
+  const requirementsCovered = requirements.length > 0 && requirements.every(req => req.state === "commands-passed")
   return JSON.stringify({
     plan: plan?.id,
-    checksPassed: !!plan && plan.steps.every(step => step.state === "passed"),
+    checksPassed,
+    requirements,
+    requirementsCovered,
+    verificationStatus: !plan ? "no-plan" : !checksPassed ? "checks-incomplete" :
+      requirements.length && !requirementsCovered ? "coverage-incomplete" : "commands-passed",
+    goalVerified: false,
+    evidenceNote: "Exit codes and revisions are command evidence only. Review the actual results against the user's requirements; declared coverage does not prove correctness.",
     scope: "SHA-256 das entradas declaradas. Sem entradas, usa metadados do projeto e exclui .git, .gradle, node_modules, build e target. Links não são seguidos. O código de saída só verifica o comando registrado.",
     next: plan?.steps.filter(step => !["passed", "running"].includes(step.state) && ready(plan, step))
       .sort((left, right) => (right.priority ?? 0) - (left.priority ?? 0)).map(step => step.id) ?? [],
     steps: plan?.steps.map(step => ({
       id: step.id, after: step.after, state: step.state, ready: ready(plan!, step), exit: step.exit, at: step.at,
-      inputs: step.inputs, criterion: step.criterion, priority: step.priority,
+      inputs: step.inputs, criterion: step.criterion, priority: step.priority, covers: step.covers,
     })) ?? [],
   })
 }
