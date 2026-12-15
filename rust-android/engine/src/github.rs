@@ -328,6 +328,30 @@ fn job_summary(job: &Value) -> Value {
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "requires a real, authorized GitHub Actions run"]
+    fn reads_a_completed_github_run_with_real_jobs() {
+        let slug = std::env::var("OC_GITHUB_TEST_REPOSITORY").unwrap();
+        let id = std::env::var("OC_GITHUB_TEST_RUN_ID")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let token = zeroize::Zeroizing::new(std::env::var("OC_GITHUB_TEST_TOKEN").unwrap());
+        let (owner, repo) = slug.split_once('/').unwrap();
+        let workflow = WorkflowRun::new(owner, repo, id).unwrap();
+        let observed = workflow
+            .wait(&token, 120, &AtomicBool::new(false), &|_| {})
+            .unwrap();
+        assert_eq!(observed["id"], id);
+        assert_eq!(observed["conclusion"], "success");
+        assert!(observed["jobs"]["items"]
+            .as_array()
+            .is_some_and(|jobs| !jobs.is_empty()));
+        assert!(observed["artifacts"]["items"]
+            .as_array()
+            .is_some_and(|artifacts| !artifacts.is_empty()));
+    }
+
+    #[test]
     fn follows_only_the_exact_run_and_honors_retry_delay() {
         let mut answers = [
             Poll::Run(json!({"id":42,"status":"queued"})),
