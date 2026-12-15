@@ -93,4 +93,4 @@ jobs:
       - run: |
           mkdir -p .local
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
-          ./gradlew :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest :feature:session:testDebugUnitTest :app:testDebugUnitTest
+          bash standalone/scripts/gradle-ci.sh :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest :feature:session:testDebugUnitTest :app:testDebugUnitTest

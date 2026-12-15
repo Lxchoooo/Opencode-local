@@ -8,3 +8,13 @@ This review hardens the existing Android adapters without replacing the pinned O
 - CI: the private review branch triggers the existing host-engine/Android-unit and signed ARM64 debug APK workflows; no release or website publication is added.
 
 The changes need verification with the pinned Bun runtime and upstream source, the full host tool fixtures, and an actual Android device. The longer-term items (independent model-based review, adaptive context management, project indexing/LSP, safe resumable orchestration, per-session effort, and comparable real-model benchmarks) remain separate work.
+
+## Bounded goal review and context selection
+
+The runner now binds `task_checks` supervision to the most recent real user message in the local primary session. An explicit `goal`, nonempty `requirements`, and `supervise:true` arm at most one additional review pass when command evidence is incomplete. Replans preserve the spent review token; new user turns do not automatically inherit it. The native runner does not insert the review when interrupted, when a queued input or outstanding background job takes precedence, when tools have been disabled at the step limit, or for a structured subagent. The reminder does not execute commands itself, grant permissions, or certify the goal. Use `supervise:false` on replacement to disarm the plan.
+
+`code_intel` accepts `action:context_search`, `query`, and an explicit list of authorized source files. It ranks lexical relevance across supported languages, limits the scanned source bytes/lines and returned candidates, includes source revisions, and identifies partial results. It is not a whole-repository semantic index or a substitute for language servers. The Android reviewer remains read-only; its instructions now ask for reproducible findings, severity, and missing evidence.
+
+The deterministic `goal_review` fixture exercises the native completion path and context tool. CI builds and verifies the signed ARM64 APK before running the mandatory Android tests and lint, so a temporary dependency download failure does not conceal a successfully assembled review APK. Gradle retries only bounded temporary HTTP 429/502/503/504 responses; ordinary compilation and test failures remain failures.
+
+No parity with Claude Code is claimed. Full semantic indexing, model compatibility measurements, per-session effort UI, independent automatic scheduling of reviewers, and real-model benchmark validation remain outside these changes.
