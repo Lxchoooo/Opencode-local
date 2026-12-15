@@ -19,10 +19,12 @@ def snapshot(name):
     return list(ET.fromstring(data).iter("node"))
 
 
-def click(nodes, *, text=None, hint=None):
+def click(nodes, *, text=None, hint=None, resource_id=None, description=None):
     match = next(
         node for node in nodes
         if (text is not None and node.get("text") == text)
+        or (resource_id is not None and node.get("resource-id") == resource_id)
+        or (description is not None and node.get("content-desc") == description)
         or (hint is not None and node.get("class") == "android.widget.EditText"
             and node.get("text") == hint)
     )
@@ -32,13 +34,30 @@ def click(nodes, *, text=None, hint=None):
     time.sleep(0.3)
 
 
-def wait_for_text(text, name):
+def wait_for_node(matches, name):
     for attempt in range(8):
         nodes = snapshot(f"{name}-{attempt}")
-        if any(node.get("text") == text for node in nodes):
+        if any(matches(node) for node in nodes):
             return nodes
         time.sleep(1)
-    raise AssertionError(f"Text missing: {text}")
+    raise AssertionError(f"UI element missing: {name}")
+
+
+def wait_for_text(text, name):
+    return wait_for_node(lambda node: node.get("text") == text, name)
+
+
+def scroll_to(matches, name):
+    for attempt in range(6):
+        nodes = snapshot(f"{name}-{attempt}")
+        if any(matches(node) for node in nodes):
+            return nodes
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", nodes[0].attrib["bounds"]))
+        x = str((x1 + x2) // 2)
+        lower = str(y1 + ((y2 - y1) * 7 // 8))
+        upper = str(y1 + ((y2 - y1) * 3 // 8))
+        adb("shell", "input", "swipe", x, lower, x, upper, "450")
+    raise AssertionError(f"Scroll target missing: {name}")
 
 
 def type_text(text):
@@ -72,10 +91,20 @@ click(reopened, text="Símbolos do arquivo")
 click(wait_for_text("L1–1 · Função · hello", "syntax-symbols"), text="Voltar ao editor")
 click(snapshot("editor-after-outline"), text="Projetos")
 click(snapshot("exportable-project"), text="Exportar projeto TAR")
-click(wait_for_text("Save", "export-picker"), text="Save")
+save_button = "android:id/button1"
+picker = wait_for_node(
+    lambda node: node.get("package", "").endswith(".documentsui")
+    and node.get("resource-id") == save_button,
+    "export-picker",
+)
+click(picker, resource_id=save_button)
 exported = wait_for_text("Projeto exportado. 1 arquivo(s), 1 KiB.", "archive-exported")
 click(exported, text="Importar projeto TAR")
-click(wait_for_text("OpenCode-Project.tar", "import-picker"), text="OpenCode-Project.tar")
+picker = wait_for_node(lambda node: node.get("package", "").endswith(".documentsui"), "import-picker")
+if not any(node.get("text") == "OpenCode-Project.tar" for node in picker):
+    click(picker, description="Show roots")
+    click(wait_for_text("Downloads", "pick-downloads"), text="Downloads")
+click(wait_for_text("OpenCode-Project.tar", "pick-project-tar"), text="OpenCode-Project.tar")
 imported = wait_for_text("Projeto importado. 1 arquivo(s).", "archive-imported")
 click(imported, text="Arquivos")
 click(snapshot("imported-files"), text="hello.rs")
@@ -94,6 +123,16 @@ settings = snapshot("settings")
 assert any(node.get("text") == "https://openrouter.ai/api/v1" for node in settings)
 assert any("Token GitHub opcional" in node.get("text", "") for node in settings)
 assert any(node.get("text") == "Servidor MCP HTTPS opcional" for node in settings)
+wait_for_node(lambda node: re.fullmatch(r"[1-9]\d* modelos retornados pelo provedor\.", node.get("text", "")), "live-provider-catalog")
+search = scroll_to(lambda node: node.get("class") == "android.widget.EditText"
+                   and node.get("text") == "Buscar modelos", "find-catalog-search")
+click(search, hint="Buscar modelos")
+type_text("z-ai/glm-5.3:free")
+click(scroll_to(lambda node: node.get("text") == "Filtrar catálogo", "find-catalog-filter"), text="Filtrar catálogo")
+scroll_to(lambda node: "z-ai/glm-5.3:free" in node.get("text", "")
+          and "Texto sem custo no catálogo" in node.get("text", ""), "found-glm-free")
+click(snapshot("return-to-settings"), text="Ajustes")
+settings = snapshot("settings-from-top")
 click(settings, text="https://openrouter.ai/api/v1")
 adb("shell", "input", "keycombination", "113", "29")
 type_text("https://127.0.0.1:1/v1")

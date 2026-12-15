@@ -1448,7 +1448,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     1,
                     120,
                 )?;
-                buttons(env, activity, &body, &[("Buscar modelos", SEARCH_MODELS)])?;
+                buttons(env, activity, &body, &[("Filtrar catálogo", SEARCH_MODELS)])?;
                 let panel = ui::linear(env, activity, true)?;
                 ui::add(env, &body, &panel)?;
                 views.catalog_panel = Some((env.new_global_ref(panel)?, views.actions.len()));
