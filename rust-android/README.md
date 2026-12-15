@@ -76,7 +76,13 @@ Repositórios privados aceitam um token GitHub separado, apenas em memória.
 O token do provedor nunca é enviado ao GitHub. Não há disparo ou cancelamento
 remoto de workflows, nem download automático de logs ou artefatos. Se o
 Android encerrar o processo, a pendência permanece no diário e a retomada
-exige ação do usuário. Esta integração ainda está em validação no Android.
+exige ação do usuário.
+
+O [teste de integração 49455966502](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502)
+consultou o run privado `49454231695` com o token restrito do runner e
+confirmou o ID, a conclusão, jobs e artefatos reais. Essa verificação
+independente não envolve chamadas a modelo. A execução no Android
+ainda depende dos resultados do job de dispositivo.
 
 ## Construção
 
