@@ -344,6 +344,26 @@ fn validate_value(schema: &Value, value: &Value, path: &str, depth: usize) -> Re
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "connects to a public MCP server without private data"]
+    fn discovers_tools_from_a_real_public_mcp_server() {
+        assert_eq!(
+            std::env::var("OC_MCP_PUBLIC_TEST").as_deref(),
+            Ok("enabled")
+        );
+        let mut client = McpClient::new("https://mcp.deepwiki.com/mcp", "").unwrap();
+        let tools = client.list(None, &AtomicBool::new(false)).unwrap();
+        assert!(tools["tools"].as_array().is_some_and(|tools| {
+            tools
+                .iter()
+                .any(|tool| tool["name"] == "read_wiki_structure")
+        }));
+        assert_eq!(
+            client.schema("read_wiki_structure").unwrap()["inputSchema"]["type"],
+            "object"
+        );
+    }
+
+    #[test]
     fn initializes_and_invokes_a_tool_over_the_same_http_session() {
         use std::{io::Write, net::TcpListener};
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
