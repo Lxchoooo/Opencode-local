@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: rust-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   engine:
     timeout-minutes: 10
@@ -30,6 +30,10 @@ jobs:
     needs: engine
     steps:
       - uses: actions/checkout@v4
+      - name: Reserve hosted runner storage for the Android emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -127,11 +131,24 @@ jobs:
           keytool -genkeypair -keystore "$RUNNER_TEMP/emulator-only.keystore" -storepass android -keypass android -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Disposable CI Emulator Test'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$RUNNER_TEMP/emulator-only.keystore" --ks-pass pass:android --out "$RUNNER_TEMP/emulator-only.apk" app/build/outputs/apk/release/app-release-unsigned.apk
           rm "$RUNNER_TEMP/emulator-only.keystore"
+      - name: Release reproducible build files and check emulator storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf rust-android/target
+          sudo rm -rf "$ANDROID_HOME/ndk/27.2.12479018"
+          df -h .
+          python3 - <<'PY'
+          import shutil
+          free = shutil.disk_usage('.').free
+          assert free >= 10 * 1024**3, f'Emulator needs at least 10 GiB free here; available {free}'
+          PY
       - name: Enable emulator hardware acceleration
         run: sudo chmod 666 /dev/kvm
       - name: Actual Android UI launch, rotation and PSS smoke test
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          emulator-boot-timeout: 300
           api-level: 35
           arch: x86_64
           target: google_apis
