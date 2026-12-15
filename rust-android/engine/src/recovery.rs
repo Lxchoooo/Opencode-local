@@ -18,6 +18,8 @@ struct SavedTurn {
     endpoint: String,
     model: String,
     tools: bool,
+    #[serde(default)]
+    mcp_endpoint: Option<String>,
     messages: Vec<Value>,
     #[serde(default)]
     approved_watch: Option<ApprovedWatch>,
@@ -119,6 +121,7 @@ pub struct TurnJournal {
     endpoint: String,
     model: String,
     tools: bool,
+    mcp_endpoint: Option<String>,
     session_revision: String,
 }
 
@@ -151,6 +154,7 @@ impl TurnJournal {
             endpoint: config.endpoint.clone(),
             model: config.model.clone(),
             tools: config.tools,
+            mcp_endpoint: config.mcp_endpoint.clone(),
             session_revision: digest(
                 &serde_json::to_vec(session).map_err(|error| error.to_string())?,
             ),
@@ -167,6 +171,7 @@ impl TurnJournal {
             if saved.endpoint != journal.endpoint
                 || saved.model != journal.model
                 || saved.tools != journal.tools
+                || saved.mcp_endpoint != journal.mcp_endpoint
             {
                 return Err(
                     "Para retomar, selecione o mesmo provedor, modelo e modo usados na tarefa."
@@ -216,6 +221,7 @@ impl TurnJournal {
             endpoint: &'a str,
             model: &'a str,
             tools: bool,
+            mcp_endpoint: Option<&'a str>,
             messages: &'a [Value],
             approved_watch: Option<&'a ApprovedWatch>,
         }
@@ -224,6 +230,7 @@ impl TurnJournal {
             endpoint: &self.endpoint,
             model: &self.model,
             tools: self.tools,
+            mcp_endpoint: self.mcp_endpoint.as_deref(),
             messages,
             approved_watch: watch,
         })
@@ -285,6 +292,8 @@ mod tests {
             model: "coding".into(),
             key: String::new(),
             github_token: "test-github-secret".into(),
+            mcp_endpoint: None,
+            mcp_token: String::new(),
             tools: true,
         };
         let (journal, mut messages, _) =
@@ -323,6 +332,8 @@ mod tests {
             model: "coding".into(),
             key: "canary-secret".into(),
             github_token: String::new(),
+            mcp_endpoint: None,
+            mcp_token: String::new(),
             tools: true,
         };
         let (journal, mut messages, _) =
