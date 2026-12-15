@@ -1,0 +1,19 @@
+name: Rust workflow dispatch fixture
+on:
+  workflow_dispatch:
+    inputs:
+      verification:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/github-rust-dispatch-fixture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      OC_FIXTURE_INPUT: ${{ inputs.verification }}
+    steps:
+      - name: Check Rust dispatch input
+        run: test "$OC_FIXTURE_INPUT" = opencode-rust-fixture
