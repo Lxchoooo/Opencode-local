@@ -228,6 +228,44 @@ impl Workspace {
             .map_err(|error| error.to_string())
     }
 
+    #[cfg(any(target_os = "android", target_os = "linux"))]
+    fn publish_new(&self, temporary: &Path, destination: &Path) -> std::io::Result<()> {
+        use std::{
+            ffi::CString,
+            os::{fd::AsRawFd, unix::ffi::OsStrExt},
+        };
+        let parent = destination
+            .parent()
+            .filter(|path| !path.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let directory = self.dir.open_dir(parent)?;
+        let source = CString::new(temporary.as_os_str().as_bytes())?;
+        let leaf = destination
+            .file_name()
+            .ok_or(std::io::ErrorKind::InvalidInput)?;
+        let leaf = CString::new(leaf.as_bytes())?;
+        let result = unsafe {
+            libc::syscall(
+                libc::SYS_renameat2,
+                self.dir.as_raw_fd(),
+                source.as_ptr(),
+                directory.as_raw_fd(),
+                leaf.as_ptr(),
+                libc::RENAME_NOREPLACE,
+            )
+        };
+        if result == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
+
+    #[cfg(not(any(target_os = "android", target_os = "linux")))]
+    fn publish_new(&self, temporary: &Path, destination: &Path) -> std::io::Result<()> {
+        self.dir.hard_link(temporary, &self.dir, destination)
+    }
+
     fn write_raw(&self, path: &str, content: &str, expected: &str) -> Result<Value, String> {
         let path = relative(path)?;
         if content.len() > MAX_FILE {
@@ -255,15 +293,15 @@ impl Workspace {
                 return Err("Arquivo mudou durante a preparação".into());
             }
             if expected == "absent" {
-                self.dir
-                    .hard_link(&temporary, &self.dir, path)
-                    .map_err(|error| error.to_string())?;
+                self.publish_new(&temporary, path)
+                    .map_err(|error| format!("Não foi possível publicar arquivo novo: {error}"))?;
             } else {
                 self.dir
                     .rename(&temporary, &self.dir, path)
                     .map_err(|error| error.to_string())?;
             }
-            self.sync_directory(path)?;
+            self.sync_directory(path)
+                .map_err(|error| format!("Falha ao sincronizar diretório: {error}"))?;
             let actual = self.bytes(path)?;
             if actual != content.as_bytes() {
                 return Err("O conteúdo publicado foi alterado concorrentemente".into());
@@ -844,6 +882,24 @@ mod tests {
     fn detects_cancellation_before_reading() {
         assert!(parse_stream(&b""[..], &AtomicBool::new(true), |_| {}).is_err());
     }
+    #[test]
+    fn publication_refuses_to_replace_a_concurrent_creation() {
+        let path = root();
+        let workspace = Workspace::open(&path).unwrap();
+        std::fs::write(path.join(".pending"), "agent").unwrap();
+        std::fs::write(path.join("new.rs"), "user").unwrap();
+        let result = workspace.publish_new(Path::new(".pending"), Path::new("new.rs"));
+        assert_eq!(
+            result.unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(
+            std::fs::read_to_string(path.join("new.rs")).unwrap(),
+            "user"
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
     #[test]
     fn file_writes_are_verified_and_conflicts_preserved() {
         let path = root();
