@@ -39,7 +39,7 @@ function normalize(_key: string, value: unknown) {
 
 export function attempt(session: string, name: string, args: unknown, mode = process.env.OC_STRATEGY, now = Date.now) {
   const key = createHash("sha256").update(JSON.stringify([session, name, args], normalize)).digest("hex")
-  const effort = currentEffort(mode)
+  const effort = currentEffort(mode, session)
   const threshold = effort === "thorough" ? 2 : effort === "light" ? 4 : 3
   function active() {
     const failure = failures.get(key)

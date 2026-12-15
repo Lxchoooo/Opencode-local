@@ -29,6 +29,36 @@ class LocalDeviceSettings(private val context: Context) {
         val document = files.read(effortPath)
         if (document.text.trim() != value.id) files.save(document, value.id + "\n")
     }
+    private val sessionEffortPath = "home/.config/opencode/harness-effort-sessions.json"
+    private val sessionIdPattern = Regex("ses_[a-zA-Z0-9_-]{1,100}")
+
+    fun readSessionEfforts(): Map<String, HarnessEffort> {
+        return runCatching {
+            val document = files.read(sessionEffortPath)
+            if (document.text.isBlank() || document.text.toByteArray(Charsets.UTF_8).size > 65536) return emptyMap()
+            val json = JSONObject(document.text)
+            val result = linkedMapOf<String, HarnessEffort>()
+            for (id in json.keys()) {
+                if (result.size >= 256) break
+                if (sessionIdPattern.matches(id)) HarnessEffort.fromID(json.optString(id))?.let { result[id] = it }
+            }
+            result.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
+    @Synchronized fun writeSessionEffort(id: String, effort: HarnessEffort): Map<String, HarnessEffort> {
+        require(sessionIdPattern.matches(id)) { "Invalid session identifier" }
+        val document = files.read(sessionEffortPath)
+        val updated = LinkedHashMap(readSessionEfforts())
+        updated.remove(id)
+        updated[id] = effort
+        while (updated.size > 256) updated.remove(updated.keys.first())
+        val json = JSONObject()
+        updated.forEach { (key, value) -> json.put(key, value.id) }
+        files.save(document, json.toString() + "\n")
+        return updated.toMap()
+    }
+
     var responseLanguage: String
         get() = preferences.getString("response-language", null)?.takeIf { it in languages } ?: languages.first()
         set(value) { require(value in languages); preferences.edit().putString("response-language",value).apply() }

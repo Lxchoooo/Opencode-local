@@ -260,7 +260,7 @@ private fun updateHarnessEffort(state: State, model: OpenCodeModel, level: Strin
             else -> HarnessEffort.Standard
         }
     } else return Effect.none()
-    return Effect.run { local.setHarnessEffort(effort) }
+    return Effect.run { local.setHarnessEffort(state.session?.id, effort) }
 }
 
 /** Picks [model] at [explicitLevel]; remembers the level and the model as recent. */

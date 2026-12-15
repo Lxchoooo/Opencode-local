@@ -2,10 +2,11 @@
 // Never use ts.sys, automatic type acquisition, project plugins or project-owned tsconfig.
 import { createHash } from "node:crypto"
 import path from "node:path"
+import { dependencyImpact, verifySnapshot } from "./source-graph"
 
 export const versionOf = (text: string) => createHash("sha256").update(text).digest("hex")
 type Source = {file: string, text: string}
-type Query = {action:string, line?:number, column?:number, newName?:string, revision?:string, skip?:number}
+type Query = {action:string, line?:number, column?:number, newName?:string, revision?:string, skip?:number, snapshot?:string, budgetBytes?:number}
 type Result = { output:string, replacement?:string }
 
 // Retain at most one small project between related queries. Callers reauthorize
@@ -18,6 +19,7 @@ function release(){
   cached=undefined
 }
 export async function analyze(sources: Source[], query: Query, ts:any): Promise<Result> {
+  const snapshot = verifySnapshot(sources, query.snapshot)
   const primary = sources[0]
   const key=JSON.stringify(sources.map(s=>s.file))
   if(cached?.key!==key) release()
@@ -60,6 +62,16 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
     }
     let replacement:string|undefined
     switch(query.action) {
+      case "impact": {
+        const edges = sources.flatMap(({file,text}) =>
+          ts.preProcessFile(text,true,true).importedFiles.map((entry:any) => ({
+            from:file, specifier:entry.fileName,
+            to:ts.resolveModuleName(entry.fileName,file,options,{
+              fileExists:(f:string)=>files.has(f),readFile:(f:string)=>files.get(f),
+            }).resolvedModule?.resolvedFileName ?? null,
+          })))
+        return dependencyImpact(sources,edges,skip,query.budgetBytes??8192,snapshot)
+      }
       case "map":
       case "symbols":
         for(const {file} of sources) {
@@ -148,7 +160,7 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
       }
       default: throw Error("Ação de análise desconhecida")
     }
-    return {output:JSON.stringify({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,count,skip,rows,
+    return {output:JSON.stringify({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,snapshot,count,skip,rows,
       next:count>skip+rows.length?skip+rows.length:undefined}),replacement}
   } finally {
     clearTimeout(cached.timer)

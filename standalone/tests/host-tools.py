@@ -112,12 +112,15 @@ syntax = [
 ] + [
     ('code_intel', {'files': ['broken.py'], 'action': 'diagnostics'}),
     ('code_intel', {'files': ['Sample.kt'], 'action': 'rename_local', 'newName': 'changed'}),
+    ('code_intel', {'files': list(syntax_sources), 'action': 'symbol_candidates', 'symbol': 'check'}),
 ]
 intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) for action,opts in [
     ('symbols',{}), ('map',{}), ('references',dict(line=2,column=15)),
     ('definition',dict(line=2,column=37)), ('diagnostics',{}),
-    ('rename_local',dict(line=2,column=15,newName='amount',revision=hashlib.sha256(sample.encode()).hexdigest()))
+    ('rename_local',dict(line=2,column=15,newName='amount',revision=hashlib.sha256(sample.encode()).hexdigest())),
+    ('impact',{})
 ]]
+intel[-1][1]['files'] = ['math.ts', 'main.ts']
 if args.case == 'loop':
     (root / 'quotes.py').write_text('‘olá’')
 model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch', 'checkpoint') else 'chat'
@@ -521,6 +524,9 @@ try:
         assert occurrences['count'] == 4, occurrences
         assert diagnostics['rows'] and diagnostics['rows'][0]['kind'] in {'error', 'missing'}, diagnostics
         assert 'semântico' in messages[4], messages[4]
+        candidates = json.loads(messages[5])
+        assert candidates['semantic'] is False and candidates['count'] == 4, candidates
+        assert {row['language'] for row in candidates['rows'] if row['kind'] == 'declaration-candidate'} == {'java', 'kotlin', 'python', 'rust'}, candidates
         assert (root / 'Sample.kt').read_text() == syntax_sources['Sample.kt']
     elif args.case == 'intel':
         assert (root / 'main.ts').read_text() == sample.replace('value','amount')
@@ -529,6 +535,7 @@ try:
         assert results[2]['count']==2
         assert results[3]['rows'][0]['file']==str(root/'math.ts')
         assert results[4]['count']==0
+        assert results[6]['rows'] == [{'file': str(root / 'main.ts'), 'distance': 1, 'kind': 'direct'}], results[6]
     elif args.case == 'edit':
         assert 'return 42' in (root / 'test.py').read_text()
         assert 'Análise lexical' in transcript

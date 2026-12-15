@@ -22,9 +22,9 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex")
 const ignored = new Set([".git", ".gradle", "node_modules", "build", "target"])
 const maxEntries = 4096
 
-function fingerprint(root: string) {
+function fingerprint(root: string, session: string) {
   const entries: string[] = []
-  const thorough = currentEffort() === "thorough"
+  const thorough = currentEffort(undefined, session) === "thorough"
   const maxEntriesForEffort = thorough ? maxEntries * 2 : maxEntries
   let scanned = 0
   function scan(dir: string, depth = 0) {
@@ -52,7 +52,7 @@ function fingerprint(root: string) {
   }
 }
 
-function revisions(root: string) {
+function revisions(root: string, session: string) {
   const files = new Map<string, string | undefined>()
   let project: { value?: string } | undefined
   let remaining = 16 * 1024 * 1024
@@ -92,7 +92,7 @@ function revisions(root: string) {
   }
   return (step: Entry) => {
     if (step.inputs === undefined) {
-      project ??= { value: fingerprint(root) }
+      project ??= { value: fingerprint(root, session) }
       return project.value
     }
     const values = step.inputs.map(fileRevision)
@@ -253,7 +253,7 @@ export function checks(session: string, root: string, input: CheckInput) {
   if (!stateHome) throw Error("Diretório de estado indisponível")
   const store = journal(session, stateHome)
   let plan = store.load()
-  const revision = revisions(root)
+  const revision = revisions(root, session)
   if (input.supervise === true) throw Error("Use o comando nativo /goal para supervisao; task_checks registra evidencias, nao inicia execucao.")
   if (plan?.root && plan.root !== root && !input.steps) {
     return JSON.stringify({ plan: plan.id, checksPassed: false, requirementsCovered: false, goalVerified: false,
@@ -319,7 +319,7 @@ export function beginShell(session: string, root: string, command: string) {
   if (!step) return
   if (plan.root && plan.root !== root) throw Error("Plano pertence a outro diretório. Substitua o plano antes de executar.")
   plan.root ??= root
-  const atStart = revisions(root)
+  const atStart = revisions(root, session)
   refresh(plan, atStart)
   const before = atStart(step)
   if (!ready(plan, step)) {
@@ -345,7 +345,7 @@ export function beginShell(session: string, root: string, command: string) {
     const current = store.load()
     const active = current?.steps.find(step => step.token === token)
     if (!current || !active) return
-    const atExit = revisions(root)
+    const atExit = revisions(root, session)
     refresh(current, atExit)
     const revision = atExit(active)
     const success = output?.exit === 0 && !output.signal && !output.killed && !output.timeout

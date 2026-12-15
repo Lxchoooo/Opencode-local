@@ -126,7 +126,10 @@ internal fun rememberModelPickerState(store: StoreOf<SessionFeature.State, Sessi
     val hideModels by remember(store) { store.state.hideModelsExperiment.flow }.collectAsState(store.state.hideModelsExperiment.value)
     val displayNames by remember(store) { store.state.modelDisplayNamesByServer.flow }.collectAsState(store.state.modelDisplayNamesByServer.value)
     val local = SessionTools.local?.takeIf { it.accepts(store.state.server) }
-    val effort = local?.harnessEffort?.collectAsState()?.value
+    val defaultEffort = local?.harnessEffort?.collectAsState()?.value
+    val sessionEfforts = local?.sessionEfforts?.collectAsState()?.value
+    val sessionID by store.observe { it.session?.id }
+    val effort = sessionID?.let { sessionEfforts?.get(it) } ?: defaultEffort
     return remember(inputs, favorites, recents, variants, visibility, hideModels, displayNames, effort) {
         store.state.modelPickerState(favorites, recents, variants, displayNames, effort)
     }

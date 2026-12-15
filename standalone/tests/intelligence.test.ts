@@ -20,3 +20,21 @@ test("refuse collisions, stale revisions, local shorthand and property changes",
       revision:body==="return x"?"stale":versionOf(text)})).rejects.toThrow()
   }
 })
+
+test("compiler impact resolves imports and transitive re-exports inside the authorized source set",async()=>{
+  const sources=[
+    {file:"/virtual/core.ts",text:"export const total=42"},
+    {file:"/virtual/service.ts",text:"export {total} from './core'"},
+    {file:"/virtual/test.ts",text:"import {total} from './service'; const result=total"},
+    {file:"/virtual/other.ts",text:"import missing from 'unavailable'; const result=missing"},
+  ]
+  const report=JSON.parse((await analyze(sources,{action:"impact"})).output)
+  expect(report.rows.map((row:{file:string,distance:number})=>[row.file,row.distance])).toEqual([
+    ["/virtual/service.ts",1],["/virtual/test.ts",2],
+  ])
+  expect(report.unresolved).toBe(1)
+  const updated=sources.map((item,i)=>i===2?{...item,text:"const result=42"}:item)
+  await expect(analyze(updated,{action:"impact",snapshot:report.snapshot})).rejects.toThrow("Source snapshot changed")
+  const fresh=JSON.parse((await analyze(updated,{action:"impact"})).output)
+  expect(fresh.rows.map((row:{file:string})=>row.file)).toEqual(["/virtual/service.ts"])
+})

@@ -57,6 +57,7 @@ private class EngineOwner(private val context: Context) {
     private val mutex = Mutex()
     private val effortMutex = Mutex()
     private val harnessEffort = kotlinx.coroutines.flow.MutableStateFlow(ai.opencode.server.model.HarnessEffort.Standard)
+    private val sessionEfforts = kotlinx.coroutines.flow.MutableStateFlow<Map<String, ai.opencode.server.model.HarnessEffort>>(emptyMap())
     private val readers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var child: Process? = null
     @Volatile private var endpoint: OpenCodeServer? = null
@@ -123,6 +124,7 @@ private class EngineOwner(private val context: Context) {
             val home = File(root, "home").apply { mkdirs() }
             val settings = LocalDeviceSettings(context)
             harnessEffort.value = settings.readHarnessEffort()
+            sessionEfforts.value = settings.readSessionEfforts()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
             val instructionConfig = settings.prepareInstructions(workspace)
             val agentFiles = LocalAgentFiles(settings.files)
@@ -237,10 +239,15 @@ private class EngineOwner(private val context: Context) {
                     vision={ session -> context.startActivity(Intent(context, ScreenVisionActivity::class.java)
                         .putExtra("session_id",session).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     harnessEffort = harnessEffort,
-                    setHarnessEffort = { effort ->
+                    sessionEfforts = sessionEfforts,
+                    setHarnessEffort = { sessionID, effort ->
                         effortMutex.withLock {
-                            withContext(Dispatchers.IO) { settings.writeHarnessEffort(effort) }
-                            harnessEffort.value = effort
+                            if (sessionID == null) {
+                                withContext(Dispatchers.IO) { settings.writeHarnessEffort(effort) }
+                                harnessEffort.value = effort
+                            } else {
+                                sessionEfforts.value = withContext(Dispatchers.IO) { settings.writeSessionEffort(sessionID, effort) }
+                            }
                         }
                     },
                     grants={ mapOf("ADB" to bridge.allowAdb, "ADB root" to bridge.allowAdbRoot, "su" to bridge.allowRoot) },

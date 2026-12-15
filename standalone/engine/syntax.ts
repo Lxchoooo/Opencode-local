@@ -6,6 +6,7 @@ import python from "./grammars/tree-sitter-python.wasm" with { type: "file" }
 import rust from "./grammars/tree-sitter-rust.wasm" with { type: "file" }
 import path from "node:path"
 import { versionOf } from "./intelligence"
+import { verifySnapshot } from "./source-graph"
 
 const languages = {
   java: {
@@ -35,7 +36,7 @@ const languages = {
 
 type Language = keyof typeof languages
 type Source = { file: string, text: string }
-type Query = { action: string, skip?: number, symbol?: string }
+type Query = { action: string, skip?: number, symbol?: string, snapshot?: string }
 type Row = Record<string, string | number | null>
 
 function language(file: string): Language | undefined {
@@ -75,12 +76,13 @@ async function parserFor(id: Language) {
 }
 
 export async function analyzeSyntax(sources: Source[], query: Query) {
-  if (!["symbols", "map", "diagnostics", "identifier_occurrences"].includes(query.action)) {
+  if (!["symbols", "map", "diagnostics", "identifier_occurrences", "symbol_candidates"].includes(query.action)) {
     throw Error("Para Java, Kotlin, Python e Rust estão disponíveis símbolos, imports, diagnósticos sintáticos e ocorrências de identificadores. Definições, referências resolvidas e refatoração exigem um serviço semântico.")
   }
-  if (query.action === "identifier_occurrences" && !/^[$\p{L}_][$\p{L}\p{M}\p{N}_]{0,127}$/u.test(query.symbol ?? "")) {
+  if (["identifier_occurrences", "symbol_candidates"].includes(query.action) && !/^[$\p{L}_][$\p{L}\p{M}\p{N}_]{0,127}$/u.test(query.symbol ?? "")) {
     throw Error("Informe um identificador válido em symbol.")
   }
+  const snapshot = verifySnapshot(sources, query.snapshot)
   const rows: Row[] = []
   const skip = query.skip ?? 0
   let count = 0
@@ -115,6 +117,15 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
             } else if (query.action === "symbols" && languages[id].declarations.has(node.type)) {
               const name = node.childForFieldName("name") ?? node.namedChildren.find(child => child && identifiers.has(child.type))
               if (name) emit(name, { kind: node.type, name: name.text.slice(0, 160), endLine: node.endPosition.row + 1 })
+            } else if (query.action === "symbol_candidates" && identifiers.has(node.type) && node.text === query.symbol) {
+              let declaration = node.parent
+              // Some grammars wrap names (for example Kotlin variable declarations).
+              for (let i = 0; declaration && i < 3 && !languages[id].declarations.has(declaration.type); i++) declaration = declaration.parent
+              const declaredName = declaration && languages[id].declarations.has(declaration.type)
+                ? declaration.childForFieldName("name") ?? declaration.namedChildren.find(child => child && identifiers.has(child.type)) : null
+              const declared = declaredName?.id === node.id
+              emit(node, { name: node.text, kind: declared ? "declaration-candidate" : "occurrence", resolved: null,
+                endLine: declared ? declaration!.endPosition.row + 1 : node.endPosition.row + 1 })
             } else if (query.action === "map" && languages[id].imports.has(node.type)) {
               emit(node, { dependency: node.text.slice(0, 300), resolved: null })
             } else if (query.action === "identifier_occurrences" && identifiers.has(node.type) && node.text === query.symbol) {
@@ -134,7 +145,7 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
 
   return {
     output: JSON.stringify({
-      analysis: "syntax", semantic: false, action: query.action, revision: versionOf(sources[0].text),
+      analysis: "syntax", semantic: false, snapshot, action: query.action, revision: versionOf(sources[0].text),
       scope: "Análise sintática das fontes fornecidas. Imports e identificadores não são resolvidos. Diagnósticos são do parser.",
       count, limited, next: skip + rows.length < count ? skip + rows.length : undefined, rows,
     }),

@@ -39,7 +39,8 @@ object SessionTools {
         val vision:(String)->Unit = {},
         val visionActive: kotlinx.coroutines.flow.StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
         val harnessEffort: kotlinx.coroutines.flow.StateFlow<ai.opencode.server.model.HarnessEffort>,
-        val setHarnessEffort: suspend (ai.opencode.server.model.HarnessEffort) -> Unit,
+        val sessionEfforts: kotlinx.coroutines.flow.StateFlow<Map<String, ai.opencode.server.model.HarnessEffort>>,
+        val setHarnessEffort: suspend (String?, ai.opencode.server.model.HarnessEffort) -> Unit,
         val grants:()->Map<String,Boolean>,
         val revoke:(String)->Unit,
         val archive:(String,String,String)->Unit
