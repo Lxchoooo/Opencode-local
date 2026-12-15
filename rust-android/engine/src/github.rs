@@ -15,6 +15,132 @@ enum Poll {
     Retry(Duration),
 }
 
+pub(crate) struct Dispatch {
+    owner: String,
+    repo: String,
+    workflow: String,
+    revision: String,
+    inputs: Value,
+}
+
+impl Dispatch {
+    pub fn from_args(args: &Value) -> Result<Self, String> {
+        let owner = crate::field(args, "owner")?;
+        let repo = crate::field(args, "repo")?;
+        let workflow = crate::field(args, "workflow")?;
+        let revision = crate::field(args, "ref")?;
+        WorkflowRun::new(owner, repo, 1)?;
+        let workflow_valid = !workflow.is_empty()
+            && workflow.len() <= 100
+            && workflow
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
+            && (workflow.ends_with(".yml")
+                || workflow.ends_with(".yaml")
+                || workflow.parse::<u64>().is_ok_and(|id| id > 0));
+        if !workflow_valid
+            || revision.is_empty()
+            || revision.len() > 256
+            || revision.chars().any(char::is_whitespace)
+        {
+            return Err(
+                "Informe o ID ou nome do arquivo YAML do workflow e a referência exata.".into(),
+            );
+        }
+        let inputs = args.get("inputs").cloned().unwrap_or_else(|| json!({}));
+        let fields = inputs
+            .as_object()
+            .ok_or("Os parâmetros do workflow devem ser um objeto JSON.")?;
+        if fields.len() > 25
+            || inputs.to_string().len() > 8192
+            || fields
+                .values()
+                .any(|value| !(value.is_string() || value.is_boolean() || value.is_number()))
+        {
+            return Err("Use até 25 parâmetros escalares, com limite total de 8 KiB.".into());
+        }
+        Ok(Self {
+            owner: owner.into(),
+            repo: repo.into(),
+            workflow: workflow.into(),
+            revision: revision.into(),
+            inputs,
+        })
+    }
+
+    pub fn execute(&self, token: &str) -> Result<Value, String> {
+        if token.is_empty() {
+            return Err(
+                "Configure um token GitHub com acesso de escrita a Actions em Ajustes.".into(),
+            );
+        }
+        let endpoint = format!(
+            "https://api.github.com/repos/{}/{}/actions/workflows/{}/dispatches",
+            self.owner, self.repo, self.workflow
+        );
+        let response = provider::client()
+            .post(&endpoint)
+            .timeout(Duration::from_secs(25))
+            .set("Accept", "application/vnd.github+json")
+            .set("X-GitHub-Api-Version", "2022-11-28")
+            .set("User-Agent", "OpenCode-Local-Rust")
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({"ref":self.revision,"inputs":self.inputs,"return_run_details":true}))
+            .map_err(|error| match error {
+                ureq::Error::Status(code, response) if code < 500 && code != 408 => {
+                    let retry = response
+                        .header("Retry-After")
+                        .map(|value| clipped(value, 64));
+                    if let Some(retry) = retry {
+                        format!("O GitHub recusou o disparo com HTTP {code}. Retry-After: {retry}.")
+                    } else {
+                        format!("O GitHub recusou o disparo com HTTP {code}.")
+                    }
+                }
+                _ => {
+                    "Resultado do disparo desconhecido. Confira o GitHub antes de tentar novamente."
+                        .into()
+                }
+            })?;
+        if response.status() != 200 {
+            return Err("O GitHub não devolveu um ID verificável. Confira as execuções antes de disparar novamente.".into());
+        }
+        let mut body = Vec::new();
+        response
+            .into_reader()
+            .take(16385)
+            .read_to_end(&mut body)
+            .map_err(|_| {
+                "O GitHub não confirmou o ID. Confira as execuções antes de disparar novamente."
+            })?;
+        self.decode(&body)
+    }
+
+    fn decode(&self, body: &[u8]) -> Result<Value, String> {
+        let unknown =
+            "O GitHub não confirmou o ID. Confira as execuções antes de disparar novamente.";
+        if body.len() > 16384 {
+            return Err(unknown.into());
+        }
+        let response: Value = serde_json::from_slice(body).map_err(|_| unknown)?;
+        let id = response["workflow_run_id"]
+            .as_u64()
+            .filter(|id| *id > 0)
+            .ok_or(unknown)?;
+        let run = WorkflowRun::new(&self.owner, &self.repo, id)?;
+        if !response["html_url"]
+            .as_str()
+            .is_some_and(|url| url.eq_ignore_ascii_case(&run.url()))
+        {
+            return Err(unknown.into());
+        }
+        Ok(json!({
+            "owner":self.owner,"repo":self.repo,"workflow":self.workflow,"ref":self.revision,
+            "run_id":id,"url":run.url(),"status":"accepted"
+        }))
+    }
+}
+
 pub struct WorkflowRun {
     owner: String,
     repo: String,
@@ -327,6 +453,22 @@ fn job_summary(job: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dispatch_requires_exact_run_identity_from_github_response() {
+        let dispatch = Dispatch::from_args(&json!({
+            "owner":"org","repo":"example","workflow":"build.yml","ref":"feature/build","inputs":{"flavor":"arm64"}
+        })).unwrap();
+        let result = dispatch.decode(br#"{"workflow_run_id":201,"html_url":"https://github.com/org/example/actions/runs/201"}"#).unwrap();
+        assert_eq!(result["run_id"], 201);
+        assert_eq!(result["status"], "accepted");
+        assert!(dispatch.decode(br#"{"workflow_run_id":201,"html_url":"https://github.com/org/other/actions/runs/201"}"#).is_err());
+        assert!(dispatch.decode(b"{}").is_err());
+        assert!(Dispatch::from_args(
+            &json!({"owner":"org","repo":"example","workflow":"../build.yml","ref":"main"})
+        )
+        .is_err());
+    }
+
     #[test]
     #[ignore = "requires a real, authorized GitHub Actions run"]
     fn reads_a_completed_github_run_with_real_jobs() {

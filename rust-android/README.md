@@ -72,9 +72,15 @@ Durante a espera não consulta o modelo. Ao concluir, devolve a conclusão
 real, até três páginas de jobs e a primeira página de artefatos, com limites
 explícitos. O cancelamento encerra o acompanhamento local.
 
+O agente pode solicitar autorização individual para disparar um workflow
+por nome ou ID, referência e parâmetros. O motor exige a resposta da API
+com ID real do run. Se o resultado é incerto, a interface não associa outra
+execução pelo horário nem repete o disparo. O token precisa ter permissão
+de escrita em Actions para disparar e apenas leitura para acompanhar.
+
 Repositórios privados aceitam um token GitHub separado, apenas em memória.
-O token do provedor nunca é enviado ao GitHub. Não há disparo ou cancelamento
-remoto de workflows, nem download automático de logs ou artefatos. Se o
+O token do provedor nunca é enviado ao GitHub. Não há cancelamento
+remoto de workflows nem download automático de logs ou artefatos. Se o
 Android encerrar o processo, a pendência permanece no diário. Ao tocar
 em **Retomar**, o motor reabre a consulta autorizada do mesmo run dentro
 do prazo original antes de fazer nova inferência. Para uma espera que
