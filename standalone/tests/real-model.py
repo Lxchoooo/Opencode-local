@@ -1,4 +1,4 @@
-"""Opt-in Read/Write acceptance check using a real, loopback OpenAI-compatible model."""
+"""Opt-in coding benchmarks with an isolated, loopback OpenAI-compatible model."""
 
 import argparse
 import base64
@@ -13,17 +13,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-SOURCE = "Project: Jacaranda\nRelease code: d7ac42\n"
-PROMPT = (
-    "Find the release code in source.txt. Create result.txt in this project containing only that code. "
-    "Check the file you created and then tell me what you did. Do not alter the source."
-)
+from benchmark_fixtures import FIXTURES
 
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-dir", type=Path, required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--case", choices=sorted(FIXTURES), default="release-code")
     parser.add_argument("--base-url", default="http://127.0.0.1:48123/v1")
     args = parser.parse_args()
     address = urlsplit(args.base_url)
@@ -55,7 +52,8 @@ def execute(args):
     root = Path(tempfile.mkdtemp(prefix="real-model-", dir=work))
     project = root / "project"
     project.mkdir()
-    (project / "source.txt").write_text(SOURCE, encoding="utf-8")
+    fixture = FIXTURES[args.case]
+    fixture.setup(project)
     subprocess.run(["git", "init", "-q", str(project)], check=True)
     password = secrets.token_urlsafe(24)
     model_ref = {"providerID": "fixture", "id": args.model}
@@ -67,12 +65,7 @@ def execute(args):
             "settings": {"baseURL": args.base_url.rstrip("/"), "apiKey": "fixture"},
             "models": {args.model: {"name": args.model, "limit": {"context": 16384, "output": 1024}}},
         }},
-        "agents": {"build": {"mode": "primary", "permissions": [
-            {"action": "*", "resource": "*", "effect": "deny"},
-            {"action": "read", "resource": "source.txt", "effect": "allow"},
-            {"action": "read", "resource": "result.txt", "effect": "allow"},
-            {"action": "edit", "resource": "result.txt", "effect": "allow"},
-        ]}},
+        "agents": {"build": {"mode": "primary", "permissions": fixture.permissions()}},
     }
     config_file = root / "opencode.json"
     config_file.write_text(json.dumps(config), encoding="utf-8")
@@ -98,7 +91,7 @@ def execute(args):
                 if not selector.select(90):
                     raise TimeoutError(f"Engine readiness timeout. Fixture directory: {root}")
                 call = api(json.loads(engine.stdout.readline())["url"], password)
-            summary = run_session(call, project, model_ref)
+            summary = run_session(call, project, model_ref, fixture)
         finally:
             engine.stdin.close()
             try:
@@ -107,16 +100,16 @@ def execute(args):
                 engine.kill()
                 engine.wait()
 
-    summary.update(model=args.model, fixture_directory=str(root), elapsed_seconds=round(time.monotonic() - started, 2))
+    summary.update(model=args.model, case=fixture.name, fixture_directory=str(root), elapsed_seconds=round(time.monotonic() - started, 2))
     print(json.dumps(summary, ensure_ascii=False))
     return summary["passed"]
 
 
-def run_session(call, project, model_ref):
+def run_session(call, project, model_ref, fixture):
     session = call("/api/session", {})["id"]
     path = f"/api/session/{session}"
     call(f"{path}/model", {"model": model_ref})
-    call(f"{path}/prompt", {"text": PROMPT})
+    call(f"{path}/prompt", {"text": fixture.prompt})
     deadline = time.monotonic() + 360
     assistant, errors = [], []
     latest, finished = {}, False
@@ -138,18 +131,26 @@ def run_session(call, project, model_ref):
             state = part.get("state", {})
             path_argument = (state.get("input") or part.get("input") or {}).get("path")
             calls.append((part.get("name"), state.get("status"), path_argument))
-    observed = iter((name, (project / path_argument).resolve()) for name, status, path_argument in calls
-                    if status == "completed" and isinstance(path_argument, str))
-    expected = [("read", project / "source.txt"), ("write", project / "result.txt"), ("read", project / "result.txt")]
-    tool_sequence = all(operation in observed for operation in expected)
+    observed = [(name, (project / path_argument).resolve()) for name, status, path_argument in calls
+                if status == "completed" and isinstance(path_argument, str)]
+    if fixture.name == "release-code":
+        ordered = iter(observed)
+        expected = [("read", project / "source.txt"), ("write", project / "result.txt"), ("read", project / "result.txt")]
+        tool_sequence = all(operation in ordered for operation in expected)
+    else:
+        # Require an observed edit and a subsequent read of each modified file.
+        def edited_and_checked(name):
+            target = project / name
+            positions = [i for i, (tool, file) in enumerate(observed) if file == target and tool in {"write", "edit"}]
+            return bool(positions) and ("read", target) in observed[positions[-1]+1:]
+        tool_sequence = all(edited_and_checked(name) for name in fixture.editable)
     streamed = any(message.get("time", {}).get("firstToken") and message.get("time", {}).get("streamed") for message in assistant)
     final_reply = bool(finished and any(part.get("type") == "text" and part.get("text") for part in latest.get("content", [])))
-    result = project / "result.txt"
-    matched = result.is_file() and result.read_text(encoding="utf-8").strip() == "d7ac42"
-    preserved = (project / "source.txt").read_text(encoding="utf-8") == SOURCE
-    return {"calls": calls, "content_matches": matched, "source_preserved": preserved,
+    validation = fixture.validate(project)
+    return {"calls": calls, "independent_validation": validation,
             "tool_sequence_verified": tool_sequence, "streamed": streamed, "errors": errors,
-            "passed": tool_sequence and matched and preserved and streamed and final_reply and not errors}
+            "passed": tool_sequence and validation["passed"] and streamed and final_reply and not errors}
+
 
 
 if __name__ == "__main__":

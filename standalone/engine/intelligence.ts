@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto"
 import path from "node:path"
 import { dependencyImpact, verifySnapshot } from "./source-graph"
+import { resultPage } from "./result-page"
 
 export const versionOf = (text: string) => createHash("sha256").update(text).digest("hex")
 type Source = {file: string, text: string}
@@ -20,6 +21,8 @@ function release(){
 }
 export async function analyze(sources: Source[], query: Query, ts:any): Promise<Result> {
   const snapshot = verifySnapshot(sources, query.snapshot)
+  const budget = query.budgetBytes ?? 8192
+  if (!Number.isInteger(budget) || budget < 1024 || budget > 16384 || !Number.isSafeInteger(query.skip ?? 0) || (query.skip ?? 0) < 0) throw Error("Invalid result page or budget")
   const primary = sources[0]
   const key=JSON.stringify(sources.map(s=>s.file))
   if(cached?.key!==key) release()
@@ -160,8 +163,7 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
       }
       default: throw Error("Ação de análise desconhecida")
     }
-    return {output:JSON.stringify({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,snapshot,count,skip,rows,
-      next:count>skip+rows.length?skip+rows.length:undefined}),replacement}
+    return { ...resultPage({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,snapshot}, rows, count, skip, budget), replacement }
   } finally {
     clearTimeout(cached.timer)
     if(sources.reduce((n,s)=>n+s.text.length,0)>256*1024 || query.action==="rename_local") release()

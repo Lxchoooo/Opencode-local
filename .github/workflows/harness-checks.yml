@@ -22,7 +22,7 @@ permissions:
   contents: read
 concurrency:
   group: harness-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   host-engine:
@@ -51,6 +51,7 @@ jobs:
           mkdir -p "$native_dir"
           bash standalone/scripts/build-engine.sh
           bun test standalone/tests
+          python3 standalone/tests/test_benchmark_fixtures.py
           python3 standalone/tests/openrouter-refresh.py "$native_dir/libopencode.so"
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o "$native_dir/libocpty.so"
           python3 standalone/tests/test_pty.py "$native_dir/libocpty.so"

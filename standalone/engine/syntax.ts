@@ -7,6 +7,8 @@ import rust from "./grammars/tree-sitter-rust.wasm" with { type: "file" }
 import path from "node:path"
 import { versionOf } from "./intelligence"
 import { verifySnapshot } from "./source-graph"
+import { resultPage } from "./result-page"
+import { moduleCandidates, type ModuleFacts } from "./module-candidates"
 
 const languages = {
   java: {
@@ -36,7 +38,7 @@ const languages = {
 
 type Language = keyof typeof languages
 type Source = { file: string, text: string }
-type Query = { action: string, skip?: number, symbol?: string, snapshot?: string }
+type Query = { action: string, skip?: number, symbol?: string, snapshot?: string, budgetBytes?: number, moduleRoot?: string }
 type Row = Record<string, string | number | null>
 
 function language(file: string): Language | undefined {
@@ -76,7 +78,7 @@ async function parserFor(id: Language) {
 }
 
 export async function analyzeSyntax(sources: Source[], query: Query) {
-  if (!["symbols", "map", "diagnostics", "identifier_occurrences", "symbol_candidates"].includes(query.action)) {
+  if (!["symbols", "map", "diagnostics", "identifier_occurrences", "symbol_candidates", "module_candidates"].includes(query.action)) {
     throw Error("Para Java, Kotlin, Python e Rust estão disponíveis símbolos, imports, diagnósticos sintáticos e ocorrências de identificadores. Definições, referências resolvidas e refatoração exigem um serviço semântico.")
   }
   if (["identifier_occurrences", "symbol_candidates"].includes(query.action) && !/^[$\p{L}_][$\p{L}\p{M}\p{N}_]{0,127}$/u.test(query.symbol ?? "")) {
@@ -84,6 +86,10 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
   }
   const snapshot = verifySnapshot(sources, query.snapshot)
   const rows: Row[] = []
+  const facts: ModuleFacts[] = []
+  const budget = query.budgetBytes ?? 8192
+  if (!Number.isInteger(budget) || budget < 1024 || budget > 16384 || !Number.isSafeInteger(query.skip ?? 0) || (query.skip ?? 0) < 0) throw Error("Invalid result page or budget")
+  if (query.action === "module_candidates" && !query.moduleRoot) throw Error("module_candidates requires moduleRoot")
   const skip = query.skip ?? 0
   let count = 0
   let nodes = 0
@@ -100,6 +106,8 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
       })
       if (!tree) throw Error("Análise sintática interrompida.")
       try {
+        const fact: ModuleFacts = { file: source.file, language: id, declarations: [], imports: [], incomplete: tree.rootNode.hasError }
+        facts.push(fact)
         const cursor = tree.walk()
         function emit(node: Node, fields: Row) {
           if (count++ < skip || rows.length >= 100) return
@@ -112,7 +120,21 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
           while (true) {
             if (++nodes > 100_000) { limited = true; break }
             const node = cursor.currentNode
-            if (query.action === "diagnostics" && (node.isError || node.isMissing)) {
+            if (query.action === "module_candidates") {
+              if ((languages[id].imports.has(node.type) && (id !== "rust" || cursor.currentDepth === 1)) ||
+                  (id === "rust" && cursor.currentDepth === 1 && node.type === "mod_item" && !node.childForFieldName("body"))) {
+                if (node.hasError || node.text.length > 1024 || fact.imports.length >= 512) fact.incomplete = true
+                else if (["package_declaration", "package_header"].includes(node.type)) {
+                  const match = /^package\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;?\s*$/.exec(node.text)
+                  if (match) fact.packageName = match[1]
+                  else fact.incomplete = true
+                } else fact.imports.push(node.text)
+              }
+              if ((id === "java" || id === "kotlin") && (cursor.currentDepth === 1 || (id === "kotlin" && cursor.currentDepth === 2 && node.parent?.type === "property_declaration")) && languages[id].declarations.has(node.type)) {
+                const name = node.childForFieldName("name") ?? node.namedChildren.find(child => child && identifiers.has(child.type))
+                if (name && name.text.length <= 128 && fact.declarations.length < 512) fact.declarations.push(name.text)
+              }
+            } else if (query.action === "diagnostics" && (node.isError || node.isMissing)) {
               emit(node, { kind: node.isMissing ? "missing" : "error", name: node.type })
             } else if (query.action === "symbols" && languages[id].declarations.has(node.type)) {
               const name = node.childForFieldName("name") ?? node.namedChildren.find(child => child && identifiers.has(child.type))
@@ -143,11 +165,11 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
     if (limited) break
   }
 
-  return {
-    output: JSON.stringify({
-      analysis: "syntax", semantic: false, snapshot, action: query.action, revision: versionOf(sources[0].text),
-      scope: "Análise sintática das fontes fornecidas. Imports e identificadores não são resolvidos. Diagnósticos são do parser.",
-      count, limited, next: skip + rows.length < count ? skip + rows.length : undefined, rows,
-    }),
+  if (query.action === "module_candidates") {
+    if (limited) throw Error("Source scan incomplete; reduce the supplied source set")
+    return moduleCandidates(sources, facts, query.moduleRoot!, skip, budget, snapshot)
   }
+  return resultPage({ analysis: "syntax", semantic: false, snapshot, action: query.action, revision: versionOf(sources[0].text),
+    scope: "Análise sintática das fontes fornecidas. Imports e identificadores não são resolvidos. Diagnósticos são do parser.",
+    limited }, rows, count, skip, budget)
 }

@@ -106,6 +106,9 @@ if args.case == 'syntax':
     for name, source in syntax_sources.items():
         (root / name).write_text(source)
     (root / 'broken.py').write_text('def invalid(')
+    (root / 'utility.py').write_text('def total(): return 42\n')
+    (root / 'service.py').write_text('from utility import total\n')
+    (root / 'client.py').write_text('from service import total\n')
 syntax = [
     ('code_intel', {'files': list(syntax_sources), 'action': action, **extras})
     for action, extras in [('symbols', {}), ('map', {}), ('identifier_occurrences', {'symbol': 'check'})]
@@ -113,6 +116,7 @@ syntax = [
     ('code_intel', {'files': ['broken.py'], 'action': 'diagnostics'}),
     ('code_intel', {'files': ['Sample.kt'], 'action': 'rename_local', 'newName': 'changed'}),
     ('code_intel', {'files': list(syntax_sources), 'action': 'symbol_candidates', 'symbol': 'check'}),
+    ('code_intel', {'files': ['utility.py', 'service.py', 'client.py'], 'action': 'module_candidates', 'moduleRoot': str(root), 'budgetBytes': 1024}),
 ]
 intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) for action,opts in [
     ('symbols',{}), ('map',{}), ('references',dict(line=2,column=15)),
@@ -527,6 +531,10 @@ try:
         candidates = json.loads(messages[5])
         assert candidates['semantic'] is False and candidates['count'] == 4, candidates
         assert {row['language'] for row in candidates['rows'] if row['kind'] == 'declaration-candidate'} == {'java', 'kotlin', 'python', 'rust'}, candidates
+        module_report = json.loads(messages[6])
+        assert module_report['semantic'] is False and module_report['unresolved'] == 0, module_report
+        assert [(row['file'], row['distance']) for row in module_report['rows']] == [(str(root/'service.py'), 1), (str(root/'client.py'), 2)], module_report
+        assert len(messages[6].encode('utf-8')) <= 1024
         assert (root / 'Sample.kt').read_text() == syntax_sources['Sample.kt']
     elif args.case == 'intel':
         assert (root / 'main.ts').read_text() == sample.replace('value','amount')

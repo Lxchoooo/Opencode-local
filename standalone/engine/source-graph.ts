@@ -22,7 +22,7 @@ export function verifySnapshot(sources: readonly Source[], expected?: string) {
 // Reverse transitive closure of the compiler-resolved module graph. Unresolved,
 // dynamic, generated and external dependencies cannot establish absence of impact.
 export function dependencyImpact(sources: readonly Source[], edges: readonly ImportEdge[], skip = 0,
-  budgetBytes = 8192, expected?: string) {
+  budgetBytes = 8192, expected?: string, metadata: Record<string, unknown> = {}) {
   if (!sources.length || !Number.isSafeInteger(skip) || skip < 0 ||
       !Number.isInteger(budgetBytes) || budgetBytes < 1024 || budgetBytes > 16384) throw Error("Invalid impact page or budget")
   const snapshot = verifySnapshot(sources, expected)
@@ -55,7 +55,7 @@ export function dependencyImpact(sources: readonly Source[], edges: readonly Imp
   const serialize = (items: typeof rows, end: number, omitted: number) => JSON.stringify({
     analysis: "resolved-static-import-impact", snapshot, primary, count: rows.length, unresolved,
     scope: "Authorized supplied JS/TS files only; dynamic imports and runtime dependencies may be missing.",
-    omittedOversize: omitted, rows: items, next: end < rows.length ? end : undefined,
+    ...metadata, omittedOversize: omitted, rows: items, next: end < rows.length ? end : undefined,
   })
   while (cursor < rows.length && page.length < 100) {
     if (Buffer.byteLength(serialize([...page, rows[cursor]], cursor + 1, omittedOversize)) <= budgetBytes - 32) {

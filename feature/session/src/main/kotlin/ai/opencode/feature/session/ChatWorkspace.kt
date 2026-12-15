@@ -719,9 +719,9 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
     }
     LazyColumn(Modifier.weight(1f).testTag("prompt-library")) {
         item {
-            OpenCodeTextField(title,{ title = it.take(96) },label=stringResource(R.string.lab_name))
+            OpenCodeTextField(title,{ title = it.take(96) },modifier=Modifier.testTag("prompt-title"),label=stringResource(R.string.lab_name))
             OpenCodeTextField(tags,{ tags = it.take(128) },label=stringResource(R.string.lab_tags))
-            OpenCodeTextField(body,{ body = it.take(8192) },label=stringResource(R.string.lab_content),maxLines=5)
+            OpenCodeTextField(body,{ body = it.take(8192) },modifier=Modifier.testTag("prompt-body"),label=stringResource(R.string.lab_content),maxLines=5)
             Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
                 Checkbox(global,{global=it});Text(stringResource(R.string.lab_global))
             }

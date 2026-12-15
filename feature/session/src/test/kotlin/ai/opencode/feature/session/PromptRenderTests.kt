@@ -10,8 +10,7 @@ import ai.opencode.core.ui.OpenCodeTheme
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -45,6 +44,7 @@ class PromptRenderTests {
         fun text(node:SemanticsNode)=node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
         fun waitFor(tag:String, ready: (SemanticsNode) -> Boolean = { true }):SemanticsNode {
             repeat(100) {
+                Snapshot.sendApplyNotifications()
                 shadowOf(Looper.getMainLooper()).idleFor(32,TimeUnit.MILLISECONDS)
                 nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag)==tag && ready(it) }?.let { return it }
                 Thread.sleep(3)
@@ -56,6 +56,9 @@ class PromptRenderTests {
                 !it.config.contains(SemanticsProperties.Disabled) && it.config.contains(SemanticsActions.OnClick)
             }
             check(node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()==true)
+            // This is a direct semantics callback, not an Android input event.
+            // Explicitly deliver snapshot invalidations before observing recomposition.
+            Snapshot.sendApplyNotifications()
         }
         fun scrollTo(index:Int) {
             val list=waitFor("prompt-library") { it.config.contains(SemanticsActions.ScrollToIndex) }
@@ -77,8 +80,11 @@ class PromptRenderTests {
             click("prompt-duplicate-a")
             shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS)
             scrollTo(0)
+            waitFor("prompt-title") { it.config.getOrNull(SemanticsProperties.EditableText)?.text == "Local prompt" }
+            waitFor("prompt-body") { it.config.getOrNull(SemanticsProperties.EditableText)?.text == "Insert this" }
             click("prompt-save")
-            Assert.assertEquals(2,saved.value.values.count { it[0]=="demo" })
+            Assert.assertEquals(2,saved.value.values.count { it==listOf("demo","Local prompt","demo","Insert this") })
+            Assert.assertEquals(listOf("other","Private prompt","other","Never show"),saved.value["b"])
         } finally {
             saved.set(emptyMap())
             controller.pause().stop().destroy()
