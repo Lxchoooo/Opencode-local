@@ -2,6 +2,7 @@ pub mod checkpoints;
 mod files;
 pub mod github;
 pub mod mcp;
+mod outline;
 pub mod provider;
 pub mod recovery;
 pub mod storage;
@@ -339,6 +340,7 @@ pub fn schemas() -> Value {
         {"type":"function","function":{"name":"github_wait_run","description":"Request read-only authorization to monitor an exact GitHub Actions workflow execution. Waits without inference and returns its real conclusion and paginated job summaries. Use the numeric run ID, never infer a run by timestamp.","parameters":{"type":"object","properties":{"owner":{"type":"string"},"repo":{"type":"string"},"run_id":{"type":"integer","minimum":1},"timeout_seconds":{"type":"integer","minimum":1,"maximum":1200}},"required":["owner","repo","run_id"]}}},
         {"type":"function","function":{"name":"verification_plan","description":"Read the project verification plan or replace it by supplying checks. Each check declares a real local command, dependencies and reference files. Only run_check with exit zero and unchanged reference files can verify a step.","parameters":{"type":"object","properties":{"checks":{"type":"array","maxItems":12,"items":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"command":{"type":"string"},"dependencies":{"type":"array","items":{"type":"string"}},"files":{"type":"array","items":{"type":"string"}}},"required":["id","label","command","files"]}}}}}},
         {"type":"function","function":{"name":"run_check","description":"Request approval to execute the saved command for a verification step. The engine checks dependency state and file revisions.","parameters":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}}},
+        {"type":"function","function":{"name":"code_outline","description":"Read actual syntax-tree declarations and imports for JavaScript, TypeScript, Java, Kotlin, Python or Rust. Includes line ranges and parse errors. This is syntax analysis, not compiler diagnostics or resolved references.","parameters":{"type":"object","properties":{"path":{"type":"string"},"offset":{"type":"integer","minimum":0}},"required":["path"]}}},
         {"type":"function","function":{"name":"read_file","description":"Read UTF-8 text in the private project. Offset is in bytes; response includes SHA-256.","parameters":{"type":"object","properties":{"path":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":16384}},"required":["path"]}}},
         {"type":"function","function":{"name":"list_files","description":"List at most 200 entries in a project directory. Truncation is explicit.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
         {"type":"function","function":{"name":"create_directory","description":"Create a project directory after individual human authorization.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
@@ -906,6 +908,14 @@ fn run_turn(
                         watch.wait(github_token, cancel, emit)
                     },
                 )
+            } else if name == "code_outline" {
+                field(&args, "path").and_then(|path| {
+                    workspace.outline(
+                        path,
+                        args["offset"].as_u64().unwrap_or(0).min(80_000) as usize,
+                        cancel,
+                    )
+                })
             } else if name == "run_command" {
                 field(&args, "command").and_then(|command| {
                     run_command(
