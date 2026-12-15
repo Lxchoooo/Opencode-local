@@ -470,6 +470,32 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "dispatches only the dedicated, explicitly enabled Actions fixture"]
+    fn dispatches_and_observes_the_isolated_github_fixture() {
+        assert_eq!(
+            std::env::var("OC_GITHUB_DISPATCH_FIXTURE").as_deref(),
+            Ok("enabled")
+        );
+        let token = zeroize::Zeroizing::new(std::env::var("OC_GITHUB_TEST_TOKEN").unwrap());
+        let args = json!({
+            "owner":"taldoshawn","repo":"Opencode-local","workflow":"publish-verified-releases.yml",
+            "ref":"github-rust-dispatch-fixture","inputs":{"verification":"opencode-rust-fixture"}
+        });
+        let dispatched = Dispatch::from_args(&args).unwrap().execute(&token).unwrap();
+        let id = dispatched["run_id"].as_u64().unwrap();
+        let workflow = WorkflowRun::new("taldoshawn", "Opencode-local", id).unwrap();
+        let observed = workflow
+            .wait(&token, 240, &AtomicBool::new(false), &|_| {})
+            .unwrap();
+        assert_eq!(observed["id"], id);
+        assert_eq!(observed["conclusion"], "success");
+        assert!(observed["jobs"]["items"].as_array().is_some_and(|jobs| {
+            jobs.iter()
+                .any(|job| job["name"] == "fixture" && job["conclusion"] == "success")
+        }));
+    }
+
+    #[test]
     #[ignore = "requires a real, authorized GitHub Actions run"]
     fn reads_a_completed_github_run_with_real_jobs() {
         let slug = std::env::var("OC_GITHUB_TEST_REPOSITORY").unwrap();
