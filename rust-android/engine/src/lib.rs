@@ -629,7 +629,25 @@ pub fn run_saved(
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let mut session = Session::load(session_path)?;
-    let (journal, turn) = recovery::TurnJournal::open(session_path, &session, &config, prompt)?;
+    let (journal, mut turn, approved_watch) =
+        recovery::TurnJournal::open(session_path, &session, &config, prompt)?;
+    if let Some(watch) = approved_watch {
+        emit(Event::State(
+            "Retomando o acompanhamento já autorizado do GitHub Actions.".into(),
+        ));
+        let result = watch.wait(&config.github_token, cancel, &emit);
+        let content = match result {
+            Ok(value) => json!({"ok":true,"result":value}),
+            Err(error) => json!({"ok":false,"error":error}),
+        };
+        turn.push(tool_message(&watch.call_id, &content));
+        recovery::seal_interrupted_batch(&mut turn)?;
+        journal.save(&turn)?;
+        emit(Event::Result(format!(
+            "github_wait_run [{}]\n{content}",
+            watch.call_id
+        )));
+    }
     run_model(
         config,
         &mut session,
@@ -828,20 +846,14 @@ fn run_turn(
                     .verification()
                     .and_then(|plan| plan.execute(check, cancel))
             } else if name == "github_wait_run" {
-                let wait = || {
-                    let owner = field(&args, "owner")?;
-                    let repo = field(&args, "repo")?;
-                    let run_id = args["run_id"]
-                        .as_u64()
-                        .ok_or("ID numérico da execução ausente.")?;
-                    github::WorkflowRun::new(owner, repo, run_id)?.wait(
-                        github_token,
-                        args["timeout_seconds"].as_u64().unwrap_or(600),
-                        cancel,
-                        emit,
-                    )
-                };
-                wait()
+                recovery::ApprovedWatch::from_call(id, &args, !github_token.is_empty()).and_then(
+                    |watch| {
+                        if let Some(journal) = journal {
+                            journal.save_watch(&turn, &watch)?;
+                        }
+                        watch.wait(github_token, cancel, emit)
+                    },
+                )
             } else if name == "run_command" {
                 field(&args, "command").and_then(|command| {
                     run_command(

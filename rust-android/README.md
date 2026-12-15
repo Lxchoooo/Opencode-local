@@ -75,8 +75,12 @@ explícitos. O cancelamento encerra o acompanhamento local.
 Repositórios privados aceitam um token GitHub separado, apenas em memória.
 O token do provedor nunca é enviado ao GitHub. Não há disparo ou cancelamento
 remoto de workflows, nem download automático de logs ou artefatos. Se o
-Android encerrar o processo, a pendência permanece no diário e a retomada
-exige ação do usuário.
+Android encerrar o processo, a pendência permanece no diário. Ao tocar
+em **Retomar**, o motor reabre a consulta autorizada do mesmo run dentro
+do prazo original antes de fazer nova inferência. Para uma espera que
+usou credencial, reinsira o token GitHub após encerrar o processo. O diário
+guarda a identidade do run e o prazo, sem guardar o token. Ele não retoma
+comandos de Shell nem outras operações com efeitos externos.
 
 O [teste de integração 49455966502](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502)
 consultou o run privado `49454231695` com o token restrito do runner e
