@@ -7,7 +7,7 @@ widgets Android. Não usa Compose, WebView, Bun, Node, runtime JavaScript ou ser
 HTTP local. Há um processo do aplicativo e um worker de agente por vez.
 
 **Estado: alpha com escopo reduzido. Não substitui funcionalmente a versão 0.8.8.**
-Não foi medida em aparelho Android. Não há uma promessa de RAM mínima ou uma meta
+Ainda não foi medida em aparelho físico Android ARM64. Há snapshots reais em emulador Android x86_64 no relatório de validação. Não há uma promessa de RAM mínima ou uma meta
 de 300 MB demonstrada. A troca de linguagem por si só não comprova melhoria de desempenho.
 
 ## Isolamento da versão existente
@@ -86,7 +86,7 @@ Para assinar localmente, forneça `RUST_KEYSTORE` e `RUST_STORE_PASSWORD`,
 com alias `opencode-rust`. Nunca envie o keystore para o repositório.
 Não publicar uma release instalável antes de definir uma assinatura permanente.
 
-## Validação em aparelho ainda necessária
+## Validação em aparelho físico ARM64 ainda necessária
 
 Instalação e atualização com assinatura permanente, streaming e ferramentas com modelo real,
 rede lenta e cancelamento, permissão individual, rotação, teclado, acessibilidade,
@@ -101,3 +101,11 @@ quando permitido. Inclua todos os processos da variante antiga. Não há resulta
 antes/depois disponíveis neste commit.
 
 As licenças das dependências são empacotadas em `assets/third-party-notices.txt` a partir dos fontes resolvidos pelo Cargo. A CI também publica Cargo.lock e metadados das dependências junto do APK, permitindo identificar as versões efetivamente compiladas.
+
+## Resultado da execução verificada
+
+[CI completa aprovada](https://github.com/taldoshawn/Opencode-local/actions/runs/49441811938), fonte `05fb452ffe58d4a168c88401a4436d9dd38f0c09`. Onze testes do motor passaram; ARM64 compilado, R8, lint e alinhamento de 16 KiB aprovados. O APK ARM64 sem assinatura tem **1.984.059 bytes**.
+
+O APK x86_64 exclusivo de teste foi instalado e aberto no emulador Android 15/API 35. As verificações automatizadas de hierarquia da interface, campo nativo de texto, rotação e ausência de exceção fatal passaram. Snapshot após abertura: **17.373 KiB PSS / 137.996 KiB RSS**. Após rotação: **17.247 KiB PSS / 138.936 KiB RSS**.
+
+Esses dados são de uma alpha com menos recursos que a versão anterior, em emulador x86_64, sem chamada a modelo e sem tarefa real de programação. Não comprovam redução percentual frente aos 500 MB relatados nem consumo no aparelho ARM64 do usuário. Veja [VALIDATION.md](VALIDATION.md) para artefatos, falhas encontradas, escopo e pendências.
