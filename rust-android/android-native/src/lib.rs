@@ -47,6 +47,8 @@ const FIND_FILES: i32 = 22;
 const CREATE_FILE: i32 = 23;
 const CREATE_DIR: i32 = 24;
 const MODEL_MORE: i32 = 25;
+const CHECKPOINTS: i32 = 26;
+const RESTORE: i32 = 27;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -55,6 +57,7 @@ enum Screen {
     Projects,
     Files,
     Editor,
+    Checkpoints,
     Settings,
 }
 #[derive(Clone)]
@@ -64,6 +67,7 @@ enum Action {
     Path(PathBuf, bool),
     Model(usize),
     Provider(&'static str),
+    Checkpoint(String),
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -130,6 +134,7 @@ struct App {
     model_page: usize,
     file_query: String,
     file_results: Option<String>,
+    restore_id: Option<String>,
     inbox: Receiver<Message>,
     outbox: SyncSender<Message>,
 }
@@ -159,6 +164,7 @@ impl App {
             model_page: 0,
             file_query: String::new(),
             file_results: None,
+            restore_id: None,
             inbox,
             outbox,
         };
@@ -167,6 +173,11 @@ impl App {
     }
 
     fn restore(&mut self) -> Result<(), String> {
+        let marker = self.library.session_path().with_extension("running");
+        if marker.is_file() && self.job.is_none() {
+            self.notice = "A tarefa anterior foi interrompida. Confira os arquivos e checkpoints antes de enviar novamente.".into();
+        }
+
         let session = Session::load(&self.library.session_path())?;
         self.transcript.clear();
         for message in session.messages {
@@ -188,7 +199,10 @@ impl App {
     }
 
     fn workspace(&self) -> Result<Workspace, String> {
-        Workspace::open(&self.library.workspace_path())
+        Workspace::with_checkpoints(
+            &self.library.workspace_path(),
+            &self.library.checkpoint_path(),
+        )
     }
 
     fn config(&self) -> Config {
@@ -251,6 +265,13 @@ impl App {
         let config = self.config();
         let path = self.library.session_path();
         let workspace = self.library.workspace_path();
+        let checkpoints = self.library.checkpoint_path();
+        let marker = path.with_extension("running");
+        opencode_rust_engine::storage::save_preferences(
+            &marker,
+            &serde_json::json!({"state": "running"}),
+        )?;
+        let worker_marker = marker.clone();
         let outbox = self.outbox.clone();
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = cancel.clone();
@@ -261,7 +282,7 @@ impl App {
             .spawn(move || {
                 let result = (|| {
                     let mut session = Session::load(&path)?;
-                    let workspace = Workspace::open(&workspace)?;
+                    let workspace = Workspace::with_checkpoints(&workspace, &checkpoints)?;
                     let emit = |event| {
                         let _ = outbox.send(Message::Engine(event));
                     };
@@ -276,6 +297,18 @@ impl App {
                     )?;
                     session.save(&path)
                 })();
+                let result = match result {
+                    Ok(()) => {
+                        std::fs::remove_file(&worker_marker).map_err(|error| error.to_string())
+                    }
+                    Err(error) => {
+                        let _ = opencode_rust_engine::storage::save_preferences(
+                            &worker_marker,
+                            &serde_json::json!({"state":"interrupted_or_failed"}),
+                        );
+                        Err(error)
+                    }
+                };
                 let final_event = match result {
                     Ok(()) => Event::Finished("Resposta concluída.".into()),
                     Err(error) => Event::Error(error),
@@ -341,6 +374,10 @@ impl App {
                     self.preferences.tools = false;
                 }
                 self.store_preferences()?;
+            }
+            Action::Checkpoint(id) => {
+                self.require_idle()?;
+                self.restore_id = Some(id);
             }
             Action::Provider(endpoint) => {
                 self.preferences.endpoint = endpoint.into();
@@ -646,6 +683,70 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     })?;
                 }
             }
+            Screen::Checkpoints => {
+                push_label(env, activity, &body, "Checkpoints do projeto", 19.0)?;
+                match app
+                    .workspace()
+                    .and_then(|workspace| workspace.checkpoints())
+                {
+                    Ok(checkpoints) => {
+                        if checkpoints.is_empty() {
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                "Nenhuma alteração recuperável neste projeto.",
+                                15.0,
+                            )?;
+                        }
+                        for checkpoint in checkpoints {
+                            let state = if checkpoint.completed {
+                                "Concluído"
+                            } else {
+                                "Pendente"
+                            };
+                            let label = format!("{state} · {}", checkpoint.paths.join(", "));
+                            if app.restore_id.as_ref() == Some(&checkpoint.id) {
+                                push_label(
+                                    env,
+                                    activity,
+                                    &body,
+                                    &format!(
+                                        "Restaurar versões anteriores?
+{}",
+                                        checkpoint.paths.join(
+                                            "
+"
+                                        )
+                                    ),
+                                    14.0,
+                                )?;
+                                buttons(
+                                    env,
+                                    activity,
+                                    &body,
+                                    &[
+                                        ("Confirmar restauração", RESTORE),
+                                        ("Cancelar", CHECKPOINTS),
+                                    ],
+                                )?;
+                            } else {
+                                env.with_local_frame(16, |env| {
+                                    choice(
+                                        env,
+                                        activity,
+                                        &body,
+                                        &mut views,
+                                        &label,
+                                        Action::Checkpoint(checkpoint.id),
+                                    )
+                                })?;
+                            }
+                        }
+                    }
+                    Err(error) => push_label(env, activity, &body, &error, 14.0)?,
+                }
+            }
             Screen::Files => {
                 let directory = app.directory.to_string_lossy();
                 push_label(
@@ -685,6 +786,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                         ("Importar texto", IMPORT_FILE),
                     ],
                 )?;
+                buttons(env, activity, &body, &[("Checkpoints", CHECKPOINTS)])?;
                 if let Some(results) = &app.file_results {
                     let result = ui::label(env, activity, results, 14.0)?;
                     ui::flag(env, &result, "setTextIsSelectable", true)?;
@@ -1080,6 +1182,18 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
                 lines.push("Busca limitada. Refine o texto ou a pasta.".into());
             }
             app.file_results = Some(lines.join("\n\n"));
+        }
+        CHECKPOINTS => {
+            app.require_idle()?;
+            app.restore_id = None;
+            app.screen = Screen::Checkpoints;
+        }
+        RESTORE => {
+            app.require_idle()?;
+            let id = app.restore_id.as_ref().ok_or("Selecione um checkpoint.")?;
+            let restored = app.workspace()?.restore_checkpoint(id)?;
+            app.restore_id = None;
+            app.notice = format!("{restored} arquivo(s) restaurado(s).");
         }
         SAVE_FILE => {
             app.edit_save(env)?;

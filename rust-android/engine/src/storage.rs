@@ -145,6 +145,9 @@ impl Library {
             .find(|conversation| conversation.id == self.index.selected)
             .expect("library index always has a selected conversation")
     }
+    pub fn checkpoint_path(&self) -> PathBuf {
+        self.root.join("checkpoints").join(&self.active().project)
+    }
     pub fn workspace_path(&self) -> PathBuf {
         if self.active().project == "0" {
             self.root.join("project")

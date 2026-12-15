@@ -1,7 +1,6 @@
 """Drive production Android widgets in the emulator without model credentials."""
 import re
 import subprocess
-import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -59,8 +58,15 @@ assert any(node.get("text") == "Arquivo salvo e conferido." for node in snapshot
 click(snapshot("saved-nav"), text="Arquivos")
 click(snapshot("file-list"), text="hello.rs")
 assert any(node.get("text") == "hello-rust" for node in snapshot("reopened"))
-click(snapshot("reopened-nav"), text="Ajustes")
+click(snapshot("reopened-nav"), text="Arquivos")
+click(snapshot("file-checkpoints"), text="Checkpoints")
+checkpoints = snapshot("checkpoints")
+checkpoint = next(node.get("text") for node in checkpoints if node.get("text", "").startswith("Concluído · "))
+click(checkpoints, text=checkpoint)
+click(snapshot("checkpoint-confirm"), text="Confirmar restauração")
+assert any("1 arquivo(s) restaurado(s)." == node.get("text") for node in snapshot("restored"))
+click(snapshot("restored-nav"), text="Ajustes")
 settings = snapshot("settings")
 assert any(node.get("text") == "https://openrouter.ai/api/v1" for node in settings)
 click(settings, text="Chat")
-print("Validated project creation, native editor save/reopen and provider navigation.")
+print("Validated project creation, native editor save/reopen, checkpoint restore and provider navigation.")

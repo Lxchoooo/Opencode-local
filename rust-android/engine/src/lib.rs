@@ -1,3 +1,4 @@
+pub mod checkpoints;
 mod files;
 pub mod provider;
 pub mod storage;
@@ -124,6 +125,7 @@ fn relative(path: &str) -> Result<&Path, String> {
     Ok(path)
 }
 pub struct Workspace {
+    history: Option<PathBuf>,
     dir: Dir,
     root: PathBuf,
 }
@@ -134,6 +136,7 @@ impl Workspace {
             dir: Dir::open_ambient_dir(path, cap_std::ambient_authority())
                 .map_err(|e| e.to_string())?,
             root: path.to_path_buf(),
+            history: None,
         })
     }
     fn bytes(&self, path: &Path) -> Result<Vec<u8>, String> {
@@ -201,6 +204,31 @@ impl Workspace {
         }
     }
     pub fn write(&self, path: &str, content: &str, expected: &str) -> Result<Value, String> {
+        if self.history.is_none() {
+            return self.write_raw(path, content, expected);
+        }
+        let result = self.apply_changes(vec![checkpoints::Change {
+            path: path.into(),
+            content: content.into(),
+            expected_sha256: expected.into(),
+        }])?;
+        let mut file = result["files"][0].clone();
+        file["checkpoint"] = result["checkpoint"].clone();
+        Ok(file)
+    }
+
+    fn sync_directory(&self, path: &Path) -> Result<(), String> {
+        let parent = path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        self.dir
+            .open(parent)
+            .and_then(|directory| directory.sync_all())
+            .map_err(|error| error.to_string())
+    }
+
+    fn write_raw(&self, path: &str, content: &str, expected: &str) -> Result<Value, String> {
         let path = relative(path)?;
         if content.len() > MAX_FILE {
             return Err("Conteúdo excede 1 MiB".into());
@@ -235,6 +263,7 @@ impl Workspace {
                     .rename(&temporary, &self.dir, path)
                     .map_err(|error| error.to_string())?;
             }
+            self.sync_directory(path)?;
             let actual = self.bytes(path)?;
             if actual != content.as_bytes() {
                 return Err("O conteúdo publicado foi alterado concorrentemente".into());
@@ -255,6 +284,7 @@ pub fn schemas() -> Value {
         {"type":"function","function":{"name":"run_command","description":"Request individual human approval for a shell command in the private project. Runs with the Android app UID, no root and no inferred permission for later commands. Can access all data the app UID can access. SDKs, git, compilers and external binaries are not bundled. Output is bounded and a nonzero exit code is a failure.","parameters":{"type":"object","properties":{"command":{"type":"string"},"timeout_seconds":{"type":"integer","minimum":1,"maximum":120}},"required":["command"]}}},
         {"type":"function","function":{"name":"search_files","description":"Search literal UTF-8 text in a directory. Returns file paths and line numbers with explicit bounds.","parameters":{"type":"object","properties":{"path":{"type":"string"},"query":{"type":"string"}},"required":["path","query"]}}},
         {"type":"function","function":{"name":"edit_file","description":"Request permission to replace an exact unique text excerpt. Read the file and use its exact revision.","parameters":{"type":"object","properties":{"path":{"type":"string"},"before":{"type":"string"},"after":{"type":"string"},"expected_sha256":{"type":"string"}},"required":["path","before","after","expected_sha256"]}}},
+        {"type":"function","function":{"name":"apply_changes","description":"Request one approval for a recoverable group of up to eight file replacements or creations. Use exact observed SHA-256 revisions, or absent. Parent directories must exist.","parameters":{"type":"object","properties":{"changes":{"type":"array","maxItems":8,"items":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"},"expected_sha256":{"type":"string"}},"required":["path","content","expected_sha256"]}}},"required":["changes"]}}},
         {"type":"function","function":{"name":"write_file","description":"Request human approval to create/replace one UTF-8 file. expected_sha256 must come from read_file, or absent for a new file. ","parameters":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"},"expected_sha256":{"type":"string"}},"required":["path","content","expected_sha256"]}}}
     ])
 }
@@ -264,6 +294,11 @@ fn field<'a>(args: &'a Value, key: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("Parâmetro obrigatório inválido: {key}"))
 }
 pub fn execute(workspace: &Workspace, name: &str, args: &Value) -> Result<Value, String> {
+    if name == "apply_changes" {
+        let changes =
+            serde_json::from_value(args["changes"].clone()).map_err(|error| error.to_string())?;
+        return workspace.apply_changes(changes);
+    }
     let path = field(args, "path")?;
     match name {
         "read_file" => workspace.read(
@@ -608,7 +643,7 @@ fn run_turn(
             };
             let approved = if matches!(
                 name,
-                "write_file" | "edit_file" | "create_directory" | "run_command"
+                "write_file" | "edit_file" | "create_directory" | "run_command" | "apply_changes"
             ) {
                 emit(Event::Approval(
                     serde_json::to_string_pretty(&json!({"tool":name,"arguments":args}))
