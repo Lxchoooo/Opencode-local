@@ -281,3 +281,27 @@ O [APK ARM64 publicado](https://github.com/taldoshawn/Opencode-local/releases/ta
 tem 2.287.322 bytes, pacote `ai.opencode.local.rust`, `versionCode=6` e a
 assinatura permanente das prévias Rust. O SHA-256 é
 `2e0f49b523684194cfd049e8296e0c65e8e54189154cb4ab1774f3857466b0b1`.
+
+## Rust Android 0.7.0
+
+A [CI 49459715557](https://github.com/taldoshawn/Opencode-local/actions/runs/49459715557)
+aprovou a revisão `9e1e18ccc46274ced03d2f4cf2a5b439ca2784f8`: 27 testes Rust,
+build ARM64 com alinhamento de 16 KiB, lint e teste de interface no emulador.
+O teste Android escreveu e reabriu um arquivo Rust, verificou a função
+`hello` na linha 1 na tela de símbolos e voltou ao editor. Os testes do
+motor verificaram seis gramáticas, paginação e indicação de erro sintático.
+A operação não consulta LSP nem fornece diagnósticos de compilador.
+
+| Snapshot Android 15 x86_64 | PSS em KiB | RSS em KiB |
+| --- | ---: | ---: |
+| Após abertura do chat vazio | 19.739 | 140.124 |
+| Após símbolos, editor, recuperação e rotação | 20.044 | 116.696 |
+
+Após o percurso, o Swap PSS foi 326 KiB. A
+[evidência de dispositivo](https://github.com/taldoshawn/Opencode-local/actions/runs/49459715557/artifacts/16842711668)
+contém as hierarquias e as leituras. O
+[APK ARM64 publicado](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.7.0-rust-preview)
+tem 11.073.242 bytes, pacote e assinatura das prévias anteriores e
+`versionCode=7`. O aumento de tamanho do APK inclui as tabelas das seis
+gramáticas. O SHA-256 é
+`426d8f5452a8ceccf788ebed27a7b646cd4e17e69c8d5de3a967f57e9081c18e`.

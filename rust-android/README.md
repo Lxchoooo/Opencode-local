@@ -108,6 +108,20 @@ conteúdos multimodais não são repassados nesta versão. A perda da conexão
 não dispara de novo uma chamada incerta. Esta integração não cobre MCP
 stdio, o transporte SSE legado, notificações de progresso ou OAuth.
 
+## Símbolos no editor
+
+A tela **Símbolos do arquivo** e a ferramenta `code_outline` leem a
+árvore sintática do arquivo salvo para JavaScript, TypeScript, Java,
+Kotlin, Python e Rust. As gramáticas Tree-sitter são usadas sob demanda;
+o Android não inicia servidores de linguagem para essa leitura.
+
+A saída inclui classes, funções, imports, posições e erros do parser,
+paginados por ocorrência. O arquivo está limitado a 192 KiB e a operação
+tem um orçamento de 500 ms. Ela preserva o rascunho do editor e mostra
+a versão gravada em disco. Os resultados são sintáticos. Referências
+resolvidas, renomeação semântica e diagnósticos de compilador ainda
+precisam de serviços de linguagem.
+
 ## Construção
 
 O projeto independente fica neste diretório. Execute `cargo test --locked

@@ -54,6 +54,9 @@ const RESUME: i32 = 28;
 const DISMISS_TURN: i32 = 29;
 const CONFIRM_DISMISS: i32 = 30;
 const CHECKS: i32 = 31;
+const OPEN_OUTLINE: i32 = 32;
+const NEXT_OUTLINE: i32 = 33;
+const BACK_TO_EDITOR: i32 = 34;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -64,6 +67,7 @@ enum Screen {
     Editor,
     Checkpoints,
     Checks,
+    Outline,
     Settings,
 }
 #[derive(Clone)]
@@ -103,6 +107,11 @@ enum Message {
     Engine(Event),
     Catalog(Result<Vec<Model>, String>),
     Checks(String, Result<serde_json::Value, String>),
+    Outline {
+        project: String,
+        path: String,
+        result: Result<serde_json::Value, String>,
+    },
 }
 struct Editor {
     path: String,
@@ -152,6 +161,8 @@ struct App {
     confirm_dismiss: bool,
     checks: Option<Result<serde_json::Value, String>>,
     checks_loading: bool,
+    outline: Option<Result<serde_json::Value, String>>,
+    outline_loading: bool,
     inbox: Receiver<Message>,
     outbox: SyncSender<Message>,
 }
@@ -188,6 +199,8 @@ impl App {
             confirm_dismiss: false,
             checks: None,
             checks_loading: false,
+            outline: None,
+            outline_loading: false,
             inbox,
             outbox,
         };
@@ -200,6 +213,8 @@ impl App {
         self.confirm_dismiss = false;
         self.checks = None;
         self.checks_loading = false;
+        self.outline = None;
+        self.outline_loading = false;
         if self.pending_turn && self.job.is_none() {
             self.notice = "Tarefa pendente. Retome a conversa ou encerre a pendência.".into();
         } else if self
@@ -259,6 +274,38 @@ impl App {
             })
             .map_err(|error| error.to_string())?;
         self.checks_loading = true;
+        Ok(())
+    }
+
+    fn load_outline(&mut self, offset: usize) -> Result<(), String> {
+        if self.outline_loading {
+            return Ok(());
+        }
+        let path = self
+            .editor
+            .as_ref()
+            .ok_or("Arquivo indisponível.")?
+            .path
+            .clone();
+        let project = self.library.active().project.clone();
+        let root = self.library.workspace_path();
+        let sender = self.outbox.clone();
+        std::thread::Builder::new()
+            .name("oc-code-outline".into())
+            .stack_size(512 * 1024)
+            .spawn(move || {
+                let result = Workspace::open(&root).and_then(|workspace| {
+                    workspace.outline(&path, offset, &AtomicBool::new(false))
+                });
+                let _ = sender.send(Message::Outline {
+                    project,
+                    path,
+                    result,
+                });
+            })
+            .map_err(|error| error.to_string())?;
+        self.outline_loading = true;
+        self.outline = None;
         Ok(())
     }
 
@@ -1013,8 +1060,87 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                             &[JValue::Object(&monospace)],
                         )?;
                     }
-                    buttons(env, activity, &root, &[("Salvar arquivo", SAVE_FILE)])?;
+                    buttons(
+                        env,
+                        activity,
+                        &root,
+                        &[
+                            ("Salvar arquivo", SAVE_FILE),
+                            ("Símbolos do arquivo", OPEN_OUTLINE),
+                        ],
+                    )?;
                 }
+            }
+            Screen::Outline => {
+                push_label(
+                    env,
+                    activity,
+                    &body,
+                    "Análise sintática do arquivo salvo",
+                    19.0,
+                )?;
+                match &app.outline {
+                    Some(Ok(outline)) => {
+                        let path = outline["path"].as_str().unwrap_or_default();
+                        let language = outline["language"].as_str().unwrap_or_default();
+                        push_label(env, activity, &body, &format!("{path} · {language}"), 15.0)?;
+                        if outline["has_parse_errors"] == true {
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                "O parser encontrou erros de sintaxe.",
+                                14.0,
+                            )?;
+                        }
+                        let rows = outline["items"].as_array();
+                        if rows.is_none_or(Vec::is_empty) {
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                "Nenhum símbolo ou import identificado nesta página.",
+                                14.0,
+                            )?;
+                        }
+                        for item in rows.into_iter().flatten() {
+                            let item_name = item["name"].as_str().unwrap_or_default();
+                            let kind = match item["type"].as_str().unwrap_or_default() {
+                                "function" => "Função",
+                                "type" => "Tipo",
+                                "import" => "Import",
+                                "module" => "Módulo",
+                                "implementation" => "Implementação",
+                                "parse_error" => "Sintaxe",
+                                "constant" => "Constante",
+                                "variable" => "Variável",
+                                "type_alias" => "Alias",
+                                _ => "Símbolo",
+                            };
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                &format!(
+                                    "L{}–{} · {kind} · {item_name}",
+                                    item["line"], item["end_line"]
+                                ),
+                                14.0,
+                            )?;
+                        }
+                        if !outline["next_offset"].is_null() {
+                            buttons(env, activity, &body, &[("Próxima página", NEXT_OUTLINE)])?;
+                        }
+                    }
+                    Some(Err(error)) => push_label(env, activity, &body, error, 14.0)?,
+                    None => push_label(env, activity, &body, "Analisando…", 15.0)?,
+                }
+                buttons(
+                    env,
+                    activity,
+                    &root,
+                    &[("Voltar ao editor", BACK_TO_EDITOR)],
+                )?;
             }
             Screen::Settings => {
                 push_label(env, activity, &body, "Provedor e modelo", 19.0)?;
@@ -1414,6 +1540,24 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
             }
             app.file_results = Some(lines.join("\n\n"));
         }
+        OPEN_OUTLINE => {
+            let draft = app.read(env, 0)?;
+            if let Some(editor) = &mut app.editor {
+                editor.text = draft;
+            }
+            app.load_outline(0)?;
+            app.screen = Screen::Outline;
+        }
+        NEXT_OUTLINE => {
+            let offset = app
+                .outline
+                .as_ref()
+                .and_then(|result| result.as_ref().ok())
+                .and_then(|outline| outline["next_offset"].as_u64())
+                .ok_or("Não há próxima página.")? as usize;
+            app.load_outline(offset)?;
+        }
+        BACK_TO_EDITOR => app.screen = Screen::Editor,
         CHECKPOINTS => {
             app.require_idle()?;
             app.restore_id = None;
@@ -1525,6 +1669,23 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                         rebuild |= app.screen == Screen::Checks;
                     }
                 }
+                Message::Outline {
+                    project,
+                    path,
+                    result,
+                } => {
+                    if project == app.library.active().project {
+                        app.outline_loading = false;
+                        if app
+                            .editor
+                            .as_ref()
+                            .is_some_and(|editor| editor.path == path)
+                        {
+                            app.outline = Some(result);
+                            rebuild |= app.screen == Screen::Outline;
+                        }
+                    }
+                }
                 Message::Engine(Event::Delta(text)) => {
                     append_tail(&mut app.current, &text, 24 * 1024)
                 }
@@ -1570,6 +1731,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
         u8::from(
             app.catalog_running
                 || app.checks_loading
+                || app.outline_loading
                 || (app.job.is_some() && app.approval.is_none()),
         )
     })
