@@ -19,10 +19,12 @@ def snapshot(name):
     return list(ET.fromstring(data).iter("node"))
 
 
-def click(nodes, *, text=None, hint=None):
+def click(nodes, *, text=None, hint=None, resource_id=None, description=None):
     match = next(
         node for node in nodes
         if (text is not None and node.get("text") == text)
+        or (resource_id is not None and node.get("resource-id") == resource_id)
+        or (description is not None and node.get("content-desc") == description)
         or (hint is not None and node.get("class") == "android.widget.EditText"
             and node.get("text") == hint)
     )
@@ -32,13 +34,17 @@ def click(nodes, *, text=None, hint=None):
     time.sleep(0.3)
 
 
-def wait_for_text(text, name):
+def wait_for_node(matches, name):
     for attempt in range(8):
         nodes = snapshot(f"{name}-{attempt}")
-        if any(node.get("text") == text for node in nodes):
+        if any(matches(node) for node in nodes):
             return nodes
         time.sleep(1)
-    raise AssertionError(f"Text missing: {text}")
+    raise AssertionError(f"UI element missing: {name}")
+
+
+def wait_for_text(text, name):
+    return wait_for_node(lambda node: node.get("text") == text, name)
 
 
 def type_text(text):
@@ -72,10 +78,20 @@ click(reopened, text="Símbolos do arquivo")
 click(wait_for_text("L1–1 · Função · hello", "syntax-symbols"), text="Voltar ao editor")
 click(snapshot("editor-after-outline"), text="Projetos")
 click(snapshot("exportable-project"), text="Exportar projeto TAR")
-click(wait_for_text("Save", "export-picker"), text="Save")
+save_button = "android:id/button1"
+picker = wait_for_node(
+    lambda node: node.get("package", "").endswith(".documentsui")
+    and node.get("resource-id") == save_button,
+    "export-picker",
+)
+click(picker, resource_id=save_button)
 exported = wait_for_text("Projeto exportado. 1 arquivo(s), 1 KiB.", "archive-exported")
 click(exported, text="Importar projeto TAR")
-click(wait_for_text("OpenCode-Project.tar", "import-picker"), text="OpenCode-Project.tar")
+picker = wait_for_node(lambda node: node.get("package", "").endswith(".documentsui"), "import-picker")
+if not any(node.get("text") == "OpenCode-Project.tar" for node in picker):
+    click(picker, description="Show roots")
+    click(wait_for_text("Downloads", "pick-downloads"), text="Downloads")
+click(wait_for_text("OpenCode-Project.tar", "pick-project-tar"), text="OpenCode-Project.tar")
 imported = wait_for_text("Projeto importado. 1 arquivo(s).", "archive-imported")
 click(imported, text="Arquivos")
 click(snapshot("imported-files"), text="hello.rs")
