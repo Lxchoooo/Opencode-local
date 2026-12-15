@@ -2,7 +2,7 @@ name: Rust Android independent preview
 on:
   push:
     branches: ['rust/android-native']
-    paths: ['rust-android/**', '.github/workflows/rust-android.yml']
+    paths: ['rust-android/**', '!rust-android/**/*.md', '!rust-android/README.md', '.github/workflows/rust-android.yml']
   pull_request:
     paths: ['rust-android/**', '.github/workflows/rust-android.yml']
   workflow_dispatch:
@@ -10,9 +10,10 @@ permissions:
   contents: read
 concurrency:
   group: rust-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   engine:
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +25,7 @@ jobs:
         working-directory: rust-android
         run: cargo check --workspace
   android:
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     needs: engine
     steps:
@@ -76,6 +78,9 @@ jobs:
           mkdir -p rust-android/android/app/src/main/res/drawable
           cp app/src/main/res/drawable/ic_launcher_background.xml rust-android/android/app/src/main/res/drawable/
           cp app/src/main/res/drawable/ic_launcher_monochrome.xml rust-android/android/app/src/main/res/drawable/
+      - name: Package dependency license notices
+        working-directory: rust-android
+        run: python3 scripts/package-notices.py
       - name: Build optimized unsigned APK
         working-directory: rust-android/android
         run: gradle --no-daemon --console=plain :app:assembleRelease :app:lintRelease
@@ -91,7 +96,7 @@ jobs:
           cp "$APK" rust-android/OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk
           cd rust-android
           sha256sum OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk > SHA256SUMS
-          wc -c OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk > apk-size.txt
+          wc -c OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk | tee apk-size.txt
       - uses: actions/upload-artifact@v4
         with:
           name: OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED
@@ -101,6 +106,8 @@ jobs:
             rust-android/apk-size.txt
             rust-android/native-elf.txt
             rust-android/apk-badging.txt
+            rust-android/Cargo.lock
+            rust-android/build-cargo-metadata.json
           retention-days: 30
       - name: Build emulator-only library and APK
         working-directory: rust-android

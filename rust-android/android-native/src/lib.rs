@@ -10,6 +10,11 @@ struct Runtime {
     transcript: String, current: String, approving: bool,
 }
 static RUNTIME: OnceLock<Mutex<Runtime>> = OnceLock::new();
+fn tail(text: &str, max: usize) -> String {
+    let mut start=text.len().saturating_sub(max);
+    while !text.is_char_boundary(start) {start+=1;}
+    text[start..].to_owned()
+}
 fn call_text(env: &mut JNIEnv, object: &JObject, method: &str, text: &str) -> jni::errors::Result<()> {
     let text = JObject::from(env.new_string(text)?);
     env.call_method(object,method,"(Ljava/lang/CharSequence;)V",&[JValue::Object(&text)])?;
@@ -55,6 +60,11 @@ fn setup(env: &mut JNIEnv, activity: JObject, path: String) -> jni::errors::Resu
         call_text(env,&input,"setHint",hint)?; call_text(env,&input,"setText",value)?;
         let kind = if index==2 { 129 } else if index==3 { 131073 } else { 1 };
         env.call_method(&input,"setInputType","(I)V",&[JValue::Int(kind)])?;
+        let filters = env.new_object_array(1,"android/text/InputFilter",JObject::null())?;
+        let filter = env.new_object("android/text/InputFilter$LengthFilter","(I)V",&[JValue::Int(if index==3 {16384} else if index==2 {8192} else {2048})])?;
+        env.set_object_array_element(&filters,0,filter)?;
+        let filters = JObject::from(filters);
+        env.call_method(&input,"setFilters","([Landroid/text/InputFilter;)V",&[JValue::Object(&filters)])?;
         if index==2 { env.call_method(&input,"setImportantForAutofill","(I)V",&[JValue::Int(2)])?; }
         add(env,&column,&input)?; inputs.push(env.new_global_ref(input)?);
     }
@@ -79,7 +89,7 @@ fn setup(env: &mut JNIEnv, activity: JObject, path: String) -> jni::errors::Resu
                     }
                 }
             }
-            runtime.transcript = clipped(&runtime.transcript,32*1024);
+            runtime.transcript = tail(&runtime.transcript,32*1024);
         }
     }
     call_text(env,&output,"setText",&runtime.transcript)?;
@@ -154,8 +164,12 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(mut env: JN
     for _ in 0..64 {
         let Ok(event)=runtime.events.try_recv() else {break};
         match event {
-            Event::Delta(text)=>{runtime.current.push_str(&text);runtime.current=clipped(&runtime.current,32*1024);changed=true;},
+            Event::Delta(text)=>{runtime.current.push_str(&text);runtime.current=tail(&runtime.current,32*1024);changed=true;},
             Event::State(text)=>status(&mut env,&runtime,&text),
+            Event::Result(text)=>{
+                runtime.current.push_str(&format!("\n\nResultado real da ferramenta\n{text}\n"));
+                runtime.current=tail(&runtime.current,32*1024);changed=true;
+            },
             Event::Approval(text)=>{
                 runtime.approving=true;
                 runtime.current.push_str(&format!("\n\nOperação aguardando autorização individual\n{text}\n"));
@@ -168,7 +182,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(mut env: JN
                 runtime.current.push_str(&format!("\n\n{text}\n"));
                 let current=std::mem::take(&mut runtime.current);
                 runtime.transcript.push_str(&current);
-                runtime.transcript=clipped(&runtime.transcript,32*1024);
+                runtime.transcript=tail(&runtime.transcript,32*1024);
                 runtime.approving=false;runtime.decision=None;changed=true;
             }
         }
@@ -176,7 +190,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(mut env: JN
     if changed {
         if let Some(ui)=&runtime.ui { let _=call_text(&mut env,ui.output.as_obj(),"setText",&format!("{}{}",runtime.transcript,runtime.current)); }
     }
-    u8::from(runtime.busy.load(Ordering::Acquire))
+    u8::from(runtime.busy.load(Ordering::Acquire) && !runtime.approving)
 }
 #[no_mangle]
 pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeDestroy(_: JNIEnv, _: JObject) {

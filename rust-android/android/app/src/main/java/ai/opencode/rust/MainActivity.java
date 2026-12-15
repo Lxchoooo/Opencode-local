@@ -17,7 +17,7 @@ public final class MainActivity extends Activity {
     private native void nativeDestroy();
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            if (nativePoll()) handler.postDelayed(this, 100);
+            if (nativePoll()) handler.postDelayed(this, 250);
         }
     };
     @Override public void onCreate(Bundle state) {
@@ -35,7 +35,14 @@ public final class MainActivity extends Activity {
     public void memory() {
         Debug.MemoryInfo info = new Debug.MemoryInfo();
         Debug.getMemoryInfo(info);
-        Toast.makeText(this, "PSS do processo agora: " + info.getTotalPss() + " KiB. RSS é uma métrica diferente.", Toast.LENGTH_LONG).show();
+        String rss = "indisponível";
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith("VmRSS:")) { rss = line.substring(6).trim(); break; }
+            }
+        } catch (java.io.IOException ignored) { }
+        Toast.makeText(this, "Agora — PSS: " + info.getTotalPss() + " KiB; RSS: " + rss, Toast.LENGTH_LONG).show();
     }
     @Override public void onDestroy() {
         nativeDestroy();

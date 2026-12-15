@@ -16,6 +16,7 @@ assert any(n.get('text')=='OpenCode Local Rust' for n in nodes), 'Native Rust UI
 assert any(n.get('class')=='android.widget.EditText' for n in nodes), 'Native text input absent'
 PY
 adb shell dumpsys meminfo ai.opencode.local.rust > rust-android/device-evidence/memory-idle-x86_64.txt
+cat rust-android/device-evidence/memory-idle-x86_64.txt
 adb shell getprop ro.build.version.sdk > rust-android/device-evidence/android-api.txt
 adb shell getprop ro.product.cpu.abi > rust-android/device-evidence/abi.txt
 adb exec-out screencap -p > rust-android/device-evidence/portrait.png
@@ -26,6 +27,7 @@ adb shell uiautomator dump /sdcard/opencode-rust-landscape.xml
 adb pull /sdcard/opencode-rust-landscape.xml rust-android/device-evidence/landscape.xml
 adb exec-out screencap -p > rust-android/device-evidence/landscape.png
 adb shell dumpsys meminfo ai.opencode.local.rust > rust-android/device-evidence/memory-landscape-x86_64.txt
+cat rust-android/device-evidence/memory-landscape-x86_64.txt
 adb logcat -d -s AndroidRuntime > rust-android/device-evidence/android-runtime.txt
 python3 - <<'PY'
 from pathlib import Path

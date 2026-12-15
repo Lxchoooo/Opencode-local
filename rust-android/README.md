@@ -91,7 +91,7 @@ Não publicar uma release instalável antes de definir uma assinatura permanente
 Instalação e atualização com assinatura permanente, streaming e ferramentas com modelo real,
 rede lenta e cancelamento, permissão individual, rotação, teclado, acessibilidade,
 crash durante escrita e histórico, bateria, CPU, latência e PSS/RSS do processo.
-O botão de memória coleta PSS real com Android Debug.MemoryInfo no momento do toque,
+O botão de memória coleta PSS real com Android Debug.MemoryInfo e RSS de /proc/self/status no momento do toque,
 sem confundir PSS com RSS ou transformar uma leitura pontual em média.
 
 Compare a versão antiga e esta no mesmo aparelho, release otimizada, mesmo projeto/modelo:
@@ -99,3 +99,5 @@ início frio, idle após 60 s, conversa em streaming, edição e uso prolongado.
 Registre `adb shell dumpsys meminfo <pacote>` e `adb shell cat /proc/<pid>/status`
 quando permitido. Inclua todos os processos da variante antiga. Não há resultados
 antes/depois disponíveis neste commit.
+
+As licenças das dependências são empacotadas em `assets/third-party-notices.txt` a partir dos fontes resolvidos pelo Cargo. A CI também publica Cargo.lock e metadados das dependências junto do APK, permitindo identificar as versões efetivamente compiladas.

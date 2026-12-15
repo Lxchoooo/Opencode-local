@@ -14,7 +14,7 @@ pub const MAX_TEXT: usize = 16 * 1024;
 pub struct Config { pub endpoint: String, pub model: String, pub key: String }
 impl Drop for Config { fn drop(&mut self) { self.key.zeroize(); } }
 #[derive(Clone, Debug)]
-pub enum Event { State(String), Delta(String), Approval(String), Finished(String), Error(String) }
+pub enum Event { State(String), Delta(String), Approval(String), Result(String), Finished(String), Error(String) }
 #[derive(Clone, Debug)]
 pub enum Decision { Approve, Deny }
 #[derive(Default, Serialize, Deserialize)]
@@ -276,7 +276,7 @@ pub fn run(config: Config, session: &mut Session, workspace: &Workspace, prompt:
             let name = call["function"]["name"].as_str().ok_or("Nome de ferramenta ausente")?;
             let args: Value = serde_json::from_str(call["function"]["arguments"].as_str().ok_or("Argumentos ausentes")?).map_err(|e| e.to_string())?;
             let approved = if matches!(name,"write_file"|"create_directory"|"run_command") {
-                let _ = events.send(Event::Approval(serde_json::to_string_pretty(&args).map_err(|e| e.to_string())?));
+                let _ = events.send(Event::Approval(serde_json::to_string_pretty(&json!({"tool":name,"arguments":args})).map_err(|e| e.to_string())?));
                 loop {
                     if cancel.load(Ordering::Relaxed) { return Err("Interrompido pelo usuário".into()); }
                     match decisions.recv_timeout(Duration::from_millis(250)) {
@@ -293,6 +293,7 @@ pub fn run(config: Config, session: &mut Session, workspace: &Workspace, prompt:
                 else if name == "run_command" { run_command(workspace,field(&args,"command")?,args["timeout_seconds"].as_u64().unwrap_or(30),&cancel) }
                 else { execute(workspace,name,&args) };
             let content = match result { Ok(value) => json!({"ok":true,"result":value}), Err(error) => json!({"ok":false,"error":error}) };
+            let _ = events.send(Event::Result(format!("{name} [{id}]\n{}",content)));
             turn.push(json!({"role":"tool","tool_call_id":id,"content":content.to_string()}));
         }
     }
