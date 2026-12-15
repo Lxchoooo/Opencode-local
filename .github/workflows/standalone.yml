@@ -75,6 +75,15 @@ jobs:
           python3 standalone/scripts/stage-manifest.py
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o work/libocpty-host.so
           python3 standalone/tests/test_pty.py "$PWD/work/libocpty-host.so"
+      - name: Reclaim generated native build workspace
+        shell: bash
+        run: |
+          df -h "$PWD" "$HOME"
+          du -sh work/* || true
+          # Only fetched source/build directories from the preceding CI steps.
+          # Native runtime libraries and their manifest are staged under app/.
+          rm -rf -- work/engine work/git work/ripgrep work/boringssl work/googletest work/bun
+          df -h "$PWD" "$HOME"
       - name: Build APK
         run: |
           mkdir -p .local
@@ -93,7 +102,9 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Unit checks and lint
-        run: bash standalone/scripts/gradle-ci.sh :app:testDebugUnitTest :app:lintDebug
+        run: |
+          df -h "$PWD" "$HOME"
+          bash standalone/scripts/gradle-ci.sh :app:testDebugUnitTest :app:lintDebug
       - uses: actions/upload-artifact@v4
         if: always()
         with:

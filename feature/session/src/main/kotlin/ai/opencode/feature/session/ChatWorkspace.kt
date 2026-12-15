@@ -717,7 +717,13 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
     fun load(key: String, data: List<String>) {
         id = key; title = data[1]; tags = data[2]; body = data[3]; global = data[0] == "*"
     }
-    LazyColumn(Modifier.weight(1f).testTag("prompt-library")) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun openEditor(key: String, data: List<String>) {
+        load(key, data)
+        scope.launch { listState.scrollToItem(0) }
+    }
+    LazyColumn(Modifier.weight(1f).testTag("prompt-library"),state=listState) {
         item {
             OpenCodeTextField(title,{ title = it.take(96) },modifier=Modifier.testTag("prompt-title"),label=stringResource(R.string.lab_name))
             OpenCodeTextField(tags,{ tags = it.take(128) },label=stringResource(R.string.lab_tags))
@@ -738,8 +744,8 @@ internal fun ColumnScope.PromptLibrary(project: String, query: String, insert: (
         items(saved.entries.filter { (_,value) -> value.size == 4 && value[0] in setOf("*",project) && value.drop(1).any { it.contains(query,true) } }, key={it.key}) { (key,value) ->
             Text(value[1]+" · "+value[2],modifier=Modifier.testTag("prompt-entry-$key"))
             Row {
-                TextButton(onClick={load(key,value)}) { Text(stringResource(ai.opencode.core.R.string.common_edit)) }
-                TextButton(modifier=Modifier.testTag("prompt-duplicate-$key"),onClick={load("",value)}) { Text(stringResource(R.string.lab_duplicate)) }
+                TextButton(onClick={openEditor(key,value)}) { Text(stringResource(ai.opencode.core.R.string.common_edit)) }
+                TextButton(modifier=Modifier.testTag("prompt-duplicate-$key"),onClick={openEditor("",value)}) { Text(stringResource(R.string.lab_duplicate)) }
                 TextButton(modifier=Modifier.testTag("prompt-insert-$key"),onClick={insert(value[3])}) { Text(stringResource(R.string.lab_insert)) }
             }
         }

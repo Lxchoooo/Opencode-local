@@ -40,8 +40,11 @@ class PromptRenderTests {
         var owner:SemanticsOwner?=null
         var draft=""
         fun descendants(node:SemanticsNode):List<SemanticsNode> = listOf(node)+node.children.flatMap(::descendants)
-        fun nodes()=owner?.rootSemanticsNode?.let(::descendants).orEmpty()
+        fun nodes()=owner?.unmergedRootSemanticsNode?.let(::descendants).orEmpty()
         fun text(node:SemanticsNode)=node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
+        fun editableText(node:SemanticsNode):List<String> = descendants(node).mapNotNull {
+            it.config.getOrNull(SemanticsProperties.EditableText)?.text
+        }
         fun waitFor(tag:String, ready: (SemanticsNode) -> Boolean = { true }):SemanticsNode {
             repeat(100) {
                 Snapshot.sendApplyNotifications()
@@ -49,7 +52,7 @@ class PromptRenderTests {
                 nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag)==tag && ready(it) }?.let { return it }
                 Thread.sleep(3)
             }
-            error("Missing $tag in "+nodes().map { it.config.getOrNull(SemanticsProperties.TestTag) to text(it) })
+            error("Missing $tag in "+nodes().map { Triple(it.config.getOrNull(SemanticsProperties.TestTag), text(it), editableText(it)) })
         }
         fun click(tag:String) {
             val node=waitFor(tag) {
@@ -78,10 +81,9 @@ class PromptRenderTests {
             click("prompt-insert-a")
             Assert.assertEquals("Insert this",draft)
             click("prompt-duplicate-a")
-            shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS)
-            scrollTo(0)
-            waitFor("prompt-title") { it.config.getOrNull(SemanticsProperties.EditableText)?.text == "Local prompt" }
-            waitFor("prompt-body") { it.config.getOrNull(SemanticsProperties.EditableText)?.text == "Insert this" }
+            // Duplicate brings the form into view and keeps its real editable values.
+            waitFor("prompt-title") { "Local prompt" in editableText(it) }
+            waitFor("prompt-body") { "Insert this" in editableText(it) }
             click("prompt-save")
             Assert.assertEquals(2,saved.value.values.count { it==listOf("demo","Local prompt","demo","Insert this") })
             Assert.assertEquals(listOf("other","Private prompt","other","Never show"),saved.value["b"])

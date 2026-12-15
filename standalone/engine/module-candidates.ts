@@ -11,7 +11,7 @@ const trim = (value: string) => value.trim().replace(/;$/, "").trim()
 // Conservative candidate mapping, not compiler resolution. No filesystem,
 // project configuration, package installation or language-server process.
 export function moduleCandidates(sources: readonly Source[], facts: readonly ModuleFacts[], root: string,
-  skip = 0, budgetBytes = 8192, expected?: string) {
+  skip = 0, budgetBytes = 8192, expected?: string, pageKey?: string) {
   if (!path.isAbsolute(root) || path.normalize(root) !== root || !sources.length) throw Error("Use a normalized absolute moduleRoot")
   const allowed = new Set(sources.map(s => s.file))
   if (facts.length !== sources.length || new Set(facts.map(f => f.file)).size !== facts.length ||
@@ -135,7 +135,7 @@ export function moduleCandidates(sources: readonly Source[], facts: readonly Mod
     }
   }
   return dependencyImpact(sources, edges, skip, budgetBytes, snapshot, {
-    analysis: "static-module-candidate-impact", semantic: false, ambiguous, incomplete,
+    analysis: "static-module-candidate-impact", semantic: false, ambiguous, incomplete, pageKey,
     scope: "Candidates within supplied files and moduleRoot only. Imports, wildcard/implicit references, package configuration and dynamic dependencies may be unresolved. No proof of absence of impact.",
   })
 }

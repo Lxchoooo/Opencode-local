@@ -231,12 +231,12 @@ export const OutstandingItem = Schema.Union([
     yield* ctx.tool.transform(editor => editor.add({
       name:"code_intel",
       options:{codemode:false},
-      description:"Inspect authorized source files, primary first. JS/TS supports symbols, map, diagnostics, definition, references, impact (reverse transitive static module dependencies of the first file), and rename_local with a revision and newName. Java, Kotlin, Python and Rust support syntax-only symbols, map, parser diagnostics and identifier_occurrences and symbol_candidates with symbol. module_candidates accepts moduleRoot (normalized absolute source root), returning possible reverse dependencies for conventional local modules and explicit imports; not compiler resolution. Candidates are syntax-only, never resolved references. For action context_search, set query to relevant identifiers or terms; mixed languages are supported and ranked excerpts are lexical, not resolved references. Optional budgetBytes (1024 to 16384, default 8192) limits UTF-8 JSON responses for all analysis actions. Use next for pagination and inspect omittedOversize. For subsequent pages pass the returned snapshot with the same ordered files and query; a changed source invalidates it. Otherwise do not mix JS/TS with other languages. Positions are one-based; use skip for pages.",
+      description:"Inspect authorized source files, primary first. JS/TS supports symbols, map, diagnostics, definition, references, symbol_trace (compiler-grouped declarations and reads/writes across supplied files), impact (reverse transitive static module dependencies of the first file), and rename_local with a revision and newName. Java, Kotlin, Python and Rust support syntax-only symbols, map, parser diagnostics and identifier_occurrences and symbol_candidates with symbol. module_candidates accepts moduleRoot (normalized absolute source root), returning possible reverse dependencies for conventional local modules and explicit imports; not compiler resolution. Candidates are syntax-only, never resolved references. For action context_search, set query to relevant identifiers or terms; mixed languages are supported and ranked excerpts are lexical, not resolved references. Optional budgetBytes (1024 to 16384, default 8192) limits UTF-8 JSON responses for all analysis actions. Use next for pagination and inspect omittedOversize. For subsequent pages pass the returned snapshot and pageKey with the same ordered files and query; changed sources or query parameters invalidate the page. Otherwise do not mix JS/TS with other languages. Positions are one-based; use skip for pages.",
       input:Schema.Struct({
         files:Schema.Array(Schema.String), action:Schema.String,
         line:Schema.optionalKey(Schema.Int), column:Schema.optionalKey(Schema.Int),
         newName:Schema.optionalKey(Schema.String), revision:Schema.optionalKey(Schema.String),
-        symbol:Schema.optionalKey(Schema.String),query:Schema.optionalKey(Schema.String),moduleRoot:Schema.optionalKey(Schema.String),snapshot:Schema.optionalKey(Schema.String),budgetBytes:Schema.optionalKey(Schema.Int),
+        symbol:Schema.optionalKey(Schema.String),query:Schema.optionalKey(Schema.String),moduleRoot:Schema.optionalKey(Schema.String),snapshot:Schema.optionalKey(Schema.String),pageKey:Schema.optionalKey(Schema.String),budgetBytes:Schema.optionalKey(Schema.Int),
         skip:Schema.optionalKey(Schema.Int)
       }),
       output:Schema.String,
@@ -263,7 +263,7 @@ export const OutstandingItem = Schema.Union([
         }
         const report=yield* Effect.tryPromise({
           try:async()=>{
-            if(input.action==="context_search") return { ...searchContext(sources,input.query??"",input.skip??0,input.budgetBytes??8192,input.snapshot), replacement:undefined }
+            if(input.action==="context_search") return { ...searchContext(sources,input.query??"",input.skip??0,input.budgetBytes??8192,input.snapshot,input.pageKey), replacement:undefined }
             const scripts=sources.filter(s=>/\\.[cm]?[jt]sx?$/i.test(s.file))
             if(scripts.length===sources.length) return analyze(sources,input,(await import("oc-pinned-typescript")).default)
             if(scripts.length) throw Error("Separe JS/TS das outras linguagens.")

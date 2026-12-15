@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import secrets
 import selectors
@@ -14,15 +15,20 @@ from urllib.parse import urlsplit
 
 
 from benchmark_fixtures import FIXTURES
+from benchmark_compare import PROTOCOL, LIMITS
 
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-dir", type=Path, required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--model-revision", help="Exact model revision for comparison; operator supplied")
+    parser.add_argument("--trial", type=int, default=1)
     parser.add_argument("--case", choices=sorted(FIXTURES), default="release-code")
     parser.add_argument("--base-url", default="http://127.0.0.1:48123/v1")
     args = parser.parse_args()
+    if not 1 <= args.trial <= 100:
+        parser.error("--trial must be between 1 and 100")
     address = urlsplit(args.base_url)
     if address.scheme != "http" or address.hostname not in {"127.0.0.1", "::1"} or address.path.rstrip("/") != "/v1":
         parser.error("--base-url must be a local loopback HTTP endpoint ending in /v1")
@@ -63,7 +69,7 @@ def execute(args):
             "name": "Loopback fixture",
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": args.base_url.rstrip("/"), "apiKey": "fixture"},
-            "models": {args.model: {"name": args.model, "limit": {"context": 16384, "output": 1024}}},
+            "models": {args.model: {"name": args.model, "limit": {"context": LIMITS["context"], "output": LIMITS["output"]}}},
         }},
         "agents": {"build": {"mode": "primary", "permissions": fixture.permissions()}},
     }
@@ -79,6 +85,8 @@ def execute(args):
     for name in ("config", "data", "cache", "state"):
         env[f"XDG_{name.upper()}_HOME"] = str(root / name)
 
+    with (native / "libopencode.so").open("rb") as binary:
+        engine_digest = hashlib.file_digest(binary, "sha256").hexdigest()
     started = time.monotonic()
     with (root / "engine-stderr.log").open("wb") as errors:
         engine = subprocess.Popen(
@@ -100,7 +108,10 @@ def execute(args):
                 engine.kill()
                 engine.wait()
 
-    summary.update(model=args.model, case=fixture.name, fixture_directory=str(root), elapsed_seconds=round(time.monotonic() - started, 2))
+    summary.update(protocol=PROTOCOL, model=args.model, model_revision=args.model_revision,
+                   trial=args.trial, case=fixture.name, fixture_digest=fixture.digest(),
+                   engine_digest=engine_digest, limits=LIMITS,
+                   fixture_directory=str(root), elapsed_seconds=round(time.monotonic() - started, 2))
     print(json.dumps(summary, ensure_ascii=False))
     return summary["passed"]
 
@@ -110,7 +121,7 @@ def run_session(call, project, model_ref, fixture):
     path = f"/api/session/{session}"
     call(f"{path}/model", {"model": model_ref})
     call(f"{path}/prompt", {"text": fixture.prompt})
-    deadline = time.monotonic() + 360
+    deadline = time.monotonic() + LIMITS["task_seconds"]
     assistant, errors = [], []
     latest, finished = {}, False
     while time.monotonic() < deadline:
@@ -148,7 +159,7 @@ def run_session(call, project, model_ref, fixture):
     final_reply = bool(finished and any(part.get("type") == "text" and part.get("text") for part in latest.get("content", [])))
     validation = fixture.validate(project)
     return {"calls": calls, "independent_validation": validation,
-            "tool_sequence_verified": tool_sequence, "streamed": streamed, "errors": errors,
+            "tool_sequence_verified": tool_sequence, "streamed": streamed, "final_reply": final_reply, "errors": errors,
             "passed": tool_sequence and validation["passed"] and streamed and final_reply and not errors}
 
 

@@ -46,3 +46,19 @@ test("compiler impact resolves imports and transitive re-exports inside the auth
   const fresh=JSON.parse((await analyze(updated,{action:"impact"})).output)
   expect(fresh.rows.map((row:{file:string})=>row.file)).toEqual(["/virtual/service.ts"])
 })
+
+test("compiler symbol trace follows explicit import aliases and excludes unrelated declarations",async()=>{
+  const sources=[{file:"/virtual/core.ts",text:"export function total(){ return 42 }"},
+    {file:"/virtual/client.ts",text:"import {total as sum} from './core'; const a=sum();"},
+    {file:"/virtual/unrelated.ts",text:"export function total(){ return 0 }"}]
+  const input={action:"symbol_trace",line:1,column:17,budgetBytes:1024}
+  const report=JSON.parse((await analyze(sources,input)).output)
+  expect(report.analysis).toBe("compiler-reference-groups")
+  expect(report.rows.some((row:any)=>row.file==="/virtual/core.ts" && row.kind==="declaration")).toBeTrue()
+  expect(report.rows.some((row:any)=>row.file==="/virtual/client.ts" && row.name==="sum" && row.kind==="read")).toBeTrue()
+  expect(report.rows.every((row:any)=>row.file!=="/virtual/unrelated.ts")).toBeTrue()
+  await expect(analyze(sources,{...input,action:"references",pageKey:report.pageKey})).rejects.toThrow("Analysis query changed")
+  const same=JSON.parse((await analyze(sources,{...input,snapshot:report.snapshot,pageKey:report.pageKey})).output)
+  expect(same.rows).toEqual(report.rows)
+})
+

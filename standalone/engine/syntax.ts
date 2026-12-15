@@ -6,7 +6,7 @@ import python from "./grammars/tree-sitter-python.wasm" with { type: "file" }
 import rust from "./grammars/tree-sitter-rust.wasm" with { type: "file" }
 import path from "node:path"
 import { versionOf } from "./intelligence"
-import { verifySnapshot } from "./source-graph"
+import { verifySnapshot, queryPageKey } from "./source-graph"
 import { resultPage } from "./result-page"
 import { moduleCandidates, type ModuleFacts } from "./module-candidates"
 
@@ -38,7 +38,7 @@ const languages = {
 
 type Language = keyof typeof languages
 type Source = { file: string, text: string }
-type Query = { action: string, skip?: number, symbol?: string, snapshot?: string, budgetBytes?: number, moduleRoot?: string }
+type Query = { action: string, skip?: number, symbol?: string, snapshot?: string, budgetBytes?: number, moduleRoot?: string, pageKey?: string }
 type Row = Record<string, string | number | null>
 
 function language(file: string): Language | undefined {
@@ -85,6 +85,7 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
     throw Error("Informe um identificador válido em symbol.")
   }
   const snapshot = verifySnapshot(sources, query.snapshot)
+  const pageKey = queryPageKey(snapshot, [query.action, query.symbol ?? null, query.moduleRoot ?? null], query.pageKey)
   const rows: Row[] = []
   const facts: ModuleFacts[] = []
   const budget = query.budgetBytes ?? 8192
@@ -167,9 +168,9 @@ export async function analyzeSyntax(sources: Source[], query: Query) {
 
   if (query.action === "module_candidates") {
     if (limited) throw Error("Source scan incomplete; reduce the supplied source set")
-    return moduleCandidates(sources, facts, query.moduleRoot!, skip, budget, snapshot)
+    return moduleCandidates(sources, facts, query.moduleRoot!, skip, budget, snapshot, pageKey)
   }
-  return resultPage({ analysis: "syntax", semantic: false, snapshot, action: query.action, revision: versionOf(sources[0].text),
+  return resultPage({ analysis: "syntax", semantic: false, snapshot, pageKey, action: query.action, revision: versionOf(sources[0].text),
     scope: "Análise sintática das fontes fornecidas. Imports e identificadores não são resolvidos. Diagnósticos são do parser.",
     limited }, rows, count, skip, budget)
 }

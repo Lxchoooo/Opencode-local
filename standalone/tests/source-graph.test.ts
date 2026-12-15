@@ -25,6 +25,12 @@ test("all source revisions participate in pagination identity", () => {
   expect(JSON.parse(searchContext(files, "sample", 0, 8192, first.snapshot).output).snapshot).toBe(first.snapshot)
 })
 
+test("context pagination binds the query as well as source revisions", () => {
+  const first = JSON.parse(searchContext(files,"sample").output)
+  expect(() => searchContext(files,"function",0,8192,first.snapshot,first.pageKey)).toThrow("Analysis query changed")
+  expect(JSON.parse(searchContext(files,"sample",0,1024,first.snapshot,first.pageKey).output).pageKey).toBe(first.pageKey)
+})
+
 test("impact obeys actual UTF-8 page budget without an endless cursor", () => {
   const sources = [{file:"core.ts",text:""},...Array.from({length:30},(_,i)=>({file:"module-"+i+"-"+"\u00e1".repeat(100)+".ts",text:""}))]
   const edges = sources.slice(1).map(source=>edge(source.file,"core.ts"))

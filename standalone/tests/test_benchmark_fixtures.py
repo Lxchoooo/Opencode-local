@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from benchmark_fixtures import RELEASE, RENAME
+from benchmark_fixtures import RELEASE, RENAME, BOUNDARY
 
 
 class BenchmarkValidation(unittest.TestCase):
@@ -28,6 +28,16 @@ class BenchmarkValidation(unittest.TestCase):
             (root / "extra.py").unlink()
             (root / "pricing.py").write_text(RENAME.expected["pricing.py"].replace("sum(items)", "0"))
             self.assertFalse(RENAME.validate(root)["passed"])
+
+    def test_boundary_change_preserves_unrelated_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            BOUNDARY.setup(root)
+            self.assertFalse(BOUNDARY.validate(root)["passed"])
+            (root / "stock.py").write_text(BOUNDARY.expected["stock.py"])
+            self.assertTrue(BOUNDARY.validate(root)["passed"])
+            (root / "stock.py").write_text(BOUNDARY.expected["stock.py"].replace("requested > 0", "requested >= 0"))
+            self.assertFalse(BOUNDARY.validate(root)["passed"])
 
     def test_release_preserves_source_and_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp:

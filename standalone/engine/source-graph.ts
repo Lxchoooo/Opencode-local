@@ -19,6 +19,15 @@ export function verifySnapshot(sources: readonly Source[], expected?: string) {
   return snapshot
 }
 
+// The source revision alone does not identify a query. This key additionally
+// binds the action and its selection parameters (not the page size or offset).
+// It is a consistency check, never a permission token.
+export function queryPageKey(snapshot: string, parameters: readonly unknown[], expected?: string) {
+  const key = createHash("sha256").update(JSON.stringify([snapshot, ...parameters])).digest("hex")
+  if (expected !== undefined && expected !== key) throw Error("Analysis query changed; restart at skip=0")
+  return key
+}
+
 // Reverse transitive closure of the compiler-resolved module graph. Unresolved,
 // dynamic, generated and external dependencies cannot establish absence of impact.
 export function dependencyImpact(sources: readonly Source[], edges: readonly ImportEdge[], skip = 0,

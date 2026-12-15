@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { verifySnapshot } from "./source-graph"
+import { verifySnapshot, queryPageKey } from "./source-graph"
 
 type Source = { file: string, text: string }
 type Candidate = { file: string, line: number, score: number, snippet: string, revision: string, snippetTruncated?: boolean }
@@ -11,7 +11,7 @@ const maxBytes = 4 * 1024 * 1024
 
 // Operates only on source bytes already authorized and read by code_intel. No
 // background filesystem traversal, global source cache or external service.
-export function searchContext(sources: readonly Source[], query: string, skip = 0, budgetBytes = 8192, expected?: string) {
+export function searchContext(sources: readonly Source[], query: string, skip = 0, budgetBytes = 8192, expected?: string, expectedKey?: string) {
   if (!Number.isInteger(budgetBytes) || budgetBytes < 1024 || budgetBytes > 16384) throw Error("Orcamento entre 1024 e 16384 bytes")
   if (query.length > 160 || !Number.isInteger(skip) || skip < 0 || skip >= maxRows) throw Error("Consulta ou pagina invalida")
   const wanted = [...new Set(terms(query).filter(word => word.length >= 2))]
@@ -20,6 +20,7 @@ export function searchContext(sources: readonly Source[], query: string, skip = 
     throw Error("Limite de fontes excedido")
   }
   const snapshot = verifySnapshot(sources, expected)
+  const pageKey = queryPageKey(snapshot, ["context_search", query], expectedKey)
   const rows: Candidate[] = []
   let scanned = 0
   let limited = false
@@ -59,7 +60,7 @@ export function searchContext(sources: readonly Source[], query: string, skip = 
   let omittedOversize = 0
   const serialize = (items: Candidate[], end: number, omitted: number) => JSON.stringify({
     scope: "Authorized source bytes only; lexical relevance, not resolved references.",
-    snapshot, scanned: Math.min(scanned, maxLines), limited, candidates: rows.length, budgetBytes,
+    snapshot, pageKey, scanned: Math.min(scanned, maxLines), limited, candidates: rows.length, budgetBytes,
     omittedOversize: omitted, rows: items, next: end < rows.length ? end : undefined,
   })
   // Budget the actual UTF-8 JSON (including metadata and escaping). Reserve room
