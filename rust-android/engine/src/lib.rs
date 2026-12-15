@@ -1,5 +1,6 @@
 pub mod checkpoints;
 mod files;
+pub mod github;
 pub mod provider;
 pub mod recovery;
 pub mod storage;
@@ -25,11 +26,13 @@ pub struct Config {
     pub endpoint: String,
     pub model: String,
     pub key: String,
+    pub github_token: String,
     pub tools: bool,
 }
 impl Drop for Config {
     fn drop(&mut self) {
         self.key.zeroize();
+        self.github_token.zeroize();
     }
 }
 #[derive(Clone, Debug)]
@@ -326,6 +329,7 @@ impl Workspace {
 }
 pub fn schemas() -> Value {
     json!([
+        {"type":"function","function":{"name":"github_wait_run","description":"Request read-only authorization to monitor an exact GitHub Actions workflow execution. Waits without inference and returns its real conclusion and paginated job summaries. Use the numeric run ID, never infer a run by timestamp.","parameters":{"type":"object","properties":{"owner":{"type":"string"},"repo":{"type":"string"},"run_id":{"type":"integer","minimum":1},"timeout_seconds":{"type":"integer","minimum":1,"maximum":1200}},"required":["owner","repo","run_id"]}}},
         {"type":"function","function":{"name":"verification_plan","description":"Read the project verification plan or replace it by supplying checks. Each check declares a real local command, dependencies and reference files. Only run_check with exit zero and unchanged reference files can verify a step.","parameters":{"type":"object","properties":{"checks":{"type":"array","maxItems":12,"items":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"command":{"type":"string"},"dependencies":{"type":"array","items":{"type":"string"}},"files":{"type":"array","items":{"type":"string"}}},"required":["id","label","command","files"]}}}}}},
         {"type":"function","function":{"name":"run_check","description":"Request approval to execute the saved command for a verification step. The engine checks dependency state and file revisions.","parameters":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}}},
         {"type":"function","function":{"name":"read_file","description":"Read UTF-8 text in the private project. Offset is in bytes; response includes SHA-256.","parameters":{"type":"object","properties":{"path":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":16384}},"required":["path"]}}},
@@ -656,7 +660,8 @@ fn run_model(
     }
     let agent = provider::client();
     let tools = config.tools;
-    let request = move |messages: Vec<Value>, cancel: &AtomicBool, emit: &dyn Fn(Event)| {
+    let github_token = &config.github_token;
+    let request = |messages: Vec<Value>, cancel: &AtomicBool, emit: &dyn Fn(Event)| {
         let mut body = json!({"model":config.model,"messages":messages,"stream":true});
         if config.tools {
             body["tools"] = schemas();
@@ -676,7 +681,16 @@ fn run_model(
         )
     };
     run_turn(
-        session, workspace, turn, tools, emit, decisions, cancel, journal, request,
+        session,
+        workspace,
+        turn,
+        tools,
+        emit,
+        decisions,
+        cancel,
+        journal,
+        github_token,
+        request,
     )
 }
 
@@ -699,6 +713,7 @@ fn run_turn(
     decisions: &Receiver<Decision>,
     cancel: &AtomicBool,
     journal: Option<&recovery::TurnJournal>,
+    github_token: &str,
     mut request: impl FnMut(Vec<Value>, &AtomicBool, &dyn Fn(Event)) -> Result<Response, String>,
 ) -> Result<(), String> {
     for _ in 0..12 {
@@ -778,6 +793,7 @@ fn run_turn(
                         | "create_directory"
                         | "run_command"
                         | "apply_changes"
+                        | "github_wait_run"
                 ) {
                 let summary = if let Some(check) = &verification {
                     json!({"tool":name,"id":check.id,"command":check.command})
@@ -811,6 +827,21 @@ fn run_turn(
                 workspace
                     .verification()
                     .and_then(|plan| plan.execute(check, cancel))
+            } else if name == "github_wait_run" {
+                let wait = || {
+                    let owner = field(&args, "owner")?;
+                    let repo = field(&args, "repo")?;
+                    let run_id = args["run_id"]
+                        .as_u64()
+                        .ok_or("ID numérico da execução ausente.")?;
+                    github::WorkflowRun::new(owner, repo, run_id)?.wait(
+                        github_token,
+                        args["timeout_seconds"].as_u64().unwrap_or(600),
+                        cancel,
+                        emit,
+                    )
+                };
+                wait()
             } else if name == "run_command" {
                 field(&args, "command").and_then(|command| {
                     run_command(
@@ -898,6 +929,7 @@ mod tests {
             &decisions,
             &AtomicBool::new(false),
             None,
+            "",
             request,
         )
         .unwrap();

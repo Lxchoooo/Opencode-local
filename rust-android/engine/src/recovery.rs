@@ -162,6 +162,7 @@ mod tests {
             endpoint: "https://example.test/v1".into(),
             model: "coding".into(),
             key: "canary-secret".into(),
+            github_token: String::new(),
             tools: true,
         };
         let (journal, mut messages) =

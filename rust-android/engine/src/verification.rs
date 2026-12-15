@@ -95,7 +95,7 @@ impl Verification<'_> {
         let mut rows = Vec::new();
         for check in &plan.checks {
             let (status, exit) = match plan.evidence.get(&check.id) {
-                Some(Evidence::Running) => ("interrompida", None),
+                Some(Evidence::Running) => ("sem resultado", None),
                 Some(Evidence::Failed(exit)) => ("falhou", *exit),
                 Some(Evidence::Changed) => ("desatualizada", Some(0)),
                 Some(Evidence::Passed {
