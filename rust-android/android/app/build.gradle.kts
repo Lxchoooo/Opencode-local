@@ -8,7 +8,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-rust-alpha"
-        ndk { abiFilters += "arm64-v8a" }
+        ndk { abiFilters += providers.gradleProperty("testAbi").orElse("arm64-v8a").get() }
     }
     signingConfigs {
         create("preview") {

@@ -1,0 +1,11 @@
+<resources>
+    <style name="OpenCodeRustTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#151618</item>
+        <item name="android:colorBackground">#151618</item>
+        <item name="android:colorAccent">#E4E4E4</item>
+        <item name="android:textColorPrimary">#F1F1F1</item>
+        <item name="android:statusBarColor">#151618</item>
+        <item name="android:navigationBarColor">#151618</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

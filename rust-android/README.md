@@ -25,8 +25,8 @@ ferramentas estruturadas e worker único com limite de 12 etapas. Endpoint e mod
 informados pelo usuário. A compatibilidade e a disponibilidade de modelos não foram testadas
 com serviços reais. Não há inferência local de pesos.
 
-O modelo pode listar e ler arquivos do projeto privado e solicitar criação/alteração.
-Cada escrita requer confirmação humana individual, SHA-256 da leitura anterior ou
+O modelo pode listar e ler arquivos, solicitar diretórios e criação/alteração, e solicitar comandos Shell.
+Cada escrita, criação de diretório ou comando requer confirmação humana individual. A edição usa, SHA-256 da leitura anterior ou
 `absent` para arquivos novos, publicação por arquivo temporário e verificação do conteúdo.
 O acesso usa diretório com capacidades para impedir escape por caminhos ou symlinks.
 
@@ -37,7 +37,7 @@ A interface mostra HTTP e Retry-After sem tentar contornar limites.
 Histórico e preferências não secretas ficam no armazenamento privado. A chave da API fica
 em memória e deve ser reinserida após encerramento do processo. Backup Android desativado.
 O provedor selecionado recebe mensagens e resultados das ferramentas relevantes.
-Não são solicitados root, acesso amplo ao armazenamento, acessibilidade ou captura.
+Comandos rodam com o UID do app e podem acessar todos os dados disponíveis a esse UID, após autorização individual. Timeout de 1 a 120 s, stdout/stderr limitados a 16 KiB cada, grupo de processos encerrado na interrupção ou conclusão. Não há compiladores, Git ou SDKs adicionais embutidos.\nNão são solicitados root, acesso amplo ao armazenamento, acessibilidade ou captura.
 
 ## Limites de memória implementados
 
@@ -68,7 +68,7 @@ Não há promessa de execução em segundo plano. O Android pode suspender ou en
 ## Funcionalidades da versão anterior ainda não portadas
 
 Visão híbrida, OCR, janela flutuante, ADB, APKLint, navegador, MCP, GitHub Actions persistentes,
-subagentes, revisão independente, inteligência semântica, Shell, importação/exportação,
+subagentes, revisão independente, inteligência semântica, importação/exportação,
 seleção automática de catálogos, SAF e projetos externos não estão disponíveis.
 Não há substitutos simulados para essas integrações.
 
@@ -77,7 +77,7 @@ Não há substitutos simulados para essas integrações.
 `cargo test --workspace` e `cargo check --workspace` em `rust-android/`.
 O workflow `.github/workflows/rust-android.yml` executa testes reais do núcleo,
 cross-compila ARM64 com NDK 27, verifica alinhamento de 16 KiB, compila a variante
-release com R8 e executa lint. Reutiliza os recursos do ícone atual.
+release com R8 e executa lint. Reutiliza os recursos do ícone atual. Um APK x86_64 separado, assinado somente com uma chave descartável de teste não publicada, é instalado no emulador para verificar interface, rotação, logs e coletar PSS. Os resultados x86_64 não representam medições em ARM64. Nenhuma chave descartável é usada no artefato ARM64 entregue.
 
 A CI entrega um APK **sem assinatura**, identificado como UNSIGNED, e hashes.
 Esse arquivo não é instalável até ser assinado. A chave permanente anterior está no

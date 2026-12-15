@@ -58,14 +58,14 @@ fn setup(env: &mut JNIEnv, activity: JObject, path: String) -> jni::errors::Resu
         if index==2 { env.call_method(&input,"setImportantForAutofill","(I)V",&[JValue::Int(2)])?; }
         add(env,&column,&input)?; inputs.push(env.new_global_ref(input)?);
     }
-    for (id,label) in [(0,"Enviar"),(1,"Interromper"),(2,"Autorizar esta escrita"),(3,"Negar escrita"),(4,"Nova conversa"),(5,"Medir memória deste processo")] {
+    for (id,label) in [(0,"Enviar"),(1,"Interromper"),(2,"Autorizar esta operação"),(3,"Negar operação"),(4,"Nova conversa"),(5,"Medir memória deste processo")] {
         let button = widget(env,&activity,"android/widget/Button")?;
         call_text(env,&button,"setText",label)?;
         env.call_method(&activity,"listen","(Landroid/view/View;I)V",&[JValue::Object(&button),JValue::Int(id)])?;
         add(env,&column,&button)?;
     }
     let state = widget(env,&activity,"android/widget/TextView")?;
-    call_text(env,&state,"setText","Projeto privado em files/project. Sem permissões de armazenamento externo. Histórico no dispositivo; mensagens e trechos de arquivos usados na conversa são enviados ao provedor escolhido. Escritas exigem autorização individual.")?;
+    call_text(env,&state,"setText","Projeto privado em files/project. Sem permissões de armazenamento externo. Histórico no dispositivo; mensagens e trechos de arquivos usados na conversa são enviados ao provedor escolhido. Escritas e comandos exigem autorização individual. Comandos podem acessar todos os dados permitidos ao UID do aplicativo.")?;
     add(env,&column,&state)?;
     let output = widget(env,&activity,"android/widget/TextView")?;
     env.call_method(&output,"setTextIsSelectable","(Z)V",&[JValue::Bool(1)])?;
@@ -129,7 +129,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeAction(mut env: 
             let directory=runtime.directory.clone(); let prompt=clipped(&values[3],16*1024);
             runtime.current=format!("\nVocê\n{prompt}\n\nOpenCode\n");
             runtime.cancel.store(false,Ordering::Relaxed);runtime.busy.store(true,Ordering::Relaxed);
-            let cancel=runtime.cancel.clone();let busy=runtime.busy.clone();let sender=runtime.sender.clone();
+            let cancel=runtime.cancel.clone();let sender=runtime.sender.clone();
             let (decision,decisions)=mpsc::sync_channel(1); runtime.decision=Some(decision);
             let _=std::thread::Builder::new().name("oc-agent".into()).stack_size(512*1024).spawn(move||{
                 let result=(||{
@@ -139,8 +139,8 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeAction(mut env: 
                     if result.is_ok() { session.save(&directory.join("session.json"))?; }
                     result
                 })();
-                let _=sender.send(match result {Ok(())=>Event::Finished("Concluído. Nenhum teste de compilação foi executado por esta variante.".into()),Err(e)=>Event::Error(e)});
-                busy.store(false,Ordering::Release);
+                let _=sender.send(match result {Ok(())=>Event::Finished("Etapas do modelo concluídas. Confira as evidências e códigos de saída das ferramentas.".into()),Err(e)=>Event::Error(e)});
+
             }).map_err(|_|{runtime.busy.store(false,Ordering::Relaxed);status(&mut env,&runtime,"Não foi possível iniciar o worker.");});
         },
         _=>{}
@@ -158,11 +158,12 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(mut env: JN
             Event::State(text)=>status(&mut env,&runtime,&text),
             Event::Approval(text)=>{
                 runtime.approving=true;
-                runtime.current.push_str(&format!("\n\nEscrita aguardando autorização individual\n{text}\n"));
+                runtime.current.push_str(&format!("\n\nOperação aguardando autorização individual\n{text}\n"));
                 runtime.current=clipped(&runtime.current,32*1024);
-                status(&mut env,&runtime,"Leia caminho, conteúdo e revisão abaixo antes de autorizar.");changed=true;
+                status(&mut env,&runtime,"Leia a operação e seus argumentos abaixo antes de autorizar.");changed=true;
             },
             Event::Finished(text)|Event::Error(text)=>{
+                runtime.busy.store(false,Ordering::Release);
                 status(&mut env,&runtime,&text);
                 runtime.current.push_str(&format!("\n\n{text}\n"));
                 let current=std::mem::take(&mut runtime.current);
@@ -183,6 +184,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeDestroy(_: JNIEn
         let mut runtime=lock.lock().unwrap_or_else(|e|e.into_inner());
         runtime.cancel.store(true,Ordering::Relaxed);
         if let Some(tx)=&runtime.decision {let _=tx.try_send(Decision::Deny);}
+        while runtime.events.try_recv().is_ok() {}
         runtime.ui=None;
     }
 }
