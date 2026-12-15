@@ -329,6 +329,7 @@ impl Workspace {
 }
 pub fn schemas() -> Value {
     json!([
+        {"type":"function","function":{"name":"github_dispatch_workflow","description":"Request individual human authorization to dispatch an exact GitHub workflow and ref with explicit inputs. External side effect. Requires an Actions write token. Only an identity returned by GitHub is accepted; never automatically retry an unconfirmed dispatch.","parameters":{"type":"object","properties":{"owner":{"type":"string"},"repo":{"type":"string"},"workflow":{"type":"string"},"ref":{"type":"string"},"inputs":{"type":"object"}},"required":["owner","repo","workflow","ref"]}}},
         {"type":"function","function":{"name":"github_wait_run","description":"Request read-only authorization to monitor an exact GitHub Actions workflow execution. Waits without inference and returns its real conclusion and paginated job summaries. Use the numeric run ID, never infer a run by timestamp.","parameters":{"type":"object","properties":{"owner":{"type":"string"},"repo":{"type":"string"},"run_id":{"type":"integer","minimum":1},"timeout_seconds":{"type":"integer","minimum":1,"maximum":1200}},"required":["owner","repo","run_id"]}}},
         {"type":"function","function":{"name":"verification_plan","description":"Read the project verification plan or replace it by supplying checks. Each check declares a real local command, dependencies and reference files. Only run_check with exit zero and unchanged reference files can verify a step.","parameters":{"type":"object","properties":{"checks":{"type":"array","maxItems":12,"items":{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"command":{"type":"string"},"dependencies":{"type":"array","items":{"type":"string"}},"files":{"type":"array","items":{"type":"string"}}},"required":["id","label","command","files"]}}}}}},
         {"type":"function","function":{"name":"run_check","description":"Request approval to execute the saved command for a verification step. The engine checks dependency state and file revisions.","parameters":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}}},
@@ -629,7 +630,25 @@ pub fn run_saved(
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let mut session = Session::load(session_path)?;
-    let (journal, turn) = recovery::TurnJournal::open(session_path, &session, &config, prompt)?;
+    let (journal, mut turn, approved_watch) =
+        recovery::TurnJournal::open(session_path, &session, &config, prompt)?;
+    if let Some(watch) = approved_watch {
+        emit(Event::State(
+            "Retomando o acompanhamento já autorizado do GitHub Actions.".into(),
+        ));
+        let result = watch.wait(&config.github_token, cancel, &emit);
+        let content = match result {
+            Ok(value) => json!({"ok":true,"result":value}),
+            Err(error) => json!({"ok":false,"error":error}),
+        };
+        turn.push(tool_message(&watch.call_id, &content));
+        recovery::seal_interrupted_batch(&mut turn)?;
+        journal.save(&turn)?;
+        emit(Event::Result(format!(
+            "github_wait_run [{}]\n{content}",
+            watch.call_id
+        )));
+    }
     run_model(
         config,
         &mut session,
@@ -794,6 +813,7 @@ fn run_turn(
                         | "run_command"
                         | "apply_changes"
                         | "github_wait_run"
+                        | "github_dispatch_workflow"
                 ) {
                 let summary = if let Some(check) = &verification {
                     json!({"tool":name,"id":check.id,"command":check.command})
@@ -827,21 +847,18 @@ fn run_turn(
                 workspace
                     .verification()
                     .and_then(|plan| plan.execute(check, cancel))
+            } else if name == "github_dispatch_workflow" {
+                github::Dispatch::from_args(&args)
+                    .and_then(|dispatch| dispatch.execute(github_token))
             } else if name == "github_wait_run" {
-                let wait = || {
-                    let owner = field(&args, "owner")?;
-                    let repo = field(&args, "repo")?;
-                    let run_id = args["run_id"]
-                        .as_u64()
-                        .ok_or("ID numérico da execução ausente.")?;
-                    github::WorkflowRun::new(owner, repo, run_id)?.wait(
-                        github_token,
-                        args["timeout_seconds"].as_u64().unwrap_or(600),
-                        cancel,
-                        emit,
-                    )
-                };
-                wait()
+                recovery::ApprovedWatch::from_call(id, &args, !github_token.is_empty()).and_then(
+                    |watch| {
+                        if let Some(journal) = journal {
+                            journal.save_watch(&turn, &watch)?;
+                        }
+                        watch.wait(github_token, cancel, emit)
+                    },
+                )
             } else if name == "run_command" {
                 field(&args, "command").and_then(|command| {
                     run_command(
