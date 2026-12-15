@@ -128,3 +128,48 @@ contém as hierarquias, as capturas e os registros do Android 15 x86_64.
 O segundo snapshot também registrou 5.286 KiB de Swap PSS. A primeira leitura
 equivale a aproximadamente 17,3 MiB PSS e 134,4 MiB RSS. São leituras pontuais
 do emulador sem inferência, sem medições no aparelho do usuário.
+
+## Rust Android 0.3.0
+
+A [CI 49454231695](https://github.com/taldoshawn/Opencode-local/actions/runs/49454231695)
+validou a revisão `f3b721a6292f9dac4dee9e85f5baf31c76274ece`. Os 19 testes
+Rust passaram. O APK ARM64 de release foi otimizado com R8 e aprovado
+no lint e nas verificações de alinhamento ELF/APK de 16 KiB.
+
+O emulador Android 15 x86_64 abriu a variante, criou um projeto, editou
+e reabriu um arquivo, restaurou um checkpoint, exibiu a tela de verificações
+e passou pela rotação. O teste também selecionou um endpoint local
+deliberadamente indisponível, enviou uma tarefa, encerrou o processo,
+reabriu o aplicativo, retomou a tarefa persistida e encerrou a pendência.
+Esse teste não realizou inferência externa. A aprovação, execução de
+comandos e invalidação das verificações foram exercitadas em testes Rust
+com comandos reais no host. O [artefato do teste de dispositivo](https://github.com/taldoshawn/Opencode-local/actions/runs/49454231695/artifacts/16840013427)
+contém os snapshots, hierarquias e medições.
+
+| Snapshot no emulador | PSS em KiB | RSS em KiB |
+| --- | ---: | ---: |
+| Após abertura do chat vazio | 17.060 | 137.492 |
+| Após o percurso e rotação | 19.104 | 115.596 |
+
+O segundo snapshot registrou 286 KiB de Swap PSS. A leitura inicial
+equivale a aproximadamente 16,7 MiB de PSS e 134,3 MiB de RSS. Os
+snapshots não demonstram redução de RAM em aparelho físico ARM64 ou
+durante uma inferência real.
+
+O APK ARM64 assinado tem 2.229.978 bytes, pacote `ai.opencode.local.rust`,
+`versionCode=3` e o mesmo certificado da 0.2.0. SHA-256 do APK
+`e0607468c74e69943c191400669c8de5cc2c3527e780f448dad316f25134d60f`.
+[Release 0.3.0 no GitHub](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.3.0-rust-preview).
+
+O diário da tarefa persiste antes da execução de ferramentas. Resultados
+pendentes continuam incertos e não são repetidos automaticamente. A tela
+de verificações lê evidências do disco e a validade se restringe aos
+arquivos declarados. Na 0.3.0 o rótulo **interrompida** indica ausência
+de resultado gravado e pode aparecer se a tela for aberta durante a
+execução. A branch de desenvolvimento do GitHub Actions distingue esse
+caso como **sem resultado**. Retomar uma tarefa exige ação explícita.
+
+O [porte inicial do acompanhamento do GitHub Actions](https://github.com/taldoshawn/Opencode-local/tree/rust/github-actions/rust-android)
+está na revisão `5de8095` em branch separada. Passou por 20 testes no
+host e checagem Rust para Android ARM64. O porte ainda depende de
+validação em dispositivo e não está incluído neste APK.
