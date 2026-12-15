@@ -5,6 +5,7 @@ pub mod github;
 pub mod mcp;
 mod outline;
 pub mod provider;
+mod reasoning;
 pub mod recovery;
 pub mod storage;
 pub mod verification;
@@ -506,6 +507,7 @@ pub fn run_command(
 pub struct Response {
     pub text: String,
     pub calls: Vec<Value>,
+    continuation: reasoning::Continuation,
 }
 pub fn parse_stream<R: BufRead>(
     mut reader: R,
@@ -547,6 +549,7 @@ pub fn parse_stream<R: BufRead>(
         }
         let choice = &event["choices"][0];
         let part = &choice["delta"];
+        response.continuation.read_delta(part)?;
         if let Some(text) = part["content"].as_str() {
             if response.text.len() + text.len() > MAX_TEXT {
                 return Err("Resposta excede o limite local de 16 KiB".into());
@@ -586,7 +589,7 @@ pub fn parse_stream<R: BufRead>(
         }
         if choice["finish_reason"]
             .as_str()
-            .is_some_and(|s| s == "length" || s == "content_filter")
+            .is_some_and(|s| matches!(s, "length" | "content_filter" | "error"))
         {
             return Err("Resposta interrompida pelo provedor".into());
         }
@@ -741,11 +744,101 @@ fn run_model(
 fn tool_message(id: &str, result: &Value) -> Value {
     let text = result.to_string();
     let content = if text.len() > 8192 {
-        json!({"ok":result["ok"],"truncated":true,"preview":clipped(&text, 4096)}).to_string()
+        json!({"ok":result["ok"],"status":result["status"],"truncated":true,"preview":clipped(&text, 4096)}).to_string()
     } else {
         text
     };
     json!({"role":"tool","tool_call_id":id,"content":content})
+}
+
+fn record_result(
+    turn: &mut Vec<Value>,
+    journal: Option<&recovery::TurnJournal>,
+    emit: &dyn Fn(Event),
+    name: &str,
+    id: &str,
+    content: Value,
+) -> Result<(), String> {
+    let result = tool_message(id, &content);
+    let preview = format!(
+        "{name} [{id}]\n{}",
+        result["content"].as_str().unwrap_or_default()
+    );
+    turn.push(result);
+    if let Some(journal) = journal {
+        journal.save(turn)?;
+    }
+    emit(Event::Result(preview));
+    Ok(())
+}
+
+fn repeat_restriction(turn: &[Value], name: &str, args: &Value) -> Option<&'static str> {
+    use std::collections::HashMap;
+    let mut results = HashMap::new();
+    for message in turn.iter().rev() {
+        match message["role"].as_str() {
+            Some("tool") => {
+                if let (Some(id), Some(content)) = (
+                    message["tool_call_id"].as_str(),
+                    message["content"].as_str(),
+                ) {
+                    results.insert(id, content);
+                }
+            }
+            Some("assistant") => {
+                if let Some(calls) = message["tool_calls"].as_array() {
+                    for call in calls.iter().filter(|call| call["function"]["name"] == name) {
+                        let Some(content) = call["id"].as_str().and_then(|id| results.get(id))
+                        else {
+                            continue;
+                        };
+                        let Some(previous_args) = call["function"]["arguments"]
+                            .as_str()
+                            .and_then(|arguments| serde_json::from_str::<Value>(arguments).ok())
+                        else {
+                            continue;
+                        };
+                        if previous_args != *args {
+                            continue;
+                        }
+                        let result: Value = match serde_json::from_str(content) {
+                            Ok(value) => value,
+                            Err(_) => continue,
+                        };
+                        let status = match result["status"].as_str() {
+                            Some("permission_denied") => Some("permission_denied"),
+                            Some("interrupted_unknown") if needs_approval(name) => {
+                                Some("interrupted_unknown")
+                            }
+                            _ => None,
+                        };
+                        if status.is_some() {
+                            return status;
+                        }
+                    }
+                }
+                results.clear();
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn needs_approval(name: &str) -> bool {
+    matches!(
+        name,
+        "write_file"
+            | "edit_file"
+            | "create_directory"
+            | "run_command"
+            | "run_check"
+            | "apply_changes"
+            | "github_wait_run"
+            | "github_dispatch_workflow"
+            | "mcp_list_tools"
+            | "mcp_call"
+    )
 }
 
 fn run_turn(
@@ -780,6 +873,7 @@ fn run_turn(
         let response = request(messages, cancel, emit)?;
         if response.calls.is_empty() {
             turn.push(json!({"role":"assistant","content":response.text}));
+            reasoning::clear_from_history(&mut turn);
             session.push_turn(turn);
             return Ok(());
         }
@@ -787,7 +881,12 @@ fn run_turn(
             return Err("O provedor solicitou ferramentas com o modo de conversa ativado.".into());
         }
         validate_calls(&response.calls)?;
-        turn.push(json!({"role":"assistant","content":response.text,"tool_calls":response.calls}));
+        let mut assistant = serde_json::Map::new();
+        assistant.insert("role".into(), json!("assistant"));
+        assistant.insert("content".into(), json!(response.text));
+        assistant.insert("tool_calls".into(), json!(response.calls));
+        response.continuation.attach(&mut assistant);
+        turn.push(Value::Object(assistant));
         if let Some(journal) = journal {
             journal.save(&turn)?;
         }
@@ -807,42 +906,34 @@ fn run_turn(
             let args = match args {
                 Ok(args) if args.is_object() => args,
                 _ => {
-                    let content = json!({"ok": false, "error": "Argumentos da ferramenta devem ser um objeto JSON."});
-                    turn.push(tool_message(id, &content));
-                    if let Some(journal) = journal {
-                        journal.save(&turn)?;
-                    }
+                    let content = json!({"ok":false,"status":"invalid_arguments","error":"Argumentos da ferramenta devem ser um objeto JSON."});
+                    record_result(&mut turn, journal, emit, name, id, content)?;
                     continue;
                 }
             };
+            if let Some(status) = repeat_restriction(&turn, name, &args) {
+                let error = if status == "permission_denied" {
+                    "Operação idêntica já recusada nesta tarefa. Aguarde nova instrução para solicitá-la."
+                } else {
+                    "Operação anterior sem resultado confirmado. Inspecione o estado antes de decidir o próximo passo."
+                };
+                let content = json!({"ok":false,"status":status,"executed":false,"error":error});
+                record_result(&mut turn, journal, emit, name, id, content)?;
+                continue;
+            }
             let verification = if name == "run_check" {
                 match field(&args, "id").and_then(|id| workspace.verification()?.check(id)) {
                     Ok(check) => Some(check),
                     Err(error) => {
-                        let content = json!({"ok":false,"error":error});
-                        turn.push(tool_message(id, &content));
-                        if let Some(journal) = journal {
-                            journal.save(&turn)?;
-                        }
+                        let content = json!({"ok":false,"status":"invalid_check","error":error});
+                        record_result(&mut turn, journal, emit, name, id, content)?;
                         continue;
                     }
                 }
             } else {
                 None
             };
-            let approved = if verification.is_some()
-                || matches!(
-                    name,
-                    "write_file"
-                        | "edit_file"
-                        | "create_directory"
-                        | "run_command"
-                        | "apply_changes"
-                        | "github_wait_run"
-                        | "github_dispatch_workflow"
-                        | "mcp_list_tools"
-                        | "mcp_call"
-                ) {
+            let approved = if needs_approval(name) {
                 let summary = if let Some(check) = &verification {
                     json!({"tool":name,"id":check.id,"command":check.command})
                 } else if name == "mcp_call" || name == "mcp_list_tools" {
@@ -872,13 +963,17 @@ fn run_turn(
             } else {
                 true
             };
-            emit(Event::State(format!("Executando {name}")));
             if cancel.load(Ordering::Relaxed) {
                 return Err("Interrompido pelo usuário".into());
             }
-            let result = if !approved {
-                Err("Permissão negada pelo usuário".into())
-            } else if let Some(check) = &verification {
+            if !approved {
+                let content = json!({"ok":false,"status":"permission_denied","executed":false,"error":"Permissão negada pelo usuário"});
+                record_result(&mut turn, journal, emit, name, id, content)?;
+                continue;
+            }
+            emit(Event::State(format!("Executando {name}")));
+            let started = std::time::Instant::now();
+            let result = if let Some(check) = &verification {
                 workspace
                     .verification()
                     .and_then(|plan| plan.execute(check, cancel))
@@ -929,17 +1024,23 @@ fn run_turn(
             } else {
                 execute(workspace, name, &args)
             };
+            let duration_ms = started.elapsed().as_millis();
             let content = match result {
                 Ok(value) => {
-                    json!({"ok":name != "mcp_call" || value["is_error"] != true,"result":value})
+                    let failure = (name == "mcp_call" && value["is_error"] == true)
+                        || (name == "run_command" && value["success"] == false);
+                    let status = if failure {
+                        "operation_failed"
+                    } else {
+                        "finished"
+                    };
+                    json!({"ok":!failure,"status":status,"duration_ms":duration_ms,"result":value})
                 }
-                Err(error) => json!({"ok":false,"error":error}),
+                Err(error) => {
+                    json!({"ok":false,"status":"tool_error","duration_ms":duration_ms,"error":error})
+                }
             };
-            turn.push(tool_message(id, &content));
-            if let Some(journal) = journal {
-                journal.save(&turn)?;
-            }
-            emit(Event::Result(format!("{name} [{id}]\n{}", content)));
+            record_result(&mut turn, journal, emit, name, id, content)?;
         }
     }
     Err("Limite de 12 etapas atingido. Revise a tarefa antes de continuar.".into())
@@ -961,6 +1062,48 @@ mod tests {
         path
     }
     #[test]
+    fn refusal_survives_successful_intermediate_operations_and_argument_reordering() {
+        let call = |id: &str, name: &str, args: &str| {
+            json!({"role":"assistant","tool_calls":[
+                {"id":id,"function":{"name":name,"arguments":args}}
+            ]})
+        };
+        let mut turn = vec![
+            json!({"role":"user","content":"example"}),
+            call(
+                "denied",
+                "github_dispatch_workflow",
+                r#"{"workflow":"build.yml","ref":"main"}"#,
+            ),
+            tool_message("denied", &json!({"status":"permission_denied"})),
+            call("allowed", "read_file", r#"{"path":"main.rs"}"#),
+            tool_message("allowed", &json!({"status":"finished"})),
+            call("interrupted", "run_command", r#"{"command":"cargo test"}"#),
+        ];
+        recovery::seal_interrupted_batch(&mut turn).unwrap();
+        assert_eq!(
+            repeat_restriction(
+                &turn,
+                "github_dispatch_workflow",
+                &json!({"ref":"main","workflow":"build.yml"})
+            ),
+            Some("permission_denied")
+        );
+        assert_eq!(
+            repeat_restriction(
+                &turn,
+                "github_dispatch_workflow",
+                &json!({"ref":"other","workflow":"build.yml"})
+            ),
+            None
+        );
+        assert_eq!(
+            repeat_restriction(&turn, "run_command", &json!({"command":"cargo test"})),
+            Some("interrupted_unknown")
+        );
+    }
+
+    #[test]
     fn agent_passes_approved_tool_result_back_before_completing() {
         let path = root();
         let workspace = Workspace::open(&path).unwrap();
@@ -977,24 +1120,47 @@ mod tests {
         let request = |messages: Vec<Value>, _: &AtomicBool, _: &dyn Fn(Event)| {
             calls.set(calls.get() + 1);
             if calls.get() == 1 {
-                return Ok(Response {
-                    text: String::new(),
-                    calls: vec![json!({
-                        "id": "write1", "type": "function",
-                        "function": {
-                            "name": "write_file",
-                            "arguments": json!({"path":"main.rs","content":"fn main() {}","expected_sha256":"absent"}).to_string()
+                let delta =
+                    |details: Value| json!({"choices":[{"delta":{"reasoning_details":details}}]});
+                let chunks = [
+                    delta(json!([
+                        {"index":0,"id":"r1","type":"reasoning.text","text":"parte-","signature":null},
+                        {"index":1,"id":"r2","type":"reasoning.encrypted","data":"sig1"}
+                    ])),
+                    delta(json!([
+                        {"index":0,"id":"r1","type":"reasoning.text","text":"dois","signature":"original"},
+                        {"index":1,"id":"r2","type":"reasoning.encrypted","data":"-sig2"}
+                    ])),
+                    json!({"choices":[{"delta":{"tool_calls":[{
+                        "id":"write1","index":0,"type":"function","function":{
+                            "name":"write_file","arguments":json!({"path":"main.rs","content":"fn main() {}","expected_sha256":"absent"}).to_string()
                         }
-                    })],
+                    }]},"finish_reason":"tool_calls"}]}),
+                ];
+                let mut wire = String::new();
+                for chunk in chunks {
+                    wire.push_str(&format!("data: {chunk}\n\n"));
+                }
+                wire.push_str("data: [DONE]\n\n");
+                return parse_stream(wire.as_bytes(), &AtomicBool::new(false), |_| {
+                    panic!("continuation data must never appear in a visible delta")
                 });
             }
+            let assistant = &messages[messages.len() - 2];
+            assert_eq!(
+                assistant["reasoning_details"],
+                json!([
+                    {"index":0,"id":"r1","type":"reasoning.text","text":"parte-dois","signature":"original"},
+                    {"index":1,"id":"r2","type":"reasoning.encrypted","data":"sig1-sig2"}
+                ])
+            );
             let result = messages.last().unwrap();
             assert_eq!(result["tool_call_id"], "write1");
             let output: Value = serde_json::from_str(result["content"].as_str().unwrap()).unwrap();
             assert_eq!(output["result"]["verified_content"], true);
             Ok(Response {
                 text: "Arquivo gravado.".into(),
-                calls: Vec::new(),
+                ..Default::default()
             })
         };
         run_turn(
@@ -1012,6 +1178,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(calls.get(), 2);
+        assert!(session
+            .messages
+            .iter()
+            .all(|message| message.get("reasoning_details").is_none()));
         assert_eq!(
             std::fs::read_to_string(path.join("main.rs")).unwrap(),
             "fn main() {}"
