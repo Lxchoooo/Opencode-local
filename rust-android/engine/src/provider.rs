@@ -1,6 +1,9 @@
-use crate::{clipped, Config};
-use serde_json::Value;
-use std::{io::Read, time::Duration};
+use crate::clipped;
+use serde::Deserialize;
+use std::{
+    io::{BufReader, Read},
+    time::Duration,
+};
 use url::Url;
 
 pub const OPENROUTER: &str = "https://openrouter.ai/api/v1";
@@ -51,51 +54,204 @@ pub(crate) fn network_error(error: ureq::Error) -> String {
 pub struct Model {
     pub id: String,
     pub name: String,
+    pub canonical_id: Option<String>,
+    pub context: Option<u64>,
     pub tools: Option<bool>,
+    pub image_input: Option<bool>,
+    pub reasoning_efforts: Vec<String>,
+    pub free_text: Option<bool>,
+    pub chat_compatible: Option<bool>,
+    pub required_api: Option<String>,
 }
 
-pub fn models(config: &Config) -> Result<Vec<Model>, String> {
-    let base = endpoint(&config.endpoint)?;
-    let path = if base.host_str() == Some("openrouter.ai") && !config.key.is_empty() {
-        "models/user"
-    } else {
-        "models"
-    };
-    let mut request = client().get(&format!("{}/{path}", base.as_str().trim_end_matches('/')));
-    if !config.key.is_empty() {
-        request = request.set("Authorization", &format!("Bearer {}", config.key));
+#[derive(Deserialize)]
+struct ModelCatalog {
+    data: Vec<CatalogEntry>,
+}
+
+#[derive(Deserialize)]
+struct CatalogEntry {
+    id: String,
+    name: Option<String>,
+    canonical_id: Option<String>,
+    #[serde(rename = "type")]
+    kind: Option<String>,
+    context_length: Option<u64>,
+    pricing: Option<RouterPricing>,
+    supported_parameters: Option<Vec<String>>,
+    architecture: Option<RouterArchitecture>,
+    modalities: Option<ZenModalities>,
+    capabilities: Option<ZenCapabilities>,
+    limit: Option<ZenLimit>,
+    cost: Option<ZenCost>,
+    api: Option<std::collections::HashMap<String, serde::de::IgnoredAny>>,
+    recommended_api: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RouterArchitecture {
+    input_modalities: Option<Vec<String>>,
+    output_modalities: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+struct RouterPricing {
+    prompt: Option<String>,
+    completion: Option<String>,
+    request: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ZenModalities {
+    input: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+struct ZenCapabilities {
+    tools: Option<ZenTools>,
+    reasoning: Option<ZenReasoning>,
+}
+
+#[derive(Deserialize)]
+struct ZenTools {
+    supported: Option<bool>,
+}
+
+#[derive(Deserialize)]
+struct ZenReasoning {
+    effort: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+struct ZenLimit {
+    context: Option<u64>,
+}
+
+#[derive(Deserialize)]
+struct ZenCost {
+    text: Option<ZenTextCost>,
+}
+
+#[derive(Deserialize)]
+struct ZenTextCost {
+    input: Option<ZenPrice>,
+    output: Option<ZenPrice>,
+}
+
+#[derive(Deserialize)]
+struct ZenPrice {
+    price: Option<f64>,
+}
+
+fn nonempty(value: Option<String>, limit: usize) -> Option<String> {
+    value
+        .filter(|value| !value.trim().is_empty())
+        .map(|value| clipped(&value, limit))
+}
+
+impl CatalogEntry {
+    fn into_model(self) -> Option<Model> {
+        if self.id.trim().is_empty() || self.id.len() > 512 || self.id.chars().any(char::is_control)
+        {
+            return None;
+        }
+        let tools = self
+            .capabilities
+            .as_ref()
+            .and_then(|value| value.tools.as_ref())
+            .and_then(|value| value.supported)
+            .or_else(|| {
+                self.supported_parameters
+                    .as_ref()
+                    .map(|parameters| parameters.iter().any(|value| value == "tools"))
+            });
+        let reasoning_efforts = self
+            .capabilities
+            .and_then(|value| value.reasoning)
+            .and_then(|value| value.effort)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|effort| {
+                !effort.is_empty()
+                    && effort.len() <= 24
+                    && effort
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            })
+            .take(12)
+            .collect();
+        let image_input = self
+            .modalities
+            .and_then(|value| value.input)
+            .or_else(|| {
+                self.architecture
+                    .as_ref()
+                    .and_then(|value| value.input_modalities.clone())
+            })
+            .map(|modalities| {
+                modalities
+                    .iter()
+                    .any(|value| value == "image" || value.starts_with("image/"))
+            });
+        let chat_compatible = self
+            .kind
+            .as_ref()
+            .map(|kind| {
+                kind == "chat"
+                    && self
+                        .api
+                        .as_ref()
+                        .map_or(true, |apis| apis.contains_key("chat-completions"))
+            })
+            .or_else(|| {
+                self.architecture
+                    .and_then(|value| value.output_modalities)
+                    .map(|modalities| modalities.iter().any(|value| value == "text"))
+            });
+        let free_text = self
+            .pricing
+            .as_ref()
+            .and_then(|price| {
+                let prompt: f64 = price.prompt.as_deref()?.parse().ok()?;
+                let completion: f64 = price.completion.as_deref()?.parse().ok()?;
+                let request: f64 = price.request.as_deref().unwrap_or("0").parse().ok()?;
+                Some(prompt == 0.0 && completion == 0.0 && request == 0.0)
+            })
+            .or_else(|| {
+                let price = self.cost?.text?;
+                Some(price.input?.price? == 0.0 && price.output?.price? == 0.0)
+            });
+        Some(Model {
+            name: nonempty(self.name, 120).unwrap_or_else(|| self.id.clone()),
+            id: self.id,
+            canonical_id: nonempty(self.canonical_id, 140),
+            context: self
+                .limit
+                .and_then(|value| value.context)
+                .or(self.context_length)
+                .filter(|value| *value > 0),
+            tools,
+            image_input,
+            reasoning_efforts,
+            free_text,
+            chat_compatible,
+            required_api: nonempty(self.recommended_api.or(self.kind), 40),
+        })
     }
-    let response = request.call().map_err(network_error)?;
-    const LIMIT: usize = 2 * 1024 * 1024;
-    let mut bytes = Vec::new();
-    response
-        .into_reader()
-        .take((LIMIT + 1) as u64)
-        .read_to_end(&mut bytes)
-        .map_err(|error| error.to_string())?;
-    if bytes.len() > LIMIT {
+}
+
+fn parse_catalog(reader: impl Read) -> Result<Vec<Model>, String> {
+    const LIMIT: u64 = 2 * 1024 * 1024;
+    let mut reader = BufReader::with_capacity(8192, reader.take(LIMIT + 1));
+    let decoded: Result<ModelCatalog, _> = serde_json::from_reader(&mut reader);
+    if reader.get_ref().limit() == 0 {
         return Err("O catálogo excede 2 MiB. Informe o ID do modelo manualmente.".into());
     }
-    let value: Value = serde_json::from_slice(&bytes).map_err(|_| "Catálogo inválido.")?;
-    let entries = value["data"]
-        .as_array()
-        .ok_or("O provedor não retornou uma lista de modelos.")?;
-    let mut models: Vec<Model> = entries
-        .iter()
-        .filter_map(|entry| {
-            let id = entry["id"].as_str()?;
-            if id.is_empty() || id.len() > 512 {
-                return None;
-            }
-            let tools = entry["supported_parameters"]
-                .as_array()
-                .map(|parameters| parameters.iter().any(|parameter| parameter == "tools"));
-            Some(Model {
-                id: id.to_owned(),
-                name: clipped(entry["name"].as_str().unwrap_or(id), 120),
-                tools,
-            })
-        })
+    let mut models: Vec<Model> = decoded
+        .map_err(|_| "Catálogo inválido.")?
+        .data
+        .into_iter()
+        .filter_map(CatalogEntry::into_model)
         .take(MODEL_LIMIT)
         .collect();
     models.sort_unstable_by(|left, right| left.id.cmp(&right.id));
@@ -103,8 +259,100 @@ pub fn models(config: &Config) -> Result<Vec<Model>, String> {
     Ok(models)
 }
 
+pub fn models(address: &str, key: &str) -> Result<Vec<Model>, String> {
+    let base = endpoint(address)?;
+    let path = if base.host_str() == Some("openrouter.ai") && !key.is_empty() {
+        "models/user"
+    } else {
+        "models"
+    };
+    let mut request = client().get(&format!("{}/{path}", base.as_str().trim_end_matches('/')));
+    if !key.is_empty() {
+        request = request.set("Authorization", &format!("Bearer {key}"));
+    }
+    let response = request.call().map_err(network_error)?;
+    parse_catalog(response.into_reader())
+}
+
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_metadata_from_both_real_catalog_formats() {
+        let json = br#"{"data":[
+            {"id":"deepseek-v4.1-flash-free","type":"chat","canonical_id":"deepseek/deepseek-v4.1-flash-1017","limit":{"context":200000},"modalities":{"input":["text","image/png"]},"capabilities":{"tools":{"supported":true},"reasoning":{"effort":["low","high","max"]}},"api":{"chat-completions":{}},"cost":{"text":{"input":{"price":0},"output":{"price":0}}}},
+            {"id":"z-ai/glm-5.3:free","context_length":1048576,"architecture":{"input_modalities":["text"],"output_modalities":["text"]},"supported_parameters":["tools","reasoning_effort"],"pricing":{"prompt":"0","completion":"0"}},
+            {"id":"claude-example","type":"chat","api":{"messages":{}},"recommended_api":"messages"},
+            {"id":"embedding-example","type":"embedding"},
+            {"id":"unknown"}
+        ]}"#;
+        let models = parse_catalog(&json[..]).unwrap();
+        let deepseek = &models[1];
+        assert_eq!(
+            deepseek.canonical_id.as_deref(),
+            Some("deepseek/deepseek-v4.1-flash-1017")
+        );
+        assert_eq!(deepseek.context, Some(200_000));
+        assert_eq!(deepseek.reasoning_efforts, ["low", "high", "max"]);
+        assert_eq!(deepseek.image_input, Some(true));
+        assert_eq!(deepseek.tools, Some(true));
+        assert_eq!(deepseek.free_text, Some(true));
+        assert_eq!(deepseek.chat_compatible, Some(true));
+        let glm = &models[4];
+        assert_eq!(glm.free_text, Some(true));
+        assert_eq!(glm.tools, Some(true));
+        assert_eq!(glm.chat_compatible, Some(true));
+        assert!(glm.reasoning_efforts.is_empty());
+        assert_eq!(models[0].chat_compatible, Some(false));
+        assert_eq!(models[2].chat_compatible, Some(false));
+        assert_eq!(models[3].chat_compatible, None);
+    }
+
+    #[test]
+    fn rejects_an_oversize_catalog_even_with_valid_json_prefix() {
+        let response = std::io::Cursor::new(br#"{"data":[]}"#)
+            .chain(std::io::repeat(b' ').take(2 * 1024 * 1024));
+        assert!(parse_catalog(response).unwrap_err().contains("2 MiB"));
+    }
+    #[test]
+    #[ignore = "queries public catalogs of external providers"]
+    fn reads_live_zen_and_openrouter_catalogs() {
+        for endpoint in [ZEN, OPENROUTER] {
+            let catalog = models(endpoint, "").unwrap();
+            assert!(!catalog.is_empty(), "{endpoint}");
+            assert!(
+                catalog
+                    .iter()
+                    .any(|model| model.chat_compatible == Some(true)),
+                "{endpoint}"
+            );
+            let announced = catalog
+                .iter()
+                .filter(|model| model.free_text == Some(true))
+                .count();
+            println!(
+                "{endpoint}: {} announced models, {announced} with zero text prices",
+                catalog.len()
+            );
+            for model in catalog.iter().filter(|model| {
+                matches!(
+                    model.id.as_str(),
+                    "deepseek-v4.1-flash-free" | "z-ai/glm-5.3:free" | "~z-ai/glm-latest:free"
+                )
+            }) {
+                println!(
+                    "{} · canonical={:?}, available={:?}, context={:?}, free_text={:?}",
+                    model.id,
+                    model.canonical_id,
+                    model.chat_compatible,
+                    model.context,
+                    model.free_text
+                );
+            }
+        }
+    }
+
     #[test]
     fn provider_address_disallows_user_info_and_queries() {
         for address in [

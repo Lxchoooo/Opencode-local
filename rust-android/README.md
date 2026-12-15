@@ -25,9 +25,20 @@ aplicação funciona sem root, Termux, Bun, Compose ou servidor local.
   mudanças e detecta revisões posteriores. Alterações em Shell não entram no
   checkpoint; operações externas e exclusões de diretórios não são revertidas.
 - **Ajustes** seleciona OpenRouter, OpenCode Zen, OpenAI ou um endpoint
-  compatível. A atualização consulta o catálogo do provedor e mostra IDs
-  anunciados. O modo agente pode ser desligado. Chaves ficam em memória.
+  compatível. Ao abrir Ajustes ou trocar de provedor integrado, o aplicativo
+  consulta o catálogo em segundo plano, com intervalo mínimo de 60 segundos
+  para reaberturas. **Atualizar catálogo** solicita consulta manual. Endpoints
+  personalizados só são consultados manualmente. É possível filtrar por nome,
+  ID e ID canônico. O modo agente pode ser desligado. Chaves ficam em memória.
   PSS e RSS são leituras distintas e disponíveis no botão de memória.
+
+Os resultados do catálogo exibem os metadados disponibilizados pelo provedor,
+como ID canônico, limite de contexto, preço de texto, suporte a ferramentas,
+imagens e níveis de raciocínio anunciados. A consulta distingue entradas
+que exigem APIs diferentes de Chat Completions. Os preços publicados e as
+capacidades anunciadas podem variar conforme a rota do provedor. A informação
+no catálogo não confirma disponibilidade de inferência, e imagens e níveis
+de raciocínio nativos ainda não são enviados por esta interface.
 
 O worker conversa com o provedor, interpreta SSE, solicita aprovação para
 escritas e comandos, entrega resultados estruturados ao modelo e retoma o

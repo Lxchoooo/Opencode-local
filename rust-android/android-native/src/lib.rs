@@ -23,6 +23,7 @@ use std::{
         mpsc::{self, Receiver, SyncSender},
         Arc, Mutex, OnceLock,
     },
+    time::{Duration, Instant},
 };
 use widgets as ui;
 
@@ -62,6 +63,7 @@ const NEXT_OUTLINE: i32 = 33;
 const BACK_TO_EDITOR: i32 = 34;
 const IMPORT_PROJECT: i32 = 35;
 const EXPORT_PROJECT: i32 = 36;
+const SEARCH_MODELS: i32 = 37;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -117,7 +119,7 @@ enum ArchiveResult {
 enum Message {
     Archive(Result<ArchiveResult, String>),
     Engine(Event),
-    Catalog(Result<Vec<Model>, String>),
+    Catalog(u64, Result<Vec<Model>, String>),
     Checks(String, Result<serde_json::Value, String>),
     Outline {
         project: String,
@@ -145,6 +147,7 @@ struct Views {
     approval_buttons: Vec<GlobalRef>,
     recovery_controls: Option<GlobalRef>,
     actions: Vec<Action>,
+    catalog_panel: Option<(GlobalRef, usize)>,
 }
 struct App {
     home: PathBuf,
@@ -164,7 +167,10 @@ struct App {
     current: String,
     approval: Option<String>,
     job: Option<Job>,
-    catalog_running: bool,
+    catalog_running: Option<u64>,
+    catalog_revision: u64,
+    catalog_requested_at: Option<Instant>,
+    model_query: String,
     models: Vec<Model>,
     model_page: usize,
     file_query: String,
@@ -203,7 +209,10 @@ impl App {
             current: String::new(),
             approval: None,
             job: None,
-            catalog_running: false,
+            catalog_running: None,
+            catalog_revision: 0,
+            catalog_requested_at: None,
+            model_query: String::new(),
             models: Vec::new(),
             model_page: 0,
             file_query: String::new(),
@@ -336,6 +345,48 @@ impl App {
         }
     }
 
+    fn reset_catalog(&mut self) {
+        self.catalog_revision = self.catalog_revision.wrapping_add(1);
+        self.catalog_requested_at = None;
+        self.models.clear();
+        self.model_page = 0;
+    }
+
+    fn start_catalog(&mut self, manual: bool) -> Result<(), String> {
+        if self.catalog_running.is_some() {
+            return Ok(());
+        }
+        let endpoint = &self.preferences.endpoint;
+        let built_in = matches!(endpoint.as_str(), provider::OPENROUTER | provider::ZEN)
+            || (endpoint == provider::OPENAI && !self.credential.is_empty());
+        if !manual
+            && (!built_in
+                || self
+                    .catalog_requested_at
+                    .is_some_and(|at| at.elapsed() < Duration::from_secs(60)))
+        {
+            return Ok(());
+        }
+        let endpoint = endpoint.clone();
+        let key = self.credential.clone();
+        let sender = self.outbox.clone();
+        let revision = self.catalog_revision;
+        std::thread::Builder::new()
+            .name("oc-catalog".into())
+            .stack_size(512 * 1024)
+            .spawn(move || {
+                let _ = sender.send(Message::Catalog(
+                    revision,
+                    provider::models(&endpoint, &key),
+                ));
+            })
+            .map_err(|error| error.to_string())?;
+        self.catalog_running = Some(revision);
+        self.catalog_requested_at = Some(Instant::now());
+        self.notice = "Consultando catálogo…".into();
+        Ok(())
+    }
+
     fn store_preferences(&self) -> Result<(), String> {
         opencode_rust_engine::storage::save_preferences(
             &self.home.join("provider.json"),
@@ -372,8 +423,9 @@ impl App {
             if key.as_str() == self.credential.as_str() {
                 key.clear();
             }
-            self.models.clear();
-            self.model_page = 0;
+        }
+        if endpoint != self.preferences.endpoint || key.as_str() != self.credential.as_str() {
+            self.reset_catalog();
         }
         self.preferences.endpoint = endpoint;
         self.preferences.model = model;
@@ -388,6 +440,14 @@ impl App {
         self.require_idle()?;
         if self.preferences.model.is_empty() {
             return Err("Selecione ou informe um modelo em Ajustes.".into());
+        }
+        if self
+            .models
+            .iter()
+            .find(|model| model.id == self.preferences.model)
+            .is_some_and(|model| model.chat_compatible == Some(false))
+        {
+            return Err("Este modelo usa uma API incompatível com Chat Completions.".into());
         }
         if resume != self.pending_turn {
             return Err(
@@ -508,7 +568,13 @@ impl App {
                     .get(index)
                     .ok_or("Modelo indisponível.")?
                     .clone();
+                let revision = self.catalog_revision;
                 self.save_settings(env)?;
+                if self.catalog_revision != revision {
+                    self.start_catalog(false)?;
+                    self.notice = "Catálogo anterior descartado. Use a lista atualizada para selecionar o modelo.".into();
+                    return Ok(());
+                }
                 self.preferences.model = model.id;
                 if model.tools == Some(false) {
                     self.preferences.tools = false;
@@ -523,9 +589,9 @@ impl App {
                 self.preferences.endpoint = endpoint.into();
                 self.preferences.model.clear();
                 self.credential.clear();
-                self.models.clear();
-                self.model_page = 0;
+                self.reset_catalog();
                 self.store_preferences()?;
+                self.start_catalog(false)?;
             }
         }
         Ok(())
@@ -671,6 +737,118 @@ fn choice(
     Ok(())
 }
 
+fn matching_models<'a>(models: &'a [Model], query: &str) -> Vec<(usize, &'a Model)> {
+    let query = query.to_lowercase();
+    models
+        .iter()
+        .enumerate()
+        .filter(|(_, model)| {
+            query.is_empty()
+                || model.id.to_lowercase().contains(&query)
+                || model.name.to_lowercase().contains(&query)
+                || model
+                    .canonical_id
+                    .as_ref()
+                    .is_some_and(|id| id.to_lowercase().contains(&query))
+        })
+        .collect()
+}
+
+fn update_catalog(
+    env: &mut JNIEnv,
+    views: &mut Views,
+    models: &[Model],
+    query: &str,
+    page: usize,
+) -> jni::errors::Result<()> {
+    let Some((panel, action_start)) = views.catalog_panel.clone() else {
+        return Ok(());
+    };
+    let activity = views.activity.clone();
+    views.actions.truncate(action_start);
+    env.call_method(panel.as_obj(), "removeAllViews", "()V", &[])?;
+    let matches = matching_models(models, query);
+    if matches.is_empty() {
+        if !query.is_empty() && !models.is_empty() {
+            push_label(
+                env,
+                activity.as_obj(),
+                panel.as_obj(),
+                "Nenhum modelo encontrado.",
+                14.0,
+            )?;
+        }
+        return Ok(());
+    }
+    let total = matches.len();
+    let start = page * 20;
+    push_label(
+        env,
+        activity.as_obj(),
+        panel.as_obj(),
+        &format!(
+            "Modelos {}–{} de {} · dados do provedor",
+            start + 1,
+            (start + 20).min(total),
+            total
+        ),
+        14.0,
+    )?;
+    for (index, model) in matches.into_iter().skip(start).take(20) {
+        let mut label = format!("{}\n{}", model.name, model.id);
+        if let Some(id) = model.canonical_id.as_deref().filter(|id| *id != model.id) {
+            label.push_str(&format!("\nID canônico · {id}"));
+        }
+        let mut details = Vec::new();
+        if model.free_text == Some(true) {
+            details.push("Texto sem custo no catálogo".to_owned());
+        }
+        if let Some(tokens) = model.context {
+            details.push(format!("{tokens} tokens de contexto"));
+        }
+        if model.tools == Some(true) {
+            details.push("Ferramentas anunciadas".to_owned());
+        }
+        if model.image_input == Some(true) {
+            details.push("Aceita imagens no provedor".to_owned());
+        }
+        if !model.reasoning_efforts.is_empty() {
+            details.push(format!(
+                "Esforço anunciado · {}",
+                model.reasoning_efforts.join(", ")
+            ));
+        }
+        if !details.is_empty() {
+            label.push_str(&format!("\n{}", details.join(" · ")));
+        }
+        env.with_local_frame(16, |env| {
+            if model.chat_compatible == Some(false) {
+                let api = model.required_api.as_deref().unwrap_or("outra API");
+                label.push_str(&format!("\nRequer {api} · indisponível nesta edição"));
+                push_label(env, activity.as_obj(), panel.as_obj(), &label, 14.0)
+            } else {
+                choice(
+                    env,
+                    activity.as_obj(),
+                    panel.as_obj(),
+                    views,
+                    &label,
+                    Action::Model(index),
+                )
+            }
+        })?;
+    }
+    if total > 20 {
+        buttons(
+            env,
+            activity.as_obj(),
+            panel.as_obj(),
+            &[("Próxima página", MODEL_MORE)],
+        )?;
+    }
+    Ok(())
+}
+
 fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::Result<()> {
     env.with_local_frame(512, |env| {
         let root = ui::linear(env, activity, true)?;
@@ -700,6 +878,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
             approval_buttons: Vec::new(),
             recovery_controls: None,
             actions: Vec::new(),
+            catalog_panel: None,
         };
         let scroll = ui::widget(env, activity, "android/widget/ScrollView")?;
         let body = ui::linear(env, activity, true)?;
@@ -1259,35 +1438,27 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     &body,
                     &[(mode, TOGGLE_TOOLS), ("Medir memória", MEMORY)],
                 )?;
-                if !app.models.is_empty() {
-                    let page = app.model_page * 20;
-                    push_label(
-                        env,
-                        activity,
-                        &body,
-                        &format!(
-                            "Modelos {}–{} de {}",
-                            page + 1,
-                            (page + 20).min(app.models.len()),
-                            app.models.len()
-                        ),
-                        14.0,
-                    )?;
-                    for (index, model) in app.models.iter().enumerate().skip(page).take(20) {
-                        let label = format!("{}\n{}", model.name, model.id);
-                        env.with_local_frame(16, |env| {
-                            choice(
-                                env,
-                                activity,
-                                &body,
-                                &mut views,
-                                &label,
-                                Action::Model(index),
-                            )
-                        })?;
-                    }
-                    buttons(env, activity, &body, &[("Próxima página", MODEL_MORE)])?;
-                }
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Buscar modelos",
+                    &app.model_query,
+                    1,
+                    120,
+                )?;
+                buttons(env, activity, &body, &[("Buscar modelos", SEARCH_MODELS)])?;
+                let panel = ui::linear(env, activity, true)?;
+                ui::add(env, &body, &panel)?;
+                views.catalog_panel = Some((env.new_global_ref(panel)?, views.actions.len()));
+                update_catalog(
+                    env,
+                    &mut views,
+                    &app.models,
+                    &app.model_query,
+                    app.model_page,
+                )?;
             }
         }
         ui::flag(env, &root, "setFocusableInTouchMode", true)?;
@@ -1408,6 +1579,9 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
                 FILES => Screen::Files,
                 _ => Screen::Settings,
             };
+            if action == SETTINGS {
+                app.start_catalog(false)?;
+            }
         }
         SEND => {
             app.submit(env, false)?;
@@ -1481,28 +1655,29 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
                 app.store_preferences()?;
             }
             app.notice = "Preferências salvas.".into();
+            app.start_catalog(false)?;
         }
         LOAD_MODELS => {
-            if app.catalog_running {
-                return Ok(false);
-            }
             app.save_settings(env)?;
-            app.notice = "Consultando catálogo…".into();
-            let config = app.config();
-            let sender = app.outbox.clone();
-            std::thread::Builder::new()
-                .name("oc-catalog".into())
-                .stack_size(512 * 1024)
-                .spawn(move || {
-                    let _ = sender.send(Message::Catalog(provider::models(&config)));
-                })
-                .map_err(|error| error.to_string())?;
-            app.catalog_running = true;
-            return Ok(false);
+            app.start_catalog(true)?;
+            return Ok(true);
         }
-        MODEL_MORE => {
-            app.save_settings(env)?;
-            app.model_page = (app.model_page + 1) % app.models.len().div_ceil(20).max(1);
+        MODEL_MORE | SEARCH_MODELS => {
+            if action == SEARCH_MODELS {
+                app.model_query = app.read(env, 6)?.trim().to_owned();
+                app.model_page = 0;
+            } else {
+                let pages = matching_models(&app.models, &app.model_query)
+                    .len()
+                    .div_ceil(20)
+                    .max(1);
+                app.model_page = (app.model_page + 1) % pages;
+            }
+            if let Some(views) = &mut app.views {
+                update_catalog(env, views, &app.models, &app.model_query, app.model_page)
+                    .map_err(|error| error.to_string())?;
+            }
+            return Ok(false);
         }
         MEMORY => {
             let views = app.views.as_ref().ok_or("Interface indisponível.")?;
@@ -1612,7 +1787,7 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
             return Ok(false);
         }
         id if id >= DYNAMIC => {
-            if app.catalog_running && app.screen == Screen::Settings {
+            if app.catalog_running.is_some() && app.screen == Screen::Settings {
                 return Ok(false);
             }
             app.dynamic(env, id)?;
@@ -1686,17 +1861,40 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
             };
             changed = true;
             match message {
-                Message::Catalog(result) => {
-                    app.catalog_running = false;
+                Message::Catalog(revision, result) => {
+                    app.catalog_running = None;
+                    if revision != app.catalog_revision {
+                        if app.screen == Screen::Settings {
+                            if let Err(error) = app.start_catalog(false) {
+                                app.notice = error;
+                            }
+                        }
+                        continue;
+                    }
                     match result {
                         Ok(models) => {
-                            app.notice =
-                                format!("{} modelos retornados pelo provedor.", models.len());
                             app.models = models;
                             app.model_page = 0;
-                            rebuild = app.screen == Screen::Settings;
+                            if app.screen == Screen::Settings {
+                                app.notice = format!(
+                                    "{} modelos retornados pelo provedor.",
+                                    app.models.len()
+                                );
+                                if let Some(views) = &mut app.views {
+                                    if let Err(error) = update_catalog(
+                                        &mut env,
+                                        views,
+                                        &app.models,
+                                        &app.model_query,
+                                        0,
+                                    ) {
+                                        app.notice = error.to_string();
+                                    }
+                                }
+                            }
                         }
-                        Err(error) => app.notice = error,
+                        Err(error) if app.screen == Screen::Settings => app.notice = error,
+                        Err(_) => {}
                     }
                 }
                 Message::Checks(project, result) => {
@@ -1801,7 +1999,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
             show_native_error(&mut env, &activity, &error.to_string());
         }
         u8::from(
-            app.catalog_running
+            app.catalog_running.is_some()
                 || app.checks_loading
                 || app.outline_loading
                 || app.archive_selection.is_some()
