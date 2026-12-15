@@ -26,7 +26,7 @@ informados pelo usuário. A compatibilidade e a disponibilidade de modelos não 
 com serviços reais. Não há inferência local de pesos.
 
 O modelo pode listar e ler arquivos, solicitar diretórios e criação/alteração, e solicitar comandos Shell.
-Cada escrita, criação de diretório ou comando requer confirmação humana individual. A edição usa, SHA-256 da leitura anterior ou
+Cada escrita, criação de diretório ou comando requer confirmação humana individual. A edição usa SHA-256 da leitura anterior ou
 `absent` para arquivos novos, publicação por arquivo temporário e verificação do conteúdo.
 O acesso usa diretório com capacidades para impedir escape por caminhos ou symlinks.
 

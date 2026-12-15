@@ -1,7 +1,7 @@
 use jni::{JNIEnv, objects::{GlobalRef, JObject, JString, JValue}, sys::{jboolean, jint}};
 use opencode_rust_engine::{clipped, Config, Decision, Event, Session, Workspace};
 use serde_json::json;
-use std::{path::PathBuf, sync::{atomic::{AtomicBool,Ordering}, mpsc::{self,Receiver,SyncSender}, Arc, Mutex, OnceLock}};
+use std::{io::Read, path::PathBuf, sync::{atomic::{AtomicBool,Ordering}, mpsc::{self,Receiver,SyncSender}, Arc, Mutex, OnceLock}};
 
 struct Ui { activity: GlobalRef, inputs: Vec<GlobalRef>, output: GlobalRef, status: GlobalRef }
 struct Runtime {
@@ -51,7 +51,7 @@ fn setup(env: &mut JNIEnv, activity: JObject, path: String) -> jni::errors::Resu
     call_text(env,&title,"setText","OpenCode Local Rust")?;
     env.call_method(&title,"setTextSize","(F)V",&[JValue::Float(22.0)])?;
     add(env,&column,&title)?;
-    let settings: serde_json::Value = std::fs::read(runtime.directory.join("provider.json")).ok().and_then(|b|serde_json::from_slice(&b).ok()).unwrap_or(json!({}));
+    let settings: serde_json::Value = std::fs::File::open(runtime.directory.join("provider.json")).ok().and_then(|f| { let mut b=Vec::new(); f.take(16385).read_to_end(&mut b).ok()?; if b.len()>16384 {None} else {serde_json::from_slice(&b).ok()} }).unwrap_or(json!({}));
     let default_endpoint = settings["endpoint"].as_str().unwrap_or("https://openrouter.ai/api/v1");
     let default_model = settings["model"].as_str().unwrap_or("");
     let mut inputs = Vec::new();

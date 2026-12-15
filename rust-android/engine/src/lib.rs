@@ -26,7 +26,8 @@ impl Session {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
             Err(e) => return Err(e.to_string()),
         };
-        let bytes = file.take((MAX_CONTEXT + 1) as u64).bytes().collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+        let mut bytes = Vec::new();
+        file.take((MAX_CONTEXT + 1) as u64).read_to_end(&mut bytes).map_err(|e|e.to_string())?;
         if bytes.len() > MAX_CONTEXT { return Err("Histórico excede o limite local".into()); }
         serde_json::from_slice(&bytes).map_err(|e| e.to_string())
     }
@@ -355,6 +356,11 @@ mod tests {
         assert!(ws.write("main.rs","two",first["sha256"].as_str().unwrap()).is_err());
         assert_eq!(std::fs::read_to_string(path.join("main.rs")).unwrap(),"user edit");
         std::fs::remove_dir_all(path).unwrap();
+    }
+    #[test] fn oversized_history_is_rejected_without_unbounded_read() {
+        let directory=root();let path=directory.join("session.json");
+        let file=std::fs::File::create(&path).unwrap();file.set_len((MAX_CONTEXT+1000) as u64).unwrap();
+        assert!(Session::load(&path).is_err());std::fs::remove_dir_all(directory).unwrap();
     }
     #[test] fn persistent_history_round_trips_without_secrets() {
         let path = root().join("session.json"); let mut session = Session::default();
