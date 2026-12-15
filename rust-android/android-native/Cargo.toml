@@ -12,3 +12,5 @@ crate-type = ["cdylib"]
 jni = "0.21"
 opencode-rust-engine = { path = "../engine" }
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+zeroize = "1"

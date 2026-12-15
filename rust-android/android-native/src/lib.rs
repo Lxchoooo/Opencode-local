@@ -1,204 +1,1267 @@
-use jni::{JNIEnv, objects::{GlobalRef, JObject, JString, JValue}, sys::{jboolean, jint}};
-use opencode_rust_engine::{clipped, Config, Decision, Event, Session, Workspace};
-use serde_json::json;
-use std::{io::Read, path::PathBuf, sync::{atomic::{AtomicBool,Ordering}, mpsc::{self,Receiver,SyncSender}, Arc, Mutex, OnceLock}};
+mod widgets;
 
-struct Ui { activity: GlobalRef, inputs: Vec<GlobalRef>, output: GlobalRef, status: GlobalRef }
-struct Runtime {
-    ui: Option<Ui>, directory: PathBuf, events: Receiver<Event>, sender: SyncSender<Event>,
-    decision: Option<SyncSender<Decision>>, cancel: Arc<AtomicBool>, busy: Arc<AtomicBool>,
-    transcript: String, current: String, approving: bool,
+use jni::{
+    objects::{GlobalRef, JByteArray, JObject, JString, JValue},
+    sys::{jboolean, jint},
+    JNIEnv,
+};
+use opencode_rust_engine::{
+    provider::{self, Model},
+    storage::Library,
+    Config, Decision, Event, Session, Workspace, MAX_TEXT,
+};
+use serde::{Deserialize, Serialize};
+use std::{
+    io::Read,
+    path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, Receiver, SyncSender},
+        Arc, Mutex, OnceLock,
+    },
+};
+use widgets as ui;
+
+const SEND: i32 = 1;
+const STOP: i32 = 2;
+const APPROVE: i32 = 3;
+const DENY: i32 = 4;
+const CHAT: i32 = 5;
+const PROJECTS: i32 = 6;
+const FILES: i32 = 7;
+const SETTINGS: i32 = 8;
+const NEW_CHAT: i32 = 9;
+const NEW_PROJECT: i32 = 10;
+const SAVE_PROVIDER: i32 = 11;
+const LOAD_MODELS: i32 = 12;
+const TOGGLE_TOOLS: i32 = 13;
+const MEMORY: i32 = 14;
+const IMPORT_CHAT: i32 = 15;
+const EXPORT_JSON: i32 = 16;
+const EXPORT_MD: i32 = 17;
+const IMPORT_FILE: i32 = 18;
+const SAVE_FILE: i32 = 19;
+const OPEN_FILE: i32 = 20;
+const UP_DIR: i32 = 21;
+const FIND_FILES: i32 = 22;
+const CREATE_FILE: i32 = 23;
+const CREATE_DIR: i32 = 24;
+const MODEL_MORE: i32 = 25;
+const DYNAMIC: i32 = 1000;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Screen {
+    Chat,
+    Projects,
+    Files,
+    Editor,
+    Settings,
 }
-static RUNTIME: OnceLock<Mutex<Runtime>> = OnceLock::new();
-fn tail(text: &str, max: usize) -> String {
-    let mut start=text.len().saturating_sub(max);
-    while !text.is_char_boundary(start) {start+=1;}
-    text[start..].to_owned()
+#[derive(Clone)]
+enum Action {
+    Conversation(String),
+    Project(String),
+    Path(PathBuf, bool),
+    Model(usize),
+    Provider(&'static str),
 }
-fn call_text(env: &mut JNIEnv, object: &JObject, method: &str, text: &str) -> jni::errors::Result<()> {
-    let text = JObject::from(env.new_string(text)?);
-    env.call_method(object,method,"(Ljava/lang/CharSequence;)V",&[JValue::Object(&text)])?;
-    Ok(())
+
+#[derive(Clone, Serialize, Deserialize)]
+struct Preferences {
+    endpoint: String,
+    model: String,
+    #[serde(default = "enabled")]
+    tools: bool,
 }
-fn widget<'a>(env: &mut JNIEnv<'a>, activity: &JObject, class: &str) -> jni::errors::Result<JObject<'a>> {
-    env.new_object(class,"(Landroid/content/Context;)V",&[JValue::Object(activity)])
+fn enabled() -> bool {
+    true
 }
-fn add(env: &mut JNIEnv, parent: &JObject, child: &JObject) -> jni::errors::Result<()> {
-    env.call_method(parent,"addView","(Landroid/view/View;)V",&[JValue::Object(child)])?; Ok(())
-}
-fn read_text(env: &mut JNIEnv, object: &JObject) -> jni::errors::Result<String> {
-    let editable = env.call_method(object,"getText","()Landroid/text/Editable;",&[])?.l()?;
-    let string = env.call_method(editable,"toString","()Ljava/lang/String;",&[])?.l()?;
-    let text = env.get_string(&JString::from(string))?.into(); Ok(text)
-}
-fn status(env: &mut JNIEnv, runtime: &Runtime, text: &str) {
-    if let Some(ui) = &runtime.ui { let _ = call_text(env,ui.status.as_obj(),"setText",text); }
-}
-fn setup(env: &mut JNIEnv, activity: JObject, path: String) -> jni::errors::Result<()> {
-    let runtime = RUNTIME.get_or_init(|| {
-        let (sender, events) = mpsc::sync_channel(64);
-        Mutex::new(Runtime { ui:None,directory:PathBuf::from(&path),events,sender,decision:None,
-            cancel:Arc::new(AtomicBool::new(false)),busy:Arc::new(AtomicBool::new(false)),
-            transcript:String::new(),current:String::new(),approving:false })
-    });
-    let mut runtime = runtime.lock().unwrap_or_else(|e| e.into_inner());
-    let scroll = widget(env,&activity,"android/widget/ScrollView")?;
-    let column = widget(env,&activity,"android/widget/LinearLayout")?;
-    env.call_method(&column,"setOrientation","(I)V",&[JValue::Int(1)])?;
-    env.call_method(&column,"setPadding","(IIII)V",&[JValue::Int(24),JValue::Int(16),JValue::Int(24),JValue::Int(24)])?;
-    add(env,&scroll,&column)?;
-    let title = widget(env,&activity,"android/widget/TextView")?;
-    call_text(env,&title,"setText","OpenCode Local Rust")?;
-    env.call_method(&title,"setTextSize","(F)V",&[JValue::Float(22.0)])?;
-    add(env,&column,&title)?;
-    let settings: serde_json::Value = std::fs::File::open(runtime.directory.join("provider.json")).ok().and_then(|f| { let mut b=Vec::new(); f.take(16385).read_to_end(&mut b).ok()?; if b.len()>16384 {None} else {serde_json::from_slice(&b).ok()} }).unwrap_or(json!({}));
-    let default_endpoint = settings["endpoint"].as_str().unwrap_or("https://openrouter.ai/api/v1");
-    let default_model = settings["model"].as_str().unwrap_or("");
-    let mut inputs = Vec::new();
-    for (index,hint,value) in [(0,"Endpoint HTTPS compatível com Chat Completions",default_endpoint),(1,"ID do modelo (inclua :free quando aplicável)",default_model),(2,"Chave da API — somente em memória",""),(3,"Descreva a tarefa no projeto privado","")] {
-        let input = widget(env,&activity,"android/widget/EditText")?;
-        call_text(env,&input,"setHint",hint)?; call_text(env,&input,"setText",value)?;
-        let kind = if index==2 { 129 } else if index==3 { 131073 } else { 1 };
-        env.call_method(&input,"setInputType","(I)V",&[JValue::Int(kind)])?;
-        let filters = env.new_object_array(1,"android/text/InputFilter",JObject::null())?;
-        let filter = env.new_object("android/text/InputFilter$LengthFilter","(I)V",&[JValue::Int(if index==3 {16384} else if index==2 {8192} else {2048})])?;
-        env.set_object_array_element(&filters,0,filter)?;
-        let filters = JObject::from(filters);
-        env.call_method(&input,"setFilters","([Landroid/text/InputFilter;)V",&[JValue::Object(&filters)])?;
-        if index==2 { env.call_method(&input,"setImportantForAutofill","(I)V",&[JValue::Int(2)])?; }
-        add(env,&column,&input)?; inputs.push(env.new_global_ref(input)?);
+impl Default for Preferences {
+    fn default() -> Self {
+        Self {
+            endpoint: provider::OPENROUTER.into(),
+            model: String::new(),
+            tools: true,
+        }
     }
-    for (id,label) in [(0,"Enviar"),(1,"Interromper"),(2,"Autorizar esta operação"),(3,"Negar operação"),(4,"Nova conversa"),(5,"Medir memória deste processo")] {
-        let button = widget(env,&activity,"android/widget/Button")?;
-        call_text(env,&button,"setText",label)?;
-        env.call_method(&activity,"listen","(Landroid/view/View;I)V",&[JValue::Object(&button),JValue::Int(id)])?;
-        add(env,&column,&button)?;
+}
+
+enum Message {
+    Engine(Event),
+    Catalog(Result<Vec<Model>, String>),
+}
+struct Editor {
+    path: String,
+    text: String,
+    revision: String,
+}
+struct Job {
+    cancel: Arc<AtomicBool>,
+    decision: SyncSender<Decision>,
+}
+
+struct Views {
+    activity: GlobalRef,
+    inputs: Vec<GlobalRef>,
+    notice: GlobalRef,
+    transcript: Option<GlobalRef>,
+    transcript_scroll: Option<GlobalRef>,
+    approval: Option<GlobalRef>,
+    approval_buttons: Vec<GlobalRef>,
+    actions: Vec<Action>,
+}
+struct App {
+    home: PathBuf,
+    library: Library,
+    preferences: Preferences,
+    credential: zeroize::Zeroizing<String>,
+    screen: Screen,
+    views: Option<Views>,
+    draft: String,
+    notice: String,
+    directory: PathBuf,
+    editor: Option<Editor>,
+    transcript: String,
+    current: String,
+    approval: Option<String>,
+    job: Option<Job>,
+    catalog_running: bool,
+    models: Vec<Model>,
+    model_page: usize,
+    file_query: String,
+    file_results: Option<String>,
+    inbox: Receiver<Message>,
+    outbox: SyncSender<Message>,
+}
+static APP: OnceLock<Mutex<Option<App>>> = OnceLock::new();
+
+impl App {
+    fn open(home: PathBuf) -> Result<Self, String> {
+        let library = Library::open(&home)?;
+        let (outbox, inbox) = mpsc::sync_channel(64);
+        let mut app = Self {
+            preferences: load_preferences(&home),
+            home,
+            library,
+            credential: Default::default(),
+            screen: Screen::Chat,
+            views: None,
+            draft: String::new(),
+            notice: String::new(),
+            directory: ".".into(),
+            editor: None,
+            transcript: String::new(),
+            current: String::new(),
+            approval: None,
+            job: None,
+            catalog_running: false,
+            models: Vec::new(),
+            model_page: 0,
+            file_query: String::new(),
+            file_results: None,
+            inbox,
+            outbox,
+        };
+        app.restore()?;
+        Ok(app)
     }
-    let state = widget(env,&activity,"android/widget/TextView")?;
-    call_text(env,&state,"setText","Projeto privado em files/project. Sem permissões de armazenamento externo. Histórico no dispositivo; mensagens e trechos de arquivos usados na conversa são enviados ao provedor escolhido. Escritas e comandos exigem autorização individual. Comandos podem acessar todos os dados permitidos ao UID do aplicativo.")?;
-    add(env,&column,&state)?;
-    let output = widget(env,&activity,"android/widget/TextView")?;
-    env.call_method(&output,"setTextIsSelectable","(Z)V",&[JValue::Bool(1)])?;
-    env.call_method(&output,"setTextSize","(F)V",&[JValue::Float(14.0)])?;
-    if runtime.transcript.is_empty() {
-        if let Ok(session) = Session::load(&runtime.directory.join("session.json")) {
-            for message in session.messages {
-                if let Some(content) = message["content"].as_str() {
-                    if message["role"]=="assistant" || message["role"]=="user" {
-                        runtime.transcript.push_str(&format!("\n{}\n{content}\n",if message["role"]=="user" {"Você"} else {"OpenCode"}));
-                    }
+
+    fn restore(&mut self) -> Result<(), String> {
+        let session = Session::load(&self.library.session_path())?;
+        self.transcript.clear();
+        for message in session.messages {
+            let role = match message["role"].as_str() {
+                Some("user") => "Você",
+                Some("assistant") => "OpenCode",
+                _ => continue,
+            };
+            if let Some(text) = message["content"].as_str().filter(|text| !text.is_empty()) {
+                append_tail(
+                    &mut self.transcript,
+                    &format!("{role}\n{text}\n\n"),
+                    32 * 1024,
+                );
+            }
+        }
+        self.current.clear();
+        Ok(())
+    }
+
+    fn workspace(&self) -> Result<Workspace, String> {
+        Workspace::open(&self.library.workspace_path())
+    }
+
+    fn config(&self) -> Config {
+        Config {
+            endpoint: self.preferences.endpoint.clone(),
+            model: self.preferences.model.clone(),
+            tools: self.preferences.tools,
+            key: self.credential.to_string(),
+        }
+    }
+
+    fn store_preferences(&self) -> Result<(), String> {
+        opencode_rust_engine::storage::save_preferences(
+            &self.home.join("provider.json"),
+            &self.preferences,
+        )
+    }
+
+    fn read(&self, env: &mut JNIEnv, index: usize) -> Result<String, String> {
+        let input = self
+            .views
+            .as_ref()
+            .and_then(|views| views.inputs.get(index))
+            .ok_or("Campo indisponível.")?;
+        ui::read(env, input.as_obj()).map_err(|error| error.to_string())
+    }
+
+    fn save_settings(&mut self, env: &mut JNIEnv) -> Result<(), String> {
+        let endpoint = self.read(env, 0)?.trim().to_owned();
+        let model = self.read(env, 1)?.trim().to_owned();
+        let mut key = zeroize::Zeroizing::new(self.read(env, 2)?);
+        provider::validate_endpoint(&endpoint)?;
+        if endpoint != self.preferences.endpoint {
+            if key.as_str() == self.credential.as_str() {
+                key.clear();
+            }
+            self.models.clear();
+            self.model_page = 0;
+        }
+        self.preferences.endpoint = endpoint;
+        self.preferences.model = model;
+        std::mem::swap(&mut self.credential, &mut key);
+        self.store_preferences()
+    }
+
+    fn submit(&mut self, env: &mut JNIEnv) -> Result<(), String> {
+        if self.job.is_some() {
+            return Err("Já há uma tarefa em execução.".into());
+        }
+        if self.preferences.model.is_empty() {
+            return Err("Selecione ou informe um modelo em Ajustes.".into());
+        }
+        let prompt = self.read(env, 0)?;
+        if prompt.trim().is_empty() {
+            return Ok(());
+        }
+        if prompt.len() > MAX_TEXT {
+            return Err("A mensagem excede 16 KiB.".into());
+        }
+        let config = self.config();
+        let path = self.library.session_path();
+        let workspace = self.library.workspace_path();
+        let outbox = self.outbox.clone();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let worker_cancel = cancel.clone();
+        let (decision, decisions) = mpsc::sync_channel(1);
+        std::thread::Builder::new()
+            .name("oc-agent".into())
+            .stack_size(768 * 1024)
+            .spawn(move || {
+                let result = (|| {
+                    let mut session = Session::load(&path)?;
+                    let workspace = Workspace::open(&workspace)?;
+                    let emit = |event| {
+                        let _ = outbox.send(Message::Engine(event));
+                    };
+                    opencode_rust_engine::run(
+                        config,
+                        &mut session,
+                        &workspace,
+                        prompt,
+                        emit,
+                        &decisions,
+                        worker_cancel,
+                    )?;
+                    session.save(&path)
+                })();
+                let final_event = match result {
+                    Ok(()) => Event::Finished("Resposta concluída.".into()),
+                    Err(error) => Event::Error(error),
+                };
+                let _ = outbox.send(Message::Engine(final_event));
+            })
+            .map_err(|error| error.to_string())?;
+        // The view retains the submitted text until the worker starts successfully.
+        let text = self.read(env, 0)?;
+        self.current = format!("Você\n{text}\n\nOpenCode\n");
+        self.job = Some(Job { cancel, decision });
+        self.draft.clear();
+        if let Some(view) = self.views.as_ref().and_then(|views| views.inputs.first()) {
+            let _ = ui::text(env, view.as_obj(), "setText", "");
+        }
+        self.notice = "Preparando tarefa…".into();
+        Ok(())
+    }
+
+    fn dynamic(&mut self, env: &mut JNIEnv, id: i32) -> Result<(), String> {
+        let views = self.views.as_mut().ok_or("Interface indisponível.")?;
+        let index = (id - DYNAMIC) as usize;
+        if index >= views.actions.len() {
+            return Ok(());
+        }
+        let action = views.actions[index].clone();
+        match action {
+            Action::Conversation(id) => {
+                self.require_idle()?;
+                self.library.select(&id)?;
+                self.draft.clear();
+                self.directory = ".".into();
+                self.file_results = None;
+                self.restore()?;
+                self.screen = Screen::Chat;
+            }
+            Action::Project(id) => {
+                self.require_idle()?;
+                self.library.new_conversation(&id, "Nova conversa")?;
+                self.draft.clear();
+                self.directory = ".".into();
+                self.file_results = None;
+                self.restore()?;
+                self.screen = Screen::Chat;
+            }
+            Action::Path(path, directory) => {
+                if directory {
+                    self.directory = path;
+                    self.file_results = None;
+                } else {
+                    self.open_file(&path.to_string_lossy(), false)?;
                 }
             }
-            runtime.transcript = tail(&runtime.transcript,32*1024);
+            Action::Model(index) => {
+                let model = self
+                    .models
+                    .get(index)
+                    .ok_or("Modelo indisponível.")?
+                    .clone();
+                self.save_settings(env)?;
+                self.preferences.model = model.id;
+                if model.tools == Some(false) {
+                    self.preferences.tools = false;
+                }
+                self.store_preferences()?;
+            }
+            Action::Provider(endpoint) => {
+                self.preferences.endpoint = endpoint.into();
+                self.preferences.model.clear();
+                self.credential.clear();
+                self.models.clear();
+                self.model_page = 0;
+                self.store_preferences()?;
+            }
+        }
+        Ok(())
+    }
+
+    fn require_idle(&self) -> Result<(), String> {
+        if self.job.is_some() {
+            Err("Conclua ou interrompa a tarefa atual primeiro.".into())
+        } else {
+            Ok(())
         }
     }
-    call_text(env,&output,"setText",&runtime.transcript)?;
-    add(env,&column,&output)?;
-    env.call_method(&activity,"setContentView","(Landroid/view/View;)V",&[JValue::Object(&scroll)])?;
-    runtime.ui=Some(Ui { activity:env.new_global_ref(activity)?,inputs,output:env.new_global_ref(output)?,status:env.new_global_ref(state)? });
+
+    fn open_file(&mut self, path: &str, create: bool) -> Result<(), String> {
+        let (text, revision) = if create {
+            let workspace = self.workspace()?;
+            workspace.write(path, "", "absent")?;
+            workspace.editor_text(path)?
+        } else {
+            self.workspace()?.editor_text(path)?
+        };
+        self.editor = Some(Editor {
+            path: path.to_owned(),
+            text,
+            revision,
+        });
+        self.screen = Screen::Editor;
+        Ok(())
+    }
+
+    fn edit_save(&mut self, env: &mut JNIEnv) -> Result<(), String> {
+        self.require_idle()?;
+        let value = self.read(env, 0)?;
+        if value.len() > MAX_TEXT {
+            return Err("O editor suporta arquivos de até 16 KiB.".into());
+        }
+        let workspace = self.workspace()?;
+        let editor = self.editor.as_mut().ok_or("Arquivo indisponível.")?;
+        let result = workspace.write(&editor.path, &value, &editor.revision)?;
+        editor.text = value;
+        editor.revision = result["sha256"]
+            .as_str()
+            .ok_or("Revisão não retornada.")?
+            .to_owned();
+        self.notice = "Arquivo salvo e conferido.".into();
+        Ok(())
+    }
+}
+
+fn append_tail(target: &mut String, text: &str, capacity: usize) {
+    target.push_str(text);
+    let mut excess = target.len().saturating_sub(capacity);
+    while !target.is_char_boundary(excess) {
+        excess += 1;
+    }
+    target.drain(..excess);
+}
+
+fn load_preferences(home: &Path) -> Preferences {
+    let mut bytes = Vec::new();
+    let Ok(file) = std::fs::File::open(home.join("provider.json")) else {
+        return Preferences::default();
+    };
+    if file.take(16385).read_to_end(&mut bytes).is_err() || bytes.len() > 16384 {
+        return Preferences::default();
+    }
+    serde_json::from_slice(&bytes).unwrap_or_default()
+}
+
+fn with_app<T>(call: impl FnOnce(&mut App) -> T) -> Option<T> {
+    let mut app = APP.get()?.lock().unwrap_or_else(|error| error.into_inner());
+    app.as_mut().map(call)
+}
+
+fn show_native_error(env: &mut JNIEnv, activity: &JObject, error: &str) {
+    let _ = env.exception_clear();
+    if let Ok(error) = env.new_string(error) {
+        let error = JObject::from(error);
+        let _ = env.call_method(
+            activity,
+            "showError",
+            "(Ljava/lang/String;)V",
+            &[JValue::Object(&error)],
+        );
+    }
+}
+
+fn push_label(
+    env: &mut JNIEnv,
+    activity: &JObject,
+    parent: &JObject,
+    value: &str,
+    size: f32,
+) -> jni::errors::Result<()> {
+    let label = ui::label(env, activity, value, size)?;
+    ui::add(env, parent, &label)
+}
+
+fn buttons(
+    env: &mut JNIEnv,
+    activity: &JObject,
+    parent: &JObject,
+    entries: &[(&str, i32)],
+) -> jni::errors::Result<()> {
+    let row = ui::linear(env, activity, false)?;
+    for (label, id) in entries {
+        let button = ui::button(env, activity, label, *id)?;
+        ui::weighted(env, &row, &button, 0, -2)?;
+    }
+    ui::add(env, parent, &row)
+}
+
+fn add_input(
+    env: &mut JNIEnv,
+    activity: &JObject,
+    parent: &JObject,
+    views: &mut Views,
+    hint: &str,
+    value: &str,
+    kind: i32,
+    limit: i32,
+) -> jni::errors::Result<()> {
+    let input = ui::input(env, activity, hint, value, kind, limit)?;
+    ui::add(env, parent, &input)?;
+    views.inputs.push(env.new_global_ref(input)?);
     Ok(())
 }
-#[no_mangle]
-pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeCreate(mut env: JNIEnv, activity: JObject, path: JString) {
-    let result = (|| { let path: String = env.get_string(&path)?.into(); setup(&mut env,activity,path) })();
-    if result.is_err() { let _=env.exception_describe(); let _=env.exception_clear(); }
-}
-#[no_mangle]
-pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeAction(mut env: JNIEnv, _: JObject, action: jint) {
-    let Some(lock)=RUNTIME.get() else{return};
-    let mut runtime=lock.lock().unwrap_or_else(|e| e.into_inner());
-    match action {
-        1 => { runtime.cancel.store(true,Ordering::Relaxed); if let Some(tx)=&runtime.decision { let _=tx.try_send(Decision::Deny); } status(&mut env,&runtime,"Interrupção solicitada. A rede pode levar até 30 s para liberar a leitura."); },
-        2 | 3 => {
-            if runtime.approving {
-                if let Some(tx)=&runtime.decision { let _=tx.try_send(if action==2 {Decision::Approve} else {Decision::Deny}); }
-                runtime.approving=false;
-            }
-        },
-        4 => {
-            if runtime.busy.load(Ordering::Relaxed) { status(&mut env,&runtime,"Interrompa a tarefa antes de limpar a conversa."); return; }
-            match std::fs::remove_file(runtime.directory.join("session.json")) {
-                Ok(()) => {}, Err(e) if e.kind()==std::io::ErrorKind::NotFound=>{}, Err(_)=>{status(&mut env,&runtime,"Não foi possível limpar o histórico.");return;}
-            }
-            runtime.transcript.clear();runtime.current.clear();
-            if let Some(ui)=&runtime.ui { let _=call_text(&mut env,ui.output.as_obj(),"setText",""); }
-        },
-        5 => {
-            if let Some(ui)=&runtime.ui {
-                let _=env.call_method(ui.activity.as_obj(),"memory","()V",&[]);
-            }
-        },
-        0 => {
-            if runtime.busy.load(Ordering::Relaxed) { status(&mut env,&runtime,"Uma tarefa já está ativa."); return; }
-            let Some(ui)=&runtime.ui else{return};
-            let values:Result<Vec<_>,_>=ui.inputs.iter().map(|input|read_text(&mut env,input.as_obj())).collect();
-            let Ok(values)=values else{return};
-            if values[3].trim().is_empty() {return}
-            let config=Config{endpoint:values[0].trim().into(),model:values[1].trim().into(),key:values[2].trim().into()};
-            let _=std::fs::write(runtime.directory.join("provider.json"),json!({"endpoint":config.endpoint,"model":config.model}).to_string());
-            let directory=runtime.directory.clone(); let prompt=clipped(&values[3],16*1024);
-            runtime.current=format!("\nVocê\n{prompt}\n\nOpenCode\n");
-            runtime.cancel.store(false,Ordering::Relaxed);runtime.busy.store(true,Ordering::Relaxed);
-            let cancel=runtime.cancel.clone();let sender=runtime.sender.clone();
-            let (decision,decisions)=mpsc::sync_channel(1); runtime.decision=Some(decision);
-            let _=std::thread::Builder::new().name("oc-agent".into()).stack_size(512*1024).spawn(move||{
-                let result=(||{
-                    let mut session=Session::load(&directory.join("session.json"))?;
-                    let workspace=Workspace::open(&directory.join("project"))?;
-                    let result=opencode_rust_engine::run(config,&mut session,&workspace,prompt,&sender,&decisions,cancel);
-                    if result.is_ok() { session.save(&directory.join("session.json"))?; }
-                    result
-                })();
-                let _=sender.send(match result {Ok(())=>Event::Finished("Etapas do modelo concluídas. Confira as evidências e códigos de saída das ferramentas.".into()),Err(e)=>Event::Error(e)});
 
-            }).map_err(|_|{runtime.busy.store(false,Ordering::Relaxed);status(&mut env,&runtime,"Não foi possível iniciar o worker.");});
-        },
-        _=>{}
-    }
+fn choice(
+    env: &mut JNIEnv,
+    activity: &JObject,
+    parent: &JObject,
+    views: &mut Views,
+    label: &str,
+    action: Action,
+) -> jni::errors::Result<()> {
+    let id = DYNAMIC + views.actions.len() as i32;
+    let button = ui::button(env, activity, label, id)?;
+    ui::add(env, parent, &button)?;
+    views.actions.push(action);
+    Ok(())
 }
-#[no_mangle]
-pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(mut env: JNIEnv, _: JObject) -> jboolean {
-    let Some(lock)=RUNTIME.get() else{return 0};
-    let mut runtime=lock.lock().unwrap_or_else(|e|e.into_inner());
-    let mut changed=false;
-    for _ in 0..64 {
-        let Ok(event)=runtime.events.try_recv() else {break};
-        match event {
-            Event::Delta(text)=>{runtime.current.push_str(&text);runtime.current=tail(&runtime.current,32*1024);changed=true;},
-            Event::State(text)=>status(&mut env,&runtime,&text),
-            Event::Result(text)=>{
-                runtime.current.push_str(&format!("\n\nResultado real da ferramenta\n{text}\n"));
-                runtime.current=tail(&runtime.current,32*1024);changed=true;
-            },
-            Event::Approval(text)=>{
-                runtime.approving=true;
-                runtime.current.push_str(&format!("\n\nOperação aguardando autorização individual\n{text}\n"));
-                runtime.current=clipped(&runtime.current,32*1024);
-                status(&mut env,&runtime,"Leia a operação e seus argumentos abaixo antes de autorizar.");changed=true;
-            },
-            Event::Finished(text)|Event::Error(text)=>{
-                runtime.busy.store(false,Ordering::Release);
-                status(&mut env,&runtime,&text);
-                runtime.current.push_str(&format!("\n\n{text}\n"));
-                let current=std::mem::take(&mut runtime.current);
-                runtime.transcript.push_str(&current);
-                runtime.transcript=tail(&runtime.transcript,32*1024);
-                runtime.approving=false;runtime.decision=None;changed=true;
+
+fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::Result<()> {
+    env.with_local_frame(512, |env| {
+        let root = ui::linear(env, activity, true)?;
+        ui::pad(env, activity, &root, 10)?;
+        let header = ui::label(env, activity, "OpenCode Local Rust", 22.0)?;
+        ui::add(env, &root, &header)?;
+        buttons(
+            env,
+            activity,
+            &root,
+            &[
+                ("Chat", CHAT),
+                ("Projetos", PROJECTS),
+                ("Arquivos", FILES),
+                ("Ajustes", SETTINGS),
+            ],
+        )?;
+        let notice = ui::label(env, activity, &app.notice, 13.0)?;
+        ui::add(env, &root, &notice)?;
+        let mut views = Views {
+            activity: env.new_global_ref(activity)?,
+            inputs: Vec::new(),
+            notice: env.new_global_ref(notice)?,
+            transcript: None,
+            transcript_scroll: None,
+            approval: None,
+            approval_buttons: Vec::new(),
+            actions: Vec::new(),
+        };
+        let scroll = ui::widget(env, activity, "android/widget/ScrollView")?;
+        let body = ui::linear(env, activity, true)?;
+        ui::add(env, &scroll, &body)?;
+        ui::weighted(env, &root, &scroll, -1, 0)?;
+        match app.screen {
+            Screen::Chat => {
+                let session = app.library.active();
+                let project = app
+                    .library
+                    .projects()
+                    .iter()
+                    .find(|project| project.id == session.project);
+                let model = if app.preferences.model.is_empty() {
+                    "Selecione um modelo em Ajustes"
+                } else {
+                    &app.preferences.model
+                };
+                push_label(
+                    env,
+                    activity,
+                    &body,
+                    &format!(
+                        "{} · {}\n{model}",
+                        project.map_or("Projeto local", |p| &p.name),
+                        session.title
+                    ),
+                    14.0,
+                )?;
+                let transcript = ui::label(env, activity, "", 15.0)?;
+                ui::flag(env, &transcript, "setTextIsSelectable", true)?;
+                ui::add(env, &body, &transcript)?;
+                views.transcript = Some(env.new_global_ref(transcript)?);
+                views.transcript_scroll = Some(env.new_global_ref(&scroll)?);
+                let permission = ui::linear(env, activity, true)?;
+                let description = ui::label(env, activity, "", 14.0)?;
+                ui::flag(env, &description, "setTextIsSelectable", true)?;
+                ui::add(env, &permission, &description)?;
+                ui::add(env, &body, &permission)?;
+                views.approval = Some(env.new_global_ref(description)?);
+                let controls = ui::linear(env, activity, false)?;
+                for (label, id) in [("Autorizar", APPROVE), ("Negar", DENY), ("Parar", STOP)] {
+                    let button = ui::button(env, activity, label, id)?;
+                    ui::weighted(env, &controls, &button, 0, -2)?;
+                    views.approval_buttons.push(env.new_global_ref(button)?);
+                }
+                ui::add(env, &root, &controls)?;
+                add_input(
+                    env,
+                    activity,
+                    &root,
+                    &mut views,
+                    "Mensagem para o agente",
+                    &app.draft,
+                    131073,
+                    16384,
+                )?;
+                if let Some(input) = views.inputs.last() {
+                    env.call_method(input.as_obj(), "setMaxLines", "(I)V", &[JValue::Int(5)])?;
+                }
+                buttons(env, activity, &root, &[("Enviar", SEND)])?;
+            }
+            Screen::Projects => {
+                push_label(env, activity, &body, "Projetos e conversas", 19.0)?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Nome do projeto ou da conversa",
+                    "",
+                    1,
+                    96,
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[("Novo projeto", NEW_PROJECT), ("Nova conversa", NEW_CHAT)],
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[
+                        ("Importar", IMPORT_CHAT),
+                        ("Exportar JSON", EXPORT_JSON),
+                        ("Exportar MD", EXPORT_MD),
+                    ],
+                )?;
+                for project in app.library.projects() {
+                    env.with_local_frame(16, |env| {
+                        choice(
+                            env,
+                            activity,
+                            &body,
+                            &mut views,
+                            &format!("{}  ·  Nova conversa", project.name),
+                            Action::Project(project.id.clone()),
+                        )
+                    })?;
+                }
+                for conversation in app.library.conversations().iter().rev() {
+                    let name = app
+                        .library
+                        .projects()
+                        .iter()
+                        .find(|project| project.id == conversation.project)
+                        .map_or("Projeto", |project| project.name.as_str());
+                    let marker = if app.library.active().id == conversation.id {
+                        " •"
+                    } else {
+                        ""
+                    };
+                    env.with_local_frame(16, |env| {
+                        choice(
+                            env,
+                            activity,
+                            &body,
+                            &mut views,
+                            &format!("{name} / {}{marker}", conversation.title),
+                            Action::Conversation(conversation.id.clone()),
+                        )
+                    })?;
+                }
+            }
+            Screen::Files => {
+                let directory = app.directory.to_string_lossy();
+                push_label(
+                    env,
+                    activity,
+                    &body,
+                    &format!("Arquivos  /  {directory}"),
+                    19.0,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Caminho relativo ou texto da busca",
+                    &app.file_query,
+                    1,
+                    1024,
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[
+                        ("Abrir", OPEN_FILE),
+                        ("Buscar", FIND_FILES),
+                        ("Subir", UP_DIR),
+                    ],
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[
+                        ("Novo arquivo", CREATE_FILE),
+                        ("Nova pasta", CREATE_DIR),
+                        ("Importar texto", IMPORT_FILE),
+                    ],
+                )?;
+                if let Some(results) = &app.file_results {
+                    let result = ui::label(env, activity, results, 14.0)?;
+                    ui::flag(env, &result, "setTextIsSelectable", true)?;
+                    ui::add(env, &body, &result)?;
+                }
+                match app
+                    .workspace()
+                    .and_then(|workspace| workspace.file_paths(&directory))
+                {
+                    Ok(entries) => {
+                        for (path, directory) in entries {
+                            let name = path.file_name().unwrap_or_default().to_string_lossy();
+                            let label = if directory {
+                                format!("{name}/")
+                            } else {
+                                name.into_owned()
+                            };
+                            env.with_local_frame(16, |env| {
+                                choice(
+                                    env,
+                                    activity,
+                                    &body,
+                                    &mut views,
+                                    &label,
+                                    Action::Path(path, directory),
+                                )
+                            })?;
+                        }
+                    }
+                    Err(error) => push_label(env, activity, &body, &error, 14.0)?,
+                }
+            }
+            Screen::Editor => {
+                if let Some(editor) = &app.editor {
+                    push_label(env, activity, &body, &editor.path, 18.0)?;
+                    add_input(
+                        env,
+                        activity,
+                        &body,
+                        &mut views,
+                        "Conteúdo UTF-8",
+                        &editor.text,
+                        131073,
+                        16384,
+                    )?;
+                    if let Some(input) = views.inputs.last() {
+                        let monospace = env
+                            .get_static_field(
+                                "android/graphics/Typeface",
+                                "MONOSPACE",
+                                "Landroid/graphics/Typeface;",
+                            )?
+                            .l()?;
+                        env.call_method(
+                            input.as_obj(),
+                            "setTypeface",
+                            "(Landroid/graphics/Typeface;)V",
+                            &[JValue::Object(&monospace)],
+                        )?;
+                    }
+                    buttons(env, activity, &root, &[("Salvar arquivo", SAVE_FILE)])?;
+                }
+            }
+            Screen::Settings => {
+                push_label(env, activity, &body, "Provedor e modelo", 19.0)?;
+                let row = ui::linear(env, activity, false)?;
+                for (label, endpoint) in [
+                    ("OpenRouter", provider::OPENROUTER),
+                    ("Zen", provider::ZEN),
+                    ("OpenAI", provider::OPENAI),
+                ] {
+                    let id = DYNAMIC + views.actions.len() as i32;
+                    let button = ui::button(env, activity, label, id)?;
+                    ui::weighted(env, &row, &button, 0, -2)?;
+                    views.actions.push(Action::Provider(endpoint));
+                }
+                ui::add(env, &body, &row)?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Endpoint HTTPS",
+                    &app.preferences.endpoint,
+                    17,
+                    2048,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Identificador do modelo",
+                    &app.preferences.model,
+                    1,
+                    512,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Chave da API (somente em memória)",
+                    app.credential.as_str(),
+                    129,
+                    8192,
+                )?;
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[
+                        ("Salvar", SAVE_PROVIDER),
+                        ("Atualizar catálogo", LOAD_MODELS),
+                    ],
+                )?;
+                let mode = if app.preferences.tools {
+                    "Modo agente · ferramentas ligadas"
+                } else {
+                    "Modo conversa · ferramentas desligadas"
+                };
+                buttons(
+                    env,
+                    activity,
+                    &body,
+                    &[(mode, TOGGLE_TOOLS), ("Medir memória", MEMORY)],
+                )?;
+                if !app.models.is_empty() {
+                    let page = app.model_page * 20;
+                    push_label(
+                        env,
+                        activity,
+                        &body,
+                        &format!(
+                            "Modelos {}–{} de {}",
+                            page + 1,
+                            (page + 20).min(app.models.len()),
+                            app.models.len()
+                        ),
+                        14.0,
+                    )?;
+                    for (index, model) in app.models.iter().enumerate().skip(page).take(20) {
+                        let label = format!("{}\n{}", model.name, model.id);
+                        env.with_local_frame(16, |env| {
+                            choice(
+                                env,
+                                activity,
+                                &body,
+                                &mut views,
+                                &label,
+                                Action::Model(index),
+                            )
+                        })?;
+                    }
+                    buttons(env, activity, &body, &[("Próxima página", MODEL_MORE)])?;
+                }
             }
         }
-    }
-    if changed {
-        if let Some(ui)=&runtime.ui { let _=call_text(&mut env,ui.output.as_obj(),"setText",&format!("{}{}",runtime.transcript,runtime.current)); }
-    }
-    u8::from(runtime.busy.load(Ordering::Acquire) && !runtime.approving)
+        ui::flag(env, &root, "setFocusableInTouchMode", true)?;
+        env.call_method(
+            activity,
+            "showRoot",
+            "(Landroid/view/View;)V",
+            &[JValue::Object(&root)],
+        )?;
+        app.views = Some(views);
+        refresh(env, app, true)?;
+        Ok(())
+    })
 }
+
+fn refresh(env: &mut JNIEnv, app: &App, follow: bool) -> jni::errors::Result<()> {
+    let Some(views) = &app.views else {
+        return Ok(());
+    };
+    ui::text(env, views.notice.as_obj(), "setText", &app.notice)?;
+    for (index, button) in views.approval_buttons.iter().enumerate() {
+        ui::flag(
+            env,
+            button.as_obj(),
+            "setEnabled",
+            if index == 2 {
+                app.job.is_some()
+            } else {
+                app.approval.is_some()
+            },
+        )?;
+    }
+    if follow {
+        if let Some(transcript) = &views.transcript {
+            let content = format!("{}{}", app.transcript, app.current);
+            let content = if content.is_empty() {
+                "Envie uma tarefa ou abra uma conversa em Projetos."
+            } else {
+                &content
+            };
+            ui::text(env, transcript.as_obj(), "setText", content)?;
+        }
+        if let Some(approval) = &views.approval {
+            ui::text(
+                env,
+                approval.as_obj(),
+                "setText",
+                app.approval.as_deref().unwrap_or_default(),
+            )?;
+        }
+        if let Some(scroll) = views
+            .transcript_scroll
+            .as_ref()
+            .filter(|_| app.approval.is_none())
+        {
+            env.call_method(
+                views.activity.as_obj(),
+                "follow",
+                "(Landroid/view/View;)V",
+                &[JValue::Object(scroll.as_obj())],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn pick(env: &mut JNIEnv, app: &App, operation: i32) -> Result<(), String> {
+    let views = app.views.as_ref().ok_or("Interface indisponível.")?;
+    env.call_method(
+        views.activity.as_obj(),
+        "pickDocument",
+        "(I)V",
+        &[JValue::Int(operation)],
+    )
+    .map(|_| ())
+    .map_err(|error| error.to_string())
+}
+
+fn export(env: &mut JNIEnv, app: &App, markdown: bool) -> Result<(), String> {
+    let bytes = app.library.export(markdown)?;
+    let array = env
+        .byte_array_from_slice(&bytes)
+        .map_err(|error| error.to_string())?;
+    let array = JObject::from(array);
+    let views = app.views.as_ref().ok_or("Interface indisponível.")?;
+    env.call_method(
+        views.activity.as_obj(),
+        "saveDocument",
+        "([BZ)V",
+        &[JValue::Object(&array), JValue::Bool(u8::from(markdown))],
+    )
+    .map(|_| ())
+    .map_err(|error| error.to_string())
+}
+
+fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> {
+    match action {
+        CHAT | PROJECTS | FILES | SETTINGS => {
+            if app.screen == Screen::Chat {
+                app.draft = app.read(env, 0).unwrap_or_default();
+            }
+            app.screen = match action {
+                CHAT => Screen::Chat,
+                PROJECTS => Screen::Projects,
+                FILES => Screen::Files,
+                _ => Screen::Settings,
+            };
+        }
+        SEND => {
+            app.submit(env)?;
+            return Ok(false);
+        }
+        STOP => {
+            if let Some(job) = &app.job {
+                job.cancel.store(true, Ordering::Relaxed);
+                let _ = job.decision.try_send(Decision::Deny);
+                app.notice = "Interrupção solicitada…".into();
+            }
+            app.approval = None;
+            return Ok(false);
+        }
+        APPROVE | DENY => {
+            if app.approval.is_some() {
+                if let Some(job) = &app.job {
+                    job.decision
+                        .try_send(if action == APPROVE {
+                            Decision::Approve
+                        } else {
+                            Decision::Deny
+                        })
+                        .map_err(|_| "A solicitação já expirou.")?;
+                }
+                app.approval = None;
+            }
+            return Ok(false);
+        }
+        NEW_PROJECT | NEW_CHAT => {
+            app.require_idle()?;
+            let name = app.read(env, 0)?;
+            if action == NEW_PROJECT {
+                app.library.create_project(&name)?;
+                app.directory = ".".into();
+            } else {
+                let project = app.library.active().project.clone();
+                app.library.new_conversation(&project, &name)?;
+            }
+            app.draft.clear();
+            app.file_results = None;
+            app.restore()?;
+            app.screen = Screen::Chat;
+        }
+        SAVE_PROVIDER | TOGGLE_TOOLS => {
+            app.save_settings(env)?;
+            if action == TOGGLE_TOOLS {
+                app.preferences.tools = !app.preferences.tools;
+                app.store_preferences()?;
+            }
+            app.notice = "Preferências salvas.".into();
+        }
+        LOAD_MODELS => {
+            if app.catalog_running {
+                return Ok(false);
+            }
+            app.save_settings(env)?;
+            app.notice = "Consultando catálogo…".into();
+            let config = app.config();
+            let sender = app.outbox.clone();
+            std::thread::Builder::new()
+                .name("oc-catalog".into())
+                .stack_size(512 * 1024)
+                .spawn(move || {
+                    let _ = sender.send(Message::Catalog(provider::models(&config)));
+                })
+                .map_err(|error| error.to_string())?;
+            app.catalog_running = true;
+            return Ok(false);
+        }
+        MODEL_MORE => {
+            app.save_settings(env)?;
+            app.model_page = (app.model_page + 1) % app.models.len().div_ceil(20).max(1);
+        }
+        MEMORY => {
+            let views = app.views.as_ref().ok_or("Interface indisponível.")?;
+            env.call_method(views.activity.as_obj(), "memory", "()V", &[])
+                .map_err(|error| error.to_string())?;
+            return Ok(false);
+        }
+        IMPORT_CHAT | IMPORT_FILE => {
+            app.require_idle()?;
+            pick(env, app, action)?;
+            return Ok(false);
+        }
+        EXPORT_JSON | EXPORT_MD => {
+            export(env, app, action == EXPORT_MD)?;
+            return Ok(false);
+        }
+        OPEN_FILE | CREATE_FILE | CREATE_DIR => {
+            app.require_idle()?;
+            let name = app.read(env, 0)?;
+            if name.trim().is_empty() {
+                return Err("Informe um caminho relativo.".into());
+            }
+            let path = app.directory.join(name.trim());
+            let path = path.to_str().ok_or("Caminho inválido.")?;
+            if action == CREATE_DIR {
+                app.workspace()?.create_directory(path)?;
+            } else {
+                app.open_file(path, action == CREATE_FILE)?;
+            }
+        }
+        UP_DIR => {
+            app.directory.pop();
+            if app.directory.as_os_str().is_empty() {
+                app.directory.push(".");
+            }
+            app.file_results = None;
+        }
+        FIND_FILES => {
+            app.require_idle()?;
+            app.file_query = app.read(env, 0)?;
+            let result = app
+                .workspace()?
+                .search(&app.directory.to_string_lossy(), &app.file_query)?;
+            let mut lines = Vec::new();
+            for entry in result["matches"].as_array().into_iter().flatten() {
+                lines.push(format!(
+                    "{}:{}\n{}",
+                    entry["path"].as_str().unwrap_or_default(),
+                    entry["line"],
+                    entry["text"].as_str().unwrap_or_default()
+                ));
+            }
+            if lines.is_empty() {
+                lines.push("Nenhuma ocorrência.".into());
+            }
+            if result["truncated"] == true {
+                lines.push("Busca limitada. Refine o texto ou a pasta.".into());
+            }
+            app.file_results = Some(lines.join("\n\n"));
+        }
+        SAVE_FILE => {
+            app.edit_save(env)?;
+            return Ok(false);
+        }
+        id if id >= DYNAMIC => {
+            if app.catalog_running && app.screen == Screen::Settings {
+                return Ok(false);
+            }
+            app.dynamic(env, id)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeCreate(
+    mut env: JNIEnv,
+    activity: JObject,
+    path: JString,
+) {
+    let result = (|| -> Result<(), String> {
+        let path: String = env
+            .get_string(&path)
+            .map_err(|error| error.to_string())?
+            .into();
+        let mut state = APP
+            .get_or_init(|| Mutex::new(None))
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if state.is_none() {
+            *state = Some(App::open(path.into())?);
+        }
+        render(&mut env, &activity, state.as_mut().unwrap()).map_err(|error| error.to_string())
+    })();
+    if let Err(error) = result {
+        show_native_error(&mut env, &activity, &error);
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeAction(
+    mut env: JNIEnv,
+    activity: JObject,
+    action: jint,
+) {
+    with_app(|app| {
+        let result = match handle(&mut env, app, action) {
+            Ok(true) => render(&mut env, &activity, app),
+            Ok(false) => refresh(
+                &mut env,
+                app,
+                matches!(action, SEND | APPROVE | DENY | STOP),
+            ),
+            Err(error) => {
+                app.notice = error;
+                refresh(&mut env, app, false)
+            }
+        };
+        if let Err(error) = result {
+            show_native_error(&mut env, &activity, &error.to_string());
+        }
+    });
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
+    mut env: JNIEnv,
+    activity: JObject,
+) -> jboolean {
+    with_app(|app| {
+        let mut changed = false;
+        let mut rebuild = false;
+        for _ in 0..64 {
+            let Ok(message) = app.inbox.try_recv() else {
+                break;
+            };
+            changed = true;
+            match message {
+                Message::Catalog(result) => {
+                    app.catalog_running = false;
+                    match result {
+                        Ok(models) => {
+                            app.notice =
+                                format!("{} modelos retornados pelo provedor.", models.len());
+                            app.models = models;
+                            app.model_page = 0;
+                            rebuild = app.screen == Screen::Settings;
+                        }
+                        Err(error) => app.notice = error,
+                    }
+                }
+                Message::Engine(Event::Delta(text)) => {
+                    append_tail(&mut app.current, &text, 24 * 1024)
+                }
+                Message::Engine(Event::State(text)) => app.notice = text,
+                Message::Engine(Event::Result(text)) => {
+                    append_tail(&mut app.current, &format!("\n\n{text}\n\n"), 24 * 1024)
+                }
+                Message::Engine(Event::Approval(text)) => {
+                    app.notice =
+                        "Operação aguardando autorização. Confira os argumentos no Chat.".into();
+                    app.approval = Some(format!(
+                        "Operação aguardando autorização
+{text}"
+                    ));
+                    rebuild = app.screen == Screen::Chat;
+                }
+                Message::Engine(Event::Finished(text) | Event::Error(text)) => {
+                    append_tail(&mut app.transcript, &app.current, 32 * 1024);
+                    append_tail(&mut app.transcript, &format!("\n\n{text}\n\n"), 32 * 1024);
+                    app.current.clear();
+                    app.notice = text;
+                    app.approval = None;
+                    app.job = None;
+                }
+            }
+        }
+        let result = if rebuild {
+            render(&mut env, &activity, app)
+        } else if changed {
+            refresh(&mut env, app, true)
+        } else {
+            Ok(())
+        };
+        if let Err(error) = result {
+            show_native_error(&mut env, &activity, &error.to_string());
+        }
+        u8::from(app.catalog_running || (app.job.is_some() && app.approval.is_none()))
+    })
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeImport(
+    mut env: JNIEnv,
+    activity: JObject,
+    operation: jint,
+    name: JString,
+    bytes: JByteArray,
+) {
+    with_app(|app| {
+        let result = (|| -> Result<(), String> {
+            app.require_idle()?;
+            let name: String = env
+                .get_string(&name)
+                .map_err(|error| error.to_string())?
+                .into();
+            let bytes = env
+                .convert_byte_array(&bytes)
+                .map_err(|error| error.to_string())?;
+            if operation == IMPORT_CHAT {
+                app.library.import(&bytes, &name)?;
+                app.draft.clear();
+                app.restore()?;
+                app.screen = Screen::Chat;
+            } else if operation == IMPORT_FILE {
+                let leaf = Path::new(&name)
+                    .file_name()
+                    .and_then(|path| path.to_str())
+                    .ok_or("Nome inválido.")?;
+                let path = app.directory.join(leaf);
+                app.workspace()?
+                    .import_file(&path.to_string_lossy(), &bytes)?;
+                app.screen = Screen::Files;
+            }
+            app.notice = "Importação concluída.".into();
+            Ok(())
+        })();
+        if let Err(error) = result {
+            app.notice = error;
+        }
+        if let Err(error) = render(&mut env, &activity, app) {
+            show_native_error(&mut env, &activity, &error.to_string());
+        }
+    });
+}
+
 #[no_mangle]
 pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeDestroy(_: JNIEnv, _: JObject) {
-    if let Some(lock)=RUNTIME.get() {
-        let mut runtime=lock.lock().unwrap_or_else(|e|e.into_inner());
-        runtime.cancel.store(true,Ordering::Relaxed);
-        if let Some(tx)=&runtime.decision {let _=tx.try_send(Decision::Deny);}
-        while runtime.events.try_recv().is_ok() {}
-        runtime.ui=None;
-    }
+    with_app(|app| {
+        app.views = None;
+    });
 }

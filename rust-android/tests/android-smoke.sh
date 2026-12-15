@@ -20,6 +20,7 @@ cat rust-android/device-evidence/memory-idle-x86_64.txt
 adb shell getprop ro.build.version.sdk > rust-android/device-evidence/android-api.txt
 adb shell getprop ro.product.cpu.abi > rust-android/device-evidence/abi.txt
 adb exec-out screencap -p > rust-android/device-evidence/portrait.png
+python3 rust-android/tests/android-actions.py
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 2

@@ -1,6 +1,15 @@
 package ai.opencode.rust;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.view.WindowInsets;
+import android.widget.ScrollView;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,6 +24,101 @@ public final class MainActivity extends Activity {
     private native void nativeAction(int action);
     private native boolean nativePoll();
     private native void nativeDestroy();
+    private native void nativeImport(int operation, String name, byte[] data);
+    private byte[] pendingExport;
+    private static final int SAVE_DOCUMENT = 80;
+
+    public int dp(int value) {
+        return Math.round(getResources().getDisplayMetrics().density * value);
+    }
+
+    public void showRoot(View root) {
+        final int padding = dp(10);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets keyboard = insets.getInsets(WindowInsets.Type.ime());
+                view.setPadding(padding + bars.left, padding + bars.top, padding + bars.right,
+                    padding + Math.max(bars.bottom, keyboard.bottom));
+            }
+            return insets;
+        });
+        setContentView(root);
+        root.requestFocus();
+        root.requestApplyInsets();
+    }
+
+    public void follow(View view) {
+        if (view instanceof ScrollView) {
+            ScrollView scroll = (ScrollView) view;
+            scroll.post(() -> scroll.smoothScrollTo(0, scroll.getChildAt(0).getHeight()));
+        }
+    }
+
+    public void showError(String error) {
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+    }
+
+    public void pickDocument(int operation) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(intent, operation);
+    }
+
+    public void saveDocument(byte[] data, boolean markdown) {
+        pendingExport = data;
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.setType(markdown ? "text/markdown" : "application/json");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.putExtra(Intent.EXTRA_TITLE, markdown ? "OpenCode.md" : "OpenCode.json");
+        startActivityForResult(intent, SAVE_DOCUMENT);
+    }
+
+    @Override
+    protected void onActivityResult(int operation, int result, Intent intent) {
+        super.onActivityResult(operation, result, intent);
+        byte[] export = pendingExport;
+        if (operation == SAVE_DOCUMENT) pendingExport = null;
+        if (result != RESULT_OK || intent == null || intent.getData() == null) return;
+        Uri uri = intent.getData();
+        new Thread(() -> {
+            try {
+                if (operation == SAVE_DOCUMENT) {
+                    if (export == null) throw new java.io.IOException("A exportação expirou.");
+                    try (OutputStream stream = getContentResolver().openOutputStream(uri, "wt")) {
+                        if (stream == null) throw new java.io.IOException("Destino indisponível.");
+                        stream.write(export);
+                    }
+                    runOnUiThread(() -> showError("Conversa exportada."));
+                    return;
+                }
+                int limit = operation == 18 ? 1024 * 1024 : 2 * 1024 * 1024;
+                String name = "Importado.txt";
+                try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) name = cursor.getString(0);
+                }
+                byte[] data;
+                try (InputStream stream = getContentResolver().openInputStream(uri);
+                        ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+                    if (stream == null) throw new java.io.IOException("Documento indisponível.");
+                    byte[] chunk = new byte[8192];
+                    int count;
+                    while ((count = stream.read(chunk)) != -1) {
+                        if (buffer.size() + count > limit) throw new java.io.IOException("Documento acima do limite de importação.");
+                        buffer.write(chunk, 0, count);
+                    }
+                    data = buffer.toByteArray();
+                }
+                final String displayName = name;
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) nativeImport(operation, displayName, data);
+                });
+            } catch (java.io.IOException | SecurityException exception) {
+                runOnUiThread(() -> showError("Falha ao acessar o documento: " + exception.getMessage()));
+            }
+        }, "oc-document").start();
+    }
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (nativePoll()) handler.postDelayed(this, 250);
@@ -22,6 +126,7 @@ public final class MainActivity extends Activity {
     };
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         nativeCreate(getFilesDir().getAbsolutePath());
         handler.post(poll);
     }

@@ -20,10 +20,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Engine regression and confinement tests
         working-directory: rust-android
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
       - name: Validate Rust Android adapter on host
         working-directory: rust-android
-        run: cargo check --workspace
+        run: cargo check --locked --workspace
   android:
     timeout-minutes: 25
     runs-on: ubuntu-24.04
@@ -58,7 +58,7 @@ jobs:
           export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android26-clang"
           export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
-          cargo build --release --target aarch64-linux-android -p opencode-rust-android
+          cargo build --locked --release --target aarch64-linux-android -p opencode-rust-android
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
           cp target/aarch64-linux-android/release/libopencode_rust.so android/app/src/main/jniLibs/arm64-v8a/
           "$NDK_BIN/llvm-readelf" -l target/aarch64-linux-android/release/libopencode_rust.so > native-elf.txt
@@ -97,15 +97,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" > rust-android/apk-badging.txt
           test "$(unzip -Z1 "$APK" | grep -c '^lib/')" -eq 1
           ! unzip -Z1 "$APK" | grep -E 'libopencode\.so|libjsc|libflutter|libhermes|assets/standalone'
-          cp "$APK" rust-android/OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk
+          cp "$APK" rust-android/OpenCode-Local-Rust-0.2.0-arm64-UNSIGNED.apk
           cd rust-android
-          sha256sum OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk > SHA256SUMS
-          wc -c OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk | tee apk-size.txt
+          sha256sum OpenCode-Local-Rust-0.2.0-arm64-UNSIGNED.apk > SHA256SUMS
+          wc -c OpenCode-Local-Rust-0.2.0-arm64-UNSIGNED.apk | tee apk-size.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED
+          name: OpenCode-Local-Rust-0.2.0-arm64-UNSIGNED
           path: |
-            rust-android/OpenCode-Local-Rust-0.1.0-arm64-UNSIGNED.apk
+            rust-android/OpenCode-Local-Rust-0.2.0-arm64-UNSIGNED.apk
             rust-android/SHA256SUMS
             rust-android/apk-size.txt
             rust-android/native-elf.txt
@@ -123,7 +123,7 @@ jobs:
           export CC_x86_64_linux_android="$NDK_BIN/x86_64-linux-android26-clang"
           export AR_x86_64_linux_android="$NDK_BIN/llvm-ar"
           export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
-          cargo build --release --target x86_64-linux-android -p opencode-rust-android
+          cargo build --locked --release --target x86_64-linux-android -p opencode-rust-android
           mkdir -p android/app/src/main/jniLibs/x86_64
           cp target/x86_64-linux-android/release/libopencode_rust.so android/app/src/main/jniLibs/x86_64/
           cd android
