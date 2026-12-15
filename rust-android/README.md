@@ -93,6 +93,21 @@ consultou o run privado `49454231695` com o token restrito do runner e
 confirmou o ID, a conclusão, jobs e artefatos reais. Essa verificação
 independente não envolve chamadas a modelo. O teste ao vivo não foi realizado dentro do aplicativo Android.
 
+## Servidor MCP
+
+Esta branch integra um servidor MCP HTTPS via Streamable HTTP. Configure
+a URL e, se necessário, um token separado em Ajustes. O token permanece
+em memória e só é enviado ao servidor MCP escolhido. Descoberta e chamada
+exigem autorização individual. A aprovação identifica o destino real.
+
+O motor negocia a sessão, limita catálogo e respostas, expõe o schema de cada ferramenta quando solicitado, confere o ID de
+cada resposta e valida tipos básicos, propriedades e campos obrigatórios
+dos argumentos. O servidor continua responsável pelas regras completas
+do schema. Resultados externos são entregues como dados. Imagens e outros
+conteúdos multimodais não são repassados nesta versão. A perda da conexão
+não dispara de novo uma chamada incerta. Esta integração não cobre MCP
+stdio, o transporte SSE legado, notificações de progresso ou OAuth.
+
 ## Construção
 
 O projeto independente fica neste diretório. Execute `cargo test --locked

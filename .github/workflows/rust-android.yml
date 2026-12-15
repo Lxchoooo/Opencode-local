@@ -1,7 +1,7 @@
 name: Rust Android independent preview
 on:
   push:
-    branches: ['rust/android-native', 'rust/github-actions', 'rust/github-resume']
+    branches: ['rust/android-native', 'rust/github-actions', 'rust/github-resume', 'rust/mcp']
     paths: ['rust-android/**', '!rust-android/**/*.md', '!rust-android/README.md', '.github/workflows/rust-android.yml']
   pull_request:
     paths: ['rust-android/**', '.github/workflows/rust-android.yml']
@@ -51,6 +51,22 @@ jobs:
           OC_GITHUB_DISPATCH_FIXTURE: enabled
           OC_GITHUB_TEST_TOKEN: ${{ github.token }}
         run: cargo test --locked -p opencode-rust-engine dispatches_and_observes_the_isolated_github_fixture -- --ignored
+  mcp-public-catalog:
+    if: github.ref == 'refs/heads/rust/mcp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Discover a public MCP catalogue using Streamable HTTP
+        working-directory: rust-android
+        env:
+          OC_MCP_PUBLIC_TEST: enabled
+        run: cargo test --locked -p opencode-rust-engine discovers_tools_from_a_real_public_mcp_server -- --ignored
   android:
     timeout-minutes: 25
     runs-on: ubuntu-24.04
@@ -124,15 +140,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" > rust-android/apk-badging.txt
           test "$(unzip -Z1 "$APK" | grep -c '^lib/')" -eq 1
           ! unzip -Z1 "$APK" | grep -E 'libopencode\.so|libjsc|libflutter|libhermes|assets/standalone'
-          cp "$APK" rust-android/OpenCode-Local-Rust-0.5.0-arm64-UNSIGNED.apk
+          cp "$APK" rust-android/OpenCode-Local-Rust-0.6.0-arm64-UNSIGNED.apk
           cd rust-android
-          sha256sum OpenCode-Local-Rust-0.5.0-arm64-UNSIGNED.apk > SHA256SUMS
-          wc -c OpenCode-Local-Rust-0.5.0-arm64-UNSIGNED.apk | tee apk-size.txt
+          sha256sum OpenCode-Local-Rust-0.6.0-arm64-UNSIGNED.apk > SHA256SUMS
+          wc -c OpenCode-Local-Rust-0.6.0-arm64-UNSIGNED.apk | tee apk-size.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenCode-Local-Rust-0.5.0-arm64-UNSIGNED
+          name: OpenCode-Local-Rust-0.6.0-arm64-UNSIGNED
           path: |
-            rust-android/OpenCode-Local-Rust-0.5.0-arm64-UNSIGNED.apk
+            rust-android/OpenCode-Local-Rust-0.6.0-arm64-UNSIGNED.apk
             rust-android/SHA256SUMS
             rust-android/apk-size.txt
             rust-android/native-elf.txt

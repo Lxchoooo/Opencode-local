@@ -255,3 +255,29 @@ passou em 27 testes locais com seis famílias de linguagens. A
 [CI 49459715557](https://github.com/taldoshawn/Opencode-local/actions/runs/49459715557)
 está validando a integração Android e as medições de memória. Essas
 duas etapas ainda não integram o APK 0.5.0.
+
+## Rust Android 0.6.0
+
+A [CI 49459097111](https://github.com/taldoshawn/Opencode-local/actions/runs/49459097111)
+aprovou a revisão `68d71df72ae670d197b815ef8f735a52833e2d48`, com 25 testes
+Rust, consulta ao catálogo MCP público do DeepWiki, build ARM64, lint e teste
+em emulador. Os testes do motor verificaram negociação de sessão MCP,
+descoberta, validação de parâmetros, chamada HTTP e correlação pelo ID da
+resposta SSE. O teste externo apenas enumerou ferramentas públicas. O teste
+Android verificou o campo de configuração MCP e os fluxos de editor,
+checkpoint, verificação, recuperação após reinício e rotação.
+
+| Snapshot Android 15 x86_64 | PSS em KiB | RSS em KiB |
+| --- | ---: | ---: |
+| Após abertura do chat vazio | 19.260 | 139.004 |
+| Após o percurso e rotação | 20.477 | 121.564 |
+
+Após a rotação, o Swap PSS foi 268 KiB. O
+[artefato de evidências](https://github.com/taldoshawn/Opencode-local/actions/runs/49459097111/artifacts/16841868037)
+contém os dados do emulador. As medições não incluem inferência nem um
+telefone ARM64.
+
+O [APK ARM64 publicado](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.6.0-rust-preview)
+tem 2.287.322 bytes, pacote `ai.opencode.local.rust`, `versionCode=6` e a
+assinatura permanente das prévias Rust. O SHA-256 é
+`2e0f49b523684194cfd049e8296e0c65e8e54189154cb4ab1774f3857466b0b1`.

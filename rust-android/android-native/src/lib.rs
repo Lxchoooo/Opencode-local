@@ -80,6 +80,8 @@ enum Action {
 struct Preferences {
     endpoint: String,
     model: String,
+    #[serde(default)]
+    mcp_endpoint: String,
     #[serde(default = "enabled")]
     tools: bool,
 }
@@ -91,6 +93,7 @@ impl Default for Preferences {
         Self {
             endpoint: provider::OPENROUTER.into(),
             model: String::new(),
+            mcp_endpoint: String::new(),
             tools: true,
         }
     }
@@ -128,6 +131,7 @@ struct App {
     preferences: Preferences,
     credential: zeroize::Zeroizing<String>,
     github_token: zeroize::Zeroizing<String>,
+    mcp_token: zeroize::Zeroizing<String>,
     screen: Screen,
     views: Option<Views>,
     draft: String,
@@ -163,6 +167,7 @@ impl App {
             library,
             credential: Default::default(),
             github_token: Default::default(),
+            mcp_token: Default::default(),
             screen: Screen::Chat,
             views: None,
             draft: String::new(),
@@ -264,6 +269,9 @@ impl App {
             tools: self.preferences.tools,
             key: self.credential.to_string(),
             github_token: self.github_token.to_string(),
+            mcp_endpoint: (!self.preferences.mcp_endpoint.is_empty())
+                .then(|| self.preferences.mcp_endpoint.clone()),
+            mcp_token: self.mcp_token.to_string(),
         }
     }
 
@@ -288,6 +296,16 @@ impl App {
         let model = self.read(env, 1)?.trim().to_owned();
         let mut key = zeroize::Zeroizing::new(self.read(env, 2)?);
         let mut github_token = zeroize::Zeroizing::new(self.read(env, 3)?);
+        let mcp_endpoint = self.read(env, 4)?.trim().to_owned();
+        let mut mcp_token = zeroize::Zeroizing::new(self.read(env, 5)?);
+        if !mcp_endpoint.is_empty() {
+            provider::validate_endpoint(&mcp_endpoint)?;
+        }
+        if mcp_endpoint != self.preferences.mcp_endpoint
+            && mcp_token.as_str() == self.mcp_token.as_str()
+        {
+            mcp_token.clear();
+        }
         provider::validate_endpoint(&endpoint)?;
         if endpoint != self.preferences.endpoint {
             if key.as_str() == self.credential.as_str() {
@@ -300,6 +318,8 @@ impl App {
         self.preferences.model = model;
         std::mem::swap(&mut self.credential, &mut key);
         std::mem::swap(&mut self.github_token, &mut github_token);
+        self.preferences.mcp_endpoint = mcp_endpoint;
+        std::mem::swap(&mut self.mcp_token, &mut mcp_token);
         self.store_preferences()
     }
 
@@ -1047,6 +1067,26 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     &mut views,
                     "Token GitHub opcional (somente em memória)",
                     app.github_token.as_str(),
+                    129,
+                    8192,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Servidor MCP HTTPS opcional",
+                    &app.preferences.mcp_endpoint,
+                    17,
+                    2048,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Token MCP opcional (somente em memória)",
+                    app.mcp_token.as_str(),
                     129,
                     8192,
                 )?;
