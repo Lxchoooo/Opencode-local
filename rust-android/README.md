@@ -91,8 +91,7 @@ comandos de Shell nem outras operações com efeitos externos.
 O [teste de integração 49455966502](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502)
 consultou o run privado `49454231695` com o token restrito do runner e
 confirmou o ID, a conclusão, jobs e artefatos reais. Essa verificação
-independente não envolve chamadas a modelo. A execução no Android
-ainda depende dos resultados do job de dispositivo.
+independente não envolve chamadas a modelo. O teste ao vivo não foi realizado dentro do aplicativo Android.
 
 ## Construção
 
@@ -107,7 +106,7 @@ de ser publicado nas Releases. A chave não faz parte do código ou artefatos.
 ## Escopo desta versão
 
 Os recursos do app anterior incluem visão de tela, janela flutuante, ADB,
-APKLint, navegador, MCP, monitoramento do GitHub, delegação, análise semântica
+APKLint, navegador, MCP, delegação, análise semântica
 e outras modalidades. Esses recursos ainda não têm paridade na edição Rust.
 O suporte a provedores cobre Chat Completions com SSE e catálogo onde disponível,
 sem verificação de todos os modelos nem dos parâmetros nativos de esforço.

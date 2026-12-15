@@ -211,3 +211,47 @@ sucesso, sem publicar artefatos ou releases. O APK 0.4.0 cobre somente
 o acompanhamento de execuções existentes. O restante está em validação
 para a versão seguinte. PSS e RSS no aparelho físico ARM64 seguem sem
 medição nesta execução.
+
+## Rust Android 0.5.0
+
+A [CI 49458297629](https://github.com/taldoshawn/Opencode-local/actions/runs/49458297629)
+aprovou o código `88d98cc9018f135e80b9ae918ce4a29509e2240a` com 22 testes
+Rust sem rede, teste real de disparo e acompanhamento, build ARM64, lint,
+alinhamento de 16 KiB e instalação e uso em emulador. O teste real disparou
+o [workflow isolado 49458401638](https://github.com/taldoshawn/Opencode-local/actions/runs/49458401638)
+e conferiu a conclusão usando o ID retornado. Ele não publicou nem
+alterou releases. Os testes Rust também cobrem o vínculo da espera
+persistida ao ID autorizado, a verificação do prazo e a reinserção da
+credencial sem persistir o token.
+
+O primeiro teste de emulador da 0.5.0 teve uma falha de infraestrutura.
+O XML mostrou um aviso de que o Pixel Launcher não respondia por cima da
+atividade. O teste passou a repetir a abertura apenas diante desse aviso
+específico, preservando o diagnóstico para avisos do aplicativo. A nova
+execução verificou o editor, checkpoints, tela de verificação,
+retomada ordinária de uma tarefa após encerrar o processo e rotação.
+A retomada de uma espera real foi testada pelo vínculo no motor;
+o percurso Android usou uma falha de rede controlada.
+
+| Snapshot Android 15 x86_64 | PSS em KiB | RSS em KiB |
+| --- | ---: | ---: |
+| Após abertura do chat vazio | 18.136 | 138.876 |
+| Após o percurso e rotação | 19.649 | 116.740 |
+
+Após a rotação também foram registrados 282 KiB de Swap PSS.
+[Capturas, hierarquias e métricas](https://github.com/taldoshawn/Opencode-local/actions/runs/49458297629/artifacts/16841394151).
+
+O [APK ARM64 publicado](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.5.0-rust-preview)
+tem 2.262.746 bytes, mesmo pacote e certificado das prévias Rust anteriores
+e `versionCode=5`. SHA-256 do APK
+`15e1a12bd206fbdba90eb335bb81c12d26ab5efffa1a961b6a08486c216febd2`.
+
+O [MCP Streamable HTTP](https://github.com/taldoshawn/Opencode-local/tree/rust/mcp/rust-android)
+passou em 25 testes Rust, incluindo uma sessão HTTP completa com descoberta,
+validação e chamada em um fixture local. A descoberta no MCP público também
+passou na [CI 49459097111](https://github.com/taldoshawn/Opencode-local/actions/runs/49459097111).
+O [editor com símbolos de Tree-sitter](https://github.com/taldoshawn/Opencode-local/tree/rust/code-outline/rust-android)
+passou em 27 testes locais com seis famílias de linguagens. A
+[CI 49459715557](https://github.com/taldoshawn/Opencode-local/actions/runs/49459715557)
+está validando a integração Android e as medições de memória. Essas
+duas etapas ainda não integram o APK 0.5.0.
