@@ -47,6 +47,15 @@ edição exata, gravação com SHA-256, alterações em grupo e Shell Android
 com timeout. O Shell aprovado usa o UID do aplicativo; só os binários do
 sistema disponíveis ao app podem ser presumidos. A comunicação com o provedor
 inclui as mensagens e os resultados de ferramentas usados para a tarefa.
+O motor preserva os blocos de continuidade recebidos em streaming durante
+um turno com ferramentas e os devolve ao mesmo provedor. O diário privado
+mantém esses dados enquanto a tarefa está pendente. Os blocos não aparecem
+no chat, nas exportações ou no histórico de turnos concluídos.
+
+Uma negativa de autorização impede nova solicitação idêntica no mesmo
+turno, mesmo após outras ferramentas terminarem. Uma operação protegida
+interrompida sem resultado confirmado também não é repetida automaticamente.
+O resultado estruturado informa a recusa ou a incerteza ao modelo.
 
 O histórico recente em memória, o contexto, as respostas, o catálogo, a fila
 de eventos e a saída de processos têm limites explícitos. O histórico de
