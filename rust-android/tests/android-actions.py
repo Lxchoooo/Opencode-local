@@ -77,6 +77,7 @@ assert any("1 arquivo(s) restaurado(s)." == node.get("text") for node in snapsho
 click(snapshot("restored-nav"), text="Ajustes")
 settings = snapshot("settings")
 assert any(node.get("text") == "https://openrouter.ai/api/v1" for node in settings)
+assert any("Token GitHub opcional" in node.get("text", "") for node in settings)
 click(settings, text="https://openrouter.ai/api/v1")
 adb("shell", "input", "keycombination", "113", "29")
 type_text("https://127.0.0.1:1/v1")

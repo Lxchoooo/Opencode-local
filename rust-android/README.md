@@ -63,6 +63,27 @@ O motor verifica arquivos declarados, com limite de 32 por plano. O estado
 não representa uma análise de todos os arquivos, serviços externos,
 ambiente ou dependências não declarados.
 
+## Acompanhamento do GitHub Actions
+
+A ferramenta `github_wait_run` solicita autorização de leitura para observar
+uma execução informada por proprietário, repositório e ID. O motor consulta
+o GitHub com intervalo crescente e respeita Retry-After e os limites da API.
+Durante a espera não consulta o modelo. Ao concluir, devolve a conclusão
+real, até três páginas de jobs e a primeira página de artefatos, com limites
+explícitos. O cancelamento encerra o acompanhamento local.
+
+Repositórios privados aceitam um token GitHub separado, apenas em memória.
+O token do provedor nunca é enviado ao GitHub. Não há disparo ou cancelamento
+remoto de workflows, nem download automático de logs ou artefatos. Se o
+Android encerrar o processo, a pendência permanece no diário e a retomada
+exige ação do usuário.
+
+O [teste de integração 49455966502](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502)
+consultou o run privado `49454231695` com o token restrito do runner e
+confirmou o ID, a conclusão, jobs e artefatos reais. Essa verificação
+independente não envolve chamadas a modelo. A execução no Android
+ainda depende dos resultados do job de dispositivo.
+
 ## Construção
 
 O projeto independente fica neste diretório. Execute `cargo test --locked

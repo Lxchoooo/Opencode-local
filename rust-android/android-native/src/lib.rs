@@ -127,6 +127,7 @@ struct App {
     library: Library,
     preferences: Preferences,
     credential: zeroize::Zeroizing<String>,
+    github_token: zeroize::Zeroizing<String>,
     screen: Screen,
     views: Option<Views>,
     draft: String,
@@ -161,6 +162,7 @@ impl App {
             home,
             library,
             credential: Default::default(),
+            github_token: Default::default(),
             screen: Screen::Chat,
             views: None,
             draft: String::new(),
@@ -261,6 +263,7 @@ impl App {
             model: self.preferences.model.clone(),
             tools: self.preferences.tools,
             key: self.credential.to_string(),
+            github_token: self.github_token.to_string(),
         }
     }
 
@@ -284,6 +287,7 @@ impl App {
         let endpoint = self.read(env, 0)?.trim().to_owned();
         let model = self.read(env, 1)?.trim().to_owned();
         let mut key = zeroize::Zeroizing::new(self.read(env, 2)?);
+        let mut github_token = zeroize::Zeroizing::new(self.read(env, 3)?);
         provider::validate_endpoint(&endpoint)?;
         if endpoint != self.preferences.endpoint {
             if key.as_str() == self.credential.as_str() {
@@ -295,6 +299,7 @@ impl App {
         self.preferences.endpoint = endpoint;
         self.preferences.model = model;
         std::mem::swap(&mut self.credential, &mut key);
+        std::mem::swap(&mut self.github_token, &mut github_token);
         self.store_preferences()
     }
 
@@ -1032,6 +1037,16 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     &mut views,
                     "Chave da API (somente em memória)",
                     app.credential.as_str(),
+                    129,
+                    8192,
+                )?;
+                add_input(
+                    env,
+                    activity,
+                    &body,
+                    &mut views,
+                    "Token GitHub opcional (somente em memória)",
+                    app.github_token.as_str(),
                     129,
                     8192,
                 )?;
