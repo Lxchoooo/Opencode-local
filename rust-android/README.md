@@ -37,8 +37,14 @@ como ID canônico, limite de contexto, preço de texto, suporte a ferramentas,
 imagens e níveis de raciocínio anunciados. A consulta distingue entradas
 que exigem APIs diferentes de Chat Completions. Os preços publicados e as
 capacidades anunciadas podem variar conforme a rota do provedor. A informação
-no catálogo não confirma disponibilidade de inferência, e imagens e níveis
-de raciocínio nativos ainda não são enviados por esta interface.
+no catálogo não confirma disponibilidade de inferência, e imagens ainda não são enviados por esta interface.
+
+O seletor **Esforço** fica no chat e nos ajustes. As opções operacionais
+controlam o limite de 8, 12 ou 18 rodadas de inferência no turno. As opções
+nativas aparecem quando o catálogo da rota e do modelo anuncia níveis
+compatíveis. Dados ausentes ou um modelo diferente fazem o motor usar o
+padrão operacional. A escolha vale para a próxima solicitação e mantém as
+mesmas regras de aprovação e verificação.
 
 O worker conversa com o provedor, interpreta SSE, solicita aprovação para
 escritas e comandos, entrega resultados estruturados ao modelo e retoma o

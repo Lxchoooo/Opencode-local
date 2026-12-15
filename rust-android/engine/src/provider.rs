@@ -62,6 +62,8 @@ pub struct Model {
     pub free_text: Option<bool>,
     pub chat_compatible: Option<bool>,
     pub required_api: Option<String>,
+    pub(crate) zen_chat_effort: bool,
+    pub(crate) openrouter_chat_effort: bool,
 }
 
 #[derive(Deserialize)]
@@ -79,13 +81,29 @@ struct CatalogEntry {
     context_length: Option<u64>,
     pricing: Option<RouterPricing>,
     supported_parameters: Option<Vec<String>>,
+    reasoning_options: Option<Vec<RouterReasoningOption>>,
     architecture: Option<RouterArchitecture>,
     modalities: Option<ZenModalities>,
     capabilities: Option<ZenCapabilities>,
     limit: Option<ZenLimit>,
     cost: Option<ZenCost>,
-    api: Option<std::collections::HashMap<String, serde::de::IgnoredAny>>,
+    api: Option<std::collections::HashMap<String, ZenApi>>,
     recommended_api: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RouterReasoningOption {
+    values: Option<Vec<Option<String>>>,
+}
+
+#[derive(Deserialize)]
+struct ZenApi {
+    sdk: Option<ZenSdk>,
+}
+
+#[derive(Deserialize)]
+struct ZenSdk {
+    opencodeai: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -165,21 +183,52 @@ impl CatalogEntry {
                     .as_ref()
                     .map(|parameters| parameters.iter().any(|value| value == "tools"))
             });
-        let reasoning_efforts = self
+        let zen_chat_effort = self
+            .api
+            .as_ref()
+            .and_then(|apis| apis.get("chat-completions"))
+            .and_then(|api| api.sdk.as_ref())
+            .and_then(|sdk| sdk.opencodeai.as_deref())
+            == Some("@opencode/ai/providers/openai-compatible");
+        let openrouter_chat_effort = self
+            .supported_parameters
+            .as_ref()
+            .is_some_and(|parameters| parameters.iter().any(|parameter| parameter == "reasoning"))
+            && self.reasoning_options.is_some();
+        let zen_efforts = self
             .capabilities
             .and_then(|value| value.reasoning)
-            .and_then(|value| value.effort)
-            .unwrap_or_default()
+            .and_then(|value| value.effort);
+        let router_efforts = || {
+            self.reasoning_options
+                .unwrap_or_default()
+                .into_iter()
+                .flat_map(|option| option.values.into_iter().flatten().flatten())
+                .filter(|effort| {
+                    matches!(
+                        effort.as_str(),
+                        "none" | "minimal" | "low" | "medium" | "high" | "xhigh"
+                    )
+                })
+                .collect()
+        };
+        let mut reasoning_efforts = Vec::new();
+        for effort in zen_efforts
+            .unwrap_or_else(router_efforts)
             .into_iter()
             .filter(|effort| {
                 !effort.is_empty()
                     && effort.len() <= 24
                     && effort
                         .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
             })
             .take(12)
-            .collect();
+        {
+            if !reasoning_efforts.contains(&effort) {
+                reasoning_efforts.push(effort);
+            }
+        }
         let image_input = self
             .modalities
             .and_then(|value| value.input)
@@ -236,6 +285,8 @@ impl CatalogEntry {
             free_text,
             chat_compatible,
             required_api: nonempty(self.recommended_api.or(self.kind), 40),
+            zen_chat_effort,
+            openrouter_chat_effort,
         })
     }
 }
@@ -281,7 +332,7 @@ mod tests {
     #[test]
     fn reads_metadata_from_both_real_catalog_formats() {
         let json = br#"{"data":[
-            {"id":"deepseek-v4.1-flash-free","type":"chat","canonical_id":"deepseek/deepseek-v4.1-flash-1017","limit":{"context":200000},"modalities":{"input":["text","image/png"]},"capabilities":{"tools":{"supported":true},"reasoning":{"effort":["low","high","max"]}},"api":{"chat-completions":{}},"cost":{"text":{"input":{"price":0},"output":{"price":0}}}},
+            {"id":"deepseek-v4.1-flash-free","type":"chat","canonical_id":"deepseek/deepseek-v4.1-flash-1017","limit":{"context":200000},"modalities":{"input":["text","image/png"]},"capabilities":{"tools":{"supported":true},"reasoning":{"effort":["low","high","max"]}},"api":{"chat-completions":{"sdk":{"opencodeai":"@opencode/ai/providers/openai-compatible"}}},"cost":{"text":{"input":{"price":0},"output":{"price":0}}}},
             {"id":"z-ai/glm-5.3:free","context_length":1048576,"architecture":{"input_modalities":["text"],"output_modalities":["text"]},"supported_parameters":["tools","reasoning_effort"],"pricing":{"prompt":"0","completion":"0"}},
             {"id":"claude-example","type":"chat","api":{"messages":{}},"recommended_api":"messages"},
             {"id":"embedding-example","type":"embedding"},
@@ -299,6 +350,20 @@ mod tests {
         assert_eq!(deepseek.tools, Some(true));
         assert_eq!(deepseek.free_text, Some(true));
         assert_eq!(deepseek.chat_compatible, Some(true));
+        let preference = crate::effort::Preference::Native {
+            endpoint: ZEN.into(),
+            model: deepseek.id.clone(),
+            level: "max".into(),
+        };
+        let zen_effort =
+            crate::effort::Effort::resolve(&preference, ZEN, &deepseek.id, Some(deepseek));
+        assert_eq!(zen_effort.native_level(), Some("max"));
+        let mut body = serde_json::json!({"model":deepseek.id});
+        zen_effort.apply(ZEN, &mut body);
+        assert_eq!(body["reasoning_effort"], "max");
+        let fallback =
+            crate::effort::Effort::resolve(&preference, ZEN, "other-model", Some(deepseek));
+        assert_eq!(fallback.native_level(), None);
         let glm = &models[4];
         assert_eq!(glm.free_text, Some(true));
         assert_eq!(glm.tools, Some(true));

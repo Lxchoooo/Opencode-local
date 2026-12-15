@@ -7,6 +7,7 @@ use jni::{
 };
 use opencode_rust_engine::{
     archive::{self, ArchiveStats, ImportedTree},
+    effort::{Depth, Effort, Preference as EffortPreference},
     provider::{self, Model},
     recovery::TurnJournal,
     storage::Library,
@@ -64,6 +65,8 @@ const BACK_TO_EDITOR: i32 = 34;
 const IMPORT_PROJECT: i32 = 35;
 const EXPORT_PROJECT: i32 = 36;
 const SEARCH_MODELS: i32 = 37;
+const SELECT_EFFORT: i32 = 38;
+const BACK_FROM_EFFORT: i32 = 39;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -76,6 +79,7 @@ enum Screen {
     Checks,
     Outline,
     Settings,
+    Effort,
 }
 #[derive(Clone)]
 enum Action {
@@ -84,6 +88,7 @@ enum Action {
     Path(PathBuf, bool),
     Model(usize),
     Provider(&'static str),
+    Effort(EffortPreference),
     Checkpoint(String),
 }
 
@@ -93,6 +98,8 @@ struct Preferences {
     model: String,
     #[serde(default)]
     mcp_endpoint: String,
+    #[serde(default)]
+    effort: EffortPreference,
     #[serde(default = "enabled")]
     tools: bool,
 }
@@ -105,6 +112,7 @@ impl Default for Preferences {
             endpoint: provider::OPENROUTER.into(),
             model: String::new(),
             mcp_endpoint: String::new(),
+            effort: EffortPreference::default(),
             tools: true,
         }
     }
@@ -157,6 +165,7 @@ struct App {
     github_token: zeroize::Zeroizing<String>,
     mcp_token: zeroize::Zeroizing<String>,
     screen: Screen,
+    effort_from: Screen,
     views: Option<Views>,
     draft: String,
     notice: String,
@@ -199,6 +208,7 @@ impl App {
             github_token: Default::default(),
             mcp_token: Default::default(),
             screen: Screen::Chat,
+            effort_from: Screen::Chat,
             views: None,
             draft: String::new(),
             notice: String::new(),
@@ -332,11 +342,35 @@ impl App {
         Ok(())
     }
 
+    fn selected_model(&self) -> Option<&Model> {
+        self.models
+            .iter()
+            .find(|model| model.id == self.preferences.model)
+    }
+
+    fn effort(&self) -> Effort {
+        Effort::resolve(
+            &self.preferences.effort,
+            &self.preferences.endpoint,
+            &self.preferences.model,
+            self.selected_model(),
+        )
+    }
+
+    fn effort_label(&self) -> String {
+        let effort = self.effort();
+        match effort.native_level() {
+            Some(level) => format!("Esforço · {level} (modelo)"),
+            None => format!("Esforço · {} (motor)", effort.depth.label()),
+        }
+    }
+
     fn config(&self) -> Config {
         Config {
             endpoint: self.preferences.endpoint.clone(),
             model: self.preferences.model.clone(),
             tools: self.preferences.tools,
+            effort: self.effort(),
             key: self.credential.to_string(),
             github_token: self.github_token.to_string(),
             mcp_endpoint: (!self.preferences.mcp_endpoint.is_empty())
@@ -580,6 +614,12 @@ impl App {
                     self.preferences.tools = false;
                 }
                 self.store_preferences()?;
+            }
+            Action::Effort(preference) => {
+                self.preferences.effort = preference;
+                self.store_preferences()?;
+                self.screen = self.effort_from;
+                self.notice = "Esforço aplicado à próxima solicitação.".into();
             }
             Action::Checkpoint(id) => {
                 self.require_idle()?;
@@ -908,6 +948,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     ),
                     14.0,
                 )?;
+                buttons(env, activity, &body, &[(&app.effort_label(), SELECT_EFFORT)])?;
                 let transcript = ui::label(env, activity, "", 15.0)?;
                 ui::flag(env, &transcript, "setTextIsSelectable", true)?;
                 ui::add(env, &body, &transcript)?;
@@ -1344,6 +1385,29 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                     &[("Voltar ao editor", BACK_TO_EDITOR)],
                 )?;
             }
+            Screen::Effort => {
+                push_label(env, activity, &body, &app.effort_label(), 19.0)?;
+                push_label(env, activity, &body, "A seleção vale para a próxima solicitação. Autorizações e verificações continuam obrigatórias.", 14.0)?;
+                for depth in Depth::ALL {
+                    choice(env, activity, &body, &mut views, &format!("{} · motor", depth.label()),
+                        Action::Effort(EffortPreference::Operational(depth)))?;
+                }
+                let levels = Effort::available(&app.preferences.endpoint, app.selected_model());
+                if !levels.is_empty() {
+                    push_label(env, activity, &body, "Níveis anunciados pelo modelo", 15.0)?;
+                    for level in levels {
+                        choice(env, activity, &body, &mut views, &format!("{level} · modelo"),
+                            Action::Effort(EffortPreference::Native {
+                                endpoint: app.preferences.endpoint.clone(),
+                                model: app.preferences.model.clone(),
+                                level: level.clone(),
+                            }))?;
+                    }
+                } else {
+                    push_label(env, activity, &body, "O catálogo atual não confirma níveis nativos compatíveis.", 14.0)?;
+                }
+                buttons(env, activity, &root, &[("Voltar", BACK_FROM_EFFORT)])?;
+            }
             Screen::Settings => {
                 push_label(env, activity, &body, "Provedor e modelo", 19.0)?;
                 let row = ui::linear(env, activity, false)?;
@@ -1427,6 +1491,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                         ("Atualizar catálogo", LOAD_MODELS),
                     ],
                 )?;
+                buttons(env, activity, &body, &[(&app.effort_label(), SELECT_EFFORT)])?;
                 let mode = if app.preferences.tools {
                     "Modo agente · ferramentas ligadas"
                 } else {
@@ -1583,6 +1648,18 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
                 app.start_catalog(false)?;
             }
         }
+        SELECT_EFFORT => {
+            if app.screen == Screen::Chat {
+                app.draft = app.read(env, 0).unwrap_or_default();
+            }
+            if app.screen == Screen::Settings {
+                app.save_settings(env)?;
+            }
+            app.effort_from = app.screen;
+            app.screen = Screen::Effort;
+            app.start_catalog(false)?;
+        }
+        BACK_FROM_EFFORT => app.screen = app.effort_from,
         SEND => {
             app.submit(env, false)?;
             return Ok(false);
@@ -1875,6 +1952,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                         Ok(models) => {
                             app.models = models;
                             app.model_page = 0;
+                            rebuild |= app.screen == Screen::Effort;
                             if app.screen == Screen::Settings {
                                 app.notice = format!(
                                     "{} modelos retornados pelo provedor.",
@@ -1970,7 +2048,10 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                         "Operação aguardando autorização
 {text}"
                     ));
-                    rebuild = app.screen == Screen::Chat;
+                    if app.screen == Screen::Chat {
+                        app.draft = app.read(&mut env, 0).unwrap_or_default();
+                    }
+                    rebuild |= app.screen == Screen::Chat;
                 }
                 Message::Engine(Event::Finished(text) | Event::Error(text)) => {
                     append_tail(&mut app.transcript, &app.current, 32 * 1024);

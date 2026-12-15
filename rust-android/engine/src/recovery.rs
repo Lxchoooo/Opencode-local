@@ -295,6 +295,7 @@ mod tests {
             mcp_endpoint: None,
             mcp_token: String::new(),
             tools: true,
+            effort: Default::default(),
         };
         let (journal, mut messages, _) =
             TurnJournal::open(&path, &session, &config, Some("Espere a CI")).unwrap();
@@ -335,6 +336,7 @@ mod tests {
             mcp_endpoint: None,
             mcp_token: String::new(),
             tools: true,
+            effort: Default::default(),
         };
         let (journal, mut messages, _) =
             TurnJournal::open(&path, &session, &config, Some("Tarefa")).unwrap();

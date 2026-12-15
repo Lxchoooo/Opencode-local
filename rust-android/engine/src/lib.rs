@@ -1,5 +1,6 @@
 pub mod archive;
 pub mod checkpoints;
+pub mod effort;
 mod files;
 pub mod github;
 pub mod mcp;
@@ -34,6 +35,7 @@ pub struct Config {
     pub mcp_endpoint: Option<String>,
     pub mcp_token: String,
     pub tools: bool,
+    pub effort: effort::Effort,
 }
 impl Drop for Config {
     fn drop(&mut self) {
@@ -517,6 +519,7 @@ pub fn parse_stream<R: BufRead>(
     let mut response = Response::default();
     let mut line = Vec::new();
     let mut done = false;
+    let mut continuation_error = None;
     loop {
         if cancel.load(Ordering::Relaxed) {
             return Err("Interrompido pelo usuário".into());
@@ -549,7 +552,12 @@ pub fn parse_stream<R: BufRead>(
         }
         let choice = &event["choices"][0];
         let part = &choice["delta"];
-        response.continuation.read_delta(part)?;
+        if continuation_error.is_none() {
+            if let Err(error) = response.continuation.read_delta(part) {
+                continuation_error = Some(error);
+                response.continuation = Default::default();
+            }
+        }
         if let Some(text) = part["content"].as_str() {
             if response.text.len() + text.len() > MAX_TEXT {
                 return Err("Resposta excede o limite local de 16 KiB".into());
@@ -596,6 +604,11 @@ pub fn parse_stream<R: BufRead>(
     }
     if !done {
         return Err("Conexão encerrada sem confirmação de conclusão SSE".into());
+    }
+    if !response.calls.is_empty() {
+        if let Some(error) = continuation_error {
+            return Err(error);
+        }
     }
     Ok(response)
 }
@@ -709,6 +722,7 @@ fn run_model(
     }
     let request = |messages: Vec<Value>, cancel: &AtomicBool, emit: &dyn Fn(Event)| {
         let mut body = json!({"model":config.model,"messages":messages,"stream":true});
+        config.effort.apply(&config.endpoint, &mut body);
         if config.tools {
             body["tools"] = available_tools.clone();
         }
@@ -737,6 +751,7 @@ fn run_model(
         journal,
         github_token,
         mcp.as_mut(),
+        config.effort.depth.rounds(),
         request,
     )
 }
@@ -852,9 +867,10 @@ fn run_turn(
     journal: Option<&recovery::TurnJournal>,
     github_token: &str,
     mut mcp: Option<&mut mcp::McpClient>,
+    max_rounds: usize,
     mut request: impl FnMut(Vec<Value>, &AtomicBool, &dyn Fn(Event)) -> Result<Response, String>,
 ) -> Result<(), String> {
-    for _ in 0..12 {
+    for _ in 0..max_rounds {
         if cancel.load(Ordering::Relaxed) {
             return Err("Interrompido pelo usuário".into());
         }
@@ -1043,7 +1059,9 @@ fn run_turn(
             record_result(&mut turn, journal, emit, name, id, content)?;
         }
     }
-    Err("Limite de 12 etapas atingido. Revise a tarefa antes de continuar.".into())
+    Err(format!(
+        "Limite de {max_rounds} etapas atingido. A tarefa pode ser retomada."
+    ))
 }
 
 #[cfg(test)]
@@ -1174,6 +1192,7 @@ mod tests {
             None,
             "",
             None,
+            12,
             request,
         )
         .unwrap();
@@ -1251,6 +1270,26 @@ mod tests {
         assert!(ws.read("escape", 0, 100).is_err());
         std::fs::remove_dir_all(path).unwrap();
     }
+    #[test]
+    fn large_reasoning_does_not_interrupt_text_only_but_blocks_unsafe_tool_replay() {
+        let event = json!({"choices":[{"delta":{"reasoning_content":"s".repeat(34 * 1024)}}]});
+        let terminal = json!({"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]});
+        let cancelled = AtomicBool::new(false);
+        let stream = format!("data: {event}\n\ndata: {terminal}\n\ndata: [DONE]\n");
+        assert_eq!(
+            parse_stream(stream.as_bytes(), &cancelled, |_| {})
+                .unwrap()
+                .text,
+            "OK"
+        );
+        let call = json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call","function":{"name":"run_command","arguments":"{}"}}]}}]});
+        let stream = format!("data: {event}\n\ndata: {call}\n\ndata: [DONE]\n");
+        assert!(parse_stream(stream.as_bytes(), &cancelled, |_| {})
+            .err()
+            .unwrap()
+            .contains("32 KiB"));
+    }
+
     #[test]
     fn rejects_truncated_stream_and_accepts_confirmed_stream() {
         let cancel = AtomicBool::new(false);
