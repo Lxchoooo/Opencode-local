@@ -1,0 +1,32 @@
+name: Publish verified Rust Android 0.5.0 preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/github-release-assets-v0.5.0-rust-preview' && github.repository == 'taldoshawn/Opencode-local'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify APK and attach to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.5.0-rust-preview
+          apk=OpenCode-Local-Rust-0.5.0-arm64.apk
+          sha256sum --check "$apk.sha256"
+          digest="$(cut -d ' ' -f 1 "$apk.sha256")"
+          size="$(wc -c < "$apk")"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" "$apk" "$apk.sha256" --clobber
+          release_path="$(gh release view "$tag" --json apiUrl --jq .apiUrl)"
+          gh api "$release_path/assets" | jq -e --arg name "$apk" --arg digest "sha256:$digest" --argjson size "$size" '
+            any(.[]; .name == $name and .state == "uploaded" and .digest == $digest and .size == $size)
+            and any(.[]; .name == ($name + ".sha256") and .state == "uploaded")
+          '
+          gh release edit "$tag" --draft=false --prerelease --latest=false
