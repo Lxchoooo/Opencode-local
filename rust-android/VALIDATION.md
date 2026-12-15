@@ -173,3 +173,41 @@ O [porte inicial do acompanhamento do GitHub Actions](https://github.com/taldosh
 está na revisão `5de8095` em branch separada. Passou por 20 testes no
 host e checagem Rust para Android ARM64. O porte ainda depende de
 validação em dispositivo e não está incluído neste APK.
+
+## Rust Android 0.4.0
+
+A [CI 49455966502](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502)
+validou o código `0983bca943b2357d95a80376d3106065d8d7f018`. Passaram
+20 testes Rust sem rede, um teste de leitura real do GitHub Actions,
+a compilação ARM64, o lint, a verificação de alinhamento de 16 KiB e a
+instalação e execução em emulador Android 15 x86_64.
+
+O teste real consultou o run privado `49454231695` e confirmou a
+identidade, a conclusão e a presença de jobs e artefatos. O teste
+determinístico verifica espera com backoff, rejeição de ID divergente
+e ausência de consultas antecipadas após um pedido de espera. O
+emulador verificou editor, checkpoints, tela de verificações, campo do
+token GitHub e retomada da tarefa após encerrar o processo. Não foi
+usado um modelo externo no teste Android.
+
+| Snapshot no emulador | PSS em KiB | RSS em KiB |
+| --- | ---: | ---: |
+| Após abertura do chat vazio | 17.488 | 138.088 |
+| Após o percurso e rotação | 20.326 | 116.088 |
+
+O segundo snapshot também registrou 274 KiB de Swap PSS.
+[Logs e evidências do emulador](https://github.com/taldoshawn/Opencode-local/actions/runs/49455966502/artifacts/16841416122).
+
+O [APK publicado](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.4.0-rust-preview)
+tem 2.242.266 bytes e SHA-256
+`1ccb3881bf792c853f8195c9c9f1ad8db92cfbc5c363bef893e0544a787d98a5`.
+O certificado é o mesmo das versões Rust anteriores.
+
+A branch [rust/github-resume](https://github.com/taldoshawn/Opencode-local/tree/rust/github-resume/rust-android)
+implementa o disparo autorizado e a retomada da consulta do ID original
+antes de pedir nova inferência. O [teste ao vivo da API](https://github.com/taldoshawn/Opencode-local/actions/runs/49457076916)
+disparou o workflow isolado de teste e acompanhou a execução real até o
+sucesso, sem publicar artefatos ou releases. O APK 0.4.0 cobre somente
+o acompanhamento de execuções existentes. O restante está em validação
+para a versão seguinte. PSS e RSS no aparelho físico ARM64 seguem sem
+medição nesta execução.
