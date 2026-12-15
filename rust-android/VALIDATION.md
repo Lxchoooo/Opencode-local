@@ -76,3 +76,55 @@ A primeira leitura equivale aproximadamente a **16,97 MiB PSS / 134,76 MiB RSS**
 ## Pendências que impedem afirmar reconstrução completa
 
 Assinar o APK ARM64 com chave permanente recuperada ou provisionada em armazenamento privado persistente; instalar e medir em aparelho físico ARM64; testar inferência e ferramentas com provedores reais; validar uso prolongado e recuperação; e portar as integrações listadas no README. **Nenhum modelo real foi validado nesta execução.** O aplicativo anterior, suas conversas e releases permanecem preservados.
+
+## Rust Android 0.2.0
+
+A [execução 49451843031](https://github.com/taldoshawn/Opencode-local/actions/runs/49451843031)
+compilou a revisão `e479a6c28cb0c1bc69a094ab7fea8606df84c8b1`. O motor e o adaptador
+JNI passaram em 17 testes e checagem Rust no host. A compilação do APK ARM64
+otimizado passou no lint, no alinhamento ELF/APK de 16 KiB e na verificação de
+conteúdo que exige uma única biblioteca nativa ARM64.
+
+A variante implementa projetos e conversas separados, importação JSON e
+Markdown via seletor de documentos, exportação, editor, pesquisa, catálogo do
+provedor, streaming e o ciclo de autorização, chamada da ferramenta e retorno
+do resultado ao modelo. Checkpoints registram revisões, versões anteriores e
+resultado de publicação. A restauração verifica os arquivos antes de começar e
+recusa revisões alteradas depois. O código se inspira na separação entre sessão,
+aprovação e execução do Codex, sem copiar componentes do Codex.
+
+O APK assinado tem 2.119.386 bytes. Foi assinado localmente com a chave
+permanente reaproveitada do preview e verificado pelo apksigner. A identificação
+do aplicativo é `ai.opencode.local.rust` e a versão Android é `versionCode=2`.
+
+- SHA-256 do APK assinado: `3ce76448d891cab8920c7172f0994dbe96e6ac82d6b32f5596a84f2ddf45c1aa`.
+- SHA-256 do certificado de assinatura: `3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f`.
+- [Ver a versão no GitHub](https://github.com/taldoshawn/Opencode-local/releases/tag/v0.2.0-rust-preview).
+
+O catálogo público do OpenRouter retornou 469 entradas, incluindo
+`z-ai/glm-5.3:free` e `~z-ai/glm-latest:free`. O catálogo público do Zen retornou
+129 entradas. A conexão direta Rust da Cloud não alcançou o Zen. Pelo proxy
+disponível nesse ambiente, o endpoint de inferência para
+`deepseek-v4.1-flash-free` retornou HTTP 429 e Retry-After. Esses resultados
+confirmam a listagem pública, mas não uma inferência bem-sucedida.
+
+Ainda faltam a validação em aparelho ARM64, avaliação de modelos reais,
+comparação de memória com a edição anterior na mesma carga e portabilidade
+das integrações enumeradas no README.
+
+O primeiro teste de dispositivo registrou uma falha real na criação de
+arquivo, causada pela operação de hard link. A versão corrigida publica por
+renomeação que recusa sobrescrever o destino. Um teste de regressão preserva
+a criação concorrente. O novo teste Android passou da abertura à criação de
+projeto e arquivo, edição, reabertura, restauração de checkpoint, navegação de
+provedor e rotação. O [artefato de evidências do emulador](https://github.com/taldoshawn/Opencode-local/actions/runs/49451843031/artifacts/16838551981)
+contém as hierarquias, as capturas e os registros do Android 15 x86_64.
+
+| Momento do teste                      | PSS em KiB | RSS em KiB |
+| ------------------------------------- | ---------: | ---------: |
+| Logo após abrir o chat vazio          |     17.746 |    137.676 |
+| Após o percurso do editor e a rotação |     20.677 |    121.360 |
+
+O segundo snapshot também registrou 5.286 KiB de Swap PSS. A primeira leitura
+equivale a aproximadamente 17,3 MiB PSS e 134,4 MiB RSS. São leituras pontuais
+do emulador sem inferência, sem medições no aparelho do usuário.
