@@ -100,6 +100,25 @@ export const OutstandingItem = Schema.Union([
                       return yield* observing
                     }
                     const result = yield* mcp\n`)
+  } else if (file.endsWith("/session/runner/llm.ts")) {
+    importAdapter("checks", "bindReviewTurn, completionReview")
+    replace("        const outcome = yield* steps", `        const reviewTurn = !loaded.session.parentID && activeCwd.environment.local && !endsTurnTool && !stepLimitReached
+          ? (yield* db.select({ id: SessionMessageTable.id }).from(SessionMessageTable)
+              .where(and(eq(SessionMessageTable.session_id, sessionID), eq(SessionMessageTable.type, "user")))
+              .orderBy(desc(SessionMessageTable.seq)).limit(1).all().pipe(Effect.orDie))[0]?.id
+          : undefined
+        bindReviewTurn(sessionID, activeCwd.absolute, reviewTurn)
+        const outcome = yield* steps`)
+    replace("            // The Session is about to go idle, which leaves the background summary time to finish.", `            if (!outcome.needsContinuation && reviewTurn && !interruption?.() && !lifecycle.isClosed() &&
+                !(yield* SessionInbox.has(db, sessionID, "input")) &&
+                (yield* SessionBackground.outstanding(jobs, store, sessionID)).length === 0) {
+              const reminder = completionReview(sessionID, activeCwd.absolute, reviewTurn)
+              if (reminder) {
+                yield* bus.publish(SessionEvent.Synthetic, { sessionID, text: reminder })
+                return true
+              }
+            }
+            // The Session is about to go idle, which leaves the background summary time to finish.`)
   } else if (file.endsWith("/session/execution/restart.ts")) {
     importAdapter("managed-device", "managedDevice")
     importAdapter("android-wait-job", "configureAndroidWaits, deliver as deliverAndroidWait, track as trackAndroidWait")
@@ -161,6 +180,7 @@ export const OutstandingItem = Schema.Union([
     source = 'import { safeWrite } from '+JSON.stringify(import.meta.dir+"/guard.ts")+'\n'+source
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {
+    importAdapter("context-search", "searchContext")
     source = 'import { checks, checkInputPaths } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
     source = 'import { listPatches, patchPaths, restorePatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\nimport { Bom } from "@opencode/util/bom"\n'+source
     replace("    yield* ctx.tool",`
@@ -168,8 +188,8 @@ export const OutstandingItem = Schema.Union([
     const workingDirectory = yield* Environment.workingDirectoryResolver
     yield* ctx.tool.transform(editor=>editor.add({
       name:"task_checks",options:{codemode:false},
-      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result, priority from 0 to 100 and covers for linked requirement IDs. Optional requirements [{id,description}] persist across replans unless explicitly replaced. Successful commands are evidence, not proof of goal completion: inspect uncovered requirements, actual outputs and changed files before claiming success. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
-      input:Schema.Struct({replace:Schema.optionalKey(Schema.String),requirements:Schema.optionalKey(Schema.Array(Schema.Struct({id:Schema.String,description:Schema.String}))),steps:Schema.optionalKey(Schema.Array(
+      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result, priority from 0 to 100 and covers for linked requirement IDs. Optional requirements [{id,description}] and goal persist across replans. Set supervise:true only when the user explicitly requests continued goal execution; it permits at most one extra review pass when evidence is incomplete, never a permission override. Set supervise:false to disable it. Successful commands are evidence, not proof of goal completion: inspect uncovered requirements, actual outputs and changed files before claiming success. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
+      input:Schema.Struct({replace:Schema.optionalKey(Schema.String),goal:Schema.optionalKey(Schema.String),supervise:Schema.optionalKey(Schema.Boolean),requirements:Schema.optionalKey(Schema.Array(Schema.Struct({id:Schema.String,description:Schema.String}))),steps:Schema.optionalKey(Schema.Array(
         Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String)),
           inputs:Schema.optionalKey(Schema.Array(Schema.String)),criterion:Schema.optionalKey(Schema.String),
           priority:Schema.optionalKey(Schema.Int),covers:Schema.optionalKey(Schema.Array(Schema.String))}))) }),
@@ -224,12 +244,12 @@ export const OutstandingItem = Schema.Union([
     yield* ctx.tool.transform(editor => editor.add({
       name:"code_intel",
       options:{codemode:false},
-      description:"Inspect authorized source files, primary first. JS/TS supports symbols, map, diagnostics, definition, references and rename_local with a revision and newName. Java, Kotlin, Python and Rust support syntax-only symbols, map, parser diagnostics and identifier_occurrences with symbol. Do not mix JS/TS with other languages. Positions are one-based; use skip for pages.",
+      description:"Inspect authorized source files, primary first. JS/TS supports symbols, map, diagnostics, definition, references and rename_local with a revision and newName. Java, Kotlin, Python and Rust support syntax-only symbols, map, parser diagnostics and identifier_occurrences with symbol. For action context_search, set query to relevant identifiers or terms; mixed languages are supported and the ranked excerpts are lexical, not resolved references. Otherwise do not mix JS/TS with other languages. Positions are one-based; use skip for pages.",
       input:Schema.Struct({
         files:Schema.Array(Schema.String), action:Schema.String,
         line:Schema.optionalKey(Schema.Int), column:Schema.optionalKey(Schema.Int),
         newName:Schema.optionalKey(Schema.String), revision:Schema.optionalKey(Schema.String),
-        symbol:Schema.optionalKey(Schema.String),
+        symbol:Schema.optionalKey(Schema.String),query:Schema.optionalKey(Schema.String),
         skip:Schema.optionalKey(Schema.Int)
       }),
       output:Schema.String,
@@ -256,6 +276,7 @@ export const OutstandingItem = Schema.Union([
         }
         const report=yield* Effect.tryPromise({
           try:async()=>{
+            if(input.action==="context_search") return { ...searchContext(sources,input.query??"",input.skip??0), replacement:undefined }
             const scripts=sources.filter(s=>/\\.[cm]?[jt]sx?$/i.test(s.file))
             if(scripts.length===sources.length) return analyze(sources,input,(await import("oc-pinned-typescript")).default)
             if(scripts.length) throw Error("Separe JS/TS das outras linguagens.")

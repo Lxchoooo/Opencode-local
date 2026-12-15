@@ -120,7 +120,7 @@ class LocalAgentFiles(private val files: LocalFiles) {
         return JSONObject()
             .put("mode", Mode.Subagent.wireValue)
             .put("description", "Independent, read-only review of changes against the original requirements and recorded evidence.")
-            .put("system", "Review the original request, requirements, actual diff, and test evidence supplied by the caller. Inspect relevant project files. Report reproducible bugs with file and line, impact and missing evidence. Never claim execution of tests you were not allowed to run.")
+            .put("system", "Review the original request, requirements, actual diff, and test evidence supplied by the caller. Inspect relevant project files. Prioritize correctness, regressions, error paths and missing tests; separate confirmed findings from hypotheses. For each finding provide severity, file and line, reproduction or evidence, expected versus actual behavior, and a focused recommendation. Report uncovered requirements and what you could not verify. Return no findings only when supported by inspected evidence. Never claim execution of tests you were not allowed to run.")
             .put("permissions", permissions)
     }
 

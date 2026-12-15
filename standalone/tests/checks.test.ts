@@ -2,7 +2,7 @@ import { test, expect, afterEach } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { checks, checkInputPaths, beginShell, trackShell, finishShell } from "../engine/checks"
+import { checks, checkInputPaths, beginShell, trackShell, finishShell, bindReviewTurn, completionReview } from "../engine/checks"
 
 const previous = process.env.XDG_STATE_HOME
 const dirs: string[] = []
@@ -149,4 +149,32 @@ test("requirements track coverage without certifying the user's goal", () => {
   checks("one", root, { steps: [first, second], replace: state().plan, requirements: [requirements[0], { ...requirements[1], description: "Run all integration tests" }] })
   expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["pending", "pending"])
   expect(state().requirementsCovered).toBeFalse()
+})
+
+
+test("goal review is opt-in, scoped, and spent once across replans", () => {
+  const { root, run, state } = fixture()
+  const requirements = [{ id: "test", description: "Unit tests" }]
+  const input = { steps: [{ ...steps[0], covers: ["test"] }], requirements, goal: "Test changes", supervise: true }
+  bindReviewTurn("one", root, undefined)
+  expect(() => checks("one", root, input)).toThrow("turno local ativo")
+  bindReviewTurn("one", root, "turn-a")
+  checks("one", root, input)
+  expect(state().supervision).toBe("armed")
+  expect(completionReview("other", root, "turn-a")).toBe(undefined)
+  expect(completionReview("one", root, "old-turn")).toBe(undefined)
+  const finish = run(0)
+  expect(completionReview("one", root, "turn-a")).toBe(undefined)
+  finish({ exit: 1 })
+  expect(completionReview("one", root, "turn-a")?.includes("unit:failed")).toBeTrue()
+  expect(state().supervision).toBe("review-spent")
+  checks("one", root, { ...input, replace: state().plan })
+  expect(completionReview("one", root, "turn-a")).toBe(undefined)
+  bindReviewTurn("one", root, "turn-b")
+  expect(state().supervision).toBe("inactive")
+  expect(completionReview("one", root, "turn-b")).toBe(undefined)
+  checks("one", root, { ...input, replace: state().plan })
+  run(0)({ exit: 0 })
+  expect(completionReview("one", root, "turn-b")).toBe(undefined)
+  bindReviewTurn("one", root, undefined)
 })

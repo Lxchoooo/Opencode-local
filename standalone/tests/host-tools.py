@@ -8,7 +8,7 @@ parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
 wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
-parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
+parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
@@ -28,6 +28,8 @@ if args.case == 'write_checkpoint':
     (root / 'existing.txt').write_text('before\n')
 if args.case == 'checks':
     (root / 'file.txt').write_text('source\n')
+if args.case == 'goal_review':
+    (root / 'goal.py').write_text('def calculate_total(): return 42\n')
 requests = []
 wait_is_apk = args.case == 'apklint_wait_restart'
 wait_tool = 'apklint_wait' if wait_is_apk else 'github_action_wait'
@@ -145,7 +147,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
             ('task_checks',{}),
-        ], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
+        ], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
         'shell_environment': [('shell', {'command': (
             'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
             '&& test -n "$OPENCODE_SESSION_ID" && printf "SHELL_ENVIRONMENT_OK"'), 'description': 'Check launcher isolation'})],
@@ -171,6 +173,16 @@ class Model(http.server.BaseHTTPRequestHandler):
                 reply = 'FIXTURE_WAITING_FOR_EVENT'
                 if not i and '<background-work>' not in context:
                     calls = [('android_device_' + wait_tool, wait_args)]
+        if args.case == 'goal_review':
+            reviewed = any('Bounded goal review (one pass)' in str(m.get('content')) for m in body.get('messages', []))
+            calls = [('task_checks', {'goal': 'Verify isolated calculation', 'supervise': True,
+                'requirements': [{'id': 'test', 'description': 'Verify fixture result'}],
+                'steps': [{'id': 'test', 'command': 'test 42 = 42', 'covers': ['test'], 'inputs': ['goal.py']}]}),
+                ('code_intel', {'action': 'context_search', 'files': ['goal.py'], 'query': 'calculate total'})]
+            if reviewed:
+                calls += [('shell', {'command': 'test 42 = 42', 'description': 'Validate fixture'}), ('task_checks', {})]
+            else:
+                reply = 'FIXTURE_PREMATURE_REPLY'
         if args.case == 'checks' and i >= 5:
             plan = json.loads(messages[4]['content'])['plan']
             calls += [
@@ -414,6 +426,14 @@ try:
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
         assert json.loads(results[-1])['checksPassed'], results
         assert 'BACKGROUND_RESULT_OK' in rendered and '<background-result' in rendered
+    elif args.case == 'goal_review':
+        results = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
+        assert json.loads(results[0])['supervision'] == 'armed', results
+        assert json.loads(results[1])['rows'][0]['line'] == 1, results
+        assert json.loads(results[-1])['requirementsCovered'], results
+        assert json.loads(results[-1])['supervision'] == 'review-spent', results
+        assert 'FIXTURE_PREMATURE_REPLY' in rendered and 'Bounded goal review (one pass)' in rendered
+        assert len([m for m in messages['data'] if m.get('type') == 'synthetic' and 'Bounded goal review (one pass)' in json.dumps(m)]) == 1, rendered
     elif args.case == 'checks':
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
         registered = json.loads(results[0])
