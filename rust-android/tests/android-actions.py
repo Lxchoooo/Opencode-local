@@ -32,6 +32,15 @@ def click(nodes, *, text=None, hint=None):
     time.sleep(0.3)
 
 
+def wait_for_text(text, name):
+    for attempt in range(8):
+        nodes = snapshot(f"{name}-{attempt}")
+        if any(node.get("text") == text for node in nodes):
+            return nodes
+        time.sleep(1)
+    raise AssertionError(f"Text missing: {text}")
+
+
 def type_text(text):
     adb("shell", "input", "text", text)
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
@@ -68,5 +77,25 @@ assert any("1 arquivo(s) restaurado(s)." == node.get("text") for node in snapsho
 click(snapshot("restored-nav"), text="Ajustes")
 settings = snapshot("settings")
 assert any(node.get("text") == "https://openrouter.ai/api/v1" for node in settings)
-click(settings, text="Chat")
-print("Validated project creation, native editor save/reopen, checkpoint restore and provider navigation.")
+click(settings, text="https://openrouter.ai/api/v1")
+adb("shell", "input", "keycombination", "113", "29")
+type_text("https://127.0.0.1:1/v1")
+click(snapshot("local-endpoint"), hint="Identificador do modelo")
+type_text("fixture-offline")
+click(snapshot("offline-provider"), text="Salvar")
+click(snapshot("saved-provider"), text="Chat")
+click(snapshot("chat-for-checks"), text="Verificações")
+click(wait_for_text("Nenhuma verificação registrada.", "verification"), text="Chat")
+click(snapshot("chat-for-recovery"), hint="Mensagem para o agente")
+type_text("Tarefa-sem-rede")
+click(snapshot("offline-prompt"), text="Enviar")
+wait_for_text("Retomar", "pending-before-restart")
+adb("shell", "am", "force-stop", "ai.opencode.local.rust")
+adb("shell", "am", "start", "-W", "-n", "ai.opencode.local.rust/ai.opencode.rust.MainActivity")
+click(wait_for_text("Retomar", "pending-after-restart"), text="Retomar")
+wait_for_text("Falha de transporte ou tempo limite no provedor.", "resume-offline")
+click(wait_for_text("Encerrar pendência", "pending-after-resume"), text="Encerrar pendência")
+click(snapshot("dismiss-confirmation"), text="Confirmar encerramento")
+cleared = wait_for_text("Pendência encerrada.", "pending-dismissed")
+assert not any(node.get("text") == "Retomar" for node in cleared)
+print("Validated project editing, checkpoint restore, verification screen and turn recovery after process restart.")

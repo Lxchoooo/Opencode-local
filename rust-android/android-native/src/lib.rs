@@ -7,6 +7,7 @@ use jni::{
 };
 use opencode_rust_engine::{
     provider::{self, Model},
+    recovery::TurnJournal,
     storage::Library,
     Config, Decision, Event, Session, Workspace, MAX_TEXT,
 };
@@ -49,6 +50,10 @@ const CREATE_DIR: i32 = 24;
 const MODEL_MORE: i32 = 25;
 const CHECKPOINTS: i32 = 26;
 const RESTORE: i32 = 27;
+const RESUME: i32 = 28;
+const DISMISS_TURN: i32 = 29;
+const CONFIRM_DISMISS: i32 = 30;
+const CHECKS: i32 = 31;
 const DYNAMIC: i32 = 1000;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -58,6 +63,7 @@ enum Screen {
     Files,
     Editor,
     Checkpoints,
+    Checks,
     Settings,
 }
 #[derive(Clone)]
@@ -93,6 +99,7 @@ impl Default for Preferences {
 enum Message {
     Engine(Event),
     Catalog(Result<Vec<Model>, String>),
+    Checks(String, Result<serde_json::Value, String>),
 }
 struct Editor {
     path: String,
@@ -112,6 +119,7 @@ struct Views {
     transcript_scroll: Option<GlobalRef>,
     approval: Option<GlobalRef>,
     approval_buttons: Vec<GlobalRef>,
+    recovery_controls: Option<GlobalRef>,
     actions: Vec<Action>,
 }
 struct App {
@@ -135,6 +143,10 @@ struct App {
     file_query: String,
     file_results: Option<String>,
     restore_id: Option<String>,
+    pending_turn: bool,
+    confirm_dismiss: bool,
+    checks: Option<Result<serde_json::Value, String>>,
+    checks_loading: bool,
     inbox: Receiver<Message>,
     outbox: SyncSender<Message>,
 }
@@ -165,6 +177,10 @@ impl App {
             file_query: String::new(),
             file_results: None,
             restore_id: None,
+            pending_turn: false,
+            confirm_dismiss: false,
+            checks: None,
+            checks_loading: false,
             inbox,
             outbox,
         };
@@ -173,9 +189,22 @@ impl App {
     }
 
     fn restore(&mut self) -> Result<(), String> {
-        let marker = self.library.session_path().with_extension("running");
-        if marker.is_file() && self.job.is_none() {
-            self.notice = "A tarefa anterior foi interrompida. Confira os arquivos e checkpoints antes de enviar novamente.".into();
+        self.pending_turn = TurnJournal::pending(&self.library.session_path());
+        self.confirm_dismiss = false;
+        self.checks = None;
+        self.checks_loading = false;
+        if self.pending_turn && self.job.is_none() {
+            self.notice = "Tarefa pendente. Retome a conversa ou encerre a pendência.".into();
+        } else if self
+            .library
+            .session_path()
+            .with_extension("running")
+            .is_file()
+            && self.job.is_none()
+        {
+            self.notice = "Uma tarefa da versão anterior foi interrompida. Confira os arquivos e checkpoints.".into();
+        } else if self.job.is_none() {
+            self.notice.clear();
         }
 
         let session = Session::load(&self.library.session_path())?;
@@ -203,6 +232,27 @@ impl App {
             &self.library.workspace_path(),
             &self.library.checkpoint_path(),
         )
+    }
+
+    fn load_checks(&mut self) -> Result<(), String> {
+        if self.checks_loading {
+            return Ok(());
+        }
+        let project = self.library.active().project.clone();
+        let path = self.library.workspace_path();
+        let history = self.library.checkpoint_path();
+        let sender = self.outbox.clone();
+        std::thread::Builder::new()
+            .name("oc-check-status".into())
+            .stack_size(512 * 1024)
+            .spawn(move || {
+                let result = Workspace::with_checkpoints(&path, &history)
+                    .and_then(|workspace| workspace.verification()?.status());
+                let _ = sender.send(Message::Checks(project, result));
+            })
+            .map_err(|error| error.to_string())?;
+        self.checks_loading = true;
+        Ok(())
     }
 
     fn config(&self) -> Config {
@@ -248,30 +298,39 @@ impl App {
         self.store_preferences()
     }
 
-    fn submit(&mut self, env: &mut JNIEnv) -> Result<(), String> {
+    fn submit(&mut self, env: &mut JNIEnv, resume: bool) -> Result<(), String> {
         if self.job.is_some() {
             return Err("Já há uma tarefa em execução.".into());
         }
         if self.preferences.model.is_empty() {
             return Err("Selecione ou informe um modelo em Ajustes.".into());
         }
-        let prompt = self.read(env, 0)?;
-        if prompt.trim().is_empty() {
-            return Ok(());
+        if resume != self.pending_turn {
+            return Err(
+                "Retome ou encerre a tarefa pendente antes de enviar outra mensagem.".into(),
+            );
         }
-        if prompt.len() > MAX_TEXT {
-            return Err("A mensagem excede 16 KiB.".into());
+        let prompt = if resume {
+            None
+        } else {
+            Some(self.read(env, 0)?)
+        };
+        if let Some(text) = &prompt {
+            if text.trim().is_empty() {
+                return Ok(());
+            }
+            if text.len() > MAX_TEXT {
+                return Err("A mensagem excede 16 KiB.".into());
+            }
         }
+        let current = match &prompt {
+            Some(text) => format!("Você\n{text}\n\nOpenCode\n"),
+            None => "Retomando tarefa registrada…\n\nOpenCode\n".into(),
+        };
         let config = self.config();
         let path = self.library.session_path();
         let workspace = self.library.workspace_path();
         let checkpoints = self.library.checkpoint_path();
-        let marker = path.with_extension("running");
-        opencode_rust_engine::storage::save_preferences(
-            &marker,
-            &serde_json::json!({"state": "running"}),
-        )?;
-        let worker_marker = marker.clone();
         let outbox = self.outbox.clone();
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = cancel.clone();
@@ -281,48 +340,45 @@ impl App {
             .stack_size(768 * 1024)
             .spawn(move || {
                 let result = (|| {
-                    let mut session = Session::load(&path)?;
                     let workspace = Workspace::with_checkpoints(&workspace, &checkpoints)?;
                     let emit = |event| {
                         let _ = outbox.send(Message::Engine(event));
                     };
-                    opencode_rust_engine::run(
+                    opencode_rust_engine::run_saved(
                         config,
-                        &mut session,
+                        &path,
                         &workspace,
-                        prompt,
+                        prompt.as_deref(),
                         emit,
                         &decisions,
-                        worker_cancel,
+                        &worker_cancel,
                     )?;
-                    session.save(&path)
+                    let _ = std::fs::remove_file(path.with_extension("running"));
+                    let status = workspace.verification()?.status()?;
+                    Ok::<_, String>(if status["total"] == 0 {
+                        "Resposta concluída. Nenhuma verificação registrada.".into()
+                    } else {
+                        format!(
+                            "Resposta concluída. Verificações válidas: {} de {}.",
+                            status["verified"], status["total"]
+                        )
+                    })
                 })();
-                let result = match result {
-                    Ok(()) => {
-                        std::fs::remove_file(&worker_marker).map_err(|error| error.to_string())
-                    }
-                    Err(error) => {
-                        let _ = opencode_rust_engine::storage::save_preferences(
-                            &worker_marker,
-                            &serde_json::json!({"state":"interrupted_or_failed"}),
-                        );
-                        Err(error)
-                    }
-                };
-                let final_event = match result {
-                    Ok(()) => Event::Finished("Resposta concluída.".into()),
+                let event = match result {
+                    Ok(message) => Event::Finished(message),
                     Err(error) => Event::Error(error),
                 };
-                let _ = outbox.send(Message::Engine(final_event));
+                let _ = outbox.send(Message::Engine(event));
             })
             .map_err(|error| error.to_string())?;
-        // The view retains the submitted text until the worker starts successfully.
-        let text = self.read(env, 0)?;
-        self.current = format!("Você\n{text}\n\nOpenCode\n");
+        self.current = current;
         self.job = Some(Job { cancel, decision });
-        self.draft.clear();
-        if let Some(view) = self.views.as_ref().and_then(|views| views.inputs.first()) {
-            let _ = ui::text(env, view.as_obj(), "setText", "");
+        self.confirm_dismiss = false;
+        if !resume {
+            self.draft.clear();
+            if let Some(view) = self.views.as_ref().and_then(|views| views.inputs.first()) {
+                let _ = ui::text(env, view.as_obj(), "setText", "");
+            }
         }
         self.notice = "Preparando tarefa…".into();
         Ok(())
@@ -556,6 +612,7 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
             transcript_scroll: None,
             approval: None,
             approval_buttons: Vec::new(),
+            recovery_controls: None,
             actions: Vec::new(),
         };
         let scroll = ui::widget(env, activity, "android/widget/ScrollView")?;
@@ -617,7 +674,40 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                 if let Some(input) = views.inputs.last() {
                     env.call_method(input.as_obj(), "setMaxLines", "(I)V", &[JValue::Int(5)])?;
                 }
-                buttons(env, activity, &root, &[("Enviar", SEND)])?;
+                let recover = ui::linear(env, activity, true)?;
+                if app.confirm_dismiss {
+                    push_label(
+                        env,
+                        activity,
+                        &recover,
+                        "Encerrar o diário desta tarefa? As alterações no projeto permanecem.",
+                        14.0,
+                    )?;
+                    buttons(
+                        env,
+                        activity,
+                        &recover,
+                        &[
+                            ("Confirmar encerramento", CONFIRM_DISMISS),
+                            ("Cancelar", DISMISS_TURN),
+                        ],
+                    )?;
+                } else {
+                    buttons(
+                        env,
+                        activity,
+                        &recover,
+                        &[("Retomar", RESUME), ("Encerrar pendência", DISMISS_TURN)],
+                    )?;
+                }
+                ui::add(env, &root, &recover)?;
+                views.recovery_controls = Some(env.new_global_ref(recover)?);
+                buttons(
+                    env,
+                    activity,
+                    &root,
+                    &[("Enviar", SEND), ("Verificações", CHECKS)],
+                )?;
             }
             Screen::Projects => {
                 push_label(env, activity, &body, "Projetos e conversas", 19.0)?;
@@ -681,6 +771,57 @@ fn render(env: &mut JNIEnv, activity: &JObject, app: &mut App) -> jni::errors::R
                             Action::Conversation(conversation.id.clone()),
                         )
                     })?;
+                }
+            }
+            Screen::Checks => {
+                push_label(env, activity, &body, "Verificações do projeto", 19.0)?;
+                match &app.checks {
+                    Some(Ok(state)) => {
+                        if state["total"] == 0 {
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                "Nenhuma verificação registrada.",
+                                15.0,
+                            )?;
+                        } else {
+                            push_label(
+                                env,
+                                activity,
+                                &body,
+                                &format!(
+                                    "{} de {} válidas para os arquivos declarados",
+                                    state["verified"], state["total"]
+                                ),
+                                15.0,
+                            )?;
+                            if let Some(checks) = state["checks"].as_array() {
+                                for check in checks {
+                                    let label = check["label"].as_str().unwrap_or_default();
+                                    let status = check["status"].as_str().unwrap_or_default();
+                                    let dependencies = check["dependencies"]
+                                        .as_array()
+                                        .into_iter()
+                                        .flatten()
+                                        .filter_map(|id| id.as_str())
+                                        .collect::<Vec<_>>()
+                                        .join(", ");
+                                    let mut details = format!("{label} · {status}");
+                                    if !check["exit_code"].is_null() {
+                                        details
+                                            .push_str(&format!(" · saída {}", check["exit_code"]));
+                                    }
+                                    if !dependencies.is_empty() {
+                                        details.push_str(&format!("\nDepende de {dependencies}"));
+                                    }
+                                    push_label(env, activity, &body, &details, 15.0)?;
+                                }
+                            }
+                        }
+                    }
+                    Some(Err(error)) => push_label(env, activity, &body, error, 14.0)?,
+                    None => push_label(env, activity, &body, "Conferindo o plano…", 14.0)?,
                 }
             }
             Screen::Checkpoints => {
@@ -975,6 +1116,19 @@ fn refresh(env: &mut JNIEnv, app: &App, follow: bool) -> jni::errors::Result<()>
             },
         )?;
     }
+    if let Some(recovery) = &views.recovery_controls {
+        let visibility = if app.pending_turn && app.job.is_none() {
+            0
+        } else {
+            8
+        };
+        env.call_method(
+            recovery.as_obj(),
+            "setVisibility",
+            "(I)V",
+            &[JValue::Int(visibility)],
+        )?;
+    }
     if follow {
         if let Some(transcript) = &views.transcript {
             let content = format!("{}{}", app.transcript, app.current);
@@ -1052,8 +1206,30 @@ fn handle(env: &mut JNIEnv, app: &mut App, action: i32) -> Result<bool, String> 
             };
         }
         SEND => {
-            app.submit(env)?;
+            app.submit(env, false)?;
             return Ok(false);
+        }
+        RESUME => {
+            app.submit(env, true)?;
+            return Ok(false);
+        }
+        DISMISS_TURN => {
+            app.require_idle()?;
+            app.confirm_dismiss = !app.confirm_dismiss;
+        }
+        CONFIRM_DISMISS => {
+            app.require_idle()?;
+            if !app.confirm_dismiss {
+                return Ok(false);
+            }
+            TurnJournal::dismiss(&app.library.session_path())?;
+            app.restore()?;
+            app.notice = "Pendência encerrada.".into();
+        }
+        CHECKS => {
+            app.draft = app.read(env, 0).unwrap_or_default();
+            app.screen = Screen::Checks;
+            app.load_checks()?;
         }
         STOP => {
             if let Some(job) = &app.job {
@@ -1247,7 +1423,7 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativeAction(
             Ok(false) => refresh(
                 &mut env,
                 app,
-                matches!(action, SEND | APPROVE | DENY | STOP),
+                matches!(action, SEND | RESUME | APPROVE | DENY | STOP),
             ),
             Err(error) => {
                 app.notice = error;
@@ -1287,6 +1463,13 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                         Err(error) => app.notice = error,
                     }
                 }
+                Message::Checks(project, result) => {
+                    if project == app.library.active().project {
+                        app.checks_loading = false;
+                        app.checks = Some(result);
+                        rebuild |= app.screen == Screen::Checks;
+                    }
+                }
                 Message::Engine(Event::Delta(text)) => {
                     append_tail(&mut app.current, &text, 24 * 1024)
                 }
@@ -1310,6 +1493,12 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
                     app.notice = text;
                     app.approval = None;
                     app.job = None;
+                    app.pending_turn = TurnJournal::pending(&app.library.session_path());
+                    if app.screen == Screen::Checks {
+                        if let Err(error) = app.load_checks() {
+                            app.notice = error;
+                        }
+                    }
                 }
             }
         }
@@ -1323,7 +1512,11 @@ pub extern "system" fn Java_ai_opencode_rust_MainActivity_nativePoll(
         if let Err(error) = result {
             show_native_error(&mut env, &activity, &error.to_string());
         }
-        u8::from(app.catalog_running || (app.job.is_some() && app.approval.is_none()))
+        u8::from(
+            app.catalog_running
+                || app.checks_loading
+                || (app.job.is_some() && app.approval.is_none()),
+        )
     })
     .unwrap_or(0)
 }

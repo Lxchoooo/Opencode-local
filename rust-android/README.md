@@ -39,13 +39,29 @@ inclui as mensagens e os resultados de ferramentas usados para a tarefa.
 
 O histórico recente em memória, o contexto, as respostas, o catálogo, a fila
 de eventos e a saída de processos têm limites explícitos. O histórico de
-conversa usa gravação atômica. Após encerramento inesperado de uma tarefa,
-o aplicativo indica a interrupção e permite revisar o checkpoint. Não
-repete efeitos automaticamente. A substituição de múltiplos arquivos é
+conversa usa gravação atômica. Um diário privado por conversa guarda o
+pedido e os resultados confirmados antes de avançar. Ao retomar com o
+mesmo provedor, modelo e modo, chamadas sem resultado durável recebem
+estado incerto e não são reexecutadas automaticamente. O encerramento
+da pendência exige confirmação e preserva os arquivos e checkpoints. A substituição de múltiplos arquivos é
 sequencial com recuperação, sem atomicidade global nem proteção contra um
 escritor externo não cooperante entre a última revisão e a publicação. O
 histórico mantém até doze checkpoints por projeto, removendo os concluídos
 mais antigos quando necessário.
+
+## Verificações do projeto
+
+O agente pode registrar verificações com comandos reais, dependências
+e até oito arquivos de referência por etapa. A execução exige autorização
+para o comando exato. O resultado só conta como válido após saída zero,
+revisões estáveis nos arquivos declarados e dependências válidas. Uma
+mudança nesses arquivos invalida o resultado. Executar uma dependência
+outra vez invalida evidências dependentes da execução anterior.
+
+A tela **Verificações** exibe resultados, bloqueios e códigos de saída.
+O motor verifica arquivos declarados, com limite de 32 por plano. O estado
+não representa uma análise de todos os arquivos, serviços externos,
+ambiente ou dependências não declarados.
 
 ## Construção
 
