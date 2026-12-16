@@ -24,7 +24,7 @@ CALLS = [
     ("code_intel", {"files": ["main.ts", "math.ts"], "action": "definition", "line": 2, "column": 37}),
     ("code_intel", {"files": ["main.ts", "math.ts"], "action": "diagnostics"}),
     ("code_intel", {"files": ["math.ts", "main.ts"], "action": "impact"}),
-    ("code_intel", {"files": ["main.ts", "math.ts"], "action": "callers", "line": 1, "column": 17, "budgetBytes": 1024}),
+    ("code_intel", {"files": ["math.ts", "main.ts"], "action": "callers", "line": 1, "column": 17, "budgetBytes": 1024}),
     ("code_intel", {"files": ["main.ts", "math.ts"], "action": "callees", "line": 2, "column": 10, "budgetBytes": 1024}),
     ("code_intel", {"files": ["Sample.java"], "action": "symbols"}),
     ("code_intel", {"files": ["Sample.kt"], "action": "symbols"}),
@@ -193,7 +193,7 @@ def run_variant(native, model_port, base_root, label, extra_env, repeat):
                     break
             elapsed = round(time.monotonic() - started, 2)
             settled = pss_kib(process.pid) if process.poll() is None else {"Pss": 0}
-            passed = finished or "FIXTURE_REPLY_OK" in rendered
+            passed = finished and "FIXTURE_REPLY_OK" in rendered and len(completed) == len(CALLS)
             return {
                 "variant": label, "repeat": repeat, "passed": passed, "elapsed_s": elapsed,
                 "tool_calls": len(completed) if finished else 0,

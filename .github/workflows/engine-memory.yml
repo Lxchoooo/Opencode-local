@@ -2,11 +2,15 @@ name: Engine memory probe
 
 on:
   workflow_dispatch:
-  push:
-    branches: [perf/engine-memory]
-    paths:
-      - 'standalone/tests/engine-memory.py'
-      - '.github/workflows/engine-memory.yml'
+    inputs:
+      variants:
+        description: Comma-separated variant names (empty = all)
+        required: false
+        default: default,force128
+      repeat:
+        description: Repetitions per variant (1-10)
+        required: false
+        default: "3"
 
 permissions:
   contents: read
@@ -40,5 +44,10 @@ jobs:
           bash standalone/scripts/build-engine.sh
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o "$native_dir/libocpty.so"
       - name: Measure engine PSS across JSC memory hints
+        env:
+          VARIANTS: ${{ inputs.variants }}
+          REPEAT: ${{ inputs.repeat }}
         run: |
-          python3 standalone/tests/engine-memory.py --native-dir "$PWD/app/src/main/jniLibs/x86_64" --repeat 1
+          args=(--native-dir "$PWD/app/src/main/jniLibs/x86_64" --repeat "${REPEAT:-1}")
+          if [ -n "$VARIANTS" ]; then args+=(--variants "$VARIANTS"); fi
+          python3 standalone/tests/engine-memory.py "${args[@]}"
