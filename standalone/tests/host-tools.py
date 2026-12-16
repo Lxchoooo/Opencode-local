@@ -8,7 +8,7 @@ parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
 wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
-parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', 'communication', 'provider_quota', 'provider_transient', 'provider_long_wait', *wait_cases])
+parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', 'loop_descriptions', 'loop_repair', 'communication', 'provider_quota', 'provider_transient', 'provider_long_wait', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
@@ -167,7 +167,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test -f only.txt','description':'test','workdir':'pkg'}),
             ('task_checks',{}),
-        ], 'communication': [('read', {'path':'result.txt'})] * 8, 'provider_quota':[], 'provider_transient':[], 'provider_long_wait':[], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
+        ], 'loop_repair': [('shell', {'command':'test -f repaired.txt','description':'Attempt '+str(n)}) for n in range(4)] + [('write',{'path':'repaired.txt','content':'fixed'}), ('shell',{'command':'test -f repaired.txt','description':'Check the repair'})], 'loop_descriptions': [('shell', {'command':'printf x >> attempts.log; exit 9','description':'Attempt '+str(n)}) for n in range(5)], 'communication': [('read', {'path':'result.txt'})] * 8, 'provider_quota':[], 'provider_transient':[], 'provider_long_wait':[], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
         'shell_environment': [('shell', {'command': (
             'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
             '&& test -n "$OPENCODE_SESSION_ID" && printf "SHELL_ENVIRONMENT_OK"'), 'description': 'Check launcher isolation'})],
@@ -609,6 +609,16 @@ try:
     elif args.case == 'edit':
         assert 'return 42' in (root / 'test.py').read_text()
         assert 'Análise lexical' in transcript
+    elif args.case == 'loop_repair':
+        assert (root / 'repaired.txt').read_text() == 'fixed'
+        results = [message['content'] for message in requests[-1]['messages'] if message['role'] == 'tool']
+        assert 'Falhas repetidas' in results[3]
+        final_call = next(part for message in messages['data'] for part in message.get('content', [])
+                          if part.get('type') == 'tool' and part.get('id') == 'fixture-tool-5')
+        assert final_call['state']['metadata']['exit'] == 0, 'A verified repair did not reopen the command'
+    elif args.case == 'loop_descriptions':
+        assert (root / 'attempts.log').read_text() == 'xxx', 'Cosmetic descriptions re-executed a failing command'
+        assert transcript.count('Falhas repetidas') >= 2
     elif args.case == 'loop':
         assert (root / 'quotes.py').read_text() == '‘olá’'
         assert 'Falhas repetidas' in transcript

@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test"
-import { attempt } from "../engine/analysis"
+import { attempt, progress } from "../engine/analysis"
 
 test("retries remain session scoped, deterministic, and bounded in time", () => {
   let time = 1000
@@ -67,4 +67,31 @@ test("the patched retry controller stops exhausted quota and long delays, preser
     expect(next.retry).toBeTrue()
     expect(next.delay).toBeGreaterThanOrEqual(15000)
   } finally { await unlink(target) }
+})
+
+
+test("shell descriptions do not reset deterministic failures, while workdir and command remain distinct", () => {
+  const call = (description:string, workdir="pkg", command="exit 9") =>
+    attempt("shell-description-regression", "shell", {command,description,workdir}, "Max")
+  call("first attempt").fail("shell")
+  call("retry with a different label").fail("shell")
+  expect(call("new label").blocked).toBeTrue()
+  expect(call("new label").count).toBe(2)
+  expect(call("new label","other").blocked).toBeFalse()
+  expect(call("new label","pkg","exit 0").blocked).toBeFalse()
+  call("new label").pass()
+  expect(call("after recovery").blocked).toBeFalse()
+})
+
+
+test("confirmed mutation progress reopens retries in its own session without treating reads as progress", () => {
+  const call = (session="mutation-progress") => attempt(session,"shell",{command:"test -f repaired.txt"},"Max")
+  for (const session of ["mutation-progress","other-mutation-session"]) {
+    call(session).fail("shell"); call(session).fail("shell")
+  }
+  attempt("mutation-progress","read",{path:"a"},"Max").pass()
+  expect(call().blocked).toBeTrue()
+  progress("mutation-progress")
+  expect(call().blocked).toBeFalse()
+  expect(call("other-mutation-session").blocked).toBeTrue()
 })

@@ -371,7 +371,7 @@ export const OutstandingItem = Schema.Union([
         })`)
     replace("if (!Schema.is(ID)(data.shellID)) return", "finishShell(data.shellID)\n        if (!Schema.is(ID)(data.shellID)) return")
   } else if (file.endsWith("/tool/runtime.ts")) {
-    source = 'import { attempt } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
+    source = 'import { attempt, progress } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
     replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))",`
       const name = effectiveName(tool)
       const retry = attempt(context.sessionID,name,decoded)
@@ -385,7 +385,10 @@ export const OutstandingItem = Schema.Union([
         // The command is still running.
       } else if (name === "shell" && result.output?.exitCode !== 0) retry.fail("shell")
       else if (result.output?.isError === true) retry.fail("integration")
-      else retry.pass()`)
+      else {
+        retry.pass()
+        if (["edit", "write", "patch"].includes(name)) progress(context.sessionID)
+      }`)
   } else if (file.endsWith("/permission.ts")) {
     replace("return PermissionPolicy.fromRules(agent?.permissions ?? missingAgentPermissions, session.permissions ?? [])",`
       return {

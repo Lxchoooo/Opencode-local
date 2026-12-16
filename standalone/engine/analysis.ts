@@ -27,7 +27,7 @@ export function inspect(page: {content:string,offset:number,next?:number}, query
     ...(page.next ? ["Continue com offset="+page.next] : [])].join("\n")
 }
 
-type Failure = { count: number, until: number, kind: string }
+type Failure = { session: string, count: number, until: number, kind: string }
 const failures = new Map<string, Failure>()
 const limit = 512
 const ttl = 60_000
@@ -38,7 +38,10 @@ function normalize(_key: string, value: unknown) {
 }
 
 export function attempt(session: string, name: string, args: unknown, mode = process.env.OC_STRATEGY, now = Date.now) {
-  const key = createHash("sha256").update(JSON.stringify([session, name, args], normalize)).digest("hex")
+  const operation = name === "shell" && args !== null && typeof args === "object" && !Array.isArray(args)
+    ? Object.fromEntries(Object.entries(args).filter(([key]) => key !== "description"))
+    : args
+  const key = createHash("sha256").update(JSON.stringify([session, name, operation], normalize)).digest("hex")
   const effort = currentEffort(mode, session)
   const threshold = effort === "thorough" ? 2 : effort === "light" ? 4 : 3
   function active() {
@@ -59,9 +62,14 @@ export function attempt(session: string, name: string, args: unknown, mode = pro
       for (const [expired, failure] of failures) {
         if (failure.until <= time) failures.delete(expired)
       }
-      failures.set(key, { count, until: time + ttl, kind })
+      failures.set(key, { session, count, until: time + ttl, kind })
       if (failures.size > limit) failures.delete(failures.keys().next().value!)
     },
     pass() { failures.delete(key) },
   }
+}
+
+
+export function progress(session: string) {
+  for (const [key, failure] of failures) if (failure.session === session) failures.delete(key)
 }
