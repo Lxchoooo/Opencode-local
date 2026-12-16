@@ -87,13 +87,18 @@ class LocalWarpManager(private val context: Context) {
     }
     suspend fun importProfile(text: String) = withContext(Dispatchers.IO) {
         val normalized = InstallerWarpPolicy.profile(text)
+        val generation = epoch.incrementAndGet()
         mutex.withLock {
+            check(epoch.get() == generation) { "Importação cancelada" }
             val temporary = File.createTempFile("profile-", ".conf", directory)
             try {
                 writePrivate(temporary, InstallerWarpPolicy.withEndpoint(normalized, InstallerWarpPolicy.endpoints[0], 40011))
-                command("wireproxy", listOf("-n", "-c", temporary.path), directory)
-                stop()
-                writePrivate(profileFile, normalized)
+                command("wireproxy", listOf("-n", "-c", temporary.path), directory, generation)
+                synchronized(this@LocalWarpManager) {
+                    check(epoch.get() == generation) { "Importação cancelada" }
+                    stop()
+                    writePrivate(profileFile, normalized)
+                }
             } finally { temporary.delete() }
         }
     }
