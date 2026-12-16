@@ -191,6 +191,10 @@ class Model(http.server.BaseHTTPRequestHandler):
             context = json.dumps(body.get('messages', []))
             if 'You MUST summarize the conversation above' in context:
                 reply = '## Objective\n- Preserve the ongoing fixture observation.'
+                if args.case == 'wait_compaction':
+                    assert "Preserve the user's response language" in context
+                    assert 'QA_COMPACTION_REQUIREMENT' in context
+                    reply = '## Objective\n- QA_COMPACTION_REQUIREMENT: acompanhar a execução original.\n## Requirements\n- COMPACTION_LANGUAGE_ptBR: responder em português brasileiro. Não repetir efeitos concluídos.\n## Work State\n- Observação ativa; validar o resultado real antes de concluir.'
             elif 'ANDROID_WAIT_ACTUAL_RESULT' not in context and 'Permission to observe this operation was revoked' not in context:
                 reply = 'FIXTURE_WAITING_FOR_EVENT'
                 if not i and '<background-work>' not in context:
@@ -367,7 +371,9 @@ try:
     if args.case == 'goal_review':
         print('GOAL', api(f'/api/session/{session}/command', 'POST', {'name': 'goal', 'text': 'Verify isolated calculation', 'delivery': 'steer'}), flush=True)
     else:
-        print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
+        prompt = ('QA_COMPACTION_REQUIREMENT: acompanhe a execução, valide o resultado real e responda em português brasileiro. Não repita efeitos concluídos.'
+                  if args.case == 'wait_compaction' else 'Run the isolated file test, then reply.')
+        print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': prompt}), flush=True)
     released = False
     for i in range(240 if args.qemu else 100):
         time.sleep(1)
@@ -483,6 +489,12 @@ try:
             assert rendered.count('Permission to observe this operation was revoked') == 1, rendered
         elif args.case != 'wait_cancel':
             assert released and rendered.count('ANDROID_WAIT_ACTUAL_RESULT') == 1, rendered
+        if args.case == 'wait_compaction':
+            resumed = [request for request in requests if request.get('tools') and 'ANDROID_WAIT_ACTUAL_RESULT' in json.dumps(request.get('messages', []))]
+            assert resumed, 'No resumed primary request after compaction'
+            context = json.dumps(resumed[-1]['messages'], ensure_ascii=False)
+            assert 'COMPACTION_LANGUAGE_ptBR' in context and 'QA_COMPACTION_REQUIREMENT' in context
+            assert 'validar o resultado real' in context
         print('ANDROID_WAIT_FIXTURE_OK', args.case, flush=True)
     elif args.case == 'shell_environment':
         assert any(m.get('role') == 'tool' and m.get('content', '').splitlines()[0:1] == ['SHELL_ENVIRONMENT_OK']

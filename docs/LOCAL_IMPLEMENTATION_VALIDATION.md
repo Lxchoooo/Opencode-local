@@ -41,7 +41,7 @@ Arquivos privados continuam em noBackupFilesDir/Keystore, com gravação por ren
 
 ## Evidências e reprodução
 
-A base teve 44 testes Bun aprovados após instalar as dependências fixadas, oito testes Python e fixtures de checks, loop e compactação aprovadas. A primeira tentativa sem dependências teve 39 aprovações e uma falha de importação de TypeScript, resolvida pela preparação do motor. A rodada nova tem 47 testes Bun e oito testes Python aprovados. Os cenários novos de comunicação, quota, falha transitória e espera longa passaram com servidor local determinístico, sem API de IA externa.
+A base teve 44 testes Bun aprovados após instalar as dependências fixadas, oito testes Python e fixtures de checks, loop e compactação aprovadas. A primeira tentativa sem dependências teve 39 aprovações e uma falha de importação de TypeScript, resolvida pela preparação do motor. A rodada nova tem 47 testes Bun e oito testes Python aprovados. Os cenários novos de comunicação, quota, falha transitória e espera longa passaram com servidor local determinístico, sem API de IA externa. A fixture ampliada de compactação também verificou a entrega do requisito, idioma português e verificação pendente à requisição de retomada, com uma única observação do job.
 
 ```sh
 OPENCODE_SOURCE=/caminho/engine bun test standalone/tests
@@ -64,6 +64,8 @@ As 20 fixtures legadas e quatro novas passaram localmente no motor modificado. A
 | wait_compaction | 4 / 4 | 13,699 / 13,493 | 204822 / 199575 |
 
 Os tempos incluem inicialização e esperas da fixture. Há apenas uma ou duas amostras PSS por cenário; essa variação não comprova ganho de memória ou latência. O teste de comunicação usa nove requisições primárias para oito leituras e a resposta final, sem inferência adicional para o lembrete. Tokens não foram informados pelo provedor simulado; nenhum total foi inventado.
+
+O verificador `python3 scripts/translations.py pt-rBR` passou sem strings ausentes ou XML inválido (35 avisos heurísticos). O verificador de todos os idiomas falhou: a base tem 29150 traduções ausentes; a revisão tem 29205, com fallback ao inglês para os idiomas fora de português nas novas mensagens. Não houve chamada paga de tradução. Essa cobertura completa permanece pendente e não foi escondida como aprovação.
 
 ## Critérios ainda pendentes
 
