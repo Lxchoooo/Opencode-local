@@ -146,6 +146,7 @@ class LocalWarpManager(private val context: Context) {
             retired?.let(::closeSlot); retired = null; retireJob?.cancel(); retireJob = null
         }
         var candidate: Slot? = null
+        val previousFront = front
         try {
             if (!profileFile.exists()) enroll(generation)
             check(profileFile.length() <= 16384)
@@ -192,7 +193,7 @@ class LocalWarpManager(private val context: Context) {
                                 runInterruptible(Dispatchers.IO) { ready.process.waitFor() }
                                 synchronized(this@LocalWarpManager) {
                                     if (current === ready) {
-                                        front?.close(); front = null; current = null
+                                        front?.clear(); current = null
                                         closeSlot(ready)
                                         mutable.value = State(Phase.Failed, detail = "process")
                                     }
@@ -211,7 +212,7 @@ class LocalWarpManager(private val context: Context) {
             synchronized(this@LocalWarpManager) {
                 if (epoch.get() == generation) {
                     mutable.value = State(Phase.Failed, current?.ip.orEmpty(), "connect")
-                    if (current == null) { front?.close(); front = null }
+                    if (current == null && previousFront == null) { front?.close(); front = null }
                 }
             }
             throw e

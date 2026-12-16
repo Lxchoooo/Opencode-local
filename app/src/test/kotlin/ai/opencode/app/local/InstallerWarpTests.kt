@@ -66,9 +66,13 @@ class InstallerWarpTests {
             Socket("127.0.0.1", front.port).use { client ->
                 client.soTimeout = 3000
                 assertTrue(accepted.await(3, java.util.concurrent.TimeUnit.SECONDS))
-                front.close()
+                front.clear()
                 assertEquals(-1, client.getInputStream().read())
                 assertTrue(closed.await(3, java.util.concurrent.TimeUnit.SECONDS))
+                Socket("127.0.0.1", front.port).use { blocked ->
+                    blocked.soTimeout = 3000
+                    assertEquals(-1, blocked.getInputStream().read())
+                }
             }
         } finally { front.close(); backend.close(); worker.join(3500) }
     }

@@ -16,7 +16,7 @@ O WARP atua na saída de rede do motor. **Reconectar e testar WARP** reutiliza o
 
 Falhas e cotas do provedor não mudam a rota e não enviam `Continue.` automaticamente. O observador de cota e o histórico de IPs gastos foram removidos. A preferência antiga de recuperação não é mais lida; os perfis, credenciais, proxy manual e escolha explícita de WARP permanecem. Uma cota esgotada pausa a execução no histórico nativo. Um Retry-After acima da janela automática de 15 minutos também pausa em vez de tentar antes do prazo. O transcript mantém o horário indicado e permite escolher explicitamente outro modelo autorizado.
 
-Operações antigas são invalidadas por geração. Desativar fecha sockets e subprocessos imediatamente, sem esperar a fila de conexão. Se o processo ativo morrer, um observador encerra o proxy local e informa falha; a escolha de WARP permanece e não cai para conexão direta. A recuperação após mudanças Wi-Fi/dados e suspensão ainda precisa ser exercitada em aparelho.
+Operações antigas são invalidadas por geração. Desativar fecha sockets e subprocessos imediatamente, sem esperar a fila de conexão. Se o processo ativo morrer, um observador bloqueia o backend, fecha conexões e informa falha, mantendo a mesma porta local para reconexão; a escolha de WARP permanece e não cai para conexão direta. A recuperação após mudanças Wi-Fi/dados e suspensão ainda precisa ser exercitada em aparelho.
 
 ## Privacidade, processos e memória
 
