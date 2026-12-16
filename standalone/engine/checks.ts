@@ -6,12 +6,14 @@ import { currentEffort } from "./effort"
 type Step = {
   id: string, command: string, after?: readonly string[],
   inputs?: readonly string[], criterion?: string, priority?: number, covers?: readonly string[],
+  workdir?: string,
 }
 type Requirement = { id: string, description: string }
 type State = "pending" | "running" | "passed" | "failed" | "interrupted" | "stale" | "unverified"
 type Entry = {
   id: string, key: string, after: string[], state: State, exit?: number, at?: number,
   token?: string, owner?: string, revision?: string, inputs?: string[], criterion?: string, priority?: number, covers?: string[],
+  workdir?: string,
 }
 type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[], goal?: string }
 type CheckInput = { steps?: readonly Step[], replace?: string, requirements?: readonly Requirement[],
@@ -161,12 +163,39 @@ function refresh(plan: Journal, revision: (step: Entry) => string | undefined) {
   }
 }
 
+function stepKey(command: string, workdir?: string) {
+  return hash(workdir === undefined ? command : workdir + "\0" + command)
+}
+
+function normalizeWorkdir(value: string | undefined) {
+  if (value === undefined || value === ".") return undefined
+  if (!value || value.length > 160 || path.isAbsolute(value) || /[\x00-\x1f\\]/.test(value) ||
+      value === "~" || value.startsWith("~/") ||
+      value.split("/").some(part => part === "" || part === "." || part === "..")) {
+    throw Error("Use um diretório relativo exato em workdir")
+  }
+  return value
+}
+
+export function shellWorkdir(root: string, cwd: string) {
+  try {
+    if (fs.realpathSync(root) !== root || fs.realpathSync(cwd) !== cwd) return
+  } catch {
+    return
+  }
+  const relative = path.relative(root, cwd)
+  if (relative === "") return "."
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) return
+  return relative.split(path.sep).join("/")
+}
+
 function linkedSteps(input: readonly Step[]) {
   if (input.length < 1 || input.length > 32) throw Error("Escolha de uma a 32 verificações")
   const keys = new Set<string>()
   const byID = new Map<string, Entry>()
-  for (const { id, command, after = [], inputs, criterion, priority, covers } of input) {
-    const key = hash(command)
+  for (const { id, command, after = [], inputs, criterion, priority, covers, workdir: requestedWorkdir } of input) {
+    const workdir = normalizeWorkdir(requestedWorkdir)
+    const key = stepKey(command, workdir)
     if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || byID.has(id) || keys.has(key) ||
         !command.trim() || command.length > 8192 || after.length > 32 ||
         (criterion !== undefined && (criterion.length > 160 || /[\x00-\x1f]/.test(criterion))) ||
@@ -188,6 +217,7 @@ function linkedSteps(input: readonly Step[]) {
       ...(criterion !== undefined && { criterion }),
       ...(priority !== undefined && { priority }),
       ...(covers !== undefined && { covers: [...new Set(covers)].sort() }),
+      ...(workdir !== undefined && { workdir }),
     })
   }
   const sorted: Entry[] = []
@@ -234,7 +264,7 @@ function replan(previous: Journal, plan: Journal) {
   const earlier = new Map(previous.steps.map(step => [step.id, step]))
   for (const step of plan.steps) {
     const old = earlier.get(step.id)
-    if (!old || previous.root !== plan.root || previous.goal !== plan.goal || old.key !== step.key || old.criterion !== step.criterion ||
+    if (!old || previous.root !== plan.root || previous.goal !== plan.goal || old.key !== step.key || old.workdir !== step.workdir || old.criterion !== step.criterion ||
         JSON.stringify([...old.after].sort()) !== JSON.stringify(step.after) ||
         JSON.stringify(old.inputs) !== JSON.stringify(step.inputs) ||
         JSON.stringify(old.covers) !== JSON.stringify(step.covers) ||
@@ -304,18 +334,19 @@ export function checks(session: string, root: string, input: CheckInput) {
       .sort((left, right) => (right.priority ?? 0) - (left.priority ?? 0)).map(step => step.id) ?? [],
     steps: plan?.steps.map(step => ({
       id: step.id, after: step.after, state: step.state, ready: ready(plan!, step), exit: step.exit, at: step.at,
-      inputs: step.inputs, criterion: step.criterion, priority: step.priority, covers: step.covers,
+      inputs: step.inputs, criterion: step.criterion, priority: step.priority, covers: step.covers, workdir: step.workdir,
     })) ?? [],
   })
 }
 
-export function beginShell(session: string, root: string, command: string) {
+export function beginShell(session: string, root: string, command: string, workdir = ".") {
   const stateHome = process.env.XDG_STATE_HOME
   if (!stateHome) return
   const store = journal(session, stateHome)
   const plan = store.load()
   if (!plan) return
-  const step = plan.steps.find(step => step.key === hash(command))
+  const directory = workdir === "." ? undefined : workdir
+  const step = plan.steps.find(step => step.key === stepKey(command, directory))
   if (!step) return
   if (plan.root && plan.root !== root) throw Error("Plano pertence a outro diretório. Substitua o plano antes de executar.")
   plan.root ??= root

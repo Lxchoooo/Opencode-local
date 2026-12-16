@@ -175,10 +175,10 @@ export const OutstandingItem = Schema.Union([
     const workingDirectory = yield* Environment.workingDirectoryResolver
     yield* ctx.tool.transform(editor=>editor.add({
       name:"task_checks",options:{codemode:false},
-      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact relative file paths to hash, criterion for the expected result, priority from 0 to 100 and covers for linked requirement IDs. Optional requirements [{id,description}] and goal persist across replans. Use the native /goal command for goal execution and its independent completion review. task_checks does not start or continue a turn; the obsolete supervise:true option is rejected. Successful commands are evidence, not proof of goal completion: inspect uncovered requirements, actual outputs and changed files before claiming success. Run the exact command through Shell in the default local workdir. A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
+      description:"Register a verification dependency graph before running Shell. IDs must be unique. Optional fields: after for dependencies, inputs for exact project-relative file paths to hash, workdir for an exact project-relative directory (omit for the project root), criterion for the expected result, priority from 0 to 100 and covers for linked requirement IDs. Optional requirements [{id,description}] and goal persist across replans. Use the native /goal command for goal execution and its independent completion review. task_checks does not start or continue a turn; the obsolete supervise:true option is rejected. Successful commands are evidence, not proof of goal completion: inspect uncovered requirements, actual outputs and changed files before claiming success. Run the exact command through Shell with the step's workdir (omit for the root). A background result counts only after its actual exit. Call with {} to inspect evidence and its scope. Replace a plan using its current ID. Unchanged steps can retain evidence, and steps in progress must stay compatible until they finish or are stopped.",
       input:Schema.Struct({replace:Schema.optionalKey(Schema.String),goal:Schema.optionalKey(Schema.String),supervise:Schema.optionalKey(Schema.Boolean),requirements:Schema.optionalKey(Schema.Array(Schema.Struct({id:Schema.String,description:Schema.String}))),steps:Schema.optionalKey(Schema.Array(
         Schema.Struct({id:Schema.String,command:Schema.String,after:Schema.optionalKey(Schema.Array(Schema.String)),
-          inputs:Schema.optionalKey(Schema.Array(Schema.String)),criterion:Schema.optionalKey(Schema.String),
+          inputs:Schema.optionalKey(Schema.Array(Schema.String)),workdir:Schema.optionalKey(Schema.String),criterion:Schema.optionalKey(Schema.String),
           priority:Schema.optionalKey(Schema.Int),covers:Schema.optionalKey(Schema.Array(Schema.String))}))) }),
       output:Schema.String,
       execute:(input,context)=>Effect.gen(function* () {
@@ -302,7 +302,7 @@ export const OutstandingItem = Schema.Union([
     replace('output: \`${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}\`,',
       'output: \`${written.existed ? "Wrote" : "Created"} file successfully: ${written.resource}\`,\n                ...(written.transactionID ? { metadata: { transactionID: written.transactionID } } : {}),')
   } else if (file.endsWith("/tool/plugin/shell.ts")) {
-    source = 'import { beginShell, finishShell, trackShell } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\n'+source
+    source = 'import { beginShell, finishShell, trackShell, shellWorkdir } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\n'+source
     replace("if (!result.capture) return yield* new Shell.NotFoundError({ id: info.id })",`
     if (!result.capture) {
       finishShell(info.id)
@@ -314,14 +314,27 @@ export const OutstandingItem = Schema.Union([
     let finishCheck: ReturnType<typeof beginShell>
     let trackedShell: string | undefined`)
     replace("finalTimeout.value = prepared.timeout",`
-                  if (input.workdir === undefined && prepared.target.environment.local &&
-                      prepared.target.absolute === workingDirectory.absolute && invocation.command === input.command) {
+                  const checkWorkdir = prepared.target.environment.local && invocation.command === input.command
+                    ? shellWorkdir(workingDirectory.absolute, prepared.target.absolute) : undefined
+                  if (checkWorkdir !== undefined) {
                     finishCheck = yield* Effect.try({
-                      try: () => beginShell(context.sessionID, prepared.target.absolute, input.command),
+                      try: () => beginShell(context.sessionID, workingDirectory.absolute, input.command, checkWorkdir),
                       catch: error => new ToolFailure({ message: String(error) }),
                     })
                   }
                   finalTimeout.value = prepared.timeout`)
+    replace("          : shell.stop(info.id, \"killed\").pipe(Effect.ignore, Effect.andThen(releasing)),",`
+          : Effect.sync(() => finishShell(info.id)).pipe(
+              Effect.andThen(shell.stop(info.id, "killed")),
+              Effect.ignore,
+              Effect.andThen(releasing),
+            ),`)
+    replace("    cancel: shell.stop(info.id, \"killed\").pipe(Effect.ignore, Effect.andThen(releasing)),",`
+    cancel: Effect.sync(() => finishShell(info.id)).pipe(
+      Effect.andThen(shell.stop(info.id, "killed")),
+      Effect.ignore,
+      Effect.andThen(releasing),
+    ),`)
     replace("const started = yield* Effect.gen(function* () {",`
             trackedShell = info.id
             trackShell(info.id, finishCheck)

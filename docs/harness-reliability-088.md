@@ -9,6 +9,14 @@ This review hardens the existing Android adapters without replacing the pinned O
 
 The changes need verification with the pinned Bun runtime and upstream source, the full host tool fixtures, and an actual Android device. The remaining longer-term work includes complete project indexing/LSP, per-session effort and comparable real-model benchmarks.
 
+## Workdir-bound command evidence and execution guidance
+
+`task_checks` steps accept an optional `workdir`: an exact project-relative directory. Absolute paths, traversal, backslashes, `~` and symlinked directories are rejected or never matched. The step key includes the directory, so the same command in two directories is two steps, while an explicit `workdir` that resolves to the project root matches a root step. This closes a tracking gap: Shell used to register evidence only when the call omitted `workdir`; now the effective directory is compared with the plan. Commands that change directory inside their own text remain associated with the root call and must use `workdir` instead. `inputs` remain project-root-relative.
+
+The runtime prompts now ask for dedicated tools over Shell for reading, searching, analysis and editing; independent calls in parallel; `workdir` instead of `cd`; non-interactive commands; `background` or `timeout` without polling; `fullOutputPath` when output is truncated; and inspection of the actual output and exit code. These are execution-guidance changes, not a claim of Claude Code parity.
+
+Local Bun coverage: 12 `checks` tests pass, including workdir validation, identical commands in separate directories, explicit-root tracking, symlink rejection and replan invalidation. The deterministic `checks` fixture now runs its second step in `pkg/`, proving that Shell used the declared directory before the evidence passed. GitHub Actions and Android device validation remain pending for this change.
+
 ## Native goal review and bounded context selection
 
 The pinned OpenCode 2.5.1 already implements /goal with a separate evidence reviewer, persisted goal state, bounded rounds, stall detection, compaction reminders, and explicit pause/resume/clear. Remove the redundant runner hook introduced in the previous review; task_checks is an evidence register, not a second execution loop. Old supervise:true requests now receive an explicit instruction to use /goal. The native judge also considers fresh task_checks evidence and waits for session-owned Android observations to settle. Existing approval, cancellation, and restart policies are preserved. The fixture drives the real /goal command and checks its native review state, rather than fabricating a second continuation.

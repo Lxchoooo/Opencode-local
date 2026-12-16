@@ -2,7 +2,7 @@ import { test, expect, afterEach } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { checks, checkInputPaths, beginShell, trackShell, finishShell } from "../engine/checks"
+import { checks, checkInputPaths, beginShell, trackShell, finishShell, shellWorkdir } from "../engine/checks"
 
 const previous = process.env.XDG_STATE_HOME
 const dirs: string[] = []
@@ -177,4 +177,55 @@ test("a different working directory cannot invalidate or disclose the original p
   expect(foreign.steps).toEqual([])
   expect(foreign.goal).toBe(undefined)
   expect(state()).toEqual(prior)
+})
+
+test("workdir names the exact step directory and rejects escapes", () => {
+  const { root, state } = fixture()
+  mkdirSync(join(root, "pkg"))
+  expect(shellWorkdir(root, root)).toBe(".")
+  expect(shellWorkdir(root, join(root, "pkg"))).toBe("pkg")
+  expect(shellWorkdir(root, join(root, ".."))).toBeUndefined()
+  expect(shellWorkdir(root, "/")).toBeUndefined()
+  symlinkSync(join(root, "pkg"), join(root, "link"))
+  expect(shellWorkdir(root, join(root, "link"))).toBeUndefined()
+  for (const workdir of ["../outside", "/tmp", "pkg/../..", "pkg\\src", "~"]) {
+    expect(() => checks("one", root, { steps: [{ id: "unit", command: "npm test", workdir }] })).toThrow("workdir")
+  }
+  checks("one", root, { steps: [{ id: "unit", command: "npm test", workdir: "pkg" }] })
+  expect(state().steps[0].workdir).toBe("pkg")
+})
+
+test("workdir separates identical commands and matches an explicit root", () => {
+  const { root, state } = fixture()
+  mkdirSync(join(root, "a"))
+  mkdirSync(join(root, "b"))
+  checks("one", root, { steps: [
+    { id: "a", command: "test 1 = 1", workdir: "a" },
+    { id: "b", command: "test 1 = 1", workdir: "b" },
+  ] })
+  expect(() => checks("one", root, { replace: state().plan, steps: [
+    { id: "a", command: "test 1 = 1", workdir: "a" },
+    { id: "b", command: "test 1 = 1", workdir: "a" },
+  ] })).toThrow("duplicada")
+  expect(beginShell("one", root, "test 1 = 1", ".")).toBeUndefined()
+  beginShell("one", root, "test 1 = 1", "a")!({ exit: 0 })
+  expect(state().steps.map((step: { state: string }) => step.state)).toEqual(["passed", "pending"])
+  beginShell("one", root, "test 1 = 1", "b")!({ exit: 0 })
+  expect(state().checksPassed).toBeTrue()
+  checks("one", root, { replace: state().plan, steps: [{ id: "root", command: "test 2 = 2" }] })
+  beginShell("one", root, "test 2 = 2", ".")!({ exit: 0 })
+  expect(state().steps[0].state).toBe("passed")
+  expect(state().steps[0].workdir).toBeUndefined()
+})
+
+test("changing workdir invalidates carried evidence", () => {
+  const { root, state } = fixture()
+  mkdirSync(join(root, "pkg"))
+  const step = { id: "unit", command: "npm test", workdir: "pkg" }
+  checks("one", root, { steps: [step] })
+  beginShell("one", root, step.command, "pkg")!({ exit: 0 })
+  expect(state().checksPassed).toBeTrue()
+  checks("one", root, { replace: state().plan, steps: [{ ...step, workdir: "." }] })
+  expect(state().steps[0].state).toBe("pending")
+  expect(state().steps[0].workdir).toBeUndefined()
 })
