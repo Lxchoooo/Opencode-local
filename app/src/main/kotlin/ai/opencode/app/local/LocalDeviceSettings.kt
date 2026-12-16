@@ -87,7 +87,7 @@ class LocalDeviceSettings(private val context: Context) {
         val path = "home/.config/opencode/android-settings.json"
         files.save(files.read(path), value.toString(2) + "\n")
     }
-    fun prepareInstructions(workspace: File): String {
+    fun prepareInstructions(workspace: File, lowMemory: Boolean): String {
         val text = """
             # Ambiente Android local
             Idioma das respostas, títulos, explicações e resumos visíveis: ${if(responseLanguage=="Automático") "detecte e acompanhe o idioma da última solicitação do usuário" else responseLanguage}. Preserve o código e os dados técnicos.
@@ -115,7 +115,7 @@ class LocalDeviceSettings(private val context: Context) {
         val configured = org.json.JSONArray().put(instruction.path)
         val bridge = ai.opencode.core.dependencies.dependency(LocalDeviceBridge)
         val config = nativeConfiguration()
-        if (LocalPerformance(context).lowMemory) {
+        if (lowMemory) {
             config.put("warming", false)
             val experimental = config.optJSONObject("experimental") ?: JSONObject()
             config.put("experimental", experimental.put("location_idle_timeout", "2 minutes"))

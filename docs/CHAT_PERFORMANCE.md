@@ -6,20 +6,20 @@ O teste de controle iniciou o servidor 2.5.1 isolado, registrou o MCP de teste, 
 
 ## Perfil de baixo consumo do motor (Linux x86_64)
 
-O perfil de baixo consumo do aplicativo inicia o motor local com `BUN_JSC_forceRAMSize=134217728` bytes (128 MiB) e mantém o JIT do Bun ligado para a FFI do terminal. A variável ajusta a heurística de crescimento do heap do JavaScriptCore; não é um limite rígido do heap vivo. O perfil padrão não define a variável.
+No aplicativo, a opção de baixo consumo vem ativada por padrão (`low-memory=true`). Quando ativa, ela inicia o motor local com `BUN_JSC_forceRAMSize=134217728` bytes (128 MiB) e mantém o JIT do Bun ligado para a FFI do terminal. A variável substitui o tamanho de RAM reportado ao JavaScriptCore; a sonda abaixo mediu menor crescimento do heap, mas não foi demonstrado que seja um limite rígido do heap vivo nem que evite falta de memória em conversas longas. Desativar a opção remove a variável e preserva o comportamento anterior do motor.
 
-A sondagem determinística em `standalone/tests/engine-memory.py`, executada em GitHub Actions (Linux x86_64), iniciou o motor 2.5.1 com `--smol` e um provedor local por loopback, executou 13 chamadas `code_intel` em arquivos sintéticos TypeScript, Java, Kotlin, Python e Rust e aguardou a resposta final. Cada configuração foi repetida três vezes; todas as execuções concluíram as 13 ferramentas e receberam a resposta final. Valores em KiB de PSS do processo do motor:
+A sondagem determinística em `standalone/tests/engine-memory.py`, executada em GitHub Actions pelo workflow `.github/workflows/engine-memory.yml` (Linux x86_64), iniciou o motor 2.5.1 com `--smol` e um provedor local por loopback, executou 13 chamadas `code_intel` em arquivos sintéticos TypeScript, Java, Kotlin, Python e Rust e aguardou a resposta final. Cada configuração foi repetida três vezes; todas as execuções concluíram as 13 ferramentas e receberam a resposta final. Valores em KiB de PSS do processo do motor:
 
 | Configuração | PSS inicial (média) | Pico (média) | PSS após a resposta (média) | Tempo total (média) |
 | --- | ---: | ---: | ---: | ---: |
-| Padrão | 143449 | 533641 | 486695 | 40,00 s |
+| Sem a variável | 143449 | 533641 | 486695 | 40,00 s |
 | `BUN_JSC_forceRAMSize=134217728` | 140665 | 400537 | 386995 | 42,21 s |
 
-Na média das três repetições, o pico de PSS caiu 129,99 MiB (24,9%) e o PSS após a resposta caiu 97,36 MiB (20,5%). Todas as execuções da variante de 128 MiB ficaram abaixo de todas as execuções padrão tanto no pico quanto no PSS após a resposta. O tempo total aumentou 2,21 s (5,5%) nesta fixture. O PSS inicial teve variação pequena.
+Na média das três repetições, o pico de PSS caiu 129,99 MiB (24,9%) e o PSS após a resposta caiu 97,36 MiB (20,5%). Todas as execuções da variante de 128 MiB ficaram abaixo de todas as execuções sem a variável tanto no pico quanto no PSS após a resposta. O tempo total aumentou 2,21 s (5,5%) nesta fixture. O PSS inicial teve variação pequena.
 
-A fixture usa Linux x86_64, arquivos sintéticos e o compilador TypeScript do `code_intel`; não mede a interface Android, ARM64/Bionic nem o pico de uma conversa real. O tempo inclui a inicialização do motor e a consulta à API. Aplicar a variável exige reiniciar o motor; a opção de baixo consumo permanece sob controle do usuário e o perfil padrão preserva o comportamento anterior.
+A fixture usa Linux x86_64, arquivos sintéticos e o compilador TypeScript do `code_intel`; não mede a interface Android, ARM64/Bionic nem o pico de uma conversa real. A sondagem não cobre conversas longas, saída grande de ferramentas, terminal, falta de memória ou fallback automático, e aplicar ou remover a variável exige reiniciar o motor. O tempo inclui a inicialização do motor e a consulta à API.
 
-Caches de mídia do aplicativo também liberam memória sob pressão: os pôsteres de vídeo/áudio (`MediaPosterClient`, até 48 itens, quadro de 360×360 ARGB_8888) e os mapas de localização (`SharedLocationSnapshots`, orçamento de 8 MiB) agora descartam suas entradas quando `MemoryWarningCenter` recebe `onTrimMemory` a partir de `TRIM_MEMORY_RUNNING_LOW` ou `onLowMemory`.
+Caches de mídia do aplicativo também liberam memória: os pôsteres de vídeo/áudio (`MediaPosterClient`, até 48 itens, quadro de 360×360 ARGB_8888) e os mapas de localização (`SharedLocationSnapshots`, orçamento de 8 MiB) descartam suas entradas quando `MemoryWarningCenter` recebe `onTrimMemory` a partir de `TRIM_MEMORY_RUNNING_LOW` — condição que também inclui `TRIM_MEMORY_UI_HIDDEN`, limpando os caches ao ocultar a interface — ou `onLowMemory`. Pôsteres podem ser relidos do cache em disco e mapas rerenderizados ao voltar ao app.
 
 ## Emulador Android 13 x86_64
 

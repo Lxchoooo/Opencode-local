@@ -127,7 +127,7 @@ private class EngineOwner(private val context: Context) {
             harnessEffort.value = settings.readHarnessEffort()
             sessionEfforts.value = settings.readSessionEfforts()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
-            val instructionConfig = settings.prepareInstructions(workspace)
+            val instructionConfig = settings.prepareInstructions(workspace, lowMemory)
             val agentFiles = LocalAgentFiles(settings.files)
             val agentConfiguration = agentFiles.writeRuntimeConfiguration()
             val native = File(context.applicationInfo.nativeLibraryDir)
