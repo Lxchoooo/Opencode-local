@@ -123,6 +123,7 @@ private class EngineOwner(private val context: Context) {
             val root = File(context.noBackupFilesDir, "standalone").apply { mkdirs() }.canonicalFile
             val home = File(root, "home").apply { mkdirs() }
             val settings = LocalDeviceSettings(context)
+            val lowMemory = LocalPerformance(context).lowMemory
             harnessEffort.value = settings.readHarnessEffort()
             sessionEfforts.value = settings.readSessionEfforts()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
@@ -182,6 +183,7 @@ private class EngineOwner(private val context: Context) {
                         "OPENCODE_DISABLE_FFF" to "1",
                         "OPENCODE_DISABLE_FILEWATCHER" to "1",
                     ))
+                    environment().putAll(LocalEngineMemory.environment(lowMemory))
                     // Bun FFI uses the JIT for the Android terminal. The runtime already starts with --smol.
                     val proxy = selectedProxy
                     if (proxy.isNotEmpty()) { environment()["HTTPS_PROXY"] = proxy; environment()["HTTP_PROXY"] = proxy }
@@ -231,7 +233,7 @@ private class EngineOwner(private val context: Context) {
                 endpoint = server
                 lastProbeAt = android.os.SystemClock.elapsedRealtime()
                 failedProbes = 0
-                diagnostics.record("engine_ready", "pid=${enginePid ?: 0}")
+                diagnostics.record("engine_ready", "pid=${enginePid ?: 0} low_memory=$lowMemory")
                 val bridge = dependency(LocalDeviceBridge)
                 ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
                     accepts={ candidate -> endpoint==candidate && child?.isAlive==true },

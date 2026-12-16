@@ -1,6 +1,7 @@
 package ai.opencode.feature.composer
 
 import ai.opencode.core.log.AppLog
+import ai.opencode.feature.media.MemoryWarningCenter
 import android.content.Context
 import androidx.core.graphics.createBitmap
 import android.graphics.BitmapFactory
@@ -53,6 +54,7 @@ internal class SharedLocationSnapshots(private val context: Context) {
     private val memory = object : LruCache<String, ImageBitmap>(MEMORY_BYTES) {
         override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
     }
+    init { MemoryWarningCenter.default.observe { memory.evictAll() } }
 
     private val client: OkHttpClient by lazy {
         val agent = userAgent(context)
