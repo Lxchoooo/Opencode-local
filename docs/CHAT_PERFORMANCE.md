@@ -4,6 +4,23 @@
 
 O teste de controle iniciou o servidor 2.5.1 isolado, registrou o MCP de teste, carregou um agente de exemplo e consultou o catálogo. Com o JIT do JavaScriptCore habilitado o PSS do processo foi 268814 KiB. Desabilitando o JIT, foi 196023 KiB. Diferença observada de 72791 KiB, cerca de 27%. Uma segunda comparação registrou 253452 e 185247 KiB. Esses valores não incluem a interface Android nem permitem inferir uso em ARM64. A troca pode aumentar a latência.
 
+## Perfil de baixo consumo do motor (Linux x86_64)
+
+O perfil de baixo consumo do aplicativo inicia o motor local com `BUN_JSC_forceRAMSize=134217728` bytes (128 MiB) e mantém o JIT do Bun ligado para a FFI do terminal. A variável ajusta a heurística de crescimento do heap do JavaScriptCore; não é um limite rígido do heap vivo. O perfil padrão não define a variável.
+
+A sondagem determinística em `standalone/tests/engine-memory.py`, executada em GitHub Actions (Linux x86_64), iniciou o motor 2.5.1 com `--smol` e um provedor local por loopback, executou 13 chamadas `code_intel` em arquivos sintéticos TypeScript, Java, Kotlin, Python e Rust e aguardou a resposta final. Cada configuração foi repetida três vezes; todas as execuções concluíram as 13 ferramentas e receberam a resposta final. Valores em KiB de PSS do processo do motor:
+
+| Configuração | PSS inicial (média) | Pico (média) | PSS após a resposta (média) | Tempo total (média) |
+| --- | ---: | ---: | ---: | ---: |
+| Padrão | 143449 | 533641 | 486695 | 40,00 s |
+| `BUN_JSC_forceRAMSize=134217728` | 140665 | 400537 | 386995 | 42,21 s |
+
+Na média das três repetições, o pico de PSS caiu 129,99 MiB (24,9%) e o PSS após a resposta caiu 97,36 MiB (20,5%). Todas as execuções da variante de 128 MiB ficaram abaixo de todas as execuções padrão tanto no pico quanto no PSS após a resposta. O tempo total aumentou 2,21 s (5,5%) nesta fixture. O PSS inicial teve variação pequena.
+
+A fixture usa Linux x86_64, arquivos sintéticos e o compilador TypeScript do `code_intel`; não mede a interface Android, ARM64/Bionic nem o pico de uma conversa real. O tempo inclui a inicialização do motor e a consulta à API. Aplicar a variável exige reiniciar o motor; a opção de baixo consumo permanece sob controle do usuário e o perfil padrão preserva o comportamento anterior.
+
+Caches de mídia do aplicativo também liberam memória sob pressão: os pôsteres de vídeo/áudio (`MediaPosterClient`, até 48 itens, quadro de 360×360 ARGB_8888) e os mapas de localização (`SharedLocationSnapshots`, orçamento de 8 MiB) agora descartam suas entradas quando `MemoryWarningCenter` recebe `onTrimMemory` a partir de `TRIM_MEMORY_RUNNING_LOW` ou `onLowMemory`.
+
 ## Emulador Android 13 x86_64
 
 Ambiente sem KVM, 2 GiB, build debug instrumentado. Leitura com run-as do próprio aplicativo e /proc por PID em smaps_rollup. Uma amostra durante a segunda inicialização mediu 124681 KiB no app e 141350 KiB no motor. A maior soma observada na sequência de inicialização do teste de agente personalizado foi de 127570 + 164763 KiB, ou 285,48 MiB. Esse teste inicialmente expirou no endpoint de plugins. Após corrigir a espera, o agente real carregou com instruções longas e literais preservados.
