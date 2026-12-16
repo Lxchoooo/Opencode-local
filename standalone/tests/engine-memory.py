@@ -1,4 +1,4 @@
-"""Measure engine PSS with a deterministic loopback provider across JSC RAM hints.
+successfully downloaded text file (SHA: ea057c606bc988b398e43e1212b93561ef8f625c)"""Measure engine PSS with a deterministic loopback provider across JSC RAM hints.
 
 Linux only. Requires a built host engine (--native-dir) and libocpty.so.
 The fixture files are synthetic; no network calls leave loopback.
@@ -143,7 +143,7 @@ def run_variant(native, model_port, base_root, label, extra_env, repeat):
         "OPENCODE_DISABLE_MODELS_FETCH": "1", "LANG": "C.UTF-8", "TERM": "xterm-256color",
     }
     env.update(extra_env)
-    type(Model).requests = []
+    Model.requests = []
     started = time.monotonic()
     with (base / "engine-stderr.log").open("wb") as errors:
         process = subprocess.Popen(
@@ -199,7 +199,7 @@ def run_variant(native, model_port, base_root, label, extra_env, repeat):
                 "tool_calls": len(completed) if finished else 0,
                 "pss_ready_kib": ready["Pss"], "pss_peak_kib": peak["Pss"], "pss_settled_kib": settled["Pss"],
                 "rss_settled_kib": settled.get("Rss"),
-                "env": extra_env, "requests": len(type(Model).requests),
+                "env": extra_env, "requests": len(Model.requests),
             }
         finally:
             process.stdin.close()
