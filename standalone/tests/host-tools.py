@@ -29,7 +29,7 @@ if args.case == 'write_checkpoint':
 if args.case == 'checks':
     (root / 'file.txt').write_text('source\n')
     (root / 'pkg').mkdir()
-    (root / 'pkg' / 'file.txt').write_text('nested\n')
+    (root / 'pkg' / 'only.txt').write_text('nested\n')
 if args.case == 'goal_review':
     (root / 'goal.py').write_text('def calculate_total(): return 42\n')
 requests = []
@@ -152,11 +152,11 @@ class Model(http.server.BaseHTTPRequestHandler):
         calls = {'checks':[
             ('task_checks', {'steps':[
                 {'id':'build','command':'printf ready','inputs':['file.txt'],'criterion':'Exit 0','priority':30},
-                {'id':'test','command':'test -f file.txt','after':['build'],'workdir':'pkg'},
+                {'id':'test','command':'test -f only.txt','after':['build'],'workdir':'pkg'},
             ]}),
-            ('shell',{'command':'test -f file.txt','description':'premature','workdir':'pkg'}),
+            ('shell',{'command':'test -f only.txt','description':'premature','workdir':'pkg'}),
             ('shell',{'command':'printf ready','description':'build'}),
-            ('shell',{'command':'test -f file.txt','description':'test','workdir':'pkg'}),
+            ('shell',{'command':'test -f only.txt','description':'test','workdir':'pkg'}),
             ('task_checks',{}),
         ], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
         'shell_environment': [('shell', {'command': (
@@ -214,7 +214,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             calls += [
                 ('task_checks', {'replace': plan, 'steps': [
                     {'id':'build','command':'printf ready','inputs':['file.txt'],'criterion':'Exit 0','priority':60},
-                    {'id':'test','command':'test -f file.txt','after':['build'],'workdir':'pkg'},
+                    {'id':'test','command':'test -f only.txt','after':['build'],'workdir':'pkg'},
                 ]}),
                 ('write', {'path':'file.txt','content':'change'}),
                 ('task_checks', {}),
