@@ -127,6 +127,7 @@ private class EngineOwner(private val context: Context) {
             harnessEffort.value = settings.readHarnessEffort()
             sessionEfforts.value = settings.readSessionEfforts()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
+            LocalDefaultCommands(settings.files).seed()
             val instructionConfig = settings.prepareInstructions(workspace, lowMemory)
             val agentFiles = LocalAgentFiles(settings.files)
             val agentConfiguration = agentFiles.writeRuntimeConfiguration()
