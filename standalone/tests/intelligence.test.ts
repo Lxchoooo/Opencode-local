@@ -62,3 +62,20 @@ test("compiler symbol trace follows explicit import aliases and excludes unrelat
   expect(same.rows).toEqual(report.rows)
 })
 
+
+
+test("compiler call hierarchy identifies direct callers and callees without unrelated symbols", async()=>{
+  const sources=[{file:"/virtual/core.ts",text:"export function total(){ return leaf() }\nfunction leaf(){ return 42 }"},
+    {file:"/virtual/client.ts",text:"import {total} from './core'; function run(){ return total()+total() }"},
+    {file:"/virtual/unrelated.ts",text:"function total(){ return 0 } function other(){ return total() } export {other}"}]
+  const input={line:1,column:17,budgetBytes:1024}
+  const incoming=JSON.parse((await analyze(sources,{...input,action:"callers"})).output)
+  expect(incoming.analysis).toBe("compiler-call-hierarchy")
+  expect(incoming.partial).toBeTrue()
+  expect(incoming.rows.map((row:any)=>[row.file,row.name])).toEqual([["/virtual/client.ts","run"],["/virtual/client.ts","run"]])
+  expect(incoming.rows[0].callSite.column < incoming.rows[1].callSite.column).toBeTrue()
+  const outgoing=JSON.parse((await analyze(sources,{...input,action:"callees"})).output)
+  expect(outgoing.rows.map((row:any)=>[row.file,row.name])).toEqual([["/virtual/core.ts","leaf"]])
+  expect(outgoing.rows[0].callSite.file).toBe("/virtual/core.ts")
+  await expect(analyze(sources,{...input,action:"callees",pageKey:incoming.pageKey})).rejects.toThrow("Analysis query changed")
+})

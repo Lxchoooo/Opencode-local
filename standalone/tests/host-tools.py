@@ -125,6 +125,8 @@ intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) 
     ('impact',{})
 ]]
 intel[-1][1]['files'] = ['math.ts', 'main.ts']
+intel += [('code_intel', {'files': ['math.ts', 'main.ts'], 'action': 'callers', 'line': 1, 'column': 17, 'budgetBytes': 1024}),
+          ('code_intel', {'files': ['main.ts', 'math.ts'], 'action': 'callees', 'line': 2, 'column': 10, 'budgetBytes': 1024})]
 if args.case == 'loop':
     (root / 'quotes.py').write_text('‘olá’')
 model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch', 'checkpoint') else 'chat'
@@ -544,6 +546,9 @@ try:
         assert results[3]['rows'][0]['file']==str(root/'math.ts')
         assert results[4]['count']==0
         assert results[6]['rows'] == [{'file': str(root / 'main.ts'), 'distance': 1, 'kind': 'direct'}], results[6]
+        assert results[7]['analysis'] == results[8]['analysis'] == 'compiler-call-hierarchy'
+        assert results[7]['rows'][0]['name'] == 'calc' and results[7]['rows'][0]['file'] == str(root / 'main.ts'), results[7]
+        assert results[8]['rows'][0]['name'] == 'twice' and results[8]['rows'][0]['file'] == str(root / 'math.ts'), results[8]
     elif args.case == 'edit':
         assert 'return 42' in (root / 'test.py').read_text()
         assert 'Análise lexical' in transcript

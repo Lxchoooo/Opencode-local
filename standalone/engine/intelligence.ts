@@ -68,6 +68,7 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
     }
     let replacement:string|undefined
     let omittedExternal=0
+    let callTarget: Record<string,unknown>|undefined
     switch(query.action) {
       case "impact": {
         const edges = sources.flatMap(({file,text}) =>
@@ -115,6 +116,8 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
         break
       case "references":
       case "symbol_trace":
+      case "callers":
+      case "callees":
       case "definition":
       case "rename_local": {
         const line=(query.line??0)-1, col=(query.column??0)-1
@@ -160,6 +163,36 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
           const updated=ts.createSourceFile(primary.file,source,options.target,true)
           if(updated.parseDiagnostics.length) throw Error("Sintaxe inválida após renomeação")
           replacement=source
+        } else if (query.action === "callers" || query.action === "callees") {
+          // Ask the compiler for immediate call hierarchy edges, not lexical matches.
+          // Calls via dynamic dispatch, reflection or unlisted files may be absent.
+          const prepared=service.prepareCallHierarchy(primary.file,position)
+          const candidates=Array.isArray(prepared)?prepared:prepared?[prepared]:[]
+          const allowed=candidates.filter((item:any)=>files.has(item.file)&&program.getSourceFile(item.file))
+          if(candidates.length!==1 || allowed.length!==1)
+            throw Error("Selecione uma declaração de função inequívoca nas fontes autorizadas")
+          const target=allowed[0]
+          callTarget={...point(target.file,target.selectionSpan.start),name:target.name.slice(0,160),kind:target.kind}
+          const incoming=query.action==="callers"
+          const calls=incoming?service.provideCallHierarchyIncomingCalls(target.file,target.selectionSpan.start):
+            service.provideCallHierarchyOutgoingCalls(target.file,target.selectionSpan.start)
+          const sorted=(calls??[]).map((call:any)=>({item:incoming?call.from:call.to,spans:call.fromSpans}))
+            .sort((a:any,b:any)=>a.item.file<b.item.file?-1:a.item.file>b.item.file?1:
+              a.item.selectionSpan.start-b.item.selectionSpan.start)
+          for(const {item,spans} of sorted) {
+            const siteFile=incoming?item.file:target.file
+            if(!files.has(item.file)||!program.getSourceFile(item.file)||!files.has(siteFile)) {
+              omittedExternal+=spans.length
+              continue
+            }
+            const seen=new Set<number>()
+            for(const span of [...spans].sort((a:any,b:any)=>a.start-b.start)) {
+              if(seen.has(span.start))continue
+              seen.add(span.start)
+              emit({...point(item.file,item.selectionSpan.start),name:item.name.slice(0,160),kind:item.kind,
+                callSite:{...point(siteFile,span.start),length:span.length}})
+            }
+          }
         } else if (query.action === "symbol_trace") {
           // The compiler groups aliases and re-exports separately. Collect their
           // definitions and uses, but never read a file outside the supplied set.
@@ -190,7 +223,7 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
       }
       default: throw Error("Ação de análise desconhecida")
     }
-    return { ...resultPage({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,snapshot,pageKey,...(query.action==="symbol_trace"?{analysis:"compiler-reference-groups",omittedExternal}: {})}, rows, count, skip, budget), replacement }
+    return { ...resultPage({scope:"Somente arquivos autorizados, sem bibliotecas externas",revision,snapshot,pageKey,...(query.action==="symbol_trace"?{analysis:"compiler-reference-groups",omittedExternal}: {}),...(callTarget?{analysis:"compiler-call-hierarchy",direction:query.action,target:callTarget,omittedExternal,partial:true}: {})}, rows, count, skip, budget), replacement }
   } finally {
     clearTimeout(cached.timer)
     if(sources.reduce((n,s)=>n+s.text.length,0)>256*1024 || query.action==="rename_local") release()

@@ -40,3 +40,11 @@ The optional real-model runner records the engine binary SHA-256, fixture digest
 ARM64 CI records disk usage and removes only fetched source/build directories after staging the native binaries, before Gradle. Tests and lint are retained. This addresses workspace pressure as a possible cause of the previous cache update failure, not a confirmed diagnosis.
 
 The prompt library now scrolls back to the editor after Edit or Duplicate; the render regression inspects the unmerged editable semantics and still requires the actual duplicate to be saved. Android CI must confirm the result.
+
+## Direct call hierarchy and synchronized UI tests
+
+`code_intel` actions `callers` and `callees` use the pinned TypeScript language service to report immediate call sites for a selected unambiguous declaration. Only explicitly authorized supplied files participate; dynamic calls and external dependencies may be absent. Each result page is bound to the source snapshot and query selection and is subject to the UTF-8 budget. The API is read-only. The deterministic host fixture checks both directions after a local refactor.
+
+The repeatedly failing prompt library render test now uses Compose's synchronized test rule instead of a hand-pumped Robolectric semantics tree. It still requires the original editable values, successful saving of a duplicate, correct draft insertion and isolation from other projects. This is a test synchronization change, not evidence that the Android regression has passed. Android CI must validate it.
+
+The previous commit ab6c7cf assembled and verified its signed ARM64 review APK, but the complete ARM64 workflow and Android unit workflow failed. No full release or comparative real-model parity has been established.
