@@ -11,6 +11,7 @@ concurrency:
 jobs:
   arm64:
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -95,9 +96,13 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
-          python3 standalone/scripts/verify-apk-runtime.py "$apk"
+          python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee app/build/outputs/apk/debug/runtime-verification.txt
+          sha256sum "$apk" > app/build/outputs/apk/debug/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-arm64-review
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/SHA256SUMS
+            app/build/outputs/apk/debug/runtime-verification.txt
           if-no-files-found: error
