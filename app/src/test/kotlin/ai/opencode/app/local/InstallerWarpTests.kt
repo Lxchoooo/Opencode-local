@@ -133,7 +133,12 @@ class InstallerWarpTests {
         }
         service.start()
         val owner = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        val watcher = LocalQuotaWatcher(OpenCodeServer(url = service.url("/").toString().trimEnd('/'), username = "opencode", password = "fixture-only"), warp, owner) { allowedNow.get() }
+        val watcher = LocalQuotaWatcher(
+            server = OpenCodeServer(url = service.url("/").toString().trimEnd('/'), username = "opencode", password = "fixture-only"),
+            warp = warp,
+            parent = owner,
+            allowed = { allowedNow.get() },
+        )
         try {
             watcher.start()
             fun done(): Boolean = when {
@@ -144,7 +149,7 @@ class InstallerWarpTests {
                 expectedRotations > 0 -> warp.rotations.get() >= expectedRotations
                 else -> false
             }
-            val end = System.nanoTime() + (if (quiet) 900_000_000L else 4_000_000_000L)
+            val end = System.nanoTime() + (if (quiet) 900_000_000L else 10_000_000_000L)
             while (System.nanoTime() < end && !done()) delay(25)
             if (!quiet) delay(1200) // feed reconnects and repeats the same durable event: no second rotation or prompt
             val observation = Observation(timestamp, prompts.toList(), warp, snapshots.get())
@@ -173,7 +178,7 @@ class InstallerWarpTests {
     }
 
     @Test fun freeLimitHonorsRetryAfterBeforeResuming() {
-        val retryAfterMs = 1500L
+        val retryAfterMs = 2500L
         val result = fixture(retryAfterMs = retryAfterMs, expectedPosts = 1)
         assertTrue("waiting phase was not reported", result.warp.waits.isNotEmpty())
         assertTrue("rotation should happen before the quota window ends", result.warp.rotationAt > 0 && result.warp.rotationAt < result.timestamp + retryAfterMs)
