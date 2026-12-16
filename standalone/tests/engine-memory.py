@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: ea057c606bc988b398e43e1212b93561ef8f625c)"""Measure engine PSS with a deterministic loopback provider across JSC RAM hints.
+"""Measure engine PSS with a deterministic loopback provider across JSC RAM hints.
 
 Linux only. Requires a built host engine (--native-dir) and libocpty.so.
 The fixture files are synthetic; no network calls leave loopback.
