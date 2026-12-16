@@ -1,6 +1,7 @@
 package ai.opencode.app.local
 
 import java.net.InetAddress
+import java.security.MessageDigest
 import java.util.Base64
 
 /** Port of instalar-termux's warp-cli adapter; no installer or shell evaluation. */
@@ -11,6 +12,7 @@ object InstallerWarpPolicy {
         val bytes = InetAddress.getByName(ip).address
         return bytes.take(if (bytes.size == 16) 8 else bytes.size).joinToString("") { "%02x".format(it) }
     }
+    fun recoveryMessageId(event: String): String = "msg_warp_" + MessageDigest.getInstance("SHA-256").digest(event.toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     /** WireGuard data only: never import PostUp, commands, extra proxy listeners, or arbitrary config sections. */
     fun profile(text: String): String {
         require(text.toByteArray().size <= 16384 && '\u0000' !in text)

@@ -262,6 +262,7 @@ class LocalSettingsActivity : ComponentActivity() {
         var newProject by remember { mutableStateOf("") }
         var code by remember { mutableStateOf("") }
         var command by remember { mutableStateOf("") }
+        var warpAuto by remember { mutableStateOf(LocalNetworkSettings.warpAuto()) }
         var proxy by remember { mutableStateOf("") }
         val warpState by if (warpReady) warp.state.collectAsState() else remember { mutableStateOf(LocalWarpManager.State()) }
         val listState = rememberLazyListState()
@@ -581,16 +582,21 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 LocalWarpManager.Phase.Connecting -> R.string.local_warp_connecting
                                                 LocalWarpManager.Phase.Connected -> R.string.local_warp_connected
                                                 LocalWarpManager.Phase.Rotating -> R.string.local_warp_rotating
+                                                LocalWarpManager.Phase.Waiting -> R.string.local_warp_waiting
                                                 LocalWarpManager.Phase.Failed -> R.string.local_warp_failed
                                             }
-                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = warpState.ip)
+                                            SettingsRow(title = getString(phaseLabel), symbol = null,
+                                                value = listOf(warpState.ip, warpState.detail.takeIf { warpState.phase == LocalWarpManager.Phase.Waiting }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
+                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto,
+                                                onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
                                             Action(R.string.local_warp_connect, !busy && warpReady) {
                                                 if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
                                                 else operation { warp.enable(); restart() }
                                             }
                                             Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
-                                            Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate() } }
+                                            Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate(quota = false) } }
                                             Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
+                                            Note(R.string.local_warp_auto_note)
                                             Note(R.string.local_warp_description)
                                             Action(R.string.local_warp_terms_link) { launchSettings(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/"))) }
                                             Note(R.string.local_settings_restart_note)

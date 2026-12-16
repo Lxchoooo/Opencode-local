@@ -12,7 +12,11 @@ O APK contém os dois utilitários recompilados para Android/Bionic API 33, ARM6
 
 Use a seção **WARP** das configurações locais para conectar ou importar um perfil. A importação aceita dados WireGuard e rejeita comandos e listeners adicionais. A conexão valida a rota por HTTPS em `www.cloudflare.com/cdn-cgi/trace`.
 
-O WARP atua na saída de rede do motor. Alterações manuais de rota usam o mesmo perfil e preservam conexões existentes por até 15 segundos. A recuperação automática por rotação de IP e o reenvio de `Continue.` foram removidos. O motor trata os limites do provedor na sessão de origem, respeitando a resposta do serviço e o intervalo informado.
+O WARP atua na saída de rede do motor. Alterações manuais de rota usam o mesmo perfil e preservam conexões existentes por até 15 segundos. A opção **Recuperar automaticamente de erros de cota gratuita** fica na mesma página e vem ativada por padrão. Ela controla um observador SSE autenticado da API local que lê somente `session.execution.failed`; apenas o tipo estruturado `provider.free-limit` inicia a recuperação. Texto de erro, HTTP 429 genérico, `provider.rate-limit`, contexto ou modelo não disparam rotação.
+
+Ao receber o evento, o observador deduplica pelo ID durável, confere que a sessão continua parada na mesma execução falha e respeita um orçamento de até cinco rotações automáticas em 30 minutos. A seguir troca para outro endpoint WARP cuja rota `https://www.cloudflare.com/cdn-cgi/trace` confirme `warp=on|plus` e uma rede pública /64 diferente, fora das redes usadas nas últimas 24 horas. A rota anterior permanece até 15 segundos e a rotação automática aguarda 16 segundos antes de liberar a retomada, para que conexões antigas do motor não reutilizem o IP anterior. Se o erro trouxer `retryAfterMs` (até 45 dias, como no motor), a retomada espera o fim dessa janela; sem a informação, ocorre após a estabilização da rota. O estado "aguardando recuperação" fica visível na página WARP.
+
+Antes de retomar, o observador reconsulta a sessão e exige que a mesma execução continue falha e ociosa. Então envia uma única mensagem `Continue.` a `POST /api/session/{id}/prompt`, com ID determinístico derivado do evento e metadados de recuperação. Eventos repetidos, novo turno do usuário, desativação do WARP, desligamento da opção ou parada do motor cancelam a espera. Resposta incerta não é reenviada automaticamente. Outro IP pode não restabelecer a cota do provedor; não houve teste real de exaustão de cota.
 
 ## Privacidade, processos e memória
 
