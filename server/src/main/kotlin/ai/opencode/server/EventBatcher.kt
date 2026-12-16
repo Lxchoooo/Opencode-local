@@ -46,10 +46,12 @@ sealed interface EventEmission {
 /**
  * Keeps high-frequency events out of reducers: adjacent deltas for one part coalesce and flush
  * [flushInterval] after the first, at most 256 mutations per batch. A non-content event first
- * flushes the deltas it must follow. Streaming deltas for sessions off screen are withheld so a
- * hidden subagent does not wake the UI store, reducers and Compose every flush; their accumulators
- * keep a bounded prefix for when they gain focus, and under pressure partial ones are discarded.
- * Anything [emit] reports but [EventEmission.Enqueued] ends the batcher.
+ * flushes the deltas it must follow. Streaming deltas and tool-input deltas for sessions off
+ * screen are withheld so a hidden subagent does not wake the UI store, reducers and Compose
+ * every flush; their starts, ends and non-delta tool lifecycle events still pass, and their
+ * text/thought accumulators keep a bounded prefix for when they gain focus. Under pressure,
+ * unrecoverable partial off-screen accumulators are discarded; complete ones stay bounded by the
+ * byte and part limits. Anything [emit] reports but [EventEmission.Enqueued] ends the batcher.
  */
 class EventBatcher(
     private val scope: CoroutineScope,
@@ -91,9 +93,11 @@ class EventBatcher(
     /**
      * Attach a complete prefix whenever this connection has one: a screen can open between flush
      * and delivery. Sessions without a screen keep a bounded accumulator so the next delta after
-     * they gain focus carries the prefix, but their transient streaming events are not emitted:
-     * hidden subagents must not wake the UI store, reducers and Compose every flush. Under
-     * pressure, sessions off screen also lose their accumulators.
+     * they gain focus carries the prefix. Their streaming deltas are not emitted: hidden subagents
+     * must not wake the UI store, reducers and Compose every flush. Starts, ends and non-delta tool
+     * lifecycle events still pass so live activity can follow the step. Tool-input deltas are not
+     * accumulated; the durable end carries the full input. Under pressure, sessions off screen also
+     * lose unrecoverable accumulators: deltas whose start this connection did not see.
      */
     private fun prepare(events: List<OpenCodeLiveContentEvent>, sessionID: String): List<OpenCodeLiveContentEvent> {
         val focused = isFocused(sessionID)
@@ -104,13 +108,11 @@ class EventBatcher(
                 is OpenCodeLiveContentEvent.TextStarted -> {
                     val id = "${event.messageID}-text-${event.ordinal}"
                     if (id !in discarded) liveText.getOrPut(id) { PartText(sessionID, fromStart = true) }
-                    if (!focused) continue
                     event
                 }
                 is OpenCodeLiveContentEvent.ReasoningStarted -> {
                     val id = "${event.messageID}-reasoning-${event.ordinal}"
                     if (id !in discarded) liveText.getOrPut(id) { PartText(sessionID, fromStart = true) }
-                    if (!focused) continue
                     event
                 }
                 is OpenCodeLiveContentEvent.TextDelta -> {

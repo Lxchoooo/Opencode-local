@@ -23,13 +23,18 @@ import org.junit.Test
 class EventBatcherTests {
     @get:Rule val isolation = TestIsolationRule()
 
-    private class Stream(scope: CoroutineScope, remaining: Int = EventBatcher.BUFFER_CAPACITY) {
+    private class Stream(
+        scope: CoroutineScope,
+        private val remaining: Int = EventBatcher.BUFFER_CAPACITY,
+        private val capacity: Int = EventBatcher.BUFFER_CAPACITY,
+    ) {
         val focused = mutableSetOf<String>()
         val output = mutableListOf<OpenCodeLiveContentEvent>()
         val prepared = mutableListOf<Pair<String, Boolean>>()
         val overflows = mutableListOf<EventStreamOverflow>()
         val batcher = EventBatcher(
             scope, clock = TestClock(), isFocused = focused::contains,
+            capacity = capacity,
             hooks = EventBatcherHooks(prepareMarkdown = { _, text, streaming -> prepared.add(text to streaming) }),
             emit = { batch ->
                 output += (batch as OpenCodeServerEvent.ContentBatch).events
@@ -71,8 +76,8 @@ class EventBatcherTests {
             s.batch("s", TextDelta("m", 0, limit))
             s.focused += "s"
             s.batch("s", TextDelta("m", 0, "tail"), end)
-            // The hidden prefix was never emitted and was discarded past its bound; the durable end arrives.
-            assertEquals(listOf<OpenCodeLiveContentEvent>(end), s.output)
+            // The hidden start passed, its prefix was never emitted and was discarded past its bound; the durable end arrives.
+            assertEquals(listOf<OpenCodeLiveContentEvent>(TextStarted("m", 0), end), s.output)
             assertEquals(listOf(end.text to false), s.prepared)
         }
     }
@@ -81,11 +86,14 @@ class EventBatcherTests {
         val s = Stream(backgroundScope)
         s.batch("s", TextStarted("m", 0), TextDelta("m", 0, "First"))
         s.batch("s", TextDelta("m", 0, " second"))
-        // Home received nothing for the hidden session; its accumulator still holds the prefix.
-        assertEquals(emptyList<OpenCodeLiveContentEvent>(), s.output)
+        // The hidden start passed; no delta did, while the accumulator holds the prefix.
+        assertEquals(listOf<OpenCodeLiveContentEvent>(TextStarted("m", 0)), s.output)
         s.focused += "s"
         s.batch("s", TextDelta("m", 0, " third"))
-        assertEquals(listOf(TextDelta("m", 0, " third", "First second third")), s.output)
+        assertEquals(
+            listOf(TextStarted("m", 0), TextDelta("m", 0, " third", "First second third")),
+            s.output,
+        )
     }
 
     @Test fun hiddenStreamingStaysOffTheStoreWhileBoundariesArrive() = runTest {
@@ -99,12 +107,66 @@ class EventBatcherTests {
             ToolInputStarted("m", "t", "write"),
             ToolInputDelta("m", "t", "x"),
         )
-        assertEquals(listOf<OpenCodeLiveContentEvent>(ToolInputStarted("m", "t", "write")), s.output)
+        // Starts and tool lifecycle pass so a followed run's live activity keeps its step.
+        assertEquals(
+            listOf<OpenCodeLiveContentEvent>(
+                TextStarted("m", 0),
+                ReasoningStarted("m", 1),
+                ToolInputStarted("m", "t", "write"),
+            ),
+            s.output,
+        )
         s.batch("sub", StepEnded("m"))
-        assertEquals(listOf<OpenCodeLiveContentEvent>(ToolInputStarted("m", "t", "write"), StepEnded("m")), s.output)
+        assertEquals(
+            listOf<OpenCodeLiveContentEvent>(
+                TextStarted("m", 0),
+                ReasoningStarted("m", 1),
+                ToolInputStarted("m", "t", "write"),
+                StepEnded("m"),
+            ),
+            s.output,
+        )
         s.focused += "sub"
         s.batch("sub", TextDelta("m", 0, " still"))
         assertEquals(TextDelta("m", 0, " still", "hidden still"), s.output.last())
+    }
+
+    @Test fun pressureDiscardsDeltaOnlyOffscreenPrefix() = runTest {
+        val s = Stream(backgroundScope, remaining = 4, capacity = 8)
+        // The hidden start is emitted with half the buffer left waiting, so pressure starts.
+        s.batch("hidden", TextStarted("m", 0))
+        // A delta whose start this connection never saw has no recoverable prefix: under pressure it goes.
+        s.batch("hidden", TextDelta("gap", 0, "dropped"))
+        s.focused += "hidden"
+        s.batch("hidden", TextDelta("gap", 0, " next"), TextEnded("gap", 0, "dropped next"))
+        assertEquals(
+            listOf<OpenCodeLiveContentEvent>(TextStarted("m", 0), TextEnded("gap", 0, "dropped next")),
+            s.output,
+        )
+        assertEquals(listOf("dropped next" to false), s.prepared)
+    }
+
+    @Test fun withoutPressureDeltaOnlyAccumulatorSurvives() = runTest {
+        val s = Stream(backgroundScope)
+        s.batch("hidden", TextDelta("gap", 0, "kept"))
+        s.focused += "hidden"
+        s.batch("hidden", TextDelta("gap", 0, " next"))
+        // Without pressure the accumulator supplies the Markdown; the partial prefix is not claimed as complete.
+        assertEquals(listOf<OpenCodeLiveContentEvent>(TextDelta("gap", 0, " next")), s.output)
+        assertEquals(listOf("kept next" to true), s.prepared)
+    }
+
+    @Test fun focusedDeltaKeepsItsPrefixUnderPressure() = runTest {
+        val s = Stream(backgroundScope, remaining = 4, capacity = 8)
+        s.batch("hidden", TextStarted("m", 0), TextDelta("m", 0, "A"))
+        // Emitting the hidden start left half the buffer waiting: the next hidden delta is not emitted.
+        s.batch("hidden", TextDelta("m", 0, "B"))
+        s.focused += "hidden"
+        s.batch("hidden", TextDelta("m", 0, "C"))
+        assertEquals(
+            listOf<OpenCodeLiveContentEvent>(TextStarted("m", 0), TextDelta("m", 0, "C", "ABC")),
+            s.output,
+        )
     }
 
     @Test fun aStreamingThoughtCarriesItsPrefix() = runTest {
@@ -126,8 +188,10 @@ class EventBatcherTests {
     @Test fun tooManyUnfinishedPartsIncludingDiscardedPrefixesEndsTheStream() = runTest {
         val s = Stream(backgroundScope)
         repeat(1024) { s.batch("hidden", TextStarted("m", it)) }
-        // Hidden starts are not emitted, but each one still occupies an unfinished-part slot.
-        assertEquals(0, s.output.size)
+        // Hidden starts still pass (for live activity) and each one occupies an unfinished-part slot.
+        assertEquals(1024, s.output.size)
+        assertEquals(0, s.overflows.size)
+        s.output.clear()
         // Ending a discarded part frees one slot for a focused part.
         s.focused += "open"
         s.batch("hidden", TextEnded("m", 0, "done"))
