@@ -29,6 +29,10 @@ class LocalInstructionsTests {
             val text = settings.files.resolve("runtime-access.md").readText()
             assertTrue(text.contains("## Programação, contexto e comunicação"))
             assertTrue(text.contains("## Ferramentas e execução"))
+            assertTrue(text.contains("O modo Build não transforma uma explicação em pedido de alteração"))
+            assertTrue(text.contains("sem exigir “continue”"))
+            assertTrue(text.contains("não altere IP, cadastro ou identidade"))
+            assertTrue(text.contains("Pedidos explícitos de outro idioma prevalecem"))
             assertTrue(text.contains("## Ambiente e permissões Android"))
             for (needle in listOf(
                 "Antes de editar",

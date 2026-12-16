@@ -7,7 +7,27 @@ export function patch(file: string, source: string) {
   function importAdapter(module: string, values: string) {
     source = `import { ${values} } from ${JSON.stringify(import.meta.dir + "/" + module + ".ts")}\n` + source
   }
-  if (file.endsWith("/plugin/provider/openrouter.ts")) {
+  if (file.endsWith("/session/model-request.ts")) {
+    importAdapter("managed-device", "managedDevice")
+    importAdapter("communication", "communicationReminder")
+    replace("          system: input.system,", `          system: managedDevice() && kind === "primary" && session.parentID === undefined
+            ? (() => { const notice = communicationReminder(input.messages)
+                return notice ? [...input.system, SystemPart.make(notice)] : input.system })()
+            : input.system,`)
+  } else if (file.endsWith("/session/runner/retry.ts")) {
+    replace("delay: normalized }", `delay: input.cause.reason._tag === "RateLimit" || input.cause.reason._tag === "ProviderInternal"
+          ? Math.max(normalized, next.delay) : normalized }`)
+  } else if (file.endsWith("/model-retry.ts")) {
+    replace("      const now = yield* Clock.currentTimeMillis", `      if (input.cause.reason._tag === "QuotaExceeded") return undefined
+      if ((input.cause.reason._tag === "RateLimit" || input.cause.reason._tag === "ProviderInternal") &&
+          (input.cause.reason.retryAfterMs ?? 0) > 900000) return undefined
+      const now = yield* Clock.currentTimeMillis`)
+  } else if (file.endsWith("/session/compaction.ts")) {
+    replace("- Preserve exact file paths, symbols, commands, error strings, URLs, and identifiers.", `- Preserve exact file paths, symbols, commands, error strings, URLs, and identifiers.
+- Preserve the user's response language and any explicit language change, scope boundaries, critical acceptance criteria and permissions after compaction.
+- Record changed files, actual test results and pending verification. A passing command alone is not proof of the objective.
+- Preserve provider quota pauses and Retry-After deadlines. Do not replay completed tools or resume a paused task by changing network identity.`)
+  } else if (file.endsWith("/plugin/provider/openrouter.ts")) {
     importAdapter("managed-device", "managedDevice")
     importAdapter("openrouter-catalog", "openRouterCatalog, openRouterRefresh")
     source = 'import { Money } from "@opencode/schema/money"\n' + source
@@ -355,7 +375,7 @@ export const OutstandingItem = Schema.Union([
     replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))",`
       const name = effectiveName(tool)
       const retry = attempt(context.sessionID,name,decoded)
-      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+", "+retry.count+" tentativas). Inspecione a causa e corrija a entrada; o bloqueio desta operação expira em "+Math.ceil(retry.retryAfterMs/1000)+"s."})
+      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+", "+retry.count+" tentativas). Inspecione a causa e corrija a entrada; não aguarde para repetir a mesma falha. Mude a abordagem ou relate o bloqueio. Janela de proteção: "+Math.ceil(retry.retryAfterMs/1000)+"s."})
       const result = yield* tool.execute(decoded, context).pipe(
         Effect.mapError(settleError),
         Effect.tapError(error => Effect.sync(() => {

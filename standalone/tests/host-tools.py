@@ -8,7 +8,7 @@ parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
 wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
-parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
+parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', 'communication', 'provider_quota', 'provider_transient', 'provider_long_wait', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
@@ -129,6 +129,8 @@ intel = [('code_intel', dict(files=['main.ts','math.ts'],action=action,**opts)) 
 intel[-1][1]['files'] = ['math.ts', 'main.ts']
 intel += [('code_intel', {'files': ['math.ts', 'main.ts'], 'action': 'callers', 'line': 1, 'column': 17, 'budgetBytes': 1024}),
           ('code_intel', {'files': ['main.ts', 'math.ts'], 'action': 'callees', 'line': 2, 'column': 10, 'budgetBytes': 1024})]
+if args.case == 'communication':
+    (root / 'result.txt').write_text('evidência local\n')
 if args.case == 'loop':
     (root / 'quotes.py').write_text('‘olá’')
 model_name = 'gpt-5-fixture' if args.case in ('rollback', 'patch', 'checkpoint') else 'chat'
@@ -144,6 +146,13 @@ class Model(http.server.BaseHTTPRequestHandler):
             raw = gzip.decompress(raw)
         body = json.loads(raw)
         requests.append(body)
+        if body.get('tools') and (args.case in ('provider_quota', 'provider_long_wait') or (args.case == 'provider_transient' and sum(bool(r.get('tools')) for r in requests) == 1)):
+            self.send_response(429)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Retry-After', '1800' if args.case == 'provider_long_wait' else '1')
+            self.end_headers()
+            self.wfile.write(json.dumps({'error': {'type': 'insufficient_quota' if args.case == 'provider_quota' else 'rate_limit_exceeded', 'message': 'fixture provider refusal'}}).encode())
+            return
         tools = [t.get('function', {}).get('name') for t in body.get('tools', [])]
         print('MODEL_REQUEST', self.path, 'tools', tools, flush=True)
         messages = [m for m in body.get('messages', []) if m.get('role') == 'tool']
@@ -158,7 +167,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test -f only.txt','description':'test','workdir':'pkg'}),
             ('task_checks',{}),
-        ], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
+        ], 'communication': [('read', {'path':'result.txt'})] * 8, 'provider_quota':[], 'provider_transient':[], 'provider_long_wait':[], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
         'shell_environment': [('shell', {'command': (
             'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
             '&& test -n "$OPENCODE_SESSION_ID" && printf "SHELL_ENVIRONMENT_OK"'), 'description': 'Check launcher isolation'})],
@@ -176,6 +185,8 @@ class Model(http.server.BaseHTTPRequestHandler):
         ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         reply = 'FIXTURE_REPLY_OK'
+        if args.case == 'communication':
+            reply = 'FIXTURE_REPLY_OK — Verifiquei a evidência local. A leitura foi concluída.'
         if args.case in wait_cases:
             context = json.dumps(body.get('messages', []))
             if 'You MUST summarize the conversation above' in context:
@@ -260,6 +271,8 @@ class Model(http.server.BaseHTTPRequestHandler):
         if tools and i < len(calls):
             name, params = calls[i]
             delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'fixture-tool-' + str(i), 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(params)}}]}
+            if args.case == 'communication' and i == 7:
+                delta['content'] = 'Encontrei a evidência local. Vou concluir a última leitura.'
             finish = 'tool_calls'
         else:
             delta = {'role': 'assistant', 'content': reply}
@@ -270,7 +283,13 @@ class Model(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             for d, f in [(delta, None), ({}, finish)]:
                 frame = {'id': 'fixture-chat-1', 'object': 'chat.completion.chunk', 'created': 1, 'model': 'fixture', 'choices': [{'index': 0, 'delta': d, 'finish_reason': f}]}
-                self.wfile.write(('data: ' + json.dumps(frame) + '\n\n').encode())
+                encoded = ('data: ' + json.dumps(frame, ensure_ascii=False) + '\n\n').encode()
+                if args.case == 'communication':
+                    for byte in encoded:
+                        self.wfile.write(bytes([byte]))
+                        self.wfile.flush()
+                else:
+                    self.wfile.write(encoded)
                 self.wfile.flush()
             self.wfile.write(b'data: [DONE]\n\n')
             self.wfile.flush()
@@ -298,7 +317,7 @@ env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/us
 if args.case == 'shell_environment' and not args.qemu:
     env.pop('BUN_JSC_useJIT')  # Bun's terminal FFI needs the native JIT.
 device = None
-if args.case in (*wait_cases, 'shell_environment'):
+if args.case in (*wait_cases, 'shell_environment', 'communication'):
     device = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DeviceBridge)
     threading.Thread(target=device.serve_forever, daemon=True).start()
     bridge = {'type': 'remote', 'url': f'http://127.0.0.1:{device.server_port}/mcp',
@@ -354,7 +373,7 @@ try:
         time.sleep(1)
         print('MEM', next((x.strip() for x in open(f'/proc/{p.pid}/smaps_rollup') if x.startswith('Pss:'))), flush=True)
         messages = api(f'/api/session/{session}/message')
-        rendered = json.dumps(messages)
+        rendered = json.dumps(messages, ensure_ascii=False)
         if args.case in wait_cases and not released and wait_calls and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
             jobs = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
             assert len(jobs) == 1 and jobs[0]['status'] == 'running', jobs
@@ -430,12 +449,34 @@ try:
                 raise AssertionError('Native goal paused: ' + str(goal_state))
             if not goal_state or goal_state['status'] != 'complete':
                 continue
+        if args.case in ('provider_quota', 'provider_long_wait') and api(f'/api/session/{session}')['data'].get('outcome') == 'failed':
+            break
         if 'FIXTURE_REPLY_OK' in rendered:
             break
-    assert 'FIXTURE_REPLY_OK' in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
+    assert args.case in ('provider_quota', 'provider_long_wait') or 'FIXTURE_REPLY_OK' in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
-    if args.case in wait_cases:
+    primary_requests = [request for request in requests if request.get('tools')]
+    if args.case in ('provider_quota', 'provider_long_wait'):
+        assert len(primary_requests) == 1, 'Provider refusal was automatically retried'
+        assert api(f'/api/session/{session}')['data']['outcome'] == 'failed'
+        assert ('provider.quota' if args.case == 'provider_quota' else 'provider.rate-limit') in rendered, rendered
+        if args.case == 'provider_long_wait':
+            assert '1800000' in rendered, 'Retry-After was lost'
+        time.sleep(2)
+        assert sum(bool(r.get('tools')) for r in requests) == 1, 'Paused session was replayed'
+    elif args.case == 'provider_transient':
+        assert len(primary_requests) == 2, requests
+        assert not list(root.glob('*.txt')), 'A transient retry wrote unexpected files'
+    elif args.case == 'communication':
+        notices = [index for index, request in enumerate(primary_requests) if 'Há várias chamadas' in json.dumps(request.get('messages', []), ensure_ascii=False)]
+        assert notices == [7], notices
+        assert len(primary_requests) == 9, 'Communication caused additional inference'
+        assert 'Verifiquei a evidência local' in rendered
+        assert rendered.count('Encontrei a evidência local. Vou concluir a última leitura.') == 1
+        assert '\ufffd' not in rendered
+        assert (root / 'result.txt').read_text() == 'evidência local\n'
+    elif args.case in wait_cases:
         assert not wait_errors, wait_errors
         if args.case == 'wait_revoked':
             assert len(wait_calls) == 1, wait_calls
