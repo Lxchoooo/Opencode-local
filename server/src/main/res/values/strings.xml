@@ -210,4 +210,6 @@
     <string name="server_model_variant_max">Max</string>
     <string name="server_delivery_steering">Steering</string>
     <string name="server_delivery_queued">Queued</string>
+    <string name="server_run_error_rate_limit_reset">Provider requests are paused. Try again after %1$s or choose another authorized model.</string>
+    <string name="server_run_error_quota_reset">Usage quota exhausted. Wait until %1$s or choose another authorized model.</string>
 </resources>

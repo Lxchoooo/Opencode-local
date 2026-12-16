@@ -223,4 +223,6 @@
     <string name="server_model_variant_max">Máximo</string>
     <string name="server_delivery_steering">Orientação</string>
     <string name="server_delivery_queued">Na fila</string>
+    <string name="server_run_error_rate_limit_reset">Requisições ao provedor pausadas. Tente após %1$s ou escolha outro modelo autorizado.</string>
+    <string name="server_run_error_quota_reset">Cota de uso esgotada. Aguarde até %1$s ou escolha outro modelo autorizado.</string>
 </resources>

@@ -262,7 +262,6 @@ class LocalSettingsActivity : ComponentActivity() {
         var newProject by remember { mutableStateOf("") }
         var code by remember { mutableStateOf("") }
         var command by remember { mutableStateOf("") }
-        var warpAuto by remember { mutableStateOf(LocalNetworkSettings.warpAuto()) }
         var proxy by remember { mutableStateOf("") }
         val warpState by if (warpReady) warp.state.collectAsState() else remember { mutableStateOf(LocalWarpManager.State()) }
         val listState = rememberLazyListState()
@@ -587,14 +586,12 @@ class LocalSettingsActivity : ComponentActivity() {
                                             }
                                             SettingsRow(title = getString(phaseLabel), symbol = null,
                                                 value = listOf(warpState.ip, warpState.detail.takeIf { warpState.phase == LocalWarpManager.Phase.Waiting }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
-                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto,
-                                                onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
                                             Action(R.string.local_warp_connect, !busy && warpReady) {
                                                 if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
                                                 else operation { warp.enable(); restart() }
                                             }
                                             Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
-                                            Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate(quota = false) } }
+                                            Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.reconnect() } }
                                             Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
                                             Note(R.string.local_warp_auto_note)
                                             Note(R.string.local_warp_description)

@@ -239,10 +239,10 @@ private val resetsAtField = Regex("\"resetsAt\"\\s*:\\s*\"([^\"]+)\"")
 /** When a usage limit comes back: the retry delay from when the step failed, or the `resetsAt` Console names for a budget. */
 private fun limitResetAt(error: ErrorPayload, time: MessageTimePayload?): Instant? {
     when (error.type) {
-        "provider.free-limit", "provider.go-limit" -> {
+        "provider.free-limit", "provider.go-limit", "provider.quota", "provider.rate-limit" -> {
             val delay = error.retryAfterMs ?: return null
             val base = time?.completed ?: time?.created ?: return null
-            if (delay < 0 || delay > MAX_RETRY_AFTER_MS) return null
+            if (!delay.isFinite() || delay < 0 || delay > MAX_RETRY_AFTER_MS) return null
             return instantFromMillis(base + delay)
         }
         "provider.budget-limit", "provider.model-budget-limit" -> {
