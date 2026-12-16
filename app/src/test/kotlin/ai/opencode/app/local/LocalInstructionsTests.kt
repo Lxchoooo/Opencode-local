@@ -9,6 +9,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -20,6 +21,8 @@ class LocalInstructionsTests {
             val settings = LocalDeviceSettings(context)
             settings.responseLanguage = "Português (Brasil)"
             val workspace = WorkspaceRoot(settings.files.resolve("projects")).project("instructions-test")
+            // Robolectric starts with no external dirs; Android 15 indexes the first one in isExternalStorageManager().
+            ShadowEnvironment.addExternalDir("storage")
             val config = withDependencies({ this[LocalDeviceBridge] = bridge }) {
                 settings.prepareInstructions(workspace, lowMemory = true)
             }
