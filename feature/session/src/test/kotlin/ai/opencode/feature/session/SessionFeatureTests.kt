@@ -322,7 +322,7 @@ class SessionFeatureTests {
         assertEquals(0, reads.value)
     }
 
-    @Test fun openingMidReplyProjectsThePrefixIncludingShedDeltas() = sessionTest { h ->
+    @Test fun openingMidReplyProjectsThePrefixIncludingOffscreenDeltas() = sessionTest { h ->
         val session = testSession(id = "ses_stream", title = "Stream")
         var focused = false
         val queued = mutableListOf<OpenCodeServerEvent>()
@@ -342,13 +342,13 @@ class SessionFeatureTests {
         }
         batcher.receive(OpenCodeServerEvent.Connected)
         flush(OpenCodeLiveContentEvent.TextStarted("m", 0), OpenCodeLiveContentEvent.TextDelta("m", 0, "One"))
-        // Half the buffer is occupied, so the next off-screen batch is shed.
+        // Off screen, neither the start nor the deltas reach the store; the accumulator keeps them.
         flush(OpenCodeLiveContentEvent.TextDelta("m", 0, " two"))
         focused = true
         flush(OpenCodeLiveContentEvent.TextDelta("m", 0, " th"), OpenCodeLiveContentEvent.TextDelta("m", 0, "ree"))
         flush(OpenCodeLiveContentEvent.TextDelta("m", 0, "!"))
-        // Connection and first batch predate opening the detail.
-        val batches = queued.drop(2)
+        // Connection predates opening the detail; the first focus batch carries the whole prefix.
+        val batches = queued.drop(1)
         val store = h.store(h.makeState(session = session, cachedItems = emptyList()))
         store.exhaustive = false
         assertEquals(2, batches.size)

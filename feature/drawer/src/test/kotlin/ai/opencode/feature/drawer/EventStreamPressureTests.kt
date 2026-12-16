@@ -105,7 +105,7 @@ class EventStreamPressureTests {
             it.copy(hasConnected = true, isEventStreamLive = true)
         }
         store.receive(HomeConnectionFeature.Action.ServerEvent(content("ses_open", OpenCodeLiveContentEvent.TextDelta("msg_open", 0, "Hel"))))
-        store.receive(HomeConnectionFeature.Action.ServerEvent(content("ses_other", OpenCodeLiveContentEvent.TextDelta("msg_other", 0, "a"))))
+        // The hidden session's streaming deltas are never emitted; its durable boundaries are.
         store.receive(HomeConnectionFeature.Action.ServerEvent(OpenCodeServerEvent.ExecutionStarted("ses_other")))
         store.receive(HomeConnectionFeature.Action.ServerEvent(content("ses_open", OpenCodeLiveContentEvent.TextDelta("msg_open", 0, "lo"))))
         store.receive(HomeConnectionFeature.Action.ServerEvent(content("ses_other", OpenCodeLiveContentEvent.TextEnded("msg_other", 0, "abcdefghi"))))
@@ -122,7 +122,7 @@ class EventStreamPressureTests {
             emit = slots::emit,
             clock = TestClock(),
             capacity = 8,
-            isFocused = { false },
+            isFocused = { true },
         )
         val delta = content("ses_other", OpenCodeLiveContentEvent.TextDelta("m", 0, "x"))
         batcher.receive(delta)

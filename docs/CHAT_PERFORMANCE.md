@@ -21,6 +21,12 @@ A fixture usa Linux x86_64, arquivos sintéticos e o compilador TypeScript do `c
 
 Caches de mídia do aplicativo também liberam memória: os pôsteres de vídeo/áudio (`MediaPosterClient`, até 48 itens, quadro de 360×360 ARGB_8888) e os mapas de localização (`SharedLocationSnapshots`, orçamento de 8 MiB) descartam suas entradas quando `MemoryWarningCenter` recebe `onTrimMemory` a partir de `TRIM_MEMORY_RUNNING_LOW` — condição que também inclui `TRIM_MEMORY_UI_HIDDEN`, limpando os caches ao ocultar a interface — ou `onLowMemory`. Pôsteres podem ser relidos do cache em disco e mapas rerenderizados ao voltar ao app.
 
+## Streaming de subagentes em segundo plano (interface)
+
+O `EventBatcher` só emite eventos transitórios de streaming (`session.text.*`, `session.reasoning.*`, `session.tool.input.delta`) para sessões em foco: a sessão aberta e os subagentes empilhados na janela. Para sessões sem foco, ele mantém um acumulador limitado por parte (prefixo em UTF-8 até 128 KiB; até 32 partes fora de foco) e descarta acumuladores parciais sob pressão do buffer. Ao ganhar foco, o próximo delta leva o texto acumulado (`accumulatedText`); se o prefixo foi descartado, o `TextEnded` autoritativo continua sendo entregue. Eventos duráveis/limites (`TextEnded`, `ReasoningEnded`, `ToolInputStarted`, `StepEnded` etc.) e o registro no `AgentActivityLedger` continuam passando. No Home, `JobUpdated` também deixou de recriar todos os snapshots quando apenas um muda.
+
+Isso reduz o trabalho do store/Compose e a memória de acumuladores quando há um subagente ativo fora da tela, sem desligar subagentes. Não há medição em aparelho Android do ganho de latência ou PSS com essa mudança; a validação é feita por testes unitários no CI, e não comprova paridade com Claude Code nem um teto de RAM.
+
 ## Emulador Android 13 x86_64
 
 Ambiente sem KVM, 2 GiB, build debug instrumentado. Leitura com run-as do próprio aplicativo e /proc por PID em smaps_rollup. Uma amostra durante a segunda inicialização mediu 124681 KiB no app e 141350 KiB no motor. A maior soma observada na sequência de inicialização do teste de agente personalizado foi de 127570 + 164763 KiB, ou 285,48 MiB. Esse teste inicialmente expirou no endpoint de plugins. Após corrigir a espera, o agente real carregou com instruções longas e literais preservados.

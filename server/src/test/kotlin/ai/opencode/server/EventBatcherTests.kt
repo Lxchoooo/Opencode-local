@@ -5,9 +5,12 @@ import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.server.OpenCodeLiveContentEvent.ReasoningDelta
 import ai.opencode.server.OpenCodeLiveContentEvent.ReasoningEnded
 import ai.opencode.server.OpenCodeLiveContentEvent.ReasoningStarted
+import ai.opencode.server.OpenCodeLiveContentEvent.StepEnded
 import ai.opencode.server.OpenCodeLiveContentEvent.TextDelta
 import ai.opencode.server.OpenCodeLiveContentEvent.TextEnded
 import ai.opencode.server.OpenCodeLiveContentEvent.TextStarted
+import ai.opencode.server.OpenCodeLiveContentEvent.ToolInputDelta
+import ai.opencode.server.OpenCodeLiveContentEvent.ToolInputStarted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.runTest
@@ -51,8 +54,9 @@ class EventBatcherTests {
         s.batch("open", TextDelta("m", 0, "C"))
         // Revisiting the oldest discarded ID must not evict the next live accumulator.
         s.batch("hidden", TextDelta("h", 32, "1"), TextDelta("h", 31, "2"), TextEnded("h", 32, "H1"))
+        // Hidden streaming stays off the store; durable ends still arrive.
         assertEquals(
-            listOf(TextDelta("m", 0, "B", "AB"), TextDelta("m", 0, "C", "ABC"), TextDelta("h", 31, "2", "H2"), TextEnded("h", 32, "H1")),
+            listOf(TextDelta("m", 0, "B", "AB"), TextDelta("m", 0, "C", "ABC"), TextEnded("h", 32, "H1")),
             s.output,
         )
         assertEquals(listOf("A" to true, "AB" to true, "ABC" to true), s.prepared)
@@ -61,27 +65,51 @@ class EventBatcherTests {
     @Test fun oversizedOffscreenPartWaitsForItsEndAfterOpening() = runTest {
         for (remaining in listOf(1, EventBatcher.BUFFER_CAPACITY)) {
             val s = Stream(backgroundScope, remaining)
-            val limit = "é".repeat(256 * 1024) // 512 KiB in UTF-8.
+            val limit = "é".repeat(64 * 1024) // 128 KiB in UTF-8.
             val end = TextEnded("m", 0, "A${limit}tail")
             s.batch("s", TextStarted("m", 0), TextDelta("m", 0, "A"))
             s.batch("s", TextDelta("m", 0, limit))
             s.focused += "s"
             s.batch("s", TextDelta("m", 0, "tail"), end)
-            assertEquals(listOf(TextStarted("m", 0), TextDelta("m", 0, "A", "A"), end), s.output)
+            // The hidden prefix was never emitted and was discarded past its bound; the durable end arrives.
+            assertEquals(listOf<OpenCodeLiveContentEvent>(end), s.output)
             assertEquals(listOf(end.text to false), s.prepared)
         }
     }
 
-    @Test fun openingAfterAnOffscreenFlushShowsThePrefixFromTheQueuedBatch() = runTest {
+    @Test fun gainingFocusAfterOffscreenDeltasCarriesTheirPrefix() = runTest {
         val s = Stream(backgroundScope)
         s.batch("s", TextStarted("m", 0), TextDelta("m", 0, "First"))
         s.batch("s", TextDelta("m", 0, " second"))
-        // Home consumed the first batch before the detail existed; the queued one carries the prefix.
-        assertEquals(TextDelta("m", 0, " second", "First second"), s.output.last())
+        // Home received nothing for the hidden session; its accumulator still holds the prefix.
+        assertEquals(emptyList<OpenCodeLiveContentEvent>(), s.output)
+        s.focused += "s"
+        s.batch("s", TextDelta("m", 0, " third"))
+        assertEquals(listOf(TextDelta("m", 0, " third", "First second third")), s.output)
+    }
+
+    @Test fun hiddenStreamingStaysOffTheStoreWhileBoundariesArrive() = runTest {
+        val s = Stream(backgroundScope)
+        s.batch(
+            "sub",
+            TextStarted("m", 0),
+            TextDelta("m", 0, "hidden"),
+            ReasoningStarted("m", 1),
+            ReasoningDelta("m", 1, "think"),
+            ToolInputStarted("m", "t", "write"),
+            ToolInputDelta("m", "t", "x"),
+        )
+        assertEquals(listOf<OpenCodeLiveContentEvent>(ToolInputStarted("m", "t", "write")), s.output)
+        s.batch("sub", StepEnded("m"))
+        assertEquals(listOf<OpenCodeLiveContentEvent>(ToolInputStarted("m", "t", "write"), StepEnded("m")), s.output)
+        s.focused += "sub"
+        s.batch("sub", TextDelta("m", 0, " still"))
+        assertEquals(TextDelta("m", 0, " still", "hidden still"), s.output.last())
     }
 
     @Test fun aStreamingThoughtCarriesItsPrefix() = runTest {
         val s = Stream(backgroundScope)
+        s.focused += "s"
         s.batch("s", ReasoningStarted("m", 0), ReasoningDelta("m", 0, "First"))
         s.batch("s", ReasoningDelta("m", 0, " second"), ReasoningEnded("m", 0, "First second"))
         s.batch("s", ReasoningStarted("m", 1), ReasoningDelta("m", 1))
@@ -98,16 +126,17 @@ class EventBatcherTests {
     @Test fun tooManyUnfinishedPartsIncludingDiscardedPrefixesEndsTheStream() = runTest {
         val s = Stream(backgroundScope)
         repeat(1024) { s.batch("hidden", TextStarted("m", it)) }
-        assertEquals(1024, s.output.size)
+        // Hidden starts are not emitted, but each one still occupies an unfinished-part slot.
+        assertEquals(0, s.output.size)
         // Ending a discarded part frees one slot for a focused part.
         s.focused += "open"
         s.batch("hidden", TextEnded("m", 0, "done"))
         s.batch("open", TextStarted("m", 1024))
-        assertEquals(1026, s.output.size)
+        assertEquals(2, s.output.size)
         s.batch("open", TextStarted("m", 1025))
         s.batch("open", TextEnded("m", 1025, "after overflow"))
         assertEquals(1, s.overflows.size)
-        assertEquals(1026, s.output.size)
+        assertEquals(2, s.output.size)
     }
 
     @Test
