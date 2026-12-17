@@ -210,6 +210,13 @@
     <string name="composer_model_list_full_description">Full</string>
     <string name="composer_model_list_half_description">Half</string>
     <string name="composer_model_catalog_summary">Catalog: %1$s</string>
+    <string name="composer_model_filter_title">Model filters</string>
+    <string name="composer_model_filter_all">All models</string>
+    <string name="composer_model_filter_favorites">Favorites only</string>
+    <string name="composer_model_filter_images">Accepts images</string>
+    <string name="composer_model_filter_tools">Supports tools</string>
+    <string name="composer_model_filter_empty">No models match this filter</string>
+    <string name="composer_model_filter_reset">Clear filter</string>
     <string name="composer_model_context_limit">Context %1$,d</string>
     <string name="composer_model_output_limit">Output %1$,d</string>
     <string name="composer_model_accepts_images">Images</string>

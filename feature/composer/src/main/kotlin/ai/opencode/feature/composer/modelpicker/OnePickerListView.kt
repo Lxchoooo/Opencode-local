@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -160,11 +161,14 @@ fun OnePickerListView(
     bottomFooterRow: OnePickerFooterSnapshot?,
     actions: OnePickerListActions,
     modifier: Modifier = Modifier,
+    catalogFilter: OnePickerCatalogFilter = OnePickerCatalogFilter.All,
+    emptyFilter: Boolean = false,
+    onResetFilter: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val pull = rememberOnePickerPullDown(listState, actions)
 
-    LaunchedEffect(openGeneration) {
+    LaunchedEffect(openGeneration, catalogFilter) {
         listState.scrollToItem(0)
         pull.cancel()
     }
@@ -214,6 +218,23 @@ fun OnePickerListView(
                 )
             }
             item(key = "spacer-bottom-${section.id}", contentType = "inset") { Spacer(Modifier.height(8.dp)) }
+        }
+        if (emptyFilter) {
+            item(key = "filter-empty", contentType = "empty") {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        stringResource(R.string.composer_model_filter_empty),
+                        style = OpenCodeTextStyles.subheadline,
+                        color = OpenCodeTheme.colors.secondaryText,
+                    )
+                    TextButton(onClick = onResetFilter, modifier = Modifier.testTag("model-catalog-filter-reset")) {
+                        Text(stringResource(R.string.composer_model_filter_reset))
+                    }
+                }
+            }
         }
         if (bottomFooterRow != null && bottomFooterRow.hiddenCount > 0) {
             item(key = "footer", contentType = "footer") {

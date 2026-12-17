@@ -18,7 +18,6 @@ import ai.opencode.core.ui.excludedFromDrawerPan
 import ai.opencode.core.ui.openCodeTapTarget
 import ai.opencode.feature.composer.R
 import ai.opencode.server.model.ModelProviderGroup
-import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -410,6 +409,7 @@ class OnePickerCatalogCache {
         val showsAllModels: Boolean,
         val frozen: List<ModelPickerSection>?,
         val harnessEffort: ai.opencode.server.model.HarnessEffort? = null,
+        val catalogFilter: OnePickerCatalogFilter = OnePickerCatalogFilter.All,
     ) {
         /**
          * The catalog's inputs as they are now, listing [recents] as the picker's recent rows and
@@ -465,15 +465,21 @@ class OnePickerCatalogCache {
     companion object {
         /** The catalog and its row snapshots for [key], from the picker's models. */
         fun build(key: Key, state: ModelPickerState): Catalog {
-            val sections = key.frozen ?: OnePickerCatalog.sections(
-                models = state.pickerModels,
-                favorites = key.favorites,
-                recents = key.recents,
-                currentModelID = key.currentModelID,
-                filter = key.filter,
-                recentLimit = key.recentLimit,
-                showsAllModels = key.showsAllModels,
-            )
+            val sections = key.frozen ?: run {
+                val candidates = key.catalogFilter.candidates(state.pickerModels, key.favorites)
+                if (key.catalogFilter == OnePickerCatalogFilter.Favorites && key.filter.isBlank()) {
+                    if (candidates.isEmpty()) emptyList()
+                    else listOf(ModelPickerSection(ModelPickerSection.Kind.Favorites, candidates))
+                } else OnePickerCatalog.sections(
+                    models = candidates,
+                    favorites = key.favorites,
+                    recents = key.recents,
+                    currentModelID = key.currentModelID,
+                    filter = key.filter,
+                    recentLimit = key.recentLimit,
+                    showsAllModels = key.showsAllModels,
+                )
+            }
             return Catalog(sections, state.onePickerSnapshotSections(sections))
         }
     }
@@ -562,16 +568,19 @@ private fun OnePickerPanelContent(
     val searchFocus = remember { FocusRequester() }
     var searchFieldFocused by remember { mutableStateOf(false) }
     var scrollEdges by remember { mutableStateOf(OnePickerScrollEdges()) }
+    var catalogFilter by remember(controller.openGeneration) { mutableStateOf(OnePickerCatalogFilter.All) }
 
     // The catalog and its row snapshots, rebuilt only when one of their inputs changes.
     val frozen = if (!controller.isOpen && !isSheetFallback) controller.frozenSections else null
-    val key = OnePickerCatalogCache.Key(state, controller.recentsAtOpen, frozen)
+    val key = OnePickerCatalogCache.Key(state, controller.recentsAtOpen, frozen).copy(catalogFilter = catalogFilter)
     val catalog = controller.catalogCache.catalog(key) { OnePickerCatalogCache.build(key, state) }
     val isSearching = state.modelFilter.trim().isNotEmpty()
     val hiddenModelCount = state.hiddenModelCount
     val footer = if (hiddenModelCount > 0) OnePickerFooterSnapshot(hiddenModelCount, state.showsAllModels) else null
     val showsSpinner = state.isLoadingModels && state.models.isEmpty()
-    val showsEmptyState = catalog.sections.isEmpty() && !state.isLoadingModels && hiddenModelCount == 0
+    val filteredEmpty = catalogFilter != OnePickerCatalogFilter.All && state.models.isNotEmpty() &&
+        catalog.sections.isEmpty() && !state.isLoadingModels
+    val showsEmptyState = !filteredEmpty && catalog.sections.isEmpty() && !state.isLoadingModels && hiddenModelCount == 0
 
     val finishInteractiveDrag = { dy: Double, vy: Double ->
         val composerDest = if (controller.restoresComposerFocus) controller.openedFromComposer else controller.restingBottomComposer
@@ -631,6 +640,9 @@ private fun OnePickerPanelContent(
                         scrollDisabled = false,
                         bottomFooterRow = footer,
                         actions = listActions,
+                        catalogFilter = catalogFilter,
+                        emptyFilter = filteredEmpty,
+                        onResetFilter = { catalogFilter = OnePickerCatalogFilter.All },
                         modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().requiredHeight(layoutListHeight.dp),
                     )
                     if (showsEmptyState) {
@@ -659,13 +671,15 @@ private fun OnePickerPanelContent(
                     focused = searchFieldFocused,
                     onFocusChanged = { searchFieldFocused = it },
                     onEvent = onEvent,
+                    catalogFilter = catalogFilter,
+                    onFilterChanged = { catalogFilter = it },
                     onHideKeyboard = {
                         focusManager.clearFocus()
                         controller.dismissDockedKeyboardTracking(Motion.keyboard.curve().duration)
                         onHideKeyboard()
                     },
                     onSubmit = {
-                        val pick = ModelSearch.resolvePick(state.pickerModels, state.modelFilter, state.favoriteModelIDs, controller.recentsAtOpen)
+                        val pick = state.searchPick(catalogFilter, controller.recentsAtOpen)
                         if (pick != null) {
                             val level = if (pick.hasExplicitLevel) pick.variant else state.rememberedLevel(pick.model)
                             controller.frozenSections = catalog.sections
@@ -811,6 +825,8 @@ private fun OnePickerSearchBar(
     focused: Boolean,
     onFocusChanged: (Boolean) -> Unit,
     onEvent: (ModelPickerEvent) -> Unit,
+    catalogFilter: OnePickerCatalogFilter,
+    onFilterChanged: (OnePickerCatalogFilter) -> Unit,
     onHideKeyboard: () -> Unit,
     onSubmit: () -> Unit,
     finishInteractiveDrag: (Double, Double) -> Unit,
@@ -854,41 +870,47 @@ private fun OnePickerSearchBar(
             ),
     ) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
-                .height(44.dp)
-                .openCodeFieldContainer(isFocused = focused)
-                .padding(start = 10.dp, end = if (hasTrailing) 2.dp else 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp, top = 4.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OpenCodeIcon(SFSymbol.Magnifyingglass, null, size = OpenCodeTextFieldDefaults.iconSize, tint = fieldColors.icon)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (text.isEmpty()) Text(searchModelsText, style = OpenCodeTextFieldDefaults.textStyle, color = fieldColors.placeholder, maxLines = 1)
-                BasicTextField(
-                    value = text,
-                    onValueChange = { onEvent(ModelPickerEvent.FilterChanged(it)) },
-                    singleLine = true,
-                    textStyle = OpenCodeTextFieldDefaults.textStyle.copy(color = colors.text),
-                    cursorBrush = SolidColor(fieldColors.cursor),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onAny = { onSubmit() }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                        .onFocusChanged { onFocusChanged(it.isFocused) }
-                        .semantics { contentDescription = searchModelsText }
-                        .testTag("model-search"),
-                )
-            }
-            if (text.isNotEmpty()) {
-                OnePickerSearchButton(SFSymbol.XmarkCircleFill, stringResource(R.string.composer_model_clear_search_description), "model-search-clear") {
-                    onEvent(ModelPickerEvent.FilterChanged(""))
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(44.dp)
+                    .openCodeFieldContainer(isFocused = focused)
+                    .padding(start = 10.dp, end = if (hasTrailing) 2.dp else 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OpenCodeIcon(SFSymbol.Magnifyingglass, null, size = OpenCodeTextFieldDefaults.iconSize, tint = fieldColors.icon)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) Text(searchModelsText, style = OpenCodeTextFieldDefaults.textStyle, color = fieldColors.placeholder, maxLines = 1)
+                    BasicTextField(
+                        value = text,
+                        onValueChange = { onEvent(ModelPickerEvent.FilterChanged(it)) },
+                        singleLine = true,
+                        textStyle = OpenCodeTextFieldDefaults.textStyle.copy(color = colors.text),
+                        cursorBrush = SolidColor(fieldColors.cursor),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onAny = { onSubmit() }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { onFocusChanged(it.isFocused) }
+                            .semantics { contentDescription = searchModelsText }
+                            .testTag("model-search"),
+                    )
                 }
-            } else if (focused) {
-                OnePickerSearchButton(SFSymbol.KeyboardChevronCompactDown, stringResource(R.string.composer_model_hide_keyboard_description), "model-search-hide-keyboard", onHideKeyboard)
+                if (text.isNotEmpty()) {
+                    OnePickerSearchButton(SFSymbol.XmarkCircleFill, stringResource(R.string.composer_model_clear_search_description), "model-search-clear") {
+                        onEvent(ModelPickerEvent.FilterChanged(""))
+                    }
+                } else if (focused) {
+                    OnePickerSearchButton(SFSymbol.KeyboardChevronCompactDown, stringResource(R.string.composer_model_hide_keyboard_description), "model-search-hide-keyboard", onHideKeyboard)
+                }
             }
+            OnePickerCatalogFilterButton(catalogFilter, onFilterChanged)
         }
     }
 }

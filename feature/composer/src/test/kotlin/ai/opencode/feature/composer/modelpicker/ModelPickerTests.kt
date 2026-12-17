@@ -153,6 +153,50 @@ class ModelPickerTests {
         assertEquals(listOf("Anthropic", "OpenRouter"), plain.modelSections.map { it.title })
     }
 
+    @Test fun catalogFiltersUseDeclaredCapabilitiesAndNeverGuessForUnknownModels() {
+        val image = model("image-reader", "real", "Reader").copy(inputs = setOf("text", "image"), supportsTools = false)
+        val tool = model("tool-model", "real", "Tool").copy(supportsTools = true)
+        val unknown = model("vision-tools", "unknown", "Vision Tools")
+        val source = listOf(image, tool, unknown)
+        assertEquals(source, OnePickerCatalogFilter.All.candidates(source, emptySet()))
+        assertEquals(listOf(image), OnePickerCatalogFilter.Images.candidates(source, emptySet()))
+        assertEquals(listOf(tool), OnePickerCatalogFilter.Tools.candidates(source, emptySet()))
+        assertEquals(listOf(unknown), OnePickerCatalogFilter.Favorites.candidates(source, setOf(unknown.id)))
+    }
+
+    @Test fun favoriteFilterDoesNotDuplicateModelsAcrossRecentAndProviderSections() {
+        val state = ModelPickerState(models = catalog, favoriteModelIDs = setOf(opus.id), recentModelIDs = listOf(gemini.id))
+        val key = OnePickerCatalogCache.Key(state, state.recentModelIDs, null)
+            .copy(catalogFilter = OnePickerCatalogFilter.Favorites)
+        val sections = OnePickerCatalogCache.build(key, state).sections
+        assertEquals(listOf(ModelPickerSection.Kind.Favorites), sections.map { it.kind })
+        assertEquals(listOf(opus), sections.single().models)
+    }
+
+    @Test fun imeSearchAndRowsSearchWithinSameCapabilityScopeAndPreserveVariants() {
+        val unsupported = model("vision-plus", "alpha", "Vision Plus", listOf("high"))
+        val supported = model("vision-pro", "beta", "Vision Pro", listOf("high")).copy(inputs = setOf("image"))
+        val state = ModelPickerState(models = listOf(unsupported, supported), modelFilter = "vision high")
+        val key = OnePickerCatalogCache.Key(state, emptyList(), null)
+            .copy(catalogFilter = OnePickerCatalogFilter.Images)
+        assertEquals(listOf(supported), OnePickerCatalogCache.build(key, state).sections.single().models)
+        assertEquals(supported, state.searchPick(OnePickerCatalogFilter.Images, emptyList())?.model)
+        assertEquals("high", state.searchPick(OnePickerCatalogFilter.Images, emptyList())?.variant)
+        assertNull(state.searchPick(OnePickerCatalogFilter.Tools, emptyList()))
+    }
+
+    @Test fun filterParticipatesInTheCatalogCacheKey() {
+        val state = ModelPickerState(models = catalog)
+        val cache = OnePickerCatalogCache()
+        val allKey = OnePickerCatalogCache.Key(state, emptyList(), null)
+        val all = cache.catalog(allKey) { OnePickerCatalogCache.build(allKey, state) }
+        val imageKey = allKey.copy(catalogFilter = OnePickerCatalogFilter.Images)
+        val images = cache.catalog(imageKey) { OnePickerCatalogCache.build(imageKey, state) }
+        assertTrue(all.sections.isNotEmpty())
+        assertTrue(images.sections.isEmpty())
+        assertTrue(images === cache.catalog(imageKey) { error("same filter rebuilt") })
+    }
+
     // MARK: Level scale
 
     @Test fun levelsRunFromTheDefaultUpThroughTheSortedVariants() {
