@@ -44,7 +44,8 @@ jobs:
       - name: Install pinned Rust and Android toolchain
         shell: bash
         run: |
-          rustup toolchain install 1.91.1 --profile minimal --target aarch64-linux-android
+          # Match the Android runtime smoke: std locking on Android requires Rust 1.98.
+          rustup toolchain install 1.98.0 --profile minimal --target aarch64-linux-android
           sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
           test -n "$sdk_root"
           sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
@@ -63,7 +64,7 @@ jobs:
         run: |
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$OCL_NDK_BIN/aarch64-linux-android33-clang"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
-          cargo +1.91.1 build --locked --offline --release --target aarch64-linux-android
+          cargo +1.98.0 build --locked --offline --release --target aarch64-linux-android
           binary=target/aarch64-linux-android/release/opencode-rust-harness
           mkdir -p android-link-evidence
           "$OCL_NDK_BIN/llvm-readelf" -h -l -d -W "$binary" | tee android-link-evidence/checkpoint-elf.txt
