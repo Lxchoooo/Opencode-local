@@ -78,6 +78,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # The signing workflow must not restore this job's Gradle User Home.
+          cache-disabled: ${{ github.event_name == 'push' && github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/next-generation' }}
+      - name: Restore isolated Android JVM dependencies
+        if: ${{ github.event_name == 'push' && github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/next-generation' }}
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        id: android-jvm-deps
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: oc-ng-android-jvm-deps-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('**/*.gradle.kts', '**/*.gradle', '**/*.versions.toml', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.lockfile', '**/verification-metadata.xml') }}
       - name: Use runner Android SDK
         shell: bash
         run: |
@@ -108,6 +121,22 @@ jobs:
           mkdir -p .local
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
           bash standalone/scripts/gradle-ci.sh :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest :feature:session:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug
+      - name: Prepare dependency cache after successful tests
+        id: prepare-android-jvm-deps
+        if: steps.android-jvm-deps.outcome == 'success' && steps.android-jvm-deps.outputs.cache-primary-key != '' && steps.android-jvm-deps.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          ./gradlew --stop
+          find "$HOME/.gradle/caches/modules-2" -type f \( -name '*.lock' -o -name 'gc.properties' \) -delete
+      - name: Save isolated Android JVM dependencies
+        if: steps.prepare-android-jvm-deps.outcome == 'success'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ steps.android-jvm-deps.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
