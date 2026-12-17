@@ -34,7 +34,7 @@ class BrowserInstrumentedTest {
                 socket.use { connection ->
                     val reader = connection.getInputStream().bufferedReader(); val request = reader.readLine().orEmpty()
                     while (!reader.readLine().isNullOrEmpty()) Unit
-                    val body = if (request.contains("/file.txt")) "browser-downloaded-fixture" else "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Owned browser fixture</title></head><body><h1>Real WebView test</h1><input id='text'><button id='apply' onclick=\"document.getElementById('result').textContent=document.getElementById('text').value\">Apply</button><p id='result'></p><a id='testlink' href='/second?link-test-secret=placeholder#anchor'>Fixture link</a><input type='file' id='upload'><p id='chosen'></p><script>document.getElementById('upload').onchange=e=>document.getElementById('chosen').textContent='chosen:'+e.target.files[0].size;</script><div style='height:2000px'>Scroll area</div></body></html>"
+                    val body = if (request.contains("/file.txt")) "browser-downloaded-fixture" else "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Owned browser fixture</title></head><body><h1>Real WebView test</h1><p id='fixture-privacy'>Fixture text stays</p><p>Password: syntheticFixtureValue42</p><input id='text'><button id='apply' onclick=\"document.getElementById('result').textContent=document.getElementById('text').value\">Apply</button><p id='result'></p><a id='testlink' href='/second?link-test-secret=placeholder#anchor'>Fixture link</a><input type='file' id='upload'><p id='chosen'></p><script>document.getElementById('upload').onchange=e=>document.getElementById('chosen').textContent='chosen:'+e.target.files[0].size;</script><div style='height:2000px'>Scroll area</div></body></html>"
                     val bytes = body.toByteArray(); connection.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: ${if(request.contains("/file.txt")) "text/plain" else "text/html"}; charset=utf-8\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray()); connection.getOutputStream().write(bytes)
                 }
             } }
@@ -98,6 +98,10 @@ class BrowserInstrumentedTest {
             val inspected = json("browser_inspect")
             assertTrue(inspected.getString("text").contains("Java fixture changed"))
             assertTrue(inspected.getBoolean("untrusted_page_metadata"))
+            assertEquals("best_effort", inspected.getString("credential_redaction"))
+            assertTrue(inspected.getString("text").contains("Fixture text stays"))
+            assertTrue(inspected.getString("text").contains("Password: [redacted]"))
+            assertFalse(inspected.toString().contains("syntheticFixtureValue42"))
             val elements = inspected.getJSONArray("elements")
             val link = (0 until elements.length()).map(elements::getJSONObject).first { it.optString("id") == "testlink" }
             assertEquals(fixtureOrigin, link.getString("href"))
