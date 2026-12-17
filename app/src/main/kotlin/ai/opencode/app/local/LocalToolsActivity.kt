@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -42,12 +43,21 @@ private data class ToolsState(val busy: Boolean = false, val output: String = ""
 class LocalToolsActivity : ComponentActivity() {
     private val state = MutableStateFlow(ToolsState())
     private val importer = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) lifecycleScope.launch {
-            state.update { it.copy(busy = true) }
-            runCatching { withContext(Dispatchers.IO) { SafProjectImport(this@LocalToolsActivity).copy(uri) } }
-                .onSuccess { append(it.path + "\n"); state.update { value -> value.copy(status = R.string.app_local_done) } }
-                .onFailure { state.update { value -> value.copy(status = R.string.app_local_action_failed) } }
-            state.update { it.copy(busy = false) }
+        if (uri != null && !state.value.busy) lifecycleScope.launch {
+            val copier = SafProjectImport(this@LocalToolsActivity)
+            state.update { it.copy(busy = true, status = R.string.app_local_working) }
+            try {
+                val result = withContext(Dispatchers.IO) { copier.copy(uri) }
+                append(copier.summary(result) + "\n")
+                state.update { it.copy(status = R.string.app_local_done) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                append(copier.error(e) + "\n")
+                state.update { it.copy(status = R.string.app_local_action_failed) }
+            } finally {
+                state.update { it.copy(busy = false) }
+            }
         }
     }
     private val adb by lazy { dependency(WirelessAdb) }
@@ -83,7 +93,7 @@ class LocalToolsActivity : ComponentActivity() {
         outputSignal.trySend(Unit)
     }
     private fun action(name: String, first: String, second: String) {
-        if (name == "import") { importer.launch(null); return }
+        if (name == "import") { if (!state.value.busy) importer.launch(null); return }
         if (name == "settings") { startActivity(Intent(this, LocalSettingsActivity::class.java)); return }
         if (name == "back") { finish(); return }
         if (name == "interrupt") { runCatching { terminal.write("\u0003") }; return }

@@ -121,12 +121,25 @@ class LocalSettingsActivity : ComponentActivity() {
             refreshAccess()
         }
     }
+    private var importingProject by mutableStateOf(false)
     private val importer = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) operation {
-            val result = withContext(Dispatchers.IO) { SafProjectImport(this@LocalSettingsActivity).copy(uri) }
-            output = result.path
-            projects = withContext(Dispatchers.IO) { device.projects() }
-            loadFolder("projects")
+        if (uri != null) operation(manual = true) {
+            importingProject = true
+            try {
+                val copier = SafProjectImport(this@LocalSettingsActivity)
+                val result = try {
+                    withContext(Dispatchers.IO) { copier.copy(uri) }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw IllegalStateException(copier.error(e))
+                }
+                output = copier.summary(result)
+                projects = withContext(Dispatchers.IO) { device.projects() }
+                loadFolder("projects")
+            } finally {
+                importingProject = false
+            }
         }
     }
     private val exporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -398,6 +411,12 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Note(R.string.local_settings_saf_note)
                                             Action(R.string.local_settings_saf) { folder.launch(null) }
                                             Action(R.string.local_settings_import) { importer.launch(null) }
+                                            if (importingProject) {
+                                                SettingsButtonRow(
+                                                    title = getString(R.string.local_settings_cancel),
+                                                    onClick = { manualTask?.cancel() },
+                                                )
+                                            }
                                             grants.forEach { uri ->
                                                 Text(uri.toString(), style = MaterialTheme.typography.bodySmall)
                                                 Action(R.string.local_settings_revoke) { operation {

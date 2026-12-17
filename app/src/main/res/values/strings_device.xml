@@ -72,4 +72,16 @@
     <string name="local_settings_error">Action failed</string>
     <string name="local_settings_readonly">Read-only internal file</string>
     <string name="local_settings_nearby">Request local network access (Android 17+)</string>
+    <string name="local_workspace_import_done">Imported private project %1$s: %2$s, %3$s (%4$s). The original folder was not changed.</string>
+    <string name="local_workspace_import_limit">The folder exceeds the copy limit: 10,000 entries, 256 MiB or 32 levels.</string>
+    <string name="local_workspace_import_invalid">The chosen folder contains duplicate or invalid entries.</string>
+    <string name="local_workspace_import_failed">The folder could not be imported. No incomplete project was added. Check access and available storage.</string>
+    <plurals name="local_workspace_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="local_workspace_folders">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
 </resources>

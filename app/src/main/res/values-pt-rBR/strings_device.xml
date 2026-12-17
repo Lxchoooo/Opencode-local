@@ -72,4 +72,16 @@
     <string name="local_settings_error">A ação falhou</string>
     <string name="local_settings_readonly">Arquivo interno somente para consulta</string>
     <string name="local_settings_nearby">Solicitar acesso à rede local (Android 17+)</string>
+    <string name="local_workspace_import_done">Projeto privado %1$s importado: %2$s e %3$s (%4$s). A pasta original não foi alterada.</string>
+    <string name="local_workspace_import_limit">A pasta excede o limite da cópia: 10.000 entradas, 256 MiB ou 32 níveis.</string>
+    <string name="local_workspace_import_invalid">A pasta escolhida contém entradas duplicadas ou inválidas.</string>
+    <string name="local_workspace_import_failed">Não foi possível importar a pasta. Nenhum projeto incompleto foi adicionado. Confira o acesso e o espaço disponível.</string>
+    <plurals name="local_workspace_files">
+        <item quantity="one">%d arquivo</item>
+        <item quantity="other">%d arquivos</item>
+    </plurals>
+    <plurals name="local_workspace_folders">
+        <item quantity="one">%d pasta</item>
+        <item quantity="other">%d pastas</item>
+    </plurals>
 </resources>
