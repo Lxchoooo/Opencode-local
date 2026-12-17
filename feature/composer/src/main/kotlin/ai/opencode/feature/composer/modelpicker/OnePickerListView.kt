@@ -83,6 +83,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
@@ -334,7 +335,12 @@ private fun OnePickerSectionHeader(title: String, isFirst: Boolean) {
 /** Provider mark, name (and provider), favorite badge, level menu. */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActions, modifier: Modifier = Modifier) {
+internal fun OnePickerRowCell(
+    item: OnePickerRowItem,
+    actions: OnePickerListActions,
+    modifier: Modifier = Modifier,
+    onCatalogLayout: ((TextLayoutResult) -> Unit)? = null,
+) {
     val removeFavoriteText = stringResource(R.string.composer_model_remove_favorite_action)
     val addFavoriteText = stringResource(R.string.composer_model_add_favorite_action)
     val catalogFacts = modelCatalogFacts(item.model)
@@ -446,7 +452,12 @@ internal fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActi
                                 ) {
                                     catalogFacts.forEachIndexed { index, fact ->
                                         val label = if (index == 0) stringResource(R.string.composer_model_catalog_summary, fact) else fact
-                                        Text(label, style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
+                                        Text(
+                                            label,
+                                            style = OpenCodeTextStyles.footnote,
+                                            color = colors.secondaryText,
+                                            onTextLayout = onCatalogLayout,
+                                        )
                                     }
                                 }
                             }
