@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,27 +23,33 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "pt-rBR")
 class OnePickerCatalogLayoutTests {
-    @Test fun largeCatalogLimitsCanGrowTheRowOnANarrowViewport() {
-        val base = OpenCodeModel(modelID = "fixture", providerID = "opencode", name = "Fixture")
-        val catalog = base.copy(contextLimit = 4_194_304, outputLimit = 4_194_304)
-        val without = measure(base, 2f).height
-        val with = measure(catalog, 2f).height
-        assertTrue("Catalog facts require vertical space at 2×: $with vs $without", with > without + 10f)
+    @Test fun catalogLimitsAreFullyLaidOutAtMobileWidth() {
+        val model = OpenCodeModel(
+            modelID = "fixture", providerID = "opencode", name = "Fixture",
+            contextLimit = 4_194_304, outputLimit = 4_194_304,
+        )
+        // SwipeToDismissBox can fill its host height whether the row has facts or not.
+        // Inspect the rendered words and digits, not the outer ComposeView's height.
         for (fontScale in listOf(1f, 2f)) {
-            val facts = measure(catalog, fontScale).facts
+            val facts = measure(model, fontScale)
             for (label in listOf("Contexto", "Saída")) {
                 val metric = checkNotNull(facts.entries.singleOrNull { label in it.key }) {
                     "Missing $label at font scale $fontScale; rendered " + facts.keys
                 }
-                assertTrue("Clipped catalog text: " + metric.key, !metric.value.hasVisualOverflow)
-                assertTrue("Catalog text has no visible width: " + metric.key, metric.value.size.width > 0)
+                val layout = metric.value
+                assertEquals(fontScale, layout.layoutInput.density.fontScale, 0.001f)
+                assertEquals("4194304", metric.key.filter(Char::isDigit))
+                assertTrue("Clipped catalog text: " + metric.key, !layout.hasVisualOverflow)
+                assertTrue("Catalog text has no visible size: " + metric.key, layout.size.width > 0 && layout.size.height > 0)
+                val lastLine = layout.lineCount - 1
+                assertTrue("Catalog text has no lines: " + metric.key, lastLine >= 0)
+                assertTrue("Catalog text was ellipsized: " + metric.key, !layout.isLineEllipsized(lastLine))
+                assertEquals(metric.key.length, layout.getLineEnd(lastLine))
             }
         }
     }
 
-    private data class Measurement(val height: Float, val facts: Map<String, TextLayoutResult>)
-
-    private fun measure(model: OpenCodeModel, fontScale: Float): Measurement {
+    private fun measure(model: OpenCodeModel, fontScale: Float): Map<String, TextLayoutResult> {
         val facts = mutableMapOf<String, TextLayoutResult>()
         val row = OnePickerRowItem(
             sectionID = "zen", idPrefix = "test", model = model, shortName = model.name,
@@ -70,11 +77,11 @@ class OnePickerCatalogLayoutTests {
             shadowOf(Looper.getMainLooper()).idle()
             view.measure(
                 View.MeasureSpec.makeMeasureSpec((280 * density).toInt(), View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec((480 * density).toInt(), View.MeasureSpec.AT_MOST),
             )
             view.layout(0, 0, view.measuredWidth, view.measuredHeight)
             shadowOf(Looper.getMainLooper()).idle()
-            return Measurement(view.measuredHeight / density, facts.toMap())
+            return facts.toMap()
         } finally {
             controller.pause().stop().destroy()
         }

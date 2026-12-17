@@ -135,12 +135,14 @@ jobs:
           } > work/checkpoint-app-avd/device.txt
           [[ "$api" == 35 && "$abi" == x86_64 ]] || { echo "::error::Unexpected fixture SDK or ABI"; exit 1; }
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
-          timeout --kill-after=30s 25m bash standalone/scripts/gradle-ci.sh -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint -Pandroid.testInstrumentationRunnerArguments.class="$CHECKPOINT_CLASS#$CHECKPOINT_METHOD" \
+          gradle_status=0
+          timeout --kill-after=30s 25m bash standalone/scripts/gradle-ci.sh --continue -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint -Pandroid.testInstrumentationRunnerArguments.class="$CHECKPOINT_CLASS#$CHECKPOINT_METHOD" \
             :feature:composer:testDebugUnitTest --tests 'ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests' \
             :feature:transcript:testDebugUnitTest --tests 'ai.opencode.feature.transcript.rows.InlineRowsTests' \
             :app:testRustCheckpointUnitTest --tests 'ai.opencode.app.local.RustCheckpointAdapterTests' --tests 'ai.opencode.app.local.LocalSessionTransferTests' \
-            :app:connectedRustCheckpointAndroidTest
+            :app:connectedRustCheckpointAndroidTest || gradle_status=$?
           python3 standalone/scripts/check-instrumentation.py app/build/outputs/androidTest-results --class "$CHECKPOINT_CLASS" --method "$CHECKPOINT_METHOD"
+          exit "$gradle_status"
 
       - uses: actions/upload-artifact@v4
         if: always()
