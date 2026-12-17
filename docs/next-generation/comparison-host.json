@@ -1,0 +1,84 @@
+{
+  "fixtureSHA256": "17a02c8e87c5318adcb195f41435d1eff269abf834375f076fecf1f47750f0c1",
+  "method": "One run per fixture per engine on the same Linux host, deterministic local provider. Durations include process startup and fixture waits. PSS is sampled once per second and excludes Android UI, WARP and child processes; not an Android RAM measurement or statistical performance claim.",
+  "runs": [
+    {
+      "engine": "baseline",
+      "ref": "354411b",
+      "binarySHA256": "5af0505956589495e40473beb00bf77710b0790737481231d48d230b8321857c",
+      "fixture": "checks",
+      "passed": true,
+      "elapsedSeconds": 10.896,
+      "modelRequests": 10,
+      "primaryRequests": 9,
+      "sampledPeakPssKiB": 204706,
+      "pssSamples": 2,
+      "log": "comparison-baseline-checks.log"
+    },
+    {
+      "engine": "baseline",
+      "ref": "354411b",
+      "binarySHA256": "5af0505956589495e40473beb00bf77710b0790737481231d48d230b8321857c",
+      "fixture": "loop",
+      "passed": true,
+      "elapsedSeconds": 9.782,
+      "modelRequests": 6,
+      "primaryRequests": 5,
+      "sampledPeakPssKiB": 192215,
+      "pssSamples": 1,
+      "log": "comparison-baseline-loop.log"
+    },
+    {
+      "engine": "baseline",
+      "ref": "354411b",
+      "binarySHA256": "5af0505956589495e40473beb00bf77710b0790737481231d48d230b8321857c",
+      "fixture": "wait_compaction",
+      "passed": true,
+      "elapsedSeconds": 11.564,
+      "modelRequests": 5,
+      "primaryRequests": 4,
+      "sampledPeakPssKiB": 200116,
+      "pssSamples": 2,
+      "log": "comparison-baseline-wait_compaction.log"
+    },
+    {
+      "engine": "candidate",
+      "ref": "b609050",
+      "binarySHA256": "08157fac6a4de250347b286719401e57d0687bf5084dc52e53f334ebee2950af",
+      "fixture": "checks",
+      "passed": true,
+      "elapsedSeconds": 10.916,
+      "modelRequests": 10,
+      "primaryRequests": 9,
+      "sampledPeakPssKiB": 201187,
+      "pssSamples": 2,
+      "log": "comparison-candidate-checks.log"
+    },
+    {
+      "engine": "candidate",
+      "ref": "b609050",
+      "binarySHA256": "08157fac6a4de250347b286719401e57d0687bf5084dc52e53f334ebee2950af",
+      "fixture": "loop",
+      "passed": true,
+      "elapsedSeconds": 9.909,
+      "modelRequests": 6,
+      "primaryRequests": 5,
+      "sampledPeakPssKiB": 192650,
+      "pssSamples": 1,
+      "log": "comparison-candidate-loop.log"
+    },
+    {
+      "engine": "candidate",
+      "ref": "b609050",
+      "binarySHA256": "08157fac6a4de250347b286719401e57d0687bf5084dc52e53f334ebee2950af",
+      "fixture": "wait_compaction",
+      "passed": true,
+      "elapsedSeconds": 11.662,
+      "modelRequests": 5,
+      "primaryRequests": 4,
+      "sampledPeakPssKiB": 199882,
+      "pssSamples": 2,
+      "log": "comparison-candidate-wait_compaction.log"
+    }
+  ]
+}
