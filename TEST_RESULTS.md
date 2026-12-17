@@ -82,3 +82,12 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 - [CI Rust](https://github.com/taldoshawn/Opencode-local/actions/runs/50161801561) aprovou formatação, 11 testes de host e link do executável Android ARM64. Um caso auxiliar aparece ignorado na suíte porque o teste de retomada o executa como subprocesso.
 - O formato opt-in guarda IDs opacos da tarefa e do workspace junto dos eventos na gravação atômica. O CI confirmou recusa de identidade incompatível, sem adoção silenciosa do formato legado. Uma retomada sem arquivo falha em vez de reiniciar a tarefa.
 - Nenhum teste executou o Rust em Android, nem integrou o núcleo ao aplicativo. O APK entregue permanece igual.
+
+## Protocolo experimental Rust — `be0a4c5`
+
+- [Rust CI](https://github.com/taldoshawn/Opencode-local/actions/runs/50164636873): 12 testes no host e link ARM64 aprovados. O subprocesso real recusou segunda inicialização, IDs de escopo diferentes e uma nova intenção pendente; a inspeção do estado não reexecutou ferramentas. O ensaio que combina encerramento abrupto com o modo vinculado está no descendente `0a0b117` e precisa de validação própria. Não é execução do Rust no app.
+
+## Compatibilidade entre APKs de teste assinados no CI
+
+- O APK entregue [2a0d8b5](https://github.com/taldoshawn/Opencode-local/actions/runs/50153797697/job/154658167327) e o APK posterior não entregue [8731ce2](https://github.com/taldoshawn/Opencode-local/actions/runs/50155749974/job/154666067298) têm o mesmo package `ai.opencode.standalone.benchmark`, mas certificados SHA-256 distintos (`e5ecb502…ef61a` e `4e48fa71…72763`). Esses APKs não são candidatos a atualização direta um do outro. Não desinstale para contornar essa incompatibilidade: há risco de perder os dados locais dessa instalação de teste.
+- Antes de oferecer uma segunda prévia, verifique o par package/certificado. Uma edição experimental separada deve ter identificação própria; uma série que promete atualizar a mesma instalação precisa de assinatura estável dedicada e teste de atualização. Nenhuma mudança de assinatura ou publicação foi feita.
