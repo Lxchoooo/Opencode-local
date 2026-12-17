@@ -1,10 +1,11 @@
 #![forbid(unsafe_code)]
-//! Pure checkpoint reducer. It never executes a tool or makes a network request.
+//! Local harness primitives. They never execute a tool or make a network request.
 
 use std::{error::Error, fmt};
 
 pub mod journal;
 pub mod retry;
+pub mod wait;
 pub type OperationId = u64;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

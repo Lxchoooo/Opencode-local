@@ -30,6 +30,8 @@ Não usar chave de teste como fallback. Não marcar uma build CI como atualizaç
 2. Para copiar arquivos de um projeto, no app de teste importe a pasta pelo seletor de pastas. Isso cria uma cópia no perfil privado desse app, sem sincronizar retroativamente o original. Selecione a cópia como projeto antes de importar uma conversa.
 3. No app de teste, abra **Configurações → Arquivos → Importar conversa em JSON** para uma conversa, ou **Importar várias conversas em JSON** para selecionar até 32 arquivos pelo seletor do Android. O limite de 8 MiB é por arquivo, não pelo conjunto. Cada conversa passa a apontar para o projeto selecionado na cópia, não para o diretório privado da instalação de origem. IDs já existentes são ignorados em lotes, sem sobrescrever o destino.
 
+Se o Android recriar a tela enquanto o seletor de exportação estiver aberto, o app volta a associar a cópia temporária ao resultado. Se o cache tiver sido limpo ou estiver expirado, reabra a conversa e exporte novamente. Se falhar ao gravar, escolha um novo arquivo; o destino anterior pode ter ficado incompleto.
+
 O lote importa uma conversa por vez, não é atômico e mantém as cópias já confirmadas se for interrompido. Não transfere o banco SQLite, preferências, contas, chaves de API ou permissões. O arquivo de histórico pode conter texto privado e dados de ferramentas, inclusive segredos que já estavam na conversa; não o compartilhe nem importe um arquivo que você não reconheça. A transferência não foi validada fisicamente no Moto G34.
 
 ### Prévia Rust com chave descartável

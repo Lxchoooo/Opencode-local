@@ -24,3 +24,11 @@ O teste Rust e o teste Bun leem o mesmo [roteiro determinístico](tests/fixtures
 bun test standalone/tests/harness-retry.test.ts standalone/tests/harness-retry-parity.test.ts
 cargo +1.91.1 test --manifest-path standalone/rust-harness/Cargo.toml --locked --offline --all-targets
 ```
+
+## Paridade da espera em segundo plano
+
+`WaitJournal` é um contrato local para observar uma operação remota que **já existe**. O chamador registra IDs opacos da sessão, do job, do alvo e do recibo antes de conectar o observador. Ao reabrir, o prazo original e os IDs continuam iguais; uma confirmação nova de permissão emite uma geração nova de observação. Respostas de outro alvo ou de uma geração anterior são recusadas. Cancelar interrompe só a observação local, sem alterar a operação remota nem acordar o modelo. Prazo vencido e permissão revogada são estados locais, distintos de uma conclusão remota.
+
+Enquanto espera, o núcleo não solicita inferência. Quando recebe um estado terminal correspondente, grava primeiro o resultado, então disponibiliza um aviso com ID de recibo estável. O app deve deduplicar e admitir o aviso de forma durável antes de confirmá-lo ao journal; somente depois aparece o pedido de retomada da sessão, também deduplicável por recibo, sem novo prompt do usuário. Se houver interrupção antes da confirmação, o mesmo ID reaparece. Sem um consumidor que grave e deduplique a admissão do aviso e da retomada, não há garantia de execução única fora do journal.
+
+Os testes locais usam uma caixa de entrada de teste que confirma recibos estáveis e encerram de fato um subprocesso durante a espera. Eles não contatam GitHub, APKLint ou um modelo, não disparam execuções e não evidenciam desligamento abrupto do dispositivo. Os testes separados do motor TypeScript em `standalone/tests/host-tools.py` verificam essas interações com servidor local controlado: `github_wait_restart`, `wait_cancel`, `wait_revoked` e `wait_reapprove`. Este journal Rust ainda não foi conectado a esse motor nem ao app.

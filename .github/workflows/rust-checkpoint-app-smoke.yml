@@ -64,17 +64,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-disabled: true
-      - name: Restore tested Android JVM dependencies
-        uses: actions/cache/restore@v4
-        continue-on-error: true
-        with:
-          # Read-only: the Harness checks job writes this exact dependency key
-          # after its tests pass. Never include signing configuration in this cache.
-          path: |
-            ~/.gradle/wrapper/dists
-            ~/.gradle/caches/modules-2
-          key: oc-ng-android-jvm-deps-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('**/*.gradle.kts', '**/*.gradle', '**/*.versions.toml', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.lockfile', '**/verification-metadata.xml') }}
+          cache-read-only: true
       - name: Install test SDK and disposable x86_64 image
         shell: bash
         run: |

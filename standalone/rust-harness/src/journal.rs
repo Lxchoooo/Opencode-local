@@ -72,7 +72,7 @@ pub struct CheckpointIdentity {
 }
 
 #[derive(Debug)]
-struct WriterLock(File);
+pub(crate) struct WriterLock(File);
 
 impl Drop for WriterLock {
     fn drop(&mut self) {
@@ -120,29 +120,7 @@ impl Journal {
         identity: Option<CheckpointIdentity>,
         require_existing: bool,
     ) -> Result<Self, JournalError> {
-        let name = path.file_name().ok_or(JournalError::InvalidPath)?;
-        if name.to_str().is_none_or(|name| name.starts_with('.')) {
-            return Err(JournalError::InvalidPath);
-        }
-        let parent = path
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or_else(|| Path::new("."));
-        let path = parent.canonicalize()?.join(name);
-        let lock_path = sidecar(&path, ".lock");
-        regular_or_missing(&lock_path)?;
-        let lock = private_options()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(lock_path)?;
-        match lock.try_lock() {
-            Ok(()) => {}
-            Err(TryLockError::WouldBlock) => return Err(JournalError::Busy),
-            Err(TryLockError::Error(e)) => return Err(e.into()),
-        }
-        let lock = WriterLock(lock);
+        let (path, lock) = lock_private_path(path)?;
         let events = if regular_or_missing(&path)? {
             let mut bytes = Vec::new();
             File::open(&path)?
@@ -231,7 +209,33 @@ impl Journal {
     }
 }
 
-fn regular_or_missing(path: &Path) -> Result<bool, JournalError> {
+pub(crate) fn lock_private_path(path: &Path) -> Result<(PathBuf, WriterLock), JournalError> {
+    let name = path.file_name().ok_or(JournalError::InvalidPath)?;
+    if name.to_str().is_none_or(|name| name.starts_with('.')) {
+        return Err(JournalError::InvalidPath);
+    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let path = parent.canonicalize()?.join(name);
+    let lock_path = sidecar(&path, ".lock");
+    regular_or_missing(&lock_path)?;
+    let lock = private_options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(lock_path)?;
+    match lock.try_lock() {
+        Ok(()) => {}
+        Err(TryLockError::WouldBlock) => return Err(JournalError::Busy),
+        Err(TryLockError::Error(e)) => return Err(e.into()),
+    }
+    Ok((path, WriterLock(lock)))
+}
+
+pub(crate) fn regular_or_missing(path: &Path) -> Result<bool, JournalError> {
     match fs::symlink_metadata(path) {
         Ok(data) if data.file_type().is_file() => Ok(true),
         Ok(_) => Err(JournalError::InvalidPath),
@@ -257,7 +261,7 @@ fn sidecar(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(name)
 }
 
-fn replace_durably(path: &Path, bytes: &[u8]) -> Result<(), JournalError> {
+pub(crate) fn replace_durably(path: &Path, bytes: &[u8]) -> Result<(), JournalError> {
     let parent = path.parent().ok_or(JournalError::InvalidPath)?;
     let directory = File::open(parent)?;
     for _ in 0..128 {
@@ -288,7 +292,7 @@ fn replace_durably(path: &Path, bytes: &[u8]) -> Result<(), JournalError> {
 }
 
 // This detects accidental corruption, not a malicious writer.
-fn checksum(bytes: &[u8]) -> u64 {
+pub(crate) fn checksum(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf29ce484222325_u64, |result, &byte| {
         (result ^ u64::from(byte)).wrapping_mul(0x100000001b3)
     })

@@ -58,6 +58,10 @@
     <string name="local_settings_root_verified">Root verified: uid=0</string>
     <string name="local_settings_root_unverified">Root not verified</string>
     <string name="local_settings_sessions">Load latest 50 conversations</string>
+    <string name="local_settings_export_expired">The temporary export is no longer available. Open the conversation and export it again.</string>
+    <string name="local_settings_export_save_error">Could not save the export. The destination may be incomplete. Export again and choose a new file.</string>
+    <string name="local_settings_export_staging_full">Too many exports are waiting for a destination. Return to the open picker or try again later.</string>
+    <string name="local_settings_export_prepare_error">Could not prepare the export. No transfer was started. Try again.</string>
     <string name="local_settings_export_session">Export conversation JSON</string>
     <string name="local_settings_import_json">Import conversation from JSON</string>
     <string name="local_settings_import_json_batch">Import multiple JSON conversations</string>

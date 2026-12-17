@@ -11,6 +11,7 @@ import ai.opencode.server.OpenCodeServer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import android.Manifest
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -40,7 +41,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,9 +53,12 @@ import java.io.File
 import java.io.IOException
 
 class LocalSettingsActivity : ComponentActivity() {
+    private companion object { const val ExportTicketState = "local-settings-session-export-ticket" }
     private val device by lazy { LocalDeviceSettings(this) }
     private var lowMemory by mutableStateOf(true)
-    private var busy by mutableStateOf(false)
+    private var operationRunning by mutableStateOf(false)
+    private var savingExport by mutableStateOf(false)
+    private val busy: Boolean get() = operationRunning || savingExport
     private var status by mutableStateOf("")
     private var output by mutableStateOf("")
     private var storageGranted by mutableStateOf(false)
@@ -68,7 +75,8 @@ class LocalSettingsActivity : ComponentActivity() {
     private var projectConfig by mutableStateOf(false)
     private var confirmProjectConfig by mutableStateOf(false)
     private var sessions by mutableStateOf<List<LocalSessionFiles.Session>>(emptyList())
-    private var pendingExport: File? = null
+    private val exportStaging by lazy { LocalSessionExportStaging(cacheDir) }
+    private var pendingExportTicket by mutableStateOf<String?>(null)
     private val adb by lazy { dependency(WirelessAdb) }
     private val warp by lazy { dependency(LocalWarpManager) }
     private var warpReady by mutableStateOf(false)
@@ -145,15 +153,73 @@ class LocalSettingsActivity : ComponentActivity() {
         }
     }
     private val exporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        val file = pendingExport; pendingExport = null
-        if (file != null) {
-            if (uri == null) file.delete() else operation {
-                try { withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri, "w")!!.use { destination -> file.inputStream().use { it.copyTo(destination) } }
-                } } finally { file.delete() }
+        val ticket = pendingExportTicket
+        pendingExportTicket = null
+        when {
+            uri == null -> {
+                if (ticket != null) {
+                    status = getString(R.string.flow_cancel)
+                    lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) { discardExport(ticket) }
+                }
+            }
+            ticket == null -> status = getString(R.string.local_settings_export_expired)
+            uri.scheme != ContentResolver.SCHEME_CONTENT -> {
+                status = getString(R.string.local_settings_export_save_error)
+                lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) { discardExport(ticket) }
+            }
+            else -> saveExport(ticket, uri)
+        }
+    }
+
+    private suspend fun discardExport(ticket: String) = withContext(Dispatchers.IO + NonCancellable) {
+        runCatching { exportStaging.discard(ticket) }
+        Unit
+    }
+
+    private fun saveExport(ticket: String, uri: Uri) {
+        savingExport = true
+        status = getString(R.string.local_settings_busy)
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    exportStaging.deliver(ticket) { contentResolver.openOutputStream(uri, "w") ?: throw IOException() }
+                }
+                status = getString(R.string.local_settings_done)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: LocalSessionExportStaging.Unavailable) {
+                status = getString(R.string.local_settings_export_expired)
+            } catch (_: Exception) {
+                status = getString(R.string.local_settings_export_save_error)
+            } finally {
+                savingExport = false
             }
         }
     }
+
+    private fun prepareExport(session: LocalSessionFiles.Session) = operation {
+        val ticket = try {
+            LocalSessionFiles(dependency(LocalEngineClient).start()).stageExport(session.id, exportStaging)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: LocalSessionTransfer.TooLarge) {
+            throw IllegalArgumentException(getString(R.string.local_settings_transfer_export_size))
+        } catch (_: LocalSessionExportStaging.Full) {
+            throw IllegalStateException(getString(R.string.local_settings_export_staging_full))
+        } catch (_: Exception) {
+            throw IllegalStateException(getString(R.string.local_settings_export_prepare_error))
+        }
+        pendingExportTicket = ticket
+        try {
+            exporter.launch("${session.id}.json")
+        } catch (error: Exception) {
+            pendingExportTicket = null
+            discardExport(ticket)
+            if (error is CancellationException) throw error
+            throw IllegalStateException(getString(R.string.local_settings_export_prepare_error))
+        }
+    }
+
     private val jsonSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importConversation(uri, markdown = false)
     }
@@ -258,17 +324,24 @@ class LocalSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        pendingExportTicket = savedInstanceState?.getString(ExportTicketState)?.takeIf { LocalSessionExportStaging.isTicket(it) }
         connectPort = intent.getStringExtra("connectPort").orEmpty()
         lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { warp } }.onSuccess { warpReady = true }.onFailure { status = getString(R.string.local_settings_error) } }
         responseLanguage = device.responseLanguage
         lowMemory = LocalPerformance(this).lowMemory
         project = device.project; projectConfig = device.projectConfiguration
         status = ""
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { exportStaging.prune() } }
         lifecycleScope.launch { projects = withContext(Dispatchers.IO) { device.projects() }; loadFolder("") }
         lifecycleScope.launch { adb.state.collect { connected = it } }
         intent.getStringExtra("editPath")?.let { path -> openEditor(path) }
         setContent { OpenCodeAppTheme { SettingsContent() } }
     }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(ExportTicketState, pendingExportTicket)
+    }
+
     override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
     private fun refreshAccess() {
         storageGranted = Environment.isExternalStorageManager()
@@ -277,14 +350,14 @@ class LocalSettingsActivity : ComponentActivity() {
     private var manualTask by mutableStateOf<kotlinx.coroutines.Job?>(null)
     private fun operation(manual:Boolean=false, block: suspend () -> Unit) {
         if (busy) return
-        busy = true; status = getString(R.string.local_settings_busy)
+        operationRunning = true; status = getString(R.string.local_settings_busy)
         lifecycleScope.launch {
             if (manual) manualTask = coroutineContext[kotlinx.coroutines.Job]
             try { block(); status = getString(R.string.local_settings_done) }
             catch (e: WirelessAdb.TrustRequired) { connected = false; trustRequest = e.request; status = "" }
             catch (e: kotlinx.coroutines.CancellationException) { status = getString(R.string.flow_cancel); throw e }
             catch (e: Exception) { status = getString(R.string.local_settings_error) + ": " + (e.message ?: e.javaClass.simpleName).take(300) }
-            finally { manualTask=null; busy = false }
+            finally { manualTask=null; operationRunning = false }
         }
     }
     private suspend fun loadFolder(path: String) {
@@ -723,14 +796,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                 items(sessions, key = { "session:" + it.id }) { session ->
                                     Column {
                                         Text(session.title)
-                                        Action(R.string.local_settings_export_session, !busy && pendingExport == null) { operation {
-                                            pendingExport = try {
-                                                LocalSessionFiles(dependency(LocalEngineClient).start()).export(session.id, cacheDir)
-                                            } catch (_: LocalSessionTransfer.TooLarge) {
-                                                throw IllegalArgumentException(getString(R.string.local_settings_transfer_export_size))
-                                            }
-                                            exporter.launch("${session.id}.json")
-                                        } }
+                                        Action(R.string.local_settings_export_session, !busy && pendingExportTicket == null) {
+                                            prepareExport(session)
+                                        }
                                     }
                                 }
                             }
@@ -775,7 +843,7 @@ class LocalSettingsActivity : ComponentActivity() {
             confirmButton = { TextButton(onClick = { device.projectConfiguration = true; projectConfig = true; confirmProjectConfig = false }) { Text(getString(R.string.local_settings_enable)) } }, dismissButton = { TextButton(onClick = { confirmProjectConfig = false }) { Text(getString(R.string.local_settings_cancel)) } })
     }
     override fun onDestroy() {
-        discovery.stop(); pendingExport?.delete(); pendingExport = null
+        discovery.stop()
         super.onDestroy()
     }
 }

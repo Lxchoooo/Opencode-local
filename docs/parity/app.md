@@ -119,3 +119,5 @@ Android standalone 0.6: separate lazy System WebView process with authenticated 
 See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.
 
 A transferência local em `LocalSettingsActivity.kt` usa o seletor múltiplo de documentos do Android para importar JSONs trabalhados por `LocalSessionImport.kt` um por vez no projeto de destino; não restaura o banco, chaves ou permissões. O relatório distingue cópias confirmadas, duplicadas e entradas não processadas. Não há equivalente iOS para este fluxo standalone.
+
+A exportação JSON em Configurações guarda somente um identificador de uso único no estado salvo da Activity; o conteúdo limitado permanece no cache privado, com expiração e sem reenvio automático. É independente do compartilhamento do menu da conversa.

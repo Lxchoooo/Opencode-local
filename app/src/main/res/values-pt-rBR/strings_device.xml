@@ -58,6 +58,10 @@
     <string name="local_settings_root_verified">Root verificado: uid=0</string>
     <string name="local_settings_root_unverified">Root não verificado</string>
     <string name="local_settings_sessions">Carregar últimas 50 conversas</string>
+    <string name="local_settings_export_expired">A exportação temporária não está mais disponível. Abra a conversa e exporte novamente.</string>
+    <string name="local_settings_export_save_error">Não foi possível salvar a exportação. O arquivo de destino pode estar incompleto. Exporte novamente e escolha um novo arquivo.</string>
+    <string name="local_settings_export_staging_full">Há exportações demais aguardando destino. Volte ao seletor que está aberto ou tente novamente mais tarde.</string>
+    <string name="local_settings_export_prepare_error">Não foi possível preparar a exportação. A transferência não começou. Tente novamente.</string>
     <string name="local_settings_export_session">Exportar conversa em JSON</string>
     <string name="local_settings_import_json">Importar conversa em JSON</string>
     <string name="local_settings_import_json_batch">Importar várias conversas em JSON</string>
