@@ -1,6 +1,6 @@
 # Implementação e validação do OpenCode Local
 
-Esta revisão usa a source anexada `9bfb444a033b0e8f2e55192b867757d8ddd5fdfc` (`perf/engine-memory`), preservada na branch dedicada `codex/local-harness-infinite-sync`. A main estava em `37a10e0`; portanto o PR também inclui as mudanças anteriores dessa linha, sem atribuí-las a esta revisão. O ZIP anexado e a ponta remota coincidiram no commit. O motor permanece OpenCode 2.5.1 `d98c6c183c72d0f9aa66108721b2a27c04936df2`, Bun 1.4.4. Não foi fornecido o log da sessão problemática; suas contagens não foram usadas como medições reproduzidas.
+Esta revisão usa a source anexada `9bfb444a033b0e8f2e55192b867757d8ddd5fdfc` (`perf/engine-memory`), preservada na branch dedicada `codex/local-harness-infinite-sync`. A main estava em `37a10e0`; portanto o PR também inclui as mudanças anteriores dessa linha, sem atribuí-las a esta revisão. Os 4165 arquivos do ZIP foram comparados por SHA-256 com o checkout de origem: nenhum diferente, extra ou ausente. A ponta remota também coincide no commit. O motor permanece OpenCode 2.5.1 `d98c6c183c72d0f9aa66108721b2a27c04936df2`, Bun 1.4.4. Não foi fornecido o log da sessão problemática; suas contagens não foram usadas como medições reproduzidas.
 
 ## Auditoria ponta a ponta
 
@@ -41,7 +41,7 @@ Arquivos privados continuam em noBackupFilesDir/Keystore, com gravação por ren
 
 ## Evidências e reprodução
 
-A base teve 44 testes Bun aprovados após instalar as dependências fixadas, oito testes Python e fixtures de checks, loop e compactação aprovadas. A primeira tentativa sem dependências teve 39 aprovações e uma falha de importação de TypeScript, resolvida pela preparação do motor. A rodada nova tem 47 testes Bun e oito testes Python aprovados. Os cenários novos de comunicação, quota, falha transitória e espera longa passaram com servidor local determinístico, sem API de IA externa. A fixture ampliada de compactação também verificou a entrega do requisito, idioma português e verificação pendente à requisição de retomada, com uma única observação do job.
+A base teve 44 testes Bun aprovados após instalar as dependências fixadas, oito testes Python e fixtures de checks, loop e compactação aprovadas. A primeira tentativa sem dependências teve 39 aprovações e uma falha de importação de TypeScript, resolvida pela preparação do motor. A rodada nova tem 49 testes Bun e oito testes Python aprovados. O relatório da execução anterior [49909048440](https://github.com/taldoshawn/Opencode-local/actions/runs/49909048440), do mesmo commit da base, foi baixado e conferido: 2600 casos JVM, 2596 aprovados e quatro ignorados, sem falhas; o job JVM levou cerca de 28 minutos (a execução completa incluiu espera por runner). Os cenários novos de comunicação, quota, falha transitória e espera longa passaram com servidor local determinístico, sem API de IA externa. A fixture ampliada de compactação também verificou a entrega do requisito, idioma português e verificação pendente à requisição de retomada, com uma única observação do job.
 
 ```sh
 OPENCODE_SOURCE=/caminho/engine bun test standalone/tests
@@ -50,20 +50,22 @@ python3 standalone/tests/host-tools.py --native-dir /caminho/native communicatio
 python3 standalone/tests/host-tools.py --native-dir /caminho/native provider_quota
 python3 standalone/tests/host-tools.py --native-dir /caminho/native provider_transient
 python3 standalone/tests/host-tools.py --native-dir /caminho/native provider_long_wait
-python3 standalone/tests/compare-harness.py --baseline /caminho/base --candidate /caminho/nova --baseline-ref SHA_BASE --candidate-ref SHA_NOVA --output work/comparison/metrics.json
+mkdir -p work
+git show f357e23692c4f3fab0686a8d93b2ba1469fef3ca:standalone/tests/host-tools.py > work/common-fixture.py
+python3 standalone/tests/compare-harness.py --baseline /caminho/base --candidate /caminho/nova --baseline-ref 9bfb444 --candidate-ref 6d3af5a --fixture-script work/common-fixture.py --output work/comparison/metrics.json
 ```
 
 Os workflows `harness-checks.yml` e `standalone.yml` preparam as fontes fixadas, executam testes e compilam o APK ARM64. O segundo confere assinatura, alinhamento ZIP/ELF de 16 KiB e os sete hashes do runtime. Os resultados concretos e links serão registrados após a execução, sem inferir aprovação a partir do início do build. O job host-engine da base passou no Actions. A rodada JVM de base foi cancelada enquanto compilava os módulos restantes para liberar a validação da branch modificada; os XMLs preservados comprovaram 217 casos do composer, 280 do transcript (dois ignorados) e 389 do server (dois ignorados), sem falhas nesses módulos. Não se declara aprovação da suíte de base completa.
 
-As 20 fixtures legadas e quatro novas passaram localmente no motor modificado. A comparação em Linux executou uma amostra por engine/cenário:
+As 20 fixtures legadas e quatro novas passaram localmente no motor modificado; duas fixtures adicionais cobrem repetição e retomada após reparo. A comparação em Linux executou uma amostra por engine/cenário:
 
 | Cenário | Requisições primárias base/nova | Tempo base/nova (s) | Pico PSS amostrado base/nova (KiB) |
 | --- | --- | --- | --- |
-| checks | 9 / 9 | 12,677 / 12,299 | 205836 / 204254 |
-| loop | 5 / 5 | 12,471 / 10,971 | 200935 / 199510 |
-| wait_compaction | 4 / 4 | 13,699 / 13,493 | 204822 / 199575 |
+| checks | 9 / 9 | 12.345 / 12.868 | 198931 / 200644 |
+| loop | 5 / 5 | 10.964 / 12.686 | 197271 / 196851 |
+| wait_compaction | 4 / 4 | 13.535 / 13.372 | 199927 / 196284 |
 
-Os tempos incluem inicialização e esperas da fixture. Há apenas uma ou duas amostras PSS por cenário; essa variação não comprova ganho de memória ou latência. O teste de comunicação usa nove requisições primárias para oito leituras e a resposta final, sem inferência adicional para o lembrete. Tokens não foram informados pelo provedor simulado; nenhum total foi inventado.
+Os dados acima foram repetidos com a engine final 6d3af5a e a mesma fixture comum fixada em f357e23 (SHA-256 `e80f8e1cab7ace2971f9e2687681ce9326370b2ecce801ef1e963ed47d6e822b`). Os tempos incluem inicialização e esperas da fixture. Há apenas uma ou duas amostras PSS por cenário; essa variação não comprova ganho de memória ou latência. O teste de comunicação usa nove requisições primárias para oito leituras e a resposta final, sem inferência adicional para o lembrete. Tokens não foram informados pelo provedor simulado; nenhum total foi inventado.
 
 O verificador `python3 scripts/translations.py pt-rBR` passou sem strings ausentes ou XML inválido (35 avisos heurísticos). O verificador de todos os idiomas falhou: a base tem 29150 traduções ausentes; a revisão tem 29205, com fallback ao inglês para os idiomas fora de português nas novas mensagens. Não houve chamada paga de tradução. Essa cobertura completa permanece pendente e não foi escondida como aprovação.
 
@@ -75,3 +77,39 @@ O verificador `python3 scripts/translations.py pt-rBR` passou sem strings ausent
 - Revisão semântica das 1115 diferenças de contrato inventariadas do motor/SDK e paridade integral de funcionalidades não compatíveis diretamente com Android.
 - Testes completos de falhas DNS/handshake/registro com processo nativo injetado, concorrência e cancelamento WARP em dispositivo. Os testes de relay e política não comprovam handshake real.
 - Não há garantia determinística de idioma, ausência de edições indevidas ou conclusão correta de qualquer LLM apenas pela mudança de instruções. O protocolo e os limites são testados; a aderência do modelo precisa avaliação separada.
+
+## Repetição e progresso após reparo
+
+A fixture `loop_repair` reproduziu um defeito na base: após três falhas e um bloqueio, Write cria o arquivo necessário, mas a nova execução do mesmo comando continua bloqueada. A correção registra progresso confirmado de Write/Edit/Patch para reabrir os orçamentos de falha da própria sessão. Leituras e alterações em outros chats não os reabrem. Na source nova o teste conferiu a gravação e o exit real 0 da verificação posterior.
+
+A engine já remove campos desconhecidos, como description, no decode da ferramenta Shell. A fixture `loop_descriptions` passa tanto na base quanto na revisão: cinco solicitações com rótulos diferentes produzem três execuções reais e dois bloqueios. O filtro adicional no helper é defensivo e não é apresentado como redução observada de operações em relação à base.
+
+A última alteração de runtime é `6d3af5ae48a36dd85094a61f0956c385267a1745`, no adaptador TypeScript. Código Android, recursos, configuração Gradle e testes JVM são idênticos aos de `32206c4` (diff verificado). O workflow permite escopo engine em disparo manual para validar essa parte sem repetir a suíte JVM; pull requests continuam executando todos os jobs.
+
+## Artefato e CI desta revisão
+
+A revisão de runtime `6d3af5ae48a36dd85094a61f0956c385267a1745` gerou o [APK ARM64](https://github.com/taldoshawn/Opencode-local/actions/runs/49935496501/artifacts/17063736886) no [workflow 49935496501](https://github.com/taldoshawn/Opencode-local/actions/runs/49935496501). É uma compilação debug de teste, pacote `ai.opencode.standalone.recovery`, assinada com a chave temporária do runner, sem publicação de release ou promessa de atualização sobre instalações com outra assinatura.
+
+- APK: 204549791 bytes; SHA-256 `e003be4099df3cf57cf67ade3bed7cef1d2e56d5d5eddb3320d23928027903de`.
+- ZIP de artefato: 132023755 bytes; SHA-256 `0ad9db7fcbab66e7aabcf4633c8b778f7de8a590462c9d7bd517140f1e0d2b72`.
+- Assinatura v2 e alinhamento ZIP foram validados pelo runner. Após baixar o artefato, SHA-256 do ZIP/APK, 14 ELF ARM64 alinhados e sete hashes do runtime foram verificados novamente em Linux. Os adaptadores novos de comunicação e reabertura após progresso estão no motor empacotado; LocalQuotaWatcher e seu marcador de reenvio não constam nos DEX.
+- O job host-engine do [workflow 49935492176](https://github.com/taldoshawn/Opencode-local/actions/runs/49935492176), em escopo manual engine, passou: 49 Bun, oito Python, quatro PTY e 26 fixtures de integração, incluindo compactação com idioma/requisito, eventos intercalados e retomada após reparo. O refresh do catálogo também passou com servidor local. O job Android desse disparo foi explicitamente ignorado pelo escopo; sua validação completa consta abaixo.
+- JVM e lint passaram no [workflow 49930019067](https://github.com/taldoshawn/Opencode-local/actions/runs/49930019067), sobre 32206c4: 2590 casos, 2586 aprovados, quatro ignorados e zero falhas. XMLs baixados e somados: app 254, composer 217, drawer 553, session 896, transcript 280 (dois ignorados), server 390 (dois ignorados). O código/testes Android não mudou entre essa revisão e o runtime 6d3af5a. O Gradle registrou BUILD SUCCESSFUL e app:lintDebug concluído.
+
+## Critérios A–N
+
+| Critério | Evidência e limite |
+| --- | --- |
+| A / B: conversa e explicação sem edição | Instruções e testes de geração do prompt; comportamento de um LLM remoto real ainda pendente. |
+| C: correção pequena | Fixtures edit, patch, write_checkpoint, rollback e file_recovery. |
+| D: tarefa longa | checks, goal_review, background, github_wait_restart; modelo simulado. |
+| E: erro permanente | Breaker por sessão/argumentos e fixture loop. Não é detector universal de loops bem-sucedidos. |
+| F: falha transitória | provider_transient e teste do controlador Retry-After. |
+| G: compactação | wait_compaction: idioma, requisito, pendência e identidade do job chegam à retomada. Resumo gerado por provedor simulado. |
+| H: reinício/cancelamento | github_wait_restart, apklint_wait_restart, wait_cancel, wait_revoked, wait_reapprove. |
+| I: resultado grande | Paginação/budgets/result-page e projeções do transcript; responsividade física não medida. |
+| J: falha de build e correção | A preparação local inicial sem TypeScript falhou e foi corrigida; os dois builds ARM64 observados passaram. Não foi fabricada uma falha de compilação para contar como cenário. |
+| K: aparelho com pouca memória | PSS Linux amostrado e regressões da base. Moto G34/Android ainda pendente. |
+| L: subagentes | review e permissions verificam revisão separada e ausência de escalada de permissões. |
+| M: streaming intercalado | communication fragmenta UTF-8 e intercala texto/ferramenta, preservando uma única mensagem real. |
+| N: limites | provider_quota, provider_long_wait e persistência nativa. Alternativa automática de modelo/contexto exige implementação adicional. |

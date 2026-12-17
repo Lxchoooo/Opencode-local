@@ -841,7 +841,7 @@
       "commit": "2edd8b8cafd78c154210d9cc2d0add2b4cf67e01",
       "title": "fix(infinite): stop routing to the app proxy once the app is gone",
       "status": "Adaptado, P0",
-      "decision": "watchJob monitora morte do processo e fecha front; a escolha de WARP permanece sem saída direta.",
+      "decision": "watchJob monitora morte do processo e limpa backend/conexões mantendo a porta local; a escolha de WARP permanece sem saída direta.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/lantern.rs",
         "opencode-app/crates/infinite-core/src/engine/psiphon.rs"
