@@ -11,11 +11,14 @@ use std::{
 };
 
 const MAGIC: &[u8; 8] = b"OCLJRNL1";
+const BOUND_MAGIC: &[u8; 8] = b"OCLJRNL2";
+const ID_BYTES: usize = 16;
 const HEADER: usize = MAGIC.len() + 8;
+const BOUND_HEADER: usize = HEADER + 2 * ID_BYTES;
 const RECORD: usize = 9;
 const FOOTER: usize = 8;
 pub const MAX_EVENTS: usize = 4096;
-const MAX_BYTES: usize = HEADER + MAX_EVENTS * RECORD + FOOTER;
+const MAX_BYTES: usize = BOUND_HEADER + MAX_EVENTS * RECORD + FOOTER;
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug)]
@@ -25,6 +28,7 @@ pub enum JournalError {
     Busy,
     TooLarge,
     InvalidRecord,
+    IdentityMismatch,
     InvalidTransition(TransitionError),
     /// Rename succeeded but parent synchronization failed; inspect on reopening.
     CommitUncertain(io::Error),
@@ -41,6 +45,9 @@ impl fmt::Display for JournalError {
             Self::Busy => f.write_str("checkpoint já está em uso por outro processo"),
             Self::TooLarge => f.write_str("checkpoint atingiu o limite de eventos"),
             Self::InvalidRecord => f.write_str("formato de checkpoint inválido ou desconhecido"),
+            Self::IdentityMismatch => {
+                f.write_str("checkpoint pertence a outra tarefa ou workspace")
+            }
             Self::InvalidTransition(e) => write!(f, "transição recusada: {e}"),
             Self::CommitUncertain(e) => write!(
                 f,
@@ -57,10 +64,18 @@ impl From<io::Error> for JournalError {
     }
 }
 
+/// Stable opaque IDs assigned by the caller; never use a display name or raw path.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CheckpointIdentity {
+    pub workspace: [u8; ID_BYTES],
+    pub task: [u8; ID_BYTES],
+}
+
 #[derive(Debug)]
 pub struct Journal {
     path: PathBuf,
     _writer_lock: File,
+    identity: Option<CheckpointIdentity>,
     events: Vec<Event>,
     state: State,
     reopen_required: bool,
@@ -70,7 +85,30 @@ impl Journal {
     /// All writers must cooperate and preserve the sidecar lock. Use an existing
     /// app-private directory and a filesystem supporting atomic rename and sync.
     pub fn open(path: impl AsRef<Path>) -> Result<Self, JournalError> {
-        let path = path.as_ref();
+        Self::open_with_identity(path.as_ref(), None, false)
+    }
+
+    /// Open an opt-in identity-bound journal. This never claims or migrates legacy files.
+    pub fn open_bound(
+        path: impl AsRef<Path>,
+        identity: CheckpointIdentity,
+    ) -> Result<Self, JournalError> {
+        Self::open_with_identity(path.as_ref(), Some(identity), false)
+    }
+
+    /// Resume a task that was already bound; a missing journal must not reset it.
+    pub fn resume_bound(
+        path: impl AsRef<Path>,
+        identity: CheckpointIdentity,
+    ) -> Result<Self, JournalError> {
+        Self::open_with_identity(path.as_ref(), Some(identity), true)
+    }
+
+    fn open_with_identity(
+        path: &Path,
+        identity: Option<CheckpointIdentity>,
+        require_existing: bool,
+    ) -> Result<Self, JournalError> {
         let name = path.file_name().ok_or(JournalError::InvalidPath)?;
         if name.to_str().is_none_or(|name| name.starts_with('.')) {
             return Err(JournalError::InvalidPath);
@@ -98,7 +136,9 @@ impl Journal {
             File::open(&path)?
                 .take((MAX_BYTES + 1) as u64)
                 .read_to_end(&mut bytes)?;
-            decode(&bytes)?
+            decode(&bytes, identity)?
+        } else if require_existing {
+            return Err(io::Error::from(io::ErrorKind::NotFound).into());
         } else {
             Vec::new()
         };
@@ -111,6 +151,7 @@ impl Journal {
         Ok(Self {
             path,
             _writer_lock: lock,
+            identity,
             events,
             state,
             reopen_required: false,
@@ -148,6 +189,7 @@ impl Journal {
         let bytes = encode(
             self.events.iter().chain(std::iter::once(&event)),
             self.events.len() + 1,
+            self.identity,
         );
         if let Err(error) = replace_durably(&self.path, &bytes) {
             self.reopen_required = matches!(error, JournalError::CommitUncertain(_));
@@ -222,10 +264,23 @@ fn checksum(bytes: &[u8]) -> u64 {
     })
 }
 
-fn encode<'a>(events: impl Iterator<Item = &'a Event>, count: usize) -> Vec<u8> {
-    let mut bytes = Vec::with_capacity(HEADER + count * RECORD + FOOTER);
-    bytes.extend_from_slice(MAGIC);
+fn encode<'a>(
+    events: impl Iterator<Item = &'a Event>,
+    count: usize,
+    identity: Option<CheckpointIdentity>,
+) -> Vec<u8> {
+    let (header, magic) = if identity.is_some() {
+        (BOUND_HEADER, BOUND_MAGIC)
+    } else {
+        (HEADER, MAGIC)
+    };
+    let mut bytes = Vec::with_capacity(header + count * RECORD + FOOTER);
+    bytes.extend_from_slice(magic);
     bytes.extend_from_slice(&(count as u64).to_le_bytes());
+    if let Some(identity) = identity {
+        bytes.extend_from_slice(&identity.workspace);
+        bytes.extend_from_slice(&identity.task);
+    }
     for event in events {
         let (kind, id) = match *event {
             Event::Start { id } => (1, id),
@@ -243,11 +298,21 @@ fn encode<'a>(events: impl Iterator<Item = &'a Event>, count: usize) -> Vec<u8> 
     bytes
 }
 
-fn decode(bytes: &[u8]) -> Result<Vec<Event>, JournalError> {
+fn decode(
+    bytes: &[u8],
+    identity: Option<CheckpointIdentity>,
+) -> Result<Vec<Event>, JournalError> {
     if bytes.len() > MAX_BYTES {
         return Err(JournalError::TooLarge);
     }
-    if bytes.len() < HEADER + FOOTER || !bytes.starts_with(MAGIC) {
+    let header = if bytes.starts_with(MAGIC) {
+        HEADER
+    } else if bytes.starts_with(BOUND_MAGIC) {
+        BOUND_HEADER
+    } else {
+        return Err(JournalError::InvalidRecord);
+    };
+    if bytes.len() < header + FOOTER {
         return Err(JournalError::InvalidRecord);
     }
     let count = u64::from_le_bytes(bytes[8..HEADER].try_into().expect("fixed header"));
@@ -255,13 +320,24 @@ fn decode(bytes: &[u8]) -> Result<Vec<Event>, JournalError> {
         return Err(JournalError::TooLarge);
     }
     let end = bytes.len() - FOOTER;
-    if end != HEADER + count as usize * RECORD
+    if end != header + count as usize * RECORD
         || checksum(&bytes[..end])
             != u64::from_le_bytes(bytes[end..].try_into().expect("fixed footer"))
     {
         return Err(JournalError::InvalidRecord);
     }
-    bytes[HEADER..end]
+    let matches_identity = match identity {
+        None => header == HEADER,
+        Some(expected) => {
+            header == BOUND_HEADER
+                && bytes[HEADER..HEADER + ID_BYTES] == expected.workspace
+                && bytes[HEADER + ID_BYTES..BOUND_HEADER] == expected.task
+        }
+    };
+    if !matches_identity {
+        return Err(JournalError::IdentityMismatch);
+    }
+    bytes[header..end]
         .chunks_exact(RECORD)
         .map(|record| {
             let id = u64::from_le_bytes(record[1..].try_into().expect("fixed record"));
@@ -321,13 +397,82 @@ mod tests {
         let dir = TestDir::new();
         let path = dir.0.join("task.bin");
         let impossible = [Event::ConfirmApplied { id: 1 }];
-        let bytes = encode(impossible.iter(), 1);
+        let bytes = encode(impossible.iter(), 1, None);
         fs::write(&path, &bytes).unwrap();
         assert!(matches!(
             Journal::open(&path),
             Err(JournalError::InvalidTransition(_))
         ));
         assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+
+    #[test]
+    fn bound_journal_rejects_wrong_identity_and_legacy_open_without_writes() {
+        let dir = TestDir::new();
+        let path = dir.0.join("bound.bin");
+        let identity = CheckpointIdentity {
+            workspace: [1; ID_BYTES],
+            task: [2; ID_BYTES],
+        };
+        assert!(matches!(
+            Journal::resume_bound(&path, identity),
+            Err(JournalError::Io(error)) if error.kind() == io::ErrorKind::NotFound
+        ));
+        let mut first = Journal::open_bound(&path, identity).unwrap();
+        assert!(!path.exists());
+        assert!(matches!(
+            Journal::open_bound(&path, identity),
+            Err(JournalError::Busy)
+        ));
+        first.append(Event::Start { id: 1 }).unwrap();
+        drop(first);
+        let bytes = fs::read(&path).unwrap();
+        for wrong in [
+            CheckpointIdentity {
+                workspace: [3; ID_BYTES],
+                ..identity
+            },
+            CheckpointIdentity {
+                task: [3; ID_BYTES],
+                ..identity
+            },
+        ] {
+            assert!(matches!(
+                Journal::open_bound(&path, wrong),
+                Err(JournalError::IdentityMismatch)
+            ));
+        }
+        assert!(matches!(
+            Journal::open(&path),
+            Err(JournalError::IdentityMismatch)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        let reopened = Journal::resume_bound(&path, identity).unwrap();
+        assert_eq!(
+            reopened.state().resumed().phase(),
+            crate::Phase::NeedsReview { id: 1 }
+        );
+    }
+
+    #[test]
+    fn legacy_file_is_not_claimed_by_a_bound_open() {
+        let dir = TestDir::new();
+        let path = dir.0.join("legacy.bin");
+        Journal::open(&path).unwrap().append(Event::Complete).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        let identity = CheckpointIdentity {
+            workspace: [1; ID_BYTES],
+            task: [2; ID_BYTES],
+        };
+        assert!(matches!(
+            Journal::open_bound(&path, identity),
+            Err(JournalError::IdentityMismatch)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        assert_eq!(
+            Journal::open(&path).unwrap().state().phase(),
+            crate::Phase::Completed
+        );
     }
 
     #[test]
@@ -338,7 +483,7 @@ mod tests {
         let completed: Vec<_> = (1..=count)
             .flat_map(|id| [Event::Start { id }, Event::ConfirmApplied { id }])
             .collect();
-        fs::write(&path, encode(completed.iter(), completed.len())).unwrap();
+        fs::write(&path, encode(completed.iter(), completed.len(), None)).unwrap();
         let mut log = Journal::open(&path).unwrap();
         let id = count + 1;
         log.append(Event::Start { id }).unwrap();
