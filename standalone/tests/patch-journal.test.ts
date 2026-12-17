@@ -4,7 +4,7 @@ import path from "node:path"
 import os from "node:os"
 import { listPatches, patchPaths, restorePatch, startPatch } from "../engine/patch-journal"
 
-async function fixture(run: (root: string) => Promise<void>) {
+async function withJournalFixture(run: (root: string) => Promise<void>) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "oc-patch-"))
   const root = path.join(base, "project")
   fs.mkdirSync(root)
@@ -18,7 +18,18 @@ async function fixture(run: (root: string) => Promise<void>) {
   }
 }
 
-test("restores a multi-file patch with no writes on an initial conflict", () => fixture(async root => {
+// Bun can start the next test after a timeout while the previous Promise's
+// finally still owns XDG_STATE_HOME. Serialize fixture ownership through teardown.
+let fixtureQueue: Promise<void> = Promise.resolve()
+function journalTest(name: string, run: (root: string) => Promise<void>) {
+  test(name, () => {
+    const active = fixtureQueue.then(() => withJournalFixture(run))
+    fixtureQueue = active.then(() => {}, () => {})
+    return active
+  }, 45_000) // Keep real syncs and process recovery on slower CI disks.
+}
+
+journalTest("restores a multi-file patch with no writes on an initial conflict", async root => {
   const source = path.join(root, "main.txt")
   const added = path.join(root, "new.txt")
   const removed = path.join(root, "remove.txt")
@@ -68,9 +79,9 @@ test("restores a multi-file patch with no writes on an initial conflict", () => 
   expect(await restorePatch(root, next.id)).toMatchObject({ restored: [], conflicts: ["main.txt"] })
   expect(fs.readFileSync(source, "utf8")).toBe("changed by user")
   expect(fs.readFileSync(added, "utf8")).toBe("added")
-}))
+})
 
-test("recovers confirmed writes after the original engine dies", () => fixture(async root => {
+journalTest("recovers confirmed writes after the original engine dies", async root => {
   const source = path.join(root, "owned.txt")
   const untouched = path.join(root, "untouched.txt")
   fs.writeFileSync(source, "old")
@@ -96,9 +107,9 @@ test("recovers confirmed writes after the original engine dies", () => fixture(a
   expect(await restorePatch(root, interrupted.id)).toMatchObject({ restored: ["owned.txt"], conflicts: [] })
   expect(fs.readFileSync(source, "utf8")).toBe("old")
   expect(fs.readFileSync(untouched, "utf8")).toBe("user input")
-}))
+})
 
-test("refuses files with an unconfirmed publication, symbolic links and traversal IDs", () => fixture(async root => {
+journalTest("refuses files with an unconfirmed publication, symbolic links and traversal IDs", async root => {
   const file = path.join(root, "file.txt")
   const alias = path.join(root, "alias.txt")
   fs.writeFileSync(file, "initial")
@@ -111,10 +122,10 @@ test("refuses files with an unconfirmed publication, symbolic links and traversa
   patch.settle(false)
   expect(await restorePatch(root, patch.id)).toMatchObject({ restored: [], conflicts: ["file.txt"] })
   expect(fs.readFileSync(file, "utf8")).toBe("next")
-}))
+})
 
 
-test("successive restores use exact receipts and still refuse external edits", () => fixture(async root => {
+journalTest("successive restores use exact receipts and still refuse external edits", async root => {
   const file = path.join(root, "chain.txt")
   fs.writeFileSync(file, "A")
   const edit = (before: string, after: string) => {
@@ -143,9 +154,9 @@ test("successive restores use exact receipts and still refuse external edits", (
   fs.renameSync(outside, file)
   expect((await restorePatch(root, fourth)).conflicts).toEqual(["chain.txt"])
   expect(fs.readFileSync(file, "utf8")).toBe("B")
-}), 30_000)
+})
 
-test("local edits fail explicitly when a checkpoint cannot be stored", () => fixture(async root => {
+journalTest("local edits fail explicitly when a checkpoint cannot be stored", async root => {
   const file = path.join(root, "limit.txt")
   fs.writeFileSync(file, "old")
   const saved = process.env.XDG_STATE_HOME
@@ -155,4 +166,4 @@ test("local edits fail explicitly when a checkpoint cannot be stored", () => fix
   } finally { process.env.XDG_STATE_HOME = saved }
   expect(() => startPatch(root, "session", [{ file, content: "old" }], [{ file, content: "x".repeat(8 * 1024 * 1024 + 1) }])).toThrow("limite do checkpoint")
   expect(fs.readFileSync(file, "utf8")).toBe("old")
-}))
+})
