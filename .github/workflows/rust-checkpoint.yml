@@ -33,3 +33,59 @@ jobs:
           cargo +1.91.1 test --locked --offline --all-targets
       - name: Type-check for Android ARM64 (no linker or runtime)
         run: cargo +1.91.1 check --locked --offline --all-targets --target aarch64-linux-android
+
+  checkpoint-android-link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust and Android toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal --target aarch64-linux-android
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$sdk_root"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)"
+          fi
+          test -x "$sdkmanager"
+          install_ndk() { timeout 12m "$sdkmanager" 'ndk;27.2.12479018'; }
+          install_ndk || { sleep 15; install_ndk; }
+          ndk_bin="$sdk_root/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$ndk_bin/aarch64-linux-android33-clang"
+          printf 'OCL_NDK_BIN=%s\n' "$ndk_bin" >> "$GITHUB_ENV"
+      - name: Link ARM64 Android checkpoint executable and verify ELF
+        shell: bash
+        working-directory: standalone/rust-harness
+        run: |
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$OCL_NDK_BIN/aarch64-linux-android33-clang"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
+          cargo +1.91.1 build --locked --offline --release --target aarch64-linux-android
+          binary=target/aarch64-linux-android/release/opencode-rust-harness
+          mkdir -p android-link-evidence
+          "$OCL_NDK_BIN/llvm-readelf" -h -l -d -W "$binary" | tee android-link-evidence/checkpoint-elf.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          elf = Path("android-link-evidence/checkpoint-elf.txt").read_text()
+          rows = [line.split() for line in elf.splitlines() if line.lstrip().startswith("LOAD ")]
+          if not (re.search(r"^\s*Class:\s+ELF64\s*$", elf, re.M)
+                  and re.search(r"^\s*Machine:\s+AArch64\s*$", elf, re.M)
+                  and "[Requesting program interpreter: /system/bin/linker64]" in elf):
+              raise SystemExit("Expected ELF64 AArch64 executable and Bionic linker")
+          if "libc.so.6" in elf or "ld-linux-" in elf:
+              raise SystemExit("Unexpected glibc dependency")
+          if not rows or any(int(row[-1], 16) < 16384 for row in rows):
+              raise SystemExit("ELF LOAD segment alignment below 16 KiB")
+          print(f"Verified {len(rows)} ARM64 LOAD segments; this is not a device invocation")
+          PY
+          sha256sum "$binary" > android-link-evidence/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-checkpoint-android-link-evidence
+          path: standalone/rust-harness/android-link-evidence/
+          if-no-files-found: error

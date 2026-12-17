@@ -61,7 +61,16 @@ jobs:
           test -c /dev/kvm || { echo "::error::This runner has no hardware accelerator"; exit 1; }
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           timeout 20s emulator -accel-check
-          printf 'no\n' | timeout 60s avdmanager create avd --name opencode-ng-browser --package 'system-images;android-35;google_apis;x86_64' --device pixel_6 --force
+          # Keep creator and emulator on the same private registry, regardless of runner defaults.
+          unset ANDROID_SDK_HOME
+          export ANDROID_USER_HOME="$RUNNER_TEMP/opencode-android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | timeout 60s avdmanager create avd --name opencode-ng-browser --package 'system-images;android-35;google_apis;x86_64' --device pixel_6 --path "$ANDROID_AVD_HOME/opencode-ng-browser.avd" --force
+          test -s "$ANDROID_AVD_HOME/opencode-ng-browser.ini"
+          test -s "$ANDROID_AVD_HOME/opencode-ng-browser.avd/config.ini"
+          timeout 20s emulator -list-avds | tr -d '\r' | grep -Fx 'opencode-ng-browser'
           timeout 20s adb start-server
           devices() { timeout 15s adb devices | awk 'NR > 1 && NF { print $1, $2 }'; }
           before="$(devices)"
@@ -76,7 +85,22 @@ jobs:
           }
           trap cleanup EXIT
 
-          timeout 180s adb -s "$ANDROID_SERIAL" wait-for-device
+          ready=false
+          for _ in $(seq 1 60); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -n 80 work/browser-avd/emulator.log
+              exit 1
+            fi
+            if [[ "$(timeout 3s adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || true)" == device ]]; then
+              ready=true
+              break
+            fi
+            sleep 3
+          done
+          if [[ "$ready" != true ]]; then
+            tail -n 80 work/browser-avd/emulator.log
+            exit 1
+          fi
           timeout 180s bash -c '
             until [[ "$(timeout 10s adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do
               sleep 3
