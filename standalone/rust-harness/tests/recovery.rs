@@ -197,3 +197,44 @@ fn separate_checkpoints_do_not_share_pending_state() {
     assert!(!run(&second, &["confirm-applied", "1"]).status.success());
     assert!(ok(&first, &["recover"]).contains("phase=NeedsReview { id: 1 }"));
 }
+
+#[test]
+fn bound_protocol_initializes_once_and_refuses_cross_scope_resume() {
+    let temp = TempDir::new();
+    let path = temp.log();
+    let workspace = "12345678123456781234567812345678";
+    let task = "abcdabcdabcdabcdabcdabcdabcdabcd";
+    let other = "1234abcd1234abcd1234abcd1234abcd";
+    let bound = |workspace: &str, task: &str, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_opencode-rust-harness"))
+            .arg("checkpoint-bound")
+            .arg(&path)
+            .args([workspace, task])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(!bound(workspace, task, &["status"]).status.success());
+    assert!(!path.exists());
+    assert!(bound(workspace, task, &["init"]).status.success());
+    assert!(bound(workspace, task, &["start", "1"]).status.success());
+    let pending = fs::read(&path).unwrap();
+
+    for output in [
+        bound(workspace, task, &["init"]),
+        bound(workspace, other, &["status"]),
+        bound(other, task, &["status"]),
+        bound(workspace, task, &["start", "2"]),
+        bound("invalid", task, &["status"]),
+        run(&path, &["status"]),
+    ] {
+        assert!(!output.status.success());
+    }
+    let status = bound(workspace, task, &["status"]);
+    assert!(status.status.success());
+    assert_eq!(
+        String::from_utf8(status.stdout).unwrap(),
+        "phase=NeedsReview { id: 1 }\nlast_operation=1\n"
+    );
+    assert_eq!(fs::read(&path).unwrap(), pending);
+}
