@@ -28,16 +28,25 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
     }
     suspend fun export(id: String, directory: File): File = withContext(Dispatchers.IO) {
         require(id.matches(Regex("ses_[a-zA-Z0-9]+")))
-        val target = File.createTempFile("session-", ".json", directory)
-        val c = connection("/api/experimental/session/$id/export")
+        val connection = connection("/api/experimental/session/$id/export")
         try {
-            check(c.responseCode == 200)
-            c.inputStream.use { input -> target.outputStream().use { output ->
-                var total = 0L; val buffer = ByteArray(65536)
-                while (true) { val count = input.read(buffer); if (count < 0) break; total += count; require(total <= 32L * 1048576) { "Exportação acima de 32 MiB" }; output.write(buffer, 0, count) }
-            } }
-            target
-        } catch (e: Exception) { target.delete(); throw e }
-        finally { c.disconnect() }
+            check(connection.responseCode == 200)
+            if (connection.contentLengthLong > LocalSessionTransfer.MaxBytes) {
+                throw LocalSessionTransfer.TooLarge()
+            }
+            val target = File.createTempFile("session-", ".json", directory)
+            var complete = false
+            try {
+                connection.inputStream.use { input ->
+                    target.outputStream().use { output -> LocalSessionTransfer.write(input, output) }
+                }
+                complete = true
+                target
+            } finally {
+                if (!complete) target.delete()
+            }
+        } finally {
+            connection.disconnect()
+        }
     }
 }

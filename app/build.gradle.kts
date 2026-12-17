@@ -60,6 +60,16 @@ android {
             isDebuggable = false
             isProfileable = true
         }
+        // Private checkpoint fixture APK; no production or benchmark identity changes.
+        create("rustCheckpoint") {
+            initWith(getByName("benchmark"))
+            if ("release" !in matchingFallbacks) matchingFallbacks += "release"
+            applicationIdSuffix = ".rustcheckpoint"
+            signingConfig = signingConfigs.getByName("debug")
+            // Keep fixture Kotlin bytecode available to the instrumentation APK.
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
         create("optimized") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
@@ -71,6 +81,7 @@ android {
             isProfileable = true
         }
     }
+    sourceSets.getByName("rustCheckpoint").jniLibs.srcDir(rootProject.file("work/rust-checkpoint-jni"))
     buildFeatures {
         buildConfig = true
     }

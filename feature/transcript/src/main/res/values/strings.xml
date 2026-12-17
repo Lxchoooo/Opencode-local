@@ -180,4 +180,9 @@
         <item quantity="one">%1$s comment</item>
         <item quantity="other">%1$s comments</item>
     </plurals>
+    <string name="transcript_tool_shell_group">Shell</string>
+    <plurals name="transcript_tool_shell_command_count">
+        <item quantity="one">%1$d command</item>
+        <item quantity="other">%1$d commands</item>
+    </plurals>
 </resources>

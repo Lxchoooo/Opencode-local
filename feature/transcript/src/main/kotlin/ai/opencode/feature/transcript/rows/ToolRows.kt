@@ -247,7 +247,7 @@ internal fun InlineToolGroupView(entry: TranscriptEntry, key: String, items: Lis
     val groupStartsOpen = disclosure.verbosity != TranscriptVerbosity.Low
     val images = entry.toolImageAttachments
     val header = InlineToolGroupHeader(tools)
-    val rows = InlineToolRow.rows(tools)
+    val rows = remember(tools) { InlineToolRow.rows(tools) }
     val thought = rows.singleOrNull()?.takeIf { it.kind is InlineToolRow.Kind.Thought }
     // A lone thought's header is its row, and its group opens with it so it is still open once tools join it.
     val isExpanded = if (thought != null) {
@@ -309,7 +309,7 @@ internal fun InlineToolGroupView(entry: TranscriptEntry, key: String, items: Lis
         val hasBody = kind == null || InlineToolRow.thoughtBody(kind.text, kind.inProgress).isNotEmpty()
         DisclosedBand(isExpanded && hasBody) {
             Column {
-                for (row in rows) InlineToolRowView(entry, row, subagents, isAlone = thought != null)
+                for (row in rows) key(row.id) { InlineToolRowView(entry, row, subagents, isAlone = thought != null) }
             }
         }
     }
@@ -324,6 +324,7 @@ private fun InlineToolRowView(entry: TranscriptEntry, row: InlineToolRow, subage
         is InlineToolRow.Kind.Notice -> InlineRowLabel(row, Modifier.semantics(mergeDescendants = true) {})
         is InlineToolRow.Kind.Tool -> InlineRowDisclosure(entry, row, listOf(row.id to kind.call))
         is InlineToolRow.Kind.Reads -> InlineRowDisclosure(entry, row, row.memberIDs.zip(kind.calls))
+        is InlineToolRow.Kind.Shells -> InlineRowDisclosure(entry, row, row.memberIDs.zip(kind.calls))
         is InlineToolRow.Kind.Thought -> InlineRowDisclosure(entry, row, emptyList(), thought = kind, isAlone = isAlone)
     }
 }
@@ -397,7 +398,7 @@ private fun InlineRowDisclosure(
                 )
             } else {
                 Column(Modifier.padding(top = TranscriptMetrics.compact), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered)) {
-                    for ((id, call) in bodies) ToolBody(entry, id, call)
+                    for ((id, call) in bodies) key(id) { ToolBody(entry, id, call) }
                 }
             }
         }
@@ -434,7 +435,7 @@ private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier) {
 private fun callName(row: InlineToolRow) = (row.kind as? InlineToolRow.Kind.Tool)?.call?.name
 private fun toolGlyph(row: InlineToolRow): String {
     (row.kind as? InlineToolRow.Kind.Tool)?.call?.let { ActivityReports.operation(it)?.let { op -> return op.icon } }
-    if (row.detailIsCommand) return "terminal"
+    if (row.detailIsCommand || row.kind is InlineToolRow.Kind.Shells) return "terminal"
     if (row.kind is InlineToolRow.Kind.Reads) return "doc.text"
     if (row.kind is InlineToolRow.Kind.Thought) return "text.bubble"
     val name = row.name.lowercase()

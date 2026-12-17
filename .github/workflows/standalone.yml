@@ -1,15 +1,29 @@
 name: Standalone ARM64 (manual, no publication)
 on:
   workflow_dispatch:
+    inputs:
+      rust_checkpoint:
+        description: Build the isolated Rust checkpoint preview
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      rust_checkpoint:
+        description: Build the isolated Rust checkpoint preview
+        type: boolean
+        default: false
   push:
     branches: [harness-reliability-088, codex/next-generation]
 permissions:
   contents: read
 concurrency:
-  group: standalone-${{ github.ref }}
+  group: standalone-${{ github.ref }}-${{ inputs.rust_checkpoint && 'rust-checkpoint' || 'default' }}
   cancel-in-progress: false
 jobs:
   arm64:
+    if: ${{ !inputs.rust_checkpoint || (github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/next-generation') }}
+    env:
+      RUST_CHECKPOINT: ${{ inputs.rust_checkpoint && 'true' || 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -96,7 +110,17 @@ jobs:
           mkdir -p .local
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
           mkdir -p work/test-apk
-          if [[ "$GITHUB_REF" == refs/heads/codex/next-generation ]]; then
+          if [[ "$RUST_CHECKPOINT" == true ]]; then
+            bash standalone/scripts/stage-rust-checkpoint.sh arm64-v8a
+            export OC_VERSION_NAME="rust-test-${GITHUB_SHA:0:12}"
+            bash standalone/scripts/gradle-ci.sh :app:assembleRustCheckpoint
+            shopt -s nullglob
+            rust_apks=(app/build/outputs/apk/rustCheckpoint/*.apk)
+            [[ ${#rust_apks[@]} == 1 ]]
+            cp -- "${rust_apks[0]}" work/test-apk/OpenCode-Local-Rust-Preview-arm64.apk
+            echo 'artifact=opencode-local-rust-preview-arm64' >> "$GITHUB_OUTPUT"
+            echo 'package=ai.opencode.standalone.rustcheckpoint' >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/heads/codex/next-generation ]]; then
             export OC_VERSION_NAME="ng-test-${GITHUB_SHA:0:12}"
             bash standalone/scripts/gradle-ci.sh :app:assembleBenchmark
             cp app/build/outputs/apk/benchmark/app-benchmark.apk work/test-apk/OpenCode-Local-Teste-arm64.apk
@@ -124,6 +148,10 @@ jobs:
           grep -Fxq "native-code: 'arm64-v8a'" work/test-apk/apk-info.txt
           if [[ "$EXPECTED_PACKAGE" == ai.opencode.standalone.benchmark ]]; then
             grep -Fxq "application-label:'OpenCode Local (Test)'" work/test-apk/apk-info.txt
+          elif [[ "$EXPECTED_PACKAGE" == ai.opencode.standalone.rustcheckpoint ]]; then
+            grep -Fxq "application-label:'OpenCode Local (Rust Preview)'" work/test-apk/apk-info.txt
+            unzip -p "$apk" lib/arm64-v8a/libocrustcheckpoint.so > work/checkpoint-from-apk.so
+            cmp -- work/checkpoint-from-apk.so work/rust-checkpoint-jni/arm64-v8a/libocrustcheckpoint.so
           fi
           "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee work/test-apk/signature.txt
           "$sdk/zipalign" -c -P 16 4 "$apk"

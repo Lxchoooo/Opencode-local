@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_local_rust_checkpoint_name">OpenCode Local (Rust Preview)</string>
+</resources>

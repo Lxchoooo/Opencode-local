@@ -64,6 +64,7 @@
     <string name="local_settings_import_done">Conversa %1$s importada para o projeto %2$s.</string>
     <string name="local_settings_import_invalid">O arquivo não é uma conversa UTF-8 compatível.</string>
     <string name="local_settings_import_size">Selecione um arquivo de até 8 MiB.</string>
+    <string name="local_settings_transfer_export_size">Esta conversa ultrapassa o limite de transferência de 8 MiB. Para guardar uma cópia, use Exportar no menu da conversa.</string>
     <string name="local_settings_import_duplicate">Esta conversa já foi importada.</string>
     <string name="local_settings_export_note">As exportações contêm mensagens e dados privados de ferramentas. Escolha onde salvar. É uma exportação de transcript pelo motor oficial, não um backup integral do banco nem uma migração automática.</string>
     <string name="local_settings_ready">Pronto</string>

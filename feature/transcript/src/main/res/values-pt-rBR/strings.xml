@@ -187,4 +187,9 @@
         <item quantity="many">%1$s comentários</item>
         <item quantity="other">%1$s comentários</item>
     </plurals>
+    <string name="transcript_tool_shell_group">Shell local</string>
+    <plurals name="transcript_tool_shell_command_count">
+        <item quantity="one">%1$d comando</item>
+        <item quantity="other">%1$d comandos</item>
+    </plurals>
 </resources>

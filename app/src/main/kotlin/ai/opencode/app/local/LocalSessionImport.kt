@@ -12,17 +12,15 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 internal object LocalSessionImport {
-    private const val maxBytes = 8 * 1024 * 1024
     private val jsonSessionID = Regex("ses_[A-Za-z0-9]{1,128}")
     private val roles = Regex("^## (User|Assistant|Shell|Usuário|Assistente)[ \\t]*$")
     private val fences = Regex("^ {0,3}(`{3,}|~{3,})(.*)$")
 
     class Invalid : Exception()
-    class TooLarge : Exception()
 
     fun read(input: InputStream): String {
-        val bytes = input.readNBytes(maxBytes + 1)
-        if (bytes.size > maxBytes) throw TooLarge()
+        val bytes = input.readNBytes(LocalSessionTransfer.MaxBytes + 1)
+        if (bytes.size > LocalSessionTransfer.MaxBytes) throw LocalSessionTransfer.TooLarge()
         return try {
             bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")
         } catch (_: java.nio.charset.CharacterCodingException) {

@@ -179,7 +179,7 @@ class LocalSettingsActivity : ComponentActivity() {
             }
         } catch (_: LocalSessionImport.Invalid) {
             throw IllegalArgumentException(getString(R.string.local_settings_import_invalid))
-        } catch (_: LocalSessionImport.TooLarge) {
+        } catch (_: LocalSessionTransfer.TooLarge) {
             throw IllegalArgumentException(getString(R.string.local_settings_import_size))
         }
         val engine = dependency(LocalEngineClient).start()
@@ -654,7 +654,11 @@ class LocalSettingsActivity : ComponentActivity() {
                                     Column {
                                         Text(session.title)
                                         Action(R.string.local_settings_export_session, !busy && pendingExport == null) { operation {
-                                            pendingExport = LocalSessionFiles(dependency(LocalEngineClient).start()).export(session.id, cacheDir)
+                                            pendingExport = try {
+                                                LocalSessionFiles(dependency(LocalEngineClient).start()).export(session.id, cacheDir)
+                                            } catch (_: LocalSessionTransfer.TooLarge) {
+                                                throw IllegalArgumentException(getString(R.string.local_settings_transfer_export_size))
+                                            }
                                             exporter.launch("${session.id}.json")
                                         } }
                                     }

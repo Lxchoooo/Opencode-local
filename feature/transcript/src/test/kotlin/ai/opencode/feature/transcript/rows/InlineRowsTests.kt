@@ -53,6 +53,75 @@ class InlineRowsTests {
         assertTrue("Only commands are mono", rows[0].detailIsCommand && !rows[1].detailIsCommand)
     }
 
+    @Test fun consecutiveSuccessfulShellsCollapseWithOriginalCommandsAndOutput() {
+        val first = call("shell", mapOf("command" to str("pwd"))).copy(output = listOf("/workspace"))
+        val second = call("bash", mapOf("command" to str("ls"))).copy(output = listOf("README.md"))
+        val one = InlineToolRow.rows(listOf(tool("s1", first))).single()
+        assertTrue(one.kind is InlineToolRow.Kind.Tool)
+        val grouped = InlineToolRow.rows(listOf(tool("s1", first), tool("s2", second))).single()
+        assertEquals("s1", grouped.id)
+        assertEquals(listOf("s1", "s2"), grouped.memberIDs)
+        assertEquals(listOf(first, second), (grouped.kind as InlineToolRow.Kind.Shells).calls)
+        assertEquals("Shell", grouped.name)
+        assertEquals("2 commands", grouped.detail)
+        assertFalse(grouped.startsOpen(TranscriptVerbosity.High))
+        assertFalse(grouped.isFailed || grouped.isRunning || grouped.isDenied)
+    }
+
+    @Test fun shellFailuresPermissionsAndPendingCommandsStayVisible() {
+        val success = call("shell", mapOf("command" to str("pwd")))
+        val failed = success.copy(metadata = mapOf("exit" to OpenCodeJSONValue.Number(2.0)))
+        val denied = success.copy(status = OpenCodeToolCall.Status.Error, errorType = "permission.rejected")
+        val tests = listOf(
+            "nonzero" to failed,
+            "denied" to denied,
+            "running" to success.copy(status = OpenCodeToolCall.Status.Running),
+            "waiting" to success.copy(status = OpenCodeToolCall.Status.Waiting),
+            "interrupted" to success.copy(status = OpenCodeToolCall.Status.Interrupted),
+            "unverified" to success.copy(status = OpenCodeToolCall.Status.Unverified),
+            "background" to success.copy(metadata = mapOf("status" to str("running"))),
+        )
+        for ((id, member) in tests) {
+            val rows = InlineToolRow.rows(listOf(tool("before", success), tool(id, member), tool("after", success)))
+            assertEquals(id, listOf("before", id, "after"), rows.map { it.id })
+            assertTrue(id, rows.all { it.kind is InlineToolRow.Kind.Tool })
+        }
+        assertEquals(1, InlineToolGroupHeader(listOf(tool("nonzero", failed), tool("denied", denied))).failed)
+        assertTrue(InlineToolRow.rows(listOf(tool("denied", denied))).single().isDenied)
+        val between = listOf(
+            OpenCodeTranscriptItem.Notice("notice", "Shell finished"),
+            OpenCodeTranscriptItem.Info("info", "Separator"),
+            read("read", "a.kt"),
+        )
+        for (boundary in between) {
+            val rows = InlineToolRow.rows(listOf(tool("before", success), boundary, tool("after", success)))
+            assertFalse(rows.any { it.kind is InlineToolRow.Kind.Shells })
+        }
+    }
+
+    @Test fun repeatedCodeModeShellDoesNotHidePreviousFailure() {
+        fun inner(status: String, vararg extra: Pair<String, OpenCodeJSONValue>) =
+            OpenCodeJSONValue.Object(
+                mapOf("tool" to str("shell"), "status" to str(status),
+                    "input" to OpenCodeJSONValue.Object(mapOf("command" to str("pwd")))) + extra,
+            )
+        val script = call("execute").copy(metadata = mapOf("toolCalls" to OpenCodeJSONValue.Array(listOf(
+            inner("error", "error" to str("exit 1")),
+            inner("completed"),
+            inner("completed"),
+            inner("completed", "metadata" to OpenCodeJSONValue.Object(mapOf("status" to str("running")))),
+        ))))
+        val rows = InlineToolRow.rows(InlineToolRow.flattened(listOf(tool("script", script))))
+        assertEquals(
+            listOf("script:call:0", "script:call:1", "script:call:2"),
+            rows.map { it.id },
+        )
+        assertTrue(rows[0].isFailed)
+        assertEquals("exit 1", (rows[0].kind as InlineToolRow.Kind.Tool).call.error)
+        assertEquals(2, rows[1].repeatCount)
+        assertNull(rows[2].repeatCount)
+    }
+
     @Test fun aThoughtIsARowNamedByItsFirstLine() {
         val thoughts = listOf(
             OpenCodeTranscriptItem.Reasoning("m-reasoning-0", "**Checking the build**\n\nThe cache looks stale."),

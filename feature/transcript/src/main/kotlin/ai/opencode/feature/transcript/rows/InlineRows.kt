@@ -13,8 +13,7 @@ import ai.opencode.server.model.nonEmpty
 import androidx.compose.runtime.Immutable
 
 /**
- * What a Used N group shows: one row per tool in a band, with consecutive reads merged into one row
- * and notices kept where they arrived. Pure, so the merging and labels stay apart from the views.
+ * Tool rows and compact runs in a Used N group, with notices kept where they arrived.
  */
 @Immutable
 data class InlineToolRow(
@@ -27,6 +26,7 @@ data class InlineToolRow(
         data class Tool(val call: OpenCodeToolCall) : Kind
         /** Consecutive settled reads: “Read .config, README.md, …”. */
         data class Reads(val calls: List<OpenCodeToolCall>) : Kind
+        data class Shells(val calls: List<OpenCodeToolCall>) : Kind
         data class Notice(val text: String, val isError: Boolean) : Kind
         data class Thought(val text: String, val inProgress: Boolean = false) : Kind
     }
@@ -35,6 +35,7 @@ data class InlineToolRow(
         get() = when (kind) {
             is Kind.Tool -> kind.call.displayName
             is Kind.Reads -> localized(R.string.transcript_tool_read)
+            is Kind.Shells -> localized(R.string.transcript_tool_shell_group)
             is Kind.Notice -> TranscriptNoticeKind.headingOfNotice(kind.text)
             is Kind.Thought -> localized(if (kind.inProgress) R.string.transcript_thinking else R.string.transcript_thought)
         }
@@ -43,6 +44,9 @@ data class InlineToolRow(
         get() = when (kind) {
             is Kind.Tool -> detail(kind.call)
             is Kind.Reads -> kind.calls.mapNotNull(::detail).joinToString(", ").nonEmpty
+            is Kind.Shells -> kind.calls.sumOf { callRepeatCount(it) ?: 1 }.let { count ->
+                localizedPlural(R.plurals.transcript_tool_shell_command_count, count, count)
+            }
             is Kind.Notice -> kind.text.split(" · ").drop(1).joinToString(" · ").nonEmpty
             is Kind.Thought -> if (kind.inProgress) summaryTitle(kind.text) else thoughtTitle(kind.text)
         }
@@ -52,8 +56,8 @@ data class InlineToolRow(
 
     val isFailed: Boolean
         get() = when (kind) {
-            is Kind.Tool -> kind.call.status == OpenCodeToolCall.Status.Error && kind.call.decline == null
-            is Kind.Reads, is Kind.Thought -> false
+            is Kind.Tool -> isFailedCall(kind.call)
+            is Kind.Reads, is Kind.Shells, is Kind.Thought -> false
             is Kind.Notice -> kind.isError
         }
 
@@ -64,14 +68,14 @@ data class InlineToolRow(
             is Kind.Reads -> kind.calls.any {
                 it.status == OpenCodeToolCall.Status.Running || it.status == OpenCodeToolCall.Status.Streaming
             }
-            is Kind.Notice -> false
+            is Kind.Notice, is Kind.Shells -> false
         }
 
     val isDenied: Boolean get() = (kind as? Kind.Tool)?.call?.decline != null
 
     /** How many times in a row a Code Mode script made this call, when more than once. */
     val repeatCount: Int?
-        get() = ((kind as? Kind.Tool)?.call?.metadata?.get(REPEAT_COUNT) as? OpenCodeJSONValue.Number)?.value?.toInt()
+        get() = (kind as? Kind.Tool)?.call?.let(::callRepeatCount)
 
     /** Whether the row starts with its detail open at [verbosity]: shell output, file changes and thoughts at High. */
     fun startsOpen(verbosity: TranscriptVerbosity): Boolean {
@@ -83,7 +87,7 @@ data class InlineToolRow(
                 else call.isEdit && (call.fileChanges.any { it.patch != null } || call.input.obj?.get("oldString") != null || call.name == "write" || call.error != null)
             }
             is Kind.Thought -> true
-            is Kind.Reads, is Kind.Notice -> false
+            is Kind.Reads, is Kind.Shells, is Kind.Notice -> false
         }
     }
 
@@ -91,6 +95,29 @@ data class InlineToolRow(
         private const val REPEAT_COUNT = "repeatCount"
 
         private const val FLATTEN_LIMIT = 10
+
+        private val shellResultKeys = setOf("status", "exit", "error", "timeout", "background")
+        private val settledShellStatuses = setOf("completed", "exited", "success", "done")
+
+        private fun callRepeatCount(call: OpenCodeToolCall): Int? =
+            (call.metadata[REPEAT_COUNT] as? OpenCodeJSONValue.Number)?.value?.toInt()?.takeIf { it > 1 }
+
+        private fun shellFailure(call: OpenCodeToolCall): Boolean = call.isShell && (
+            !call.error.isNullOrBlank() || call.metadata["error"]?.displayText == "true" ||
+                call.metadata["timeout"]?.displayText == "true" ||
+                call.metadata["exit"]?.displayText?.toDoubleOrNull()?.let { it != 0.0 } == true
+        )
+
+        internal fun isFailedCall(call: OpenCodeToolCall): Boolean =
+            call.decline == null && (call.status == OpenCodeToolCall.Status.Error || shellFailure(call))
+
+        private fun isMergeableShell(call: OpenCodeToolCall): Boolean {
+            if (!call.isShell || call.status != OpenCodeToolCall.Status.Completed || call.errorType != null || shellFailure(call)) return false
+            call.metadata["exit"]?.let { if (it.displayText.toDoubleOrNull() != 0.0) return false }
+            val status = call.metadata["status"]
+            if (status == null) return call.metadata["background"]?.displayText != "true"
+            return status.string?.let { it in settledShellStatuses } == true
+        }
 
         /**
          * A Code Mode script as the tools it called. An edit that changed a file becomes that file's
@@ -120,7 +147,7 @@ data class InlineToolRow(
                         result += OpenCodeTranscriptItem.Tool(id, script.change(files[match]))
                         continue
                     }
-                    val shown = if (index == calls.lastIndex && lastFailed) call.copy(error = error) else call
+                    val shown = if (index == calls.lastIndex && lastFailed && call.error == null) call.copy(error = error) else call
                     result += OpenCodeTranscriptItem.Tool(id, shown)
                 }
                 for ((index, file) in files.withIndex()) {
@@ -154,18 +181,29 @@ data class InlineToolRow(
             val calls = mutableListOf<OpenCodeToolCall>()
             var repeats = 1
             for (value in values) {
-                val name = value.obj?.get("tool")?.string ?: continue
-                val status = OpenCodeToolCall.Status.tool(value.obj?.get("status")?.string)
-                val input = value.obj?.get("input") as? OpenCodeJSONValue.Object ?: OpenCodeJSONValue.Object(emptyMap())
+                val entry = value.obj ?: continue
+                val name = entry["tool"]?.string ?: continue
+                val status = OpenCodeToolCall.Status.tool(entry["status"]?.string)
+                val input = entry["input"] as? OpenCodeJSONValue.Object ?: OpenCodeJSONValue.Object(emptyMap())
+                val shell = name == "shell" || name == "bash"
+                val metadata = if (shell) entry["metadata"]?.obj.orEmpty().filterKeys { it in shellResultKeys } else emptyMap()
+                val current = script.inner(name, status, input, metadata).let {
+                    if (shell) it.copy(error = entry["error"]?.string, errorType = entry["errorType"]?.string) else it
+                }
                 val last = calls.lastOrNull()
-                if (last != null && last.name == name && last.input == input) {
+                if (last != null && last.name == name && last.input == input &&
+                    (!shell || (isMergeableShell(last) && isMergeableShell(current)))
+                ) {
                     repeats += 1
                     val merged = if (last.status == OpenCodeToolCall.Status.Running) last.status else status
-                    calls[calls.lastIndex] = last.copy(status = merged, metadata = mapOf(REPEAT_COUNT to OpenCodeJSONValue.Number(repeats.toDouble())))
+                    calls[calls.lastIndex] = last.copy(
+                        status = merged,
+                        metadata = last.metadata + (REPEAT_COUNT to OpenCodeJSONValue.Number(repeats.toDouble())),
+                    )
                     continue
                 }
                 repeats = 1
-                calls += script.inner(name, status, input)
+                calls += current
             }
             return calls
         }
@@ -177,13 +215,22 @@ data class InlineToolRow(
             metadata: Map<String, OpenCodeJSONValue> = emptyMap(),
         ) = copy(name = name, status = status, input = input, output = emptyList(), error = null, errorType = null, metadata = metadata, images = null, videos = null)
 
-        /**
-         * The group's rows in order. Back-to-back reads merge, so only a failed read keeps its
-         * own row.
-         */
         fun rows(items: List<OpenCodeTranscriptItem>): List<InlineToolRow> {
             val rows = mutableListOf<InlineToolRow>()
+            val shells = mutableListOf<OpenCodeTranscriptItem.Tool>()
+            fun flushShells() {
+                if (shells.isEmpty()) return
+                val first = shells.first()
+                val kind = if (shells.size == 1) Kind.Tool(first.call) else Kind.Shells(shells.map { it.call })
+                rows += InlineToolRow(first.id, shells.map { it.id }, kind)
+                shells.clear()
+            }
             for (item in items) {
+                if (item is OpenCodeTranscriptItem.Tool && isMergeableShell(item.call)) {
+                    shells += item
+                    continue
+                }
+                flushShells()
                 when (item) {
                     is OpenCodeTranscriptItem.Tool -> {
                         val call = item.call
@@ -208,6 +255,7 @@ data class InlineToolRow(
                     else -> continue
                 }
             }
+            flushShells()
             return rows
         }
 
@@ -299,7 +347,7 @@ data class InlineToolGroupHeader(
             val (label, cue) = ToolGroupLabel.of(items)
             val failed = items.count { item ->
                 val call = (item as? OpenCodeTranscriptItem.Tool)?.call ?: return@count false
-                call.status == OpenCodeToolCall.Status.Error && call.decline == null
+                InlineToolRow.isFailedCall(call)
             }
             return InlineToolGroupHeader(label, failed, cue)
         }

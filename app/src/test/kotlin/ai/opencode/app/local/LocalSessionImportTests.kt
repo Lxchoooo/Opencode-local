@@ -69,7 +69,7 @@ class LocalSessionImportTests {
     @Test fun enforcesUtf8AndSizeBeforeParsing() {
         assertEquals("olá", LocalSessionImport.read("\uFEFFolá".byteInputStream()))
         assertThrows(LocalSessionImport.Invalid::class.java) { LocalSessionImport.read(byteArrayOf(0xff.toByte()).inputStream()) }
-        assertThrows(LocalSessionImport.TooLarge::class.java) { LocalSessionImport.read(ByteArray(8 * 1024 * 1024 + 1).inputStream()) }
+        assertThrows(LocalSessionTransfer.TooLarge::class.java) { LocalSessionImport.read(ByteArray(LocalSessionTransfer.MaxBytes + 1).inputStream()) }
         assertThrows(LocalSessionImport.Invalid::class.java) { LocalSessionImport.json("{}", "/projects/default") }
     }
 }

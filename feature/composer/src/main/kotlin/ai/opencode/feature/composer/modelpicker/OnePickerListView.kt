@@ -25,6 +25,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -330,13 +332,15 @@ private fun OnePickerSectionHeader(title: String, isFirst: Boolean) {
 }
 
 /** Provider mark, name (and provider), favorite badge, level menu. */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActions, modifier: Modifier = Modifier) {
+internal fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActions, modifier: Modifier = Modifier) {
     val removeFavoriteText = stringResource(R.string.composer_model_remove_favorite_action)
     val addFavoriteText = stringResource(R.string.composer_model_add_favorite_action)
-    val catalogSummary = modelCatalogSummary(item.model)
-    val subtitle = listOfNotNull(item.providerSubtitle, catalogSummary).joinToString(" · ").ifEmpty { null }
+    val catalogFacts = modelCatalogFacts(item.model)
+    val catalogSummary = if (catalogFacts.isEmpty()) null else {
+        stringResource(R.string.composer_model_catalog_summary, catalogFacts.joinToString(" · "))
+    }
     val colors = OpenCodeTheme.colors
     val reduceMotion = rememberReduceMotion()
     val interaction = remember { MutableInteractionSource() }
@@ -383,7 +387,8 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                     .clip(RoundedCornerShape(16.dp))
                     .indication(interaction, ripple()),
             )
-            Row(Modifier.matchParentSize(), verticalAlignment = Alignment.CenterVertically) {
+            // Measure the row content so catalog facts can wrap without being clipped.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 CompositionLocalProvider(LocalViewConfiguration provides rowHoldConfiguration(LocalViewConfiguration.current)) {
                     Row(
                         Modifier
@@ -422,7 +427,7 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                             tint = if (item.isCurrent) colors.text else colors.secondaryText,
                         )
                         Spacer(Modifier.size(12.dp))
-                        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Column(Modifier.weight(1f, fill = false).padding(vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
                                 item.shortName + if (item.model.catalogStatus != "active" || !item.model.catalogEnabled) " · ${item.model.catalogStatus}${if (!item.model.catalogEnabled) " · off" else ""}" else "",
                                 style = OpenCodeTextStyles.body,
@@ -431,8 +436,19 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            subtitle?.let {
+                            item.providerSubtitle?.let {
                                 Text(it, style = OpenCodeTextStyles.footnote, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (catalogFacts.isNotEmpty()) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                                ) {
+                                    catalogFacts.forEachIndexed { index, fact ->
+                                        val label = if (index == 0) stringResource(R.string.composer_model_catalog_summary, fact) else fact
+                                        Text(label, style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
+                                    }
+                                }
                             }
                         }
                         if (item.isFavorite && !item.inFavoritesSection) {
@@ -451,7 +467,7 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
 
 /** Catalog claims, not a live provider probe. Unknown data does not produce a badge. */
 @Composable
-private fun modelCatalogSummary(model: OpenCodeModel): String? {
+private fun modelCatalogFacts(model: OpenCodeModel): List<String> {
     val context = model.contextLimit?.takeIf { it > 0 }?.let {
         stringResource(R.string.composer_model_context_limit, it)
     }
@@ -460,8 +476,7 @@ private fun modelCatalogSummary(model: OpenCodeModel): String? {
     }
     val images = if ("image" in model.inputs) stringResource(R.string.composer_model_accepts_images) else null
     val tools = if (model.supportsTools == true) stringResource(R.string.composer_model_supports_tools) else null
-    val facts = listOfNotNull(context, output, images, tools).joinToString(" · ")
-    return if (facts.isEmpty()) null else stringResource(R.string.composer_model_catalog_summary, facts)
+    return listOfNotNull(context, output, images, tools)
 }
 
 /** A 0.35 s row hold (Android's long press is a little longer by default). */
