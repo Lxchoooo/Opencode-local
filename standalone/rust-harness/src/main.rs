@@ -38,7 +38,10 @@ fn parse(args: &[OsString]) -> Result<(PathBuf, Command), &'static str> {
     if verb.to_str() != Some("checkpoint") || path.is_empty() {
         return Err(USAGE);
     }
-    Ok((PathBuf::from(path.as_os_str()), parse_action(command, tail)?))
+    Ok((
+        PathBuf::from(path.as_os_str()),
+        parse_action(command, tail)?,
+    ))
 }
 
 fn parse_action(command: &OsStr, tail: &[OsString]) -> Result<Command, &'static str> {
@@ -61,8 +64,7 @@ fn parse_action(command: &OsStr, tail: &[OsString]) -> Result<Command, &'static 
     Ok(event)
 }
 
-const BOUND_USAGE: &str =
-    "Uso: opencode-rust-harness checkpoint-bound <CAMINHO> <WORKSPACE_HEX> <TAREFA_HEX> <init|status|start ID|recover|confirm-applied ID|confirm-not-applied ID|complete|cancel>";
+const BOUND_USAGE: &str = "Uso: opencode-rust-harness checkpoint-bound <CAMINHO> <WORKSPACE_HEX> <TAREFA_HEX> <init|status|start ID|recover|confirm-applied ID|confirm-not-applied ID|complete|cancel>";
 
 fn identity_id(value: &OsStr) -> Result<[u8; 16], &'static str> {
     let value = value.to_str().ok_or(BOUND_USAGE)?.as_bytes();
