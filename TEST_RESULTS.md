@@ -76,3 +76,9 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 
 - [Execução instrumentada](https://github.com/taldoshawn/Opencode-local/actions/runs/50157828322/job/154672370681): Android 35 x86_64, WebView do sistema, fixture local e o mesmo caminho MCP do app. O verificador do XML confirmou **1 teste executado, 0 falhas, 0 ignorados** (método `realSystemWebViewIsControlledThroughSameMcpAsAgent`). [Arquivo com os resultados](https://github.com/taldoshawn/Opencode-local/actions/runs/50157828322/artifacts/17165590991). A captura opcional não foi produzida.
 - O fix `6c8afa7` verifica o launcher do SDK, não o QEMU fora de seu ambiente de bibliotecas; runtime do app não alterado. O resultado não valida o APK entregue num Moto G34 físico, sites reais, métricas de desempenho nem a integração do Rust.
+
+## Identidade persistida no checkpoint Rust — `dd593ab`
+
+- [CI Rust](https://github.com/taldoshawn/Opencode-local/actions/runs/50161801561) aprovou formatação, 11 testes de host e link do executável Android ARM64. Um caso auxiliar aparece ignorado na suíte porque o teste de retomada o executa como subprocesso.
+- O formato opt-in guarda IDs opacos da tarefa e do workspace junto dos eventos na gravação atômica. O CI confirmou recusa de identidade incompatível, sem adoção silenciosa do formato legado. Uma retomada sem arquivo falha em vez de reiniciar a tarefa.
+- Nenhum teste executou o Rust em Android, nem integrou o núcleo ao aplicativo. O APK entregue permanece igual.
