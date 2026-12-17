@@ -27,3 +27,10 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 - `app-debug.apk`: SHA-256 `13cb89a78587334554418553c5be1cb9e045a63392c044cab706d43faded7771`, confere com `SHA256SUMS` do artefato. Manifesto lido do APK: `ai.opencode.standalone.recovery`, versionCode 1, versionName 0.1.0.
 - CI verificou assinatura v2, alinhamento e execução empacotada: 14 bibliotecas ARM64 alinhadas, 7 checksums de runtime. Não foi executado no Moto G34. Assinatura apenas de revisão: **não é atualização** da release assinada versão interna 12.
 - [Relatório JVM Android](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445218/artifacts/17141664875): módulos server, transcript, composer, session, drawer e app; `lintDebug` aprovado.
+
+## Histórico nativo de verificações (etapa 2)
+
+- Motor: 54 testes Bun aprovados. Fixture de integração com servidor Linux e provedor determinístico confirmou as transições reais pela REST, preservação de snapshots e ausência do metadado no tráfego ao modelo.
+- Transcript: 25 testes JUnit no host (8 novos), com Kotlin 2.4.21, usando classes reais de parsing, processamento de atividades e modelos; a execução isolada usa substitutos mínimos de infraestrutura de recursos/Compose. Não é um teste Android ou de TalkBack.
+- Recursos localizados: 25 pares de chaves/argumentos en e pt-BR verificados. Testes Android/CI e APK desta etapa devem ser ligados ao respectivo commit, não ao APK da etapa 1.
+- Verificação independente do APK da etapa 1 com ferramentas SDK oficiais: `aapt2` confirmou ARM64 e package/versionCode; `apksigner` confirmou o certificado de revisão SHA-256 `61698f6302aa7d6e495d996ddec010e3e97d9c248e0001ba39e38b43e02ae227`; `zipalign -c -P 16 4` passou.

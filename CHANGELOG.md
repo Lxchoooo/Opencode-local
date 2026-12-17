@@ -9,3 +9,4 @@
 - O navegador preserva a navegação nativa e restringe metadados de URL e detalhes de erros entregues ao agente.
 - OnePicker exibe dados de contexto, saída, imagens e ferramentas quando o catálogo fornece esses campos.
 - Comparadas duas direções visuais; nenhuma é apresentada como tela concluída.
+- O transcript tem um painel expansível para as transições reais de `task_checks`, sem chamadas extras ao modelo. Resumos existentes mantêm a compatibilidade.

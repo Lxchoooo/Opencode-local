@@ -18,3 +18,7 @@ Substituição do motor, integração Rust/JNI do Codex, migração de sessões,
 - Navegador: metadados de URL entregues à IA são limitados à origem; mensagens de erro seguem uma lista de mensagens seguras. Histórico e navegação do usuário permanecem. Conteúdo solicitado em DOM/JavaScript/captura continua não confiável e pode conter dados sensíveis; a marcação não constitui proteção geral contra injeção.
 - Seletor: exibe contexto, saída e capacidades rotulados como catálogos quando presentes. Não promete que o catálogo verificou o modelo ao vivo; as variantes de raciocínio mantêm a lógica anterior. Os marks de modelos da base não foram substituídos.
 - Design: [Grafite/Papel](docs/next-generation/DESIGN.md) é uma proposta gerada, não uma captura. O WebP é documentação e não integra o APK.
+
+## Histórico nativo de verificações
+
+O resultado real de `task_checks` agora traz o snapshot no metadado `verificationHistory`. A carga padrão enviada ao provedor fica igual; não há nova chamada para abrir o painel. O histórico aparece sob a atividade de verificações no transcript (até 24 transições, com rótulos e horários localizados, ordenadas da mais recente), não como monitor ao vivo. A interface descarta metadados fora do formato e mantém o resumo de conversas ou motores antigos. Os eventos são evidências, não uma declaração de que a tarefa terminou. O painel não substitui o redesign de chat nem o centro de tarefas.
