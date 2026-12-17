@@ -64,7 +64,9 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
-            signingConfig = signingConfigs.getByName("debug")
+            // Distribution CI assembles without secrets; apksigner runs after Gradle.
+            signingConfig = if (providers.gradleProperty("standaloneUnsignedOptimized").orNull == "true")
+                null else signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = true
         }

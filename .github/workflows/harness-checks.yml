@@ -58,6 +58,8 @@ jobs:
           bash standalone/scripts/build-engine.sh
           bun test standalone/tests
           python3 -m unittest discover -s standalone/tests -p "test_benchmark*.py"
+          python3 -m unittest discover -s standalone/tests -p "test_release_*.py"
+          python3 -m unittest discover -s standalone/tests -p "test_verify_update_identity.py"
           python3 standalone/tests/openrouter-refresh.py "$native_dir/libopencode.so"
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o "$native_dir/libocpty.so"
           python3 standalone/tests/test_pty.py "$native_dir/libocpty.so"

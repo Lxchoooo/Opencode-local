@@ -22,3 +22,8 @@ Substituição do motor, integração Rust/JNI do Codex, migração de sessões,
 ## Histórico nativo de verificações
 
 O resultado real de `task_checks` agora traz o snapshot no metadado `verificationHistory`. A carga padrão enviada ao provedor fica igual; não há nova chamada para abrir o painel. O histórico aparece sob a atividade de verificações no transcript (até 24 transições, com rótulos e horários localizados, ordenadas da mais recente), não como monitor ao vivo. A interface descarta metadados fora do formato e mantém o resumo de conversas ou motores antigos. Os eventos são evidências, não uma declaração de que a tarefa terminou. O painel não substitui o redesign de chat nem o centro de tarefas.
+
+
+## Proteção de publicação ARM64
+
+Veja [distribuição e migração](docs/next-generation/RELEASE_AND_MIGRATION.md): o workflow de release manual exige chave persistente e confere certificado, pacote e versões; a publicação exige opção explícita e recibos monotônicos. Não iniciamos publicação nem teste físico nesta etapa.

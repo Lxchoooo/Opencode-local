@@ -11,6 +11,11 @@ on:
         description: "Android versionCode (positive integer, greater than the previous release)"
         required: true
         type: string
+      publish:
+        description: "Publish the verified APK as a GitHub Release (false = artifact only)"
+        required: true
+        default: false
+        type: boolean
       prerelease:
         description: "Mark the GitHub release as a pre-release"
         required: true
@@ -28,18 +33,40 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-arm64-${{ inputs.version }}
+  group: release-arm64-recovery
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/next-generation'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    outputs:
+      apk_sha256: ${{ steps.verify.outputs.apk_sha256 }}
+      artifact_name: ${{ steps.verify.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate dispatch inputs before building
+        env:
+          OC_VERSION_CODE: ${{ inputs.version_code }}
+          OC_VERSION_NAME: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, re
+          code = os.environ["OC_VERSION_CODE"]
+          name = os.environ["OC_VERSION_NAME"]
+          if not re.fullmatch(r"[1-9][0-9]{0,9}", code) or not 12 < int(code) <= 2100000000:
+              raise SystemExit("version_code must be a canonical integer greater than 12 and at most 2100000000")
+          if not (len(name) <= 64 and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?", name)):
+              raise SystemExit("version is not a supported release name")
+          PYTHON
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -112,64 +139,89 @@ jobs:
           # Native runtime libraries and their manifest are staged under app/.
           rm -rf -- work/engine work/git work/ripgrep work/boringssl work/googletest work/bun
           df -h "$PWD" "$HOME"
-      - name: Build signed optimized APK
+      - name: Build optimized APK without signing credentials
+        shell: bash
+        env:
+          OC_VERSION_CODE: ${{ inputs.version_code }}
+          OC_VERSION_NAME: ${{ inputs.version }}
+        run: bash standalone/scripts/gradle-ci.sh :app:assembleOptimized -PstandaloneUnsignedOptimized=true
+      - name: Sign with the persistent distribution key
         shell: bash
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
-          OC_VERSION_CODE: ${{ inputs.version_code }}
-          OC_VERSION_NAME: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          case "$OC_VERSION_CODE" in
-            ''|*[!0-9]*) echo "version_code must be a positive integer"; exit 1 ;;
-          esac
-          test "$OC_VERSION_CODE" -gt 0
-          test -n "$OC_VERSION_NAME"
-          mkdir -p .local
-          if [ -n "${SIGNING_KEYSTORE_BASE64:-}" ]; then
-            printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > .local/debug.keystore
-            keytool -list -keystore .local/debug.keystore -storepass android -alias androiddebugkey >/dev/null
-            echo "Signing with persistent key from OC_SIGNING_KEYSTORE_BASE64"
-          else
-            echo "::warning::OC_SIGNING_KEYSTORE_BASE64 is not configured; generating a throwaway signing key"
-            keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=OpenCode Local,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
+          if [ -z "${SIGNING_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Persistent distribution key is missing; no APK will be released"
+            exit 1
           fi
-          bash standalone/scripts/gradle-ci.sh :app:assembleOptimized
+          umask 077
+          keydir="$(mktemp -d "$RUNNER_TEMP/oc-sign.XXXXXX")"
+          trap 'rm -rf -- "$keydir"' EXIT
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$keydir/distribution.jks"
+          unset SIGNING_KEYSTORE_BASE64
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          out=app/build/outputs/apk/optimized
+          test -s "$out/app-optimized-unsigned.apk"
+          "$tools/zipalign" -f -P 16 4 "$out/app-optimized-unsigned.apk" "$keydir/aligned.apk"
+          OC_KEY_PASSWORD=android "$tools/apksigner" sign --ks "$keydir/distribution.jks" --ks-key-alias androiddebugkey \
+            --ks-pass env:OC_KEY_PASSWORD --key-pass env:OC_KEY_PASSWORD --out "$out/app-optimized.apk" "$keydir/aligned.apk"
       - name: Verify signed optimized artifact
+        id: verify
         shell: bash
         env:
           OC_VERSION_CODE: ${{ inputs.version_code }}
           OC_VERSION_NAME: ${{ inputs.version }}
+          EXPECTED_CERT: 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b
         run: |
           set -euo pipefail
-          apk=app/build/outputs/apk/optimized/app-optimized.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          dir=app/build/outputs/apk/optimized
+          apk="$dir/app-optimized.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee app/build/outputs/apk/optimized/apksigner.txt
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
-          python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee app/build/outputs/apk/optimized/runtime-verification.txt
-          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk")"
-          printf '%s\n' "$badging" | head -5
-          if grep -q '^application-debuggable' <<< "$badging"; then
-            echo "Release APK must not be debuggable"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$dir/apksigner.txt"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee "$dir/runtime-verification.txt"
+          "$tools/aapt2" dump badging "$apk" > "$dir/badging.txt"
+          if grep -q '^application-debuggable' "$dir/badging.txt"; then
+            echo "::error::Distribution APK must not be debuggable"
             exit 1
           fi
-          if ! grep -q "versionCode='$OC_VERSION_CODE'" <<< "$badging"; then
-            echo "Unexpected versionCode in APK"
-            exit 1
-          fi
-          if ! grep -q "versionName='$OC_VERSION_NAME'" <<< "$badging"; then
-            echo "Unexpected versionName in APK"
-            exit 1
-          fi
-          out=app/build/outputs/apk/optimized/release
+          python3 standalone/scripts/verify-update-identity.py --badging "$dir/badging.txt" --signer "$dir/apksigner.txt" \
+            --expected-code "$OC_VERSION_CODE" --expected-name "$OC_VERSION_NAME" --expected-certificate-sha256 "$EXPECTED_CERT"
+          out="$dir/release"
           mkdir -p "$out"
           asset="OpenCode-${OC_VERSION_NAME}-arm64.apk"
           cp "$apk" "$out/$asset"
           (cd "$out" && sha256sum "$asset" > "$asset.sha256" && cp "$asset.sha256" SHA256SUMS)
-          cp app/build/outputs/apk/optimized/runtime-verification.txt "$out/runtime-verification.txt"
-          cp app/build/outputs/apk/optimized/apksigner.txt "$out/apksigner.txt"
-          cat "$out/SHA256SUMS"
-      - name: Publish GitHub release
+          cp "$dir/runtime-verification.txt" "$dir/apksigner.txt" "$out/"
+          python3 standalone/scripts/release_receipts.py create --tag "v$OC_VERSION_NAME" \
+            --version-code "$OC_VERSION_CODE" --signer-sha256 "$EXPECTED_CERT" --commit "$GITHUB_SHA" \
+            --apk "$out/$asset" --output "$out/release-metadata.json"
+          printf 'apk_sha256=%s\nartifact_name=standalone-arm64-signed-verified-%s\n' \
+            "$(cut -d' ' -f1 "$out/SHA256SUMS")" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.verify.outputs.artifact_name }}
+          if-no-files-found: error
+          path: app/build/outputs/apk/optimized/release/
+
+  publish:
+    if: inputs.publish == true && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/next-generation')
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: verified/
+      - name: Enforce published version floor and publish the verified artifact
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -178,37 +230,60 @@ jobs:
           PRERELEASE: ${{ inputs.prerelease }}
           RELEASE_TITLE: ${{ inputs.release_title }}
           RELEASE_NOTES: ${{ inputs.release_notes }}
+          VERIFIED_DIGEST: ${{ needs.build.outputs.apk_sha256 }}
+          EXPECTED_CERT: 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b
         run: |
           set -euo pipefail
-          out=app/build/outputs/apk/optimized/release
+          out=verified
           tag="v${VERSION}"
           asset="OpenCode-${VERSION}-arm64.apk"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; refusing to overwrite"
+          [[ "$VERIFIED_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          (cd "$out" && sha256sum -c SHA256SUMS)
+          received_digest="$(sha256sum "$out/$asset" | cut -d' ' -f1)"
+          test "$received_digest" = "$VERIFIED_DIGEST"
+          jq -e --arg commit "$GITHUB_SHA" --arg tag "$tag" --arg name "$asset" \
+            --arg code "$VERSION_CODE" --arg sha "$received_digest" \
+            '.commit == $commit and .tag == $tag and .apkName == $name and (.versionCode | tostring) == $code and .apkSha256 == $sha' \
+            "$out/release-metadata.json" >/dev/null
+          if ! existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" | jq -sr --arg tag "$tag" '[.[][] | select(.name == $tag)] | length')"; then
+            echo "::error::Unable to verify existing tags"
             exit 1
           fi
-          title="${RELEASE_TITLE:-OpenCode Local ${VERSION}}"
-          body="$RELEASE_NOTES"
-          if [ -z "$body" ]; then
-            body="$(printf '%s\n' \
-              "Prévia ARM64 otimizada e assinada para Android 13 ou superior (pacote \`ai.opencode.standalone.recovery\`, versionCode ${VERSION_CODE})." \
-              "" \
-              "- Build \`optimized\`: R8, redução de recursos e não depurável (isDebuggable=false)." \
-              "- Assinada com chave de distribuição persistente; atualizações futuras com a mesma chave instalam por cima." \
-              "- Recuperação automática do WARP por cota/429 alinhada ao OpenCode Infinite 2.66.1." \
-              "" \
-              "O SHA-256 do APK está em \`SHA256SUMS\` e \`${asset}.sha256\`.")"
+          if [ "$existing" -ne 0 ]; then
+            echo "::error::Git tag already exists; refusing to retarget it"
+            exit 1
           fi
-          args=("$tag" --title "$title" --notes "$body" --target "$GITHUB_SHA")
+          ledger="$(mktemp -d "$RUNNER_TEMP/oc-ledger.XXXXXX")"
+          trap 'rm -rf -- "$ledger"' EXIT
+          mkdir "$ledger/receipts"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s . > "$ledger/releases.json"
+          python3 standalone/scripts/release_receipts.py asset-ids --releases "$ledger/releases.json" > "$ledger/ids"
+          while IFS= read -r id; do
+            [[ "$id" =~ ^[1-9][0-9]*$ ]]
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" \
+              > "$ledger/receipts/$id.json"
+          done < "$ledger/ids"
+          python3 standalone/scripts/release_receipts.py validate --releases "$ledger/releases.json" \
+            --receipts-dir "$ledger/receipts" --candidate "$out/release-metadata.json" \
+            --apk "$out/$asset" --expected-signer-sha256 "$EXPECTED_CERT"
+          title="${RELEASE_TITLE:-OpenCode Local ${VERSION}}"
+          body="${RELEASE_NOTES:-APK ARM64 otimizado, assinado com a chave de distribuição persistente. Consulte os checksums e o recibo anexados.}"
+          # Atomically reserve the exact source ref; never attach to an existing/moved tag.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" \
+            | jq -e --arg commit "$GITHUB_SHA" '.object.type == "commit" and .object.sha == $commit' >/dev/null
+          args=("$tag" --title "$title" --notes "$body" --verify-tag)
           if [ "$PRERELEASE" = "true" ]; then
             args+=(--prerelease)
           fi
-          args+=(
-            "$out/$asset"
-            "$out/${asset}.sha256"
-            "$out/SHA256SUMS"
-            "$out/runtime-verification.txt"
-            "$out/apksigner.txt"
-          )
-          gh release create "${args[@]}"
-          gh release view "$tag" --json url,isDraft,isPrerelease,assets --jq '{url,isDraft,isPrerelease,assets:[.assets[].name]}'
+          args+=("$out/$asset" "$out/$asset.sha256" "$out/SHA256SUMS" "$out/runtime-verification.txt" "$out/apksigner.txt" "$out/release-metadata.json")
+          gh release create --repo "$GITHUB_REPOSITORY" "${args[@]}"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" \
+            | jq -e --arg commit "$GITHUB_SHA" '.object.type == "commit" and .object.sha == $commit' >/dev/null
+          receipt_digest="$(sha256sum "$out/release-metadata.json" | cut -d' ' -f1)"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            | jq -e --arg tag "$tag" --arg name "$asset" --arg apk "sha256:$received_digest" \
+                --arg receipt "sha256:$receipt_digest" \
+                '.tag_name == $tag and .draft == false and
+                 ([.assets[] | select(.name == $name and .state == "uploaded" and .digest == $apk)] | length) == 1 and
+                 ([.assets[] | select(.name == "release-metadata.json" and .state == "uploaded" and .digest == $receipt)] | length) == 1'

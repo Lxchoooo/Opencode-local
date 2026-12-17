@@ -10,3 +10,4 @@
 - OnePicker exibe dados de contexto, saída, imagens e ferramentas quando o catálogo fornece esses campos.
 - Comparadas duas direções visuais; nenhuma é apresentada como tela concluída.
 - O transcript tem um painel expansível para as transições reais de `task_checks`, sem chamadas extras ao modelo. Resumos existentes mantêm a compatibilidade.
+- A distribuição ARM64 falha com chave ausente ou incompatível e valida recibos de versões publicadas; compilar não publica por padrão.
