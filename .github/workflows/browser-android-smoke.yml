@@ -60,13 +60,9 @@ jobs:
           # QEMU links libpulse.so.0 even when emulator audio is disabled.
           sudo apt-get -o Acquire::Retries=2 update
           sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends libpulse0
-          qemu="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
-          test -x "$qemu"
-          ldd "$qemu" | tee /tmp/opencode-emulator-libraries.txt
-          if grep -F 'not found' /tmp/opencode-emulator-libraries.txt; then
-            echo "::error::Missing emulator host library"
-            exit 1
-          fi
+          # Use the SDK launcher: it configures the bundled QEMU/Qt library paths.
+          # Running ldd directly on QEMU reports those bundled libraries as missing.
+          timeout 20s emulator -version
       - name: Start fixture emulator and run only the real-browser test
         shell: bash
         run: |
