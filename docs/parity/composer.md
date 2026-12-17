@@ -2,7 +2,7 @@
 
 Module: `:feature:composer`. iOS folders: `OpenCode/Composer/`. 48 files, 26,082 lines.
 
-Android-specific picker: catalog statistics wrap and can grow the cell height on narrow displays; the existing accessibility summary and catalog provenance remain.
+Android-specific picker: catalog statistics wrap and can grow the cell height on narrow displays; the existing accessibility summary and catalog provenance remain. The bottom search returns changed rankings to the top; submitting a blank or punctuation-only field dismisses the keyboard without changing models.
 
 Composer host: `ComposerFeature.kt` composes these ports into a working composer (draft, + menu with Photos/Files/Location, attachment chips and uploads, request dock answering permissions and forms, One Picker chip and its sheet (`OnePickerSheetHost`), Send under `RetryPolicy.send`), configured by its parent with `ComposerFeature.Action.Configure(server, sessionID, directory)`. iOS keeps that state on `SessionFeature` (`SessionFeature+Send/+Requests/+Models/+Attachments`, `SessionView+Composer`), which the session area ports; until it wires these pieces itself, the host keeps the composer usable. Pending requests follow iOS `SessionFeature+Refresh`: read on open, on SSE `permission.*`/`form.*` (`AttentionChanged`) and stream (re)connects, and otherwise on iOS's `pendingWorkPollSeconds` fallback (12 s with a healthy stream, 2 s without).
 

@@ -4,6 +4,7 @@
 use std::{error::Error, fmt};
 
 pub mod journal;
+pub mod retry;
 pub type OperationId = u64;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

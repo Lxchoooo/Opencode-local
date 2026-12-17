@@ -185,6 +185,27 @@ class ModelPickerTests {
         assertNull(state.searchPick(OnePickerCatalogFilter.Tools, emptyList()))
     }
 
+    @Test fun whitespaceAndPunctuationBrowseFavoritesWithoutSubmittingAPick() {
+        val state = ModelPickerState(
+            models = catalog, favoriteModelIDs = setOf(opus.id), recentModelIDs = listOf(gemini.id),
+            modelFilter = " · / ",
+        )
+        val key = OnePickerCatalogCache.Key(state, state.recentModelIDs, null)
+            .copy(catalogFilter = OnePickerCatalogFilter.Favorites)
+        val sections = OnePickerCatalogCache.build(key, state).sections
+        assertEquals(listOf(ModelPickerSection.Kind.Favorites), sections.map { it.kind })
+        assertEquals(listOf(opus), sections.single().models)
+        assertNull(state.searchPick(OnePickerCatalogFilter.Favorites, state.recentModelIDs))
+    }
+
+    @Test fun equivalentSearchesReuseCatalogWithoutChangingTheRankedRows() {
+        val state = ModelPickerState(models = catalog, modelFilter = "Gémini 2-5")
+        val key = OnePickerCatalogCache.Key(state, emptyList(), null)
+        val formatted = state.copy(modelFilter = "gemini 2.5!!")
+        assertEquals(key, OnePickerCatalogCache.Key(formatted, emptyList(), null))
+        assertEquals(listOf(gemini), OnePickerCatalogCache.build(key, state).sections.single().models)
+    }
+
     @Test fun filterParticipatesInTheCatalogCacheKey() {
         val state = ModelPickerState(models = catalog)
         val cache = OnePickerCatalogCache()

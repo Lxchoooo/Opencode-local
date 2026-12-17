@@ -4,7 +4,6 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.feature.composer.R
-import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,7 +46,7 @@ enum class OnePickerCatalogFilter(val label: Int) {
 
 /** Keyboard submission respects the same model visibility and capability filter as touch. */
 internal fun ModelPickerState.searchPick(filter: OnePickerCatalogFilter, recents: List<String>) =
-    ModelSearch.resolvePick(filter.candidates(pickerModels, favoriteModelIDs), modelFilter, favoriteModelIDs, recents)
+    resolveOnePickerSearchPick(filter.candidates(pickerModels, favoriteModelIDs), modelFilter, favoriteModelIDs, recents)
 
 @Composable
 internal fun OnePickerCatalogFilterButton(

@@ -1,7 +1,11 @@
 package ai.opencode.app.local
 
+import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -17,6 +21,70 @@ internal object LocalSessionImport {
     private val fences = Regex("^ {0,3}(`{3,}|~{3,})(.*)$")
 
     class Invalid : Exception()
+
+    const val MaxBatchFiles = 32
+    class TooManyFiles : Exception()
+
+    enum class Outcome { Imported, Duplicate, Invalid, TooLarge, Unreadable, Unconfirmed }
+
+    data class BatchResult(
+        val selected: Int,
+        val imported: Int = 0,
+        val duplicates: Int = 0,
+        val invalid: Int = 0,
+        val tooLarge: Int = 0,
+        val unreadable: Int = 0,
+        val interrupted: Boolean = false,
+    ) {
+        val remaining: Int get() = selected - imported - duplicates - invalid - tooLarge - unreadable
+
+        fun record(outcome: Outcome): BatchResult = when (outcome) {
+            Outcome.Imported -> copy(imported = imported + 1)
+            Outcome.Duplicate -> copy(duplicates = duplicates + 1)
+            Outcome.Invalid -> copy(invalid = invalid + 1)
+            Outcome.TooLarge -> copy(tooLarge = tooLarge + 1)
+            Outcome.Unreadable -> copy(unreadable = unreadable + 1)
+            Outcome.Unconfirmed -> copy(interrupted = true)
+        }
+    }
+
+    suspend fun <Source> batch(
+        sources: List<Source>,
+        load: suspend (Source) -> JsonObject,
+        submit: suspend (JsonObject) -> Outcome,
+        onProgress: (BatchResult) -> Unit = {},
+    ): BatchResult {
+        val unique = sources.distinct()
+        if (unique.size > MaxBatchFiles) throw TooManyFiles()
+        var result = BatchResult(selected = unique.size)
+        onProgress(result)
+        for (source in unique) {
+            currentCoroutineContext().ensureActive()
+            val outcome = try {
+                val payload = load(source)
+                currentCoroutineContext().ensureActive()
+                try {
+                    submit(payload)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    Outcome.Unconfirmed
+                }
+            } catch (_: Invalid) {
+                Outcome.Invalid
+            } catch (_: LocalSessionTransfer.TooLarge) {
+                Outcome.TooLarge
+            } catch (_: IOException) {
+                Outcome.Unreadable
+            } catch (_: SecurityException) {
+                Outcome.Unreadable
+            }
+            result = result.record(outcome)
+            onProgress(result)
+            if (result.interrupted) break
+        }
+        return result
+    }
 
     fun read(input: InputStream): String {
         val bytes = input.readNBytes(LocalSessionTransfer.MaxBytes + 1)

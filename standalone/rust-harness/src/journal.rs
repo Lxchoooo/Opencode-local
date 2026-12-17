@@ -72,9 +72,20 @@ pub struct CheckpointIdentity {
 }
 
 #[derive(Debug)]
+struct WriterLock(File);
+
+impl Drop for WriterLock {
+    fn drop(&mut self) {
+        // On Unix a forked child may briefly share this open description
+        // before exec closes it. Closing our fd alone need not drop its lock.
+        let _ = self.0.unlock();
+    }
+}
+
+#[derive(Debug)]
 pub struct Journal {
     path: PathBuf,
-    _writer_lock: File,
+    _writer_lock: WriterLock,
     identity: Option<CheckpointIdentity>,
     events: Vec<Event>,
     state: State,
@@ -131,6 +142,7 @@ impl Journal {
             Err(TryLockError::WouldBlock) => return Err(JournalError::Busy),
             Err(TryLockError::Error(e)) => return Err(e.into()),
         }
+        let lock = WriterLock(lock);
         let events = if regular_or_missing(&path)? {
             let mut bytes = Vec::new();
             File::open(&path)?
@@ -392,6 +404,21 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn drop_releases_writer_lock_even_with_an_inherited_description() {
+        let dir = TestDir::new();
+        let path = dir.0.join("task.bin");
+        let journal = Journal::open(&path).unwrap();
+        let inherited = journal._writer_lock.0.try_clone().unwrap();
+        assert!(matches!(Journal::open(&path), Err(JournalError::Busy)));
+        drop(journal);
+        let next = Journal::open(&path).unwrap();
+        drop(inherited);
+        assert!(matches!(Journal::open(&path), Err(JournalError::Busy)));
+        drop(next);
     }
 
     #[test]

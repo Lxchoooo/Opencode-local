@@ -152,14 +152,15 @@ class OnePickerListActions {
 
 /**
  * A new [openGeneration] scrolls back to the top and drops a pull in progress; [scrollDisabled]
- * freezes the list (mid-morph). Structural changes (favoriting) animate, except while searching.
+ * freezes the list (mid-morph). A new [searchKey] starts at the highest-ranked result.
+ * Structural changes (favoriting) animate, except while searching.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnePickerListView(
     sections: List<OnePickerSectionSnapshot>,
     openGeneration: Int,
-    isSearching: Boolean,
+    searchKey: String,
     scrollDisabled: Boolean,
     bottomFooterRow: OnePickerFooterSnapshot?,
     actions: OnePickerListActions,
@@ -171,9 +172,9 @@ fun OnePickerListView(
     val listState = rememberLazyListState()
     val pull = rememberOnePickerPullDown(listState, actions)
 
-    LaunchedEffect(openGeneration, catalogFilter) {
-        listState.scrollToItem(0)
+    LaunchedEffect(openGeneration, catalogFilter, searchKey) {
         pull.cancel()
+        listState.requestScrollToItem(0)
     }
     DisposableEffect(pull) { onDispose { pull.cancel() } }
     LaunchedEffect(listState) {
@@ -217,7 +218,7 @@ fun OnePickerListView(
                 OnePickerRowCell(
                     item = item,
                     actions = actions,
-                    modifier = if (isSearching) Modifier else Modifier.animateItem(),
+                    modifier = if (searchKey.isNotEmpty()) Modifier else Modifier.animateItem(),
                 )
             }
             item(key = "spacer-bottom-${section.id}", contentType = "inset") { Spacer(Modifier.height(8.dp)) }

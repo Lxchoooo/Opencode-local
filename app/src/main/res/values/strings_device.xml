@@ -60,6 +60,10 @@
     <string name="local_settings_sessions">Load latest 50 conversations</string>
     <string name="local_settings_export_session">Export conversation JSON</string>
     <string name="local_settings_import_json">Import conversation from JSON</string>
+    <string name="local_settings_import_json_batch">Import multiple JSON conversations</string>
+    <string name="local_settings_import_batch_summary">Project: %1$s. Imported: %2$d. Duplicates: %3$d. Invalid: %4$d. Over 8 MiB: %5$d. Unreadable: %6$d. Unconfirmed: %7$d.</string>
+    <string name="local_settings_import_batch_count">Select up to %1$d conversation files at once.</string>
+    <string name="local_settings_import_batch_interrupted">Import interrupted. Confirmed copies are kept. A new attempt skips duplicates.</string>
     <string name="local_settings_import_markdown">Import conversation from Markdown</string>
     <string name="local_settings_import_done">Imported %1$s into project %2$s.</string>
     <string name="local_settings_import_invalid">The file is not a supported UTF-8 conversation.</string>

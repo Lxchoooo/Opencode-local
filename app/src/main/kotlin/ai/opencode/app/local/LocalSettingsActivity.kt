@@ -7,6 +7,7 @@ import ai.opencode.core.ui.*
 import ai.opencode.feature.settings.*
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
+import ai.opencode.server.OpenCodeServer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import android.Manifest
@@ -45,6 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 
 class LocalSettingsActivity : ComponentActivity() {
     private val device by lazy { LocalDeviceSettings(this) }
@@ -155,6 +157,65 @@ class LocalSettingsActivity : ComponentActivity() {
     private val jsonSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importConversation(uri, markdown = false)
     }
+    private var importingConversations by mutableStateOf(false)
+    private val jsonSessionBatchImporter = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) importConversations(uris)
+    }
+
+    private fun importConversations(uris: List<Uri>) = operation(manual = true) {
+        importingConversations = true
+        try {
+            importConversationBatch(uris, project)
+        } finally {
+            importingConversations = false
+        }
+    }
+
+    private suspend fun importConversationBatch(uris: List<Uri>, selectedProject: String) {
+        val directory = withContext(Dispatchers.IO) {
+            WorkspaceRoot(device.files.resolve("projects")).project(selectedProject).path
+        }
+        val client = dependency(OpenCodeClient)
+        var engine: OpenCodeServer? = null
+        val result = try {
+            LocalSessionImport.batch(
+                sources = uris,
+                load = { uri ->
+                    withContext(Dispatchers.IO) {
+                        val text = contentResolver.openInputStream(uri)?.use(LocalSessionImport::read)
+                            ?: throw IOException()
+                        LocalSessionImport.json(text, directory)
+                    }
+                },
+                submit = { payload ->
+                    val server = engine ?: dependency(LocalEngineClient).start().also { engine = it }
+                    try {
+                        val imported = client.importSession(server, payload)
+                        sessions = listOf(LocalSessionFiles.Session(imported.id, imported.title)) + sessions.filter { it.id != imported.id }
+                        LocalSessionImport.Outcome.Imported
+                    } catch (error: OpenCodeClientError) {
+                        when (error.statusCode) {
+                            400 -> LocalSessionImport.Outcome.Invalid
+                            409 -> LocalSessionImport.Outcome.Duplicate
+                            413 -> LocalSessionImport.Outcome.TooLarge
+                            else -> LocalSessionImport.Outcome.Unconfirmed
+                        }
+                    }
+                },
+                onProgress = { progress ->
+                    output = getString(
+                        R.string.local_settings_import_batch_summary, selectedProject,
+                        progress.imported, progress.duplicates, progress.invalid,
+                        progress.tooLarge, progress.unreadable, progress.remaining,
+                    )
+                },
+            )
+        } catch (_: LocalSessionImport.TooManyFiles) {
+            throw IllegalArgumentException(getString(R.string.local_settings_import_batch_count, LocalSessionImport.MaxBatchFiles))
+        }
+        if (result.interrupted) throw IllegalStateException(getString(R.string.local_settings_import_batch_interrupted))
+    }
+
     private val markdownSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importConversation(uri, markdown = true)
     }
@@ -449,6 +510,15 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
                                             Action(R.string.local_settings_import_json) {
                                                 jsonSessionImporter.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                                            }
+                                            Action(R.string.local_settings_import_json_batch) {
+                                                jsonSessionBatchImporter.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                                            }
+                                            if (importingConversations) {
+                                                SettingsButtonRow(
+                                                    title = getString(R.string.local_settings_cancel),
+                                                    onClick = { manualTask?.cancel() },
+                                                )
                                             }
                                             Action(R.string.local_settings_import_markdown) {
                                                 markdownSessionImporter.launch(arrayOf("text/markdown", "text/plain", "application/octet-stream"))

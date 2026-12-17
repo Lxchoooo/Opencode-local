@@ -425,7 +425,7 @@ class OnePickerCatalogCache {
             currentLevel = state.currentLevel,
             modelVariants = state.modelVariants,
             harnessEffort = state.harnessEffort,
-            filter = state.modelFilter,
+            filter = state.modelFilter.onePickerSearchKey(),
             recentLimit = OnePickerTunables.RECENTS,
             showsAllModels = OnePickerTunables.SHOWS_ALL_MODELS,
             frozen = frozen,
@@ -467,7 +467,7 @@ class OnePickerCatalogCache {
         fun build(key: Key, state: ModelPickerState): Catalog {
             val sections = key.frozen ?: run {
                 val candidates = key.catalogFilter.candidates(state.pickerModels, key.favorites)
-                if (key.catalogFilter == OnePickerCatalogFilter.Favorites && key.filter.isBlank()) {
+                if (key.catalogFilter == OnePickerCatalogFilter.Favorites && key.filter.isEmpty()) {
                     if (candidates.isEmpty()) emptyList()
                     else listOf(ModelPickerSection(ModelPickerSection.Kind.Favorites, candidates))
                 } else OnePickerCatalog.sections(
@@ -574,7 +574,7 @@ private fun OnePickerPanelContent(
     val frozen = if (!controller.isOpen && !isSheetFallback) controller.frozenSections else null
     val key = OnePickerCatalogCache.Key(state, controller.recentsAtOpen, frozen).copy(catalogFilter = catalogFilter)
     val catalog = controller.catalogCache.catalog(key) { OnePickerCatalogCache.build(key, state) }
-    val isSearching = state.modelFilter.trim().isNotEmpty()
+    val searchKey = key.filter
     val hiddenModelCount = state.hiddenModelCount
     val footer = if (hiddenModelCount > 0) OnePickerFooterSnapshot(hiddenModelCount, state.showsAllModels) else null
     val showsSpinner = state.isLoadingModels && state.models.isEmpty()
@@ -636,7 +636,7 @@ private fun OnePickerPanelContent(
                     OnePickerListView(
                         sections = catalog.snapshots,
                         openGeneration = controller.openGeneration,
-                        isSearching = isSearching,
+                        searchKey = searchKey,
                         scrollDisabled = false,
                         bottomFooterRow = footer,
                         actions = listActions,
@@ -669,6 +669,7 @@ private fun OnePickerPanelContent(
                     isSheetFallback = isSheetFallback,
                     focusRequester = searchFocus,
                     focused = searchFieldFocused,
+                    hasSearchTerms = searchKey.isNotEmpty(),
                     onFocusChanged = { searchFieldFocused = it },
                     onEvent = onEvent,
                     catalogFilter = catalogFilter,
@@ -823,6 +824,7 @@ private fun OnePickerSearchBar(
     isSheetFallback: Boolean,
     focusRequester: FocusRequester,
     focused: Boolean,
+    hasSearchTerms: Boolean,
     onFocusChanged: (Boolean) -> Unit,
     onEvent: (ModelPickerEvent) -> Unit,
     catalogFilter: OnePickerCatalogFilter,
@@ -892,8 +894,14 @@ private fun OnePickerSearchBar(
                         singleLine = true,
                         textStyle = OpenCodeTextFieldDefaults.textStyle.copy(color = colors.text),
                         cursorBrush = SolidColor(fieldColors.cursor),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Go),
-                        keyboardActions = KeyboardActions(onAny = { onSubmit() }),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            imeAction = if (hasSearchTerms) ImeAction.Go else ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onAny = { if (hasSearchTerms) onSubmit() else onHideKeyboard() },
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester)

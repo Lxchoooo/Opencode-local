@@ -50,3 +50,12 @@ O checkpoint Rust independente já existe em [standalone/rust-harness](standalon
 ## Prévia ARM64 com checkpoint Rust experimental
 
 A prévia isolada [`2c91e7c`](https://github.com/taldoshawn/Opencode-local/commit/2c91e7c204c9613ce37ea6f90c4617823748c743) corrige a quebra de linha de Contexto/Saída, agrupa comandos Shell bem-sucedidos em blocos expansíveis sem esconder falhas nem aprovações, e limita a transferência de sessão por JSON a 8 MiB. O adaptador opt-in executou sua verificação de checkpoint dentro do app no emulador Android 15 x86_64. O APK de teste próprio ARM64 foi construído e verificado em CI, sem teste físico. O motor padrão não foi substituído; continuam pendentes a migração do banco e sessões e as medições de desempenho no Moto G34. Consulte [resultados](TEST_RESULTS.md#prévia-rust-com-teste-dentro-do-app--2c91e7c).
+
+## Candidato seguinte: migração em lote e paridade do núcleo Rust
+
+- A migração manual copia até 32 JSONs de sessões escolhidos pelo seletor do Android, com limite de 8 MiB por arquivo. Não lê o banco do outro app, não sobrescreve duplicatas e para se a confirmação de uma importação ficar incerta.
+- Em Rust, a proteção contra repetição de falhas agora tem um núcleo em memória com o mesmo roteiro determinístico executado pelo TypeScript. O journal libera a trava explicitamente sem relaxar exclusão mútua. A escolha do backend padrão, persistência de sessões e protocolo Android REST/SSE não mudaram.
+- O seletor não troca de modelo ao confirmar pesquisa vazia ou só com pontuação. A variante de benchmark abre o seletor real com catálogo sintético para medir PSS e tempos de frame sem rede.
+- A prévia Rust ARM64 tem pacote distinto por execução para coexistir com prévias que usam chave descartável. API 35 é a validação padrão; API 37 é opcional. Instalação, testes de campo e medições físicas no Moto G34 não foram feitos neste candidato.
+
+Antes de tornar Rust o padrão, o mesmo cliente Android precisa passar com os dois backends: inicialização autenticada em loopback, provider fixture local, admissão única de prompts, streaming e reconexão, aprovações, cancelamento, isolamento e recuperação sem repetir ações. Um checkpoint válido não substitui esses testes.

@@ -36,7 +36,7 @@ object OnePickerCatalog {
         recentLimit: Int = 3,
         showsAllModels: Boolean = true,
     ): List<ModelPickerSection> {
-        val needle = filter.trim()
+        val needle = filter.onePickerSearchKey()
         if (needle.isNotEmpty()) {
             val ranked = ModelSearch.rank(models, needle, favorites = favorites, recents = recents, parseLevel = true)
             if (ranked.isEmpty()) return emptyList()

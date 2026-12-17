@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <application android:label="@string/app_local_benchmark_name" tools:replace="android:label" />
+    <application android:label="@string/app_local_benchmark_name" tools:replace="android:label">
+        <!-- Explicit ADB launch only. This fixture has no store, provider or file actions. -->
+        <activity
+            android:name=".PickerBenchmarkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop" />
+    </application>
 </manifest>

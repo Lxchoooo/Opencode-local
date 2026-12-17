@@ -12,6 +12,14 @@ val appLanguages = listOf(
 
 val localPreview = providers.gradleProperty("standaloneLocalPreview").map(String::toBoolean).getOrElse(false)
 
+// A disposable CI signing key is different on each run. Give each delivered
+// checkpoint preview its own package slot instead of implying it can update
+// an older app with that package. The instrumented fixture keeps its stable ID.
+val checkpointSlot = providers.gradleProperty("standaloneCheckpointSlot").orNull
+require(checkpointSlot == null || Regex("p[1-9][0-9]{0,19}a[1-9][0-9]{0,8}").matches(checkpointSlot)) {
+    "standaloneCheckpointSlot must be p<positive CI run ID>a<positive attempt>"
+}
+
 android {
     namespace = "ai.opencode.app"
     testBuildType = providers.gradleProperty("standaloneTestBuildType").getOrElse("debug")
@@ -64,7 +72,7 @@ android {
         create("rustCheckpoint") {
             initWith(getByName("benchmark"))
             if ("release" !in matchingFallbacks) matchingFallbacks += "release"
-            applicationIdSuffix = ".rustcheckpoint"
+            applicationIdSuffix = ".rustcheckpoint" + (checkpointSlot?.let { ".$it" } ?: "")
             signingConfig = signingConfigs.getByName("debug")
             // Keep fixture Kotlin bytecode available to the instrumentation APK.
             isMinifyEnabled = false

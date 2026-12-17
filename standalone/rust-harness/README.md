@@ -12,4 +12,15 @@ cargo +1.91.1 check --manifest-path standalone/rust-harness/Cargo.toml --locked 
 
 Para gerar um binário Android posteriormente, use o NDK já fixado pelo projeto e `CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER` apontando para `aarch64-linux-android33-clang`, com `-C link-arg=-Wl,-z,max-page-size=16384`. `cargo check` não executa o linker, não gera APK e não roda em um aparelho.
 
-Limites: até 4.096 eventos, sem compactação; checksum detecta corrupção acidental, não autentica o arquivo; a identidade da tarefa ainda depende da seleção de um caminho privado distinto pelo chamador. Próxima etapa: vincular tarefa e workspace ao formato, ligar um adaptador de teste no Android sem mudar o motor padrão e provar paridade com a implementação atual. Os testes no Linux incluem interrupção de um subprocesso, não simulação ou verificação de queda de energia. Ainda não há benchmark pareado de RAM ou latência no Moto G34.
+Limites: até 4.096 eventos, sem compactação; checksum detecta corrupção acidental, não autentica o arquivo; a variante `checkpoint-bound` valida os identificadores de tarefa/workspace além do caminho privado. A prévia Android executou o adaptador de checkpoint no emulador, mantendo TypeScript/Bun como motor padrão. A execução Android usa Rust 1.98 ou mais novo para o bloqueio de arquivo; a checagem de tipos não exige esse suporte em tempo de execução. Os testes no Linux incluem interrupção de um subprocesso, não simulação ou verificação de queda de energia. Ainda não há benchmark pareado de RAM ou latência no Moto G34.
+
+## Paridade da proteção contra repetição
+
+`RetryGuard` modela, em memória, a admissão e o resultado observado pelo `HarnessRetry` do motor TypeScript. O núcleo usa chaves de sessão/operação derivadas pelo chamador, sem receber o conteúdo das ferramentas. Mantém os limites atuais: 512 operações recentes, janela de 60 s, bloqueio após 2/3/4 falhas conforme o esforço e contador saturado em 255. Consultar ou recusar não conta como falha. Sucesso limpa a chave e progresso limpa a sessão.
+
+O teste Rust e o teste Bun leem o mesmo [roteiro determinístico](tests/fixtures/harness-retry-parity.tsv) e verificam contagem, tipo da falha, tempo restante, isolamento, regressão do relógio e expiração. No roteiro, `shell0` e `shell1` representam o mesmo comando com descrições diferentes: Bun comprova a normalização já existente; o núcleo Rust recebe a identidade já derivada. Outros testes Rust exercitam despejo da operação menos recente e resultados simultâneos. O núcleo não substitui o SQLite, não executa ou repete ferramentas e ainda não é chamado pelo app ou pelo motor ativo.
+
+```sh
+bun test standalone/tests/harness-retry.test.ts standalone/tests/harness-retry-parity.test.ts
+cargo +1.91.1 test --manifest-path standalone/rust-harness/Cargo.toml --locked --offline --all-targets
+```

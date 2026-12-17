@@ -113,13 +113,15 @@ jobs:
           if [[ "$RUST_CHECKPOINT" == true ]]; then
             bash standalone/scripts/stage-rust-checkpoint.sh arm64-v8a
             export OC_VERSION_NAME="rust-test-${GITHUB_SHA:0:12}"
-            bash standalone/scripts/gradle-ci.sh :app:assembleRustCheckpoint
+            [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]{0,19}$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]]
+            checkpoint_slot="p${GITHUB_RUN_ID}a${GITHUB_RUN_ATTEMPT}"
+            bash standalone/scripts/gradle-ci.sh -PstandaloneCheckpointSlot="$checkpoint_slot" :app:assembleRustCheckpoint
             shopt -s nullglob
             rust_apks=(app/build/outputs/apk/rustCheckpoint/*.apk)
             [[ ${#rust_apks[@]} == 1 ]]
             cp -- "${rust_apks[0]}" work/test-apk/OpenCode-Local-Rust-Preview-arm64.apk
             echo 'artifact=opencode-local-rust-preview-arm64' >> "$GITHUB_OUTPUT"
-            echo 'package=ai.opencode.standalone.rustcheckpoint' >> "$GITHUB_OUTPUT"
+            printf 'package=ai.opencode.standalone.rustcheckpoint.%s\n' "$checkpoint_slot" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_REF" == refs/heads/codex/next-generation ]]; then
             export OC_VERSION_NAME="ng-test-${GITHUB_SHA:0:12}"
             bash standalone/scripts/gradle-ci.sh :app:assembleBenchmark
@@ -148,12 +150,13 @@ jobs:
           grep -Fxq "native-code: 'arm64-v8a'" work/test-apk/apk-info.txt
           if [[ "$EXPECTED_PACKAGE" == ai.opencode.standalone.benchmark ]]; then
             grep -Fxq "application-label:'OpenCode Local (Test)'" work/test-apk/apk-info.txt
-          elif [[ "$EXPECTED_PACKAGE" == ai.opencode.standalone.rustcheckpoint ]]; then
+          elif [[ "$EXPECTED_PACKAGE" =~ ^ai[.]opencode[.]standalone[.]rustcheckpoint[.]p[1-9][0-9]{0,19}a[1-9][0-9]{0,8}$ ]]; then
             grep -Fxq "application-label:'OpenCode Local (Rust Preview)'" work/test-apk/apk-info.txt
             unzip -p "$apk" lib/arm64-v8a/libocrustcheckpoint.so > work/checkpoint-from-apk.so
             cmp -- work/checkpoint-from-apk.so work/rust-checkpoint-jni/arm64-v8a/libocrustcheckpoint.so
           fi
           "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee work/test-apk/signature.txt
+          grep -Fqx 'Verified using v2 scheme (APK Signature Scheme v2): true' work/test-apk/signature.txt
           "$sdk/zipalign" -c -P 16 4 "$apk"
           python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee work/test-apk/runtime-verification.txt
           printf '%s\n' "$GITHUB_SHA" > work/test-apk/source-commit.txt
