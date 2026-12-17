@@ -50,12 +50,13 @@ jobs:
       - name: Link disposable x86_64 Android fixture
         shell: bash
         run: |
-          rustup toolchain install 1.91.1 --profile minimal --target x86_64-linux-android
+          # Rust 1.98 implements std file locking on Android (rust-lang/rust#157038).
+          rustup toolchain install 1.98.0 --profile minimal --target x86_64-linux-android
           ndk_bin="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ndk_bin/x86_64-linux-android33-clang"
           export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
           test -x "$CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER"
-          cargo +1.91.1 build --manifest-path standalone/rust-harness/Cargo.toml --locked --offline --release --target x86_64-linux-android
+          cargo +1.98.0 build --manifest-path standalone/rust-harness/Cargo.toml --locked --offline --release --target x86_64-linux-android
       - name: Exercise bound Rust checkpoint in disposable Android emulator
         shell: bash
         run: |
@@ -148,6 +149,7 @@ jobs:
             test "$after" != "$before"
             bound "$task" recover | grep -Fx 'phase=NeedsReview { id: 1 }'
             test "$(digest)" = "$after"
+            printf 'checkpoint_before_recover=%s\ncheckpoint_after_recover=%s\n' "$before" "$after"
             bound "$task" confirm-applied 1 | grep -Fx 'phase=Ready'
             bound "$task" start 2 | grep -Fx 'phase=InFlight { id: 2 }'
             echo "PASS: Android 35 x86_64, isolated CLI fixture, no app integration"
