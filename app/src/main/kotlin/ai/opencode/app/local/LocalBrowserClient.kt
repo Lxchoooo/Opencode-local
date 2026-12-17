@@ -26,6 +26,19 @@ class LocalBrowserClient(private val context: Context) {
         override fun onBindingDied(name: ComponentName?) { release() }
     }
     suspend fun execute(method: String, arguments: JSONObject): JSONObject = withContext(Dispatchers.Main) {
+        try {
+            request(method, arguments)
+        } catch (_: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            error("A operação do navegador excedeu o tempo limite")
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw IllegalStateException(BrowserDiagnosticPrivacy.errorText(error.message))
+        }
+    }
+
+    private suspend fun request(method: String, arguments: JSONObject): JSONObject {
         if (!bound) {
             val remaining = reopenAfter - SystemClock.elapsedRealtime(); if (remaining > 0) delay(remaining)
             connected = CompletableDeferred()
@@ -39,7 +52,7 @@ class LocalBrowserClient(private val context: Context) {
             val response = withTimeout(110000) { result.await() }
             check(!response.has("error")) { response.optString("error") }
             if (method == "browser_close") release()
-            response
+            return response
         } finally { pending.remove(id) }
     }
     private fun release() {

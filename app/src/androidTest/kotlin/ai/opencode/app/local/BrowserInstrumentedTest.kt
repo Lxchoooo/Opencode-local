@@ -34,7 +34,7 @@ class BrowserInstrumentedTest {
                 socket.use { connection ->
                     val reader = connection.getInputStream().bufferedReader(); val request = reader.readLine().orEmpty()
                     while (!reader.readLine().isNullOrEmpty()) Unit
-                    val body = if (request.contains("/file.txt")) "browser-downloaded-fixture" else "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Owned browser fixture</title></head><body><h1>Real WebView test</h1><input id='text'><button id='apply' onclick=\"document.getElementById('result').textContent=document.getElementById('text').value\">Apply</button><p id='result'></p><input type='file' id='upload'><p id='chosen'></p><script>document.getElementById('upload').onchange=e=>document.getElementById('chosen').textContent='chosen:'+e.target.files[0].size;</script><div style='height:2000px'>Scroll area</div></body></html>"
+                    val body = if (request.contains("/file.txt")) "browser-downloaded-fixture" else "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Owned browser fixture</title></head><body><h1>Real WebView test</h1><input id='text'><button id='apply' onclick=\"document.getElementById('result').textContent=document.getElementById('text').value\">Apply</button><p id='result'></p><a id='testlink' href='/second?link-test-secret=placeholder#anchor'>Fixture link</a><input type='file' id='upload'><p id='chosen'></p><script>document.getElementById('upload').onchange=e=>document.getElementById('chosen').textContent='chosen:'+e.target.files[0].size;</script><div style='height:2000px'>Scroll area</div></body></html>"
                     val bytes = body.toByteArray(); connection.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: ${if(request.contains("/file.txt")) "text/plain" else "text/html"}; charset=utf-8\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray()); connection.getOutputStream().write(bytes)
                 }
             } }
@@ -80,8 +80,14 @@ class BrowserInstrumentedTest {
                 fail("Native action not found: $text")
             }
         try {
-            json("browser_open", JSONObject().put("url", "http://127.0.0.1:${server.localPort}/"))
+            val fixtureOrigin = "http://127.0.0.1:${server.localPort}"
+            json("browser_open", JSONObject().put("url", "$fixtureOrigin/?navigation-test-secret=placeholder#anchor"))
             withTimeout(60000) { while (json("browser_status").optString("title") != "Owned browser fixture") delay(300) }
+            val diagnostics = json("browser_status")
+            assertEquals(fixtureOrigin, diagnostics.getString("url"))
+            assertEquals("origin_only", diagnostics.getString("url_redaction"))
+            assertFalse(diagnostics.toString().contains("navigation-test-secret"))
+            assertFalse(json("browser_history").toString().contains("navigation-test-secret"))
             android.util.Log.i("BrowserFixture", "fixture page ready")
             json("browser_fill", JSONObject().put("selector", "#text").put("text", "Java fixture changed"))
             json("browser_click", JSONObject().put("selector", "#apply"))
@@ -91,6 +97,11 @@ class BrowserInstrumentedTest {
             }
             val inspected = json("browser_inspect")
             assertTrue(inspected.getString("text").contains("Java fixture changed"))
+            assertTrue(inspected.getBoolean("untrusted_page_metadata"))
+            val elements = inspected.getJSONArray("elements")
+            val link = (0 until elements.length()).map(elements::getJSONObject).first { it.optString("id") == "testlink" }
+            assertEquals(fixtureOrigin, link.getString("href"))
+            assertFalse(inspected.toString().contains("link-test-secret"))
             assertEquals("Java fixture changed", json("browser_inspect", JSONObject().put("selector", "#result")).getString("text"))
             assertEquals("#apply", (0 until inspected.getJSONArray("elements").length()).map { inspected.getJSONArray("elements").getJSONObject(it) }.first { it.optString("id") == "apply" }.getString("selector"))
             val script = call("browser_javascript", JSONObject().put("script", "document.title")); assertTrue("Arbitrary scripts need user authorization", script.getBoolean("isError"))

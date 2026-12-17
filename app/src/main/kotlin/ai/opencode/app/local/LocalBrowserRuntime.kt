@@ -214,7 +214,18 @@ class LocalBrowserRuntime(private val context: Context) {
         touch()
         if (method == "browser_close") { check(!mutable.value.manual) { "Controle manual ativo; somente o usuário pode fechar o navegador" }; check(downloads == 0) { "Aguarde as transferências antes de fechar o navegador" }; release(); return JSONObject().put("closed", true) }
         if (method == "browser_status" || method == "browser_tabs") return status()
-        if (method == "browser_history") return JSONObject().put("history", history())
+        if (method == "browser_history") {
+            val entries = history()
+            val sanitized = JSONArray()
+            for (index in 0 until entries.length()) {
+                val item = entries.optJSONObject(index) ?: continue
+                sanitized.put(JSONObject()
+                    .put("url", BrowserDiagnosticPrivacy.originOnly(item.optString("url")))
+                    .put("title", item.optString("title"))
+                    .put("time", item.optLong("time")))
+            }
+            return JSONObject().put("history", sanitized).markBrowserMetadata()
+        }
         if (view == null) ensureBrowser(activity)
         if (method != "browser_open") check(!mutable.value.manual) { "Você assumiu o controle manual; devolva o controle à IA no navegador para continuar" }
         when (method) {
@@ -226,7 +237,15 @@ class LocalBrowserRuntime(private val context: Context) {
                 val elementOffset = args.optInt("element_offset", 0).coerceIn(0, 100000)
                 val raw = evaluate("""(()=>{const root=document.querySelector($selector);if(!root)throw Error('Elemento não encontrado');const text=root.innerText||'';const elements=root.querySelectorAll('a,button,input,textarea,select,[role=button]');return JSON.stringify({url:location.href,title:document.title,text:text.slice($offset,$offset+24000),text_offset:$offset,total_text_length:text.length,next_text_offset:$offset+24000<text.length?$offset+24000:null,total_elements:elements.length,element_offset:$elementOffset,elements:Array.from(elements).slice($elementOffset,$elementOffset+120).map((e,i)=>({index:i+$elementOffset,tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||'').slice(0,160),id:e.id,name:e.getAttribute('name'),type:e.getAttribute('type'),href:e.href||null,selector:e.id?'#'+CSS.escape(e.id):'body '+Array.from((function*(n){while(n&&n!==document.body){yield n;n=n.parentElement}})(e)).reverse().map(n=>n.tagName.toLowerCase()+':nth-of-type('+(Array.from(n.parentElement.children).filter(c=>c.tagName===n.tagName).indexOf(n)+1)+')').join(' > ')}))});})()""")
                 val text = org.json.JSONTokener(raw).nextValue() as? String ?: error("A página ainda não disponibilizou o DOM")
-                return JSONObject(text)
+                val document = JSONObject(text)
+                document.put("url", BrowserDiagnosticPrivacy.originOnly(document.optString("url")))
+                val elements = document.optJSONArray("elements") ?: JSONArray()
+                for (index in 0 until elements.length()) {
+                    val element = elements.optJSONObject(index) ?: continue
+                    val linkOrigin = BrowserDiagnosticPrivacy.originOnly(element.optString("href"))
+                    element.put("href", linkOrigin.takeIf(String::isNotEmpty) ?: JSONObject.NULL)
+                }
+                return document.markBrowserMetadata()
             }
             "browser_click" -> click(args.getString("selector"))
             "browser_fill" -> { val raw = evaluate("""(()=>{const e=document.querySelector(${JSONObject.quote(args.getString("selector"))});if(!e)return 'Elemento não encontrado';if(e.type==='file')return 'Use browser_upload';if(e.disabled||e.readOnly||(!['INPUT','TEXTAREA','SELECT'].includes(e.tagName)&&!e.isContentEditable))return 'Elemento não editável';const value=${JSONObject.quote(args.getString("text"))};const p=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;const setter=Object.getOwnPropertyDescriptor(p,'value')?.set;if(e.isContentEditable)e.textContent=value;else if(setter)setter.call(e,value);else return 'Elemento não editável';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'preenchido';})()"""); check(org.json.JSONTokener(raw).nextValue() == "preenchido") { "Elemento não encontrado ou inválido; use browser_upload para arquivos" }; return JSONObject().put("result", "preenchido") }
@@ -262,7 +281,27 @@ class LocalBrowserRuntime(private val context: Context) {
         return status()
         } finally { operations--; touch() }
     }
-    fun status(): JSONObject = JSONObject().put("url", mutable.value.url).put("title", mutable.value.title).put("active_tab", mutable.value.active).put("manual_control", mutable.value.manual).put("loading_progress", mutable.value.progress).put("pid", android.os.Process.myPid()).put("tabs", JSONArray(mutable.value.tabs.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) })).put("upload_authorization_pending", mutable.value.approval != null).put("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }))
+    private fun JSONObject.markBrowserMetadata(): JSONObject =
+        put("url_redaction", "origin_only").put("untrusted_page_metadata", true)
+
+    private fun status(): JSONObject {
+        val snapshot = mutable.value
+        val tabs = JSONArray(snapshot.tabs.map {
+            JSONObject().put("id", it.id)
+                .put("url", BrowserDiagnosticPrivacy.originOnly(it.url)).put("title", it.title)
+        })
+        val transfers = JSONArray(snapshot.transfers.map {
+            JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes)
+                .put("total", it.total).put("file", it.file)
+                .put("error", it.error.takeIf(String::isNotEmpty)?.let(BrowserDiagnosticPrivacy::errorText).orEmpty())
+        })
+        return JSONObject().put("url", BrowserDiagnosticPrivacy.originOnly(snapshot.url))
+            .put("title", snapshot.title).put("active_tab", snapshot.active)
+            .put("manual_control", snapshot.manual).put("loading_progress", snapshot.progress)
+            .put("pid", android.os.Process.myPid()).put("tabs", tabs)
+            .put("upload_authorization_pending", snapshot.approval != null)
+            .put("transfers", transfers).markBrowserMetadata()
+    }
     suspend fun manualUpload(uri: Uri?) {
         if (uri == null) { pendingChooser?.onReceiveValue(null); pendingChooser = null; return }
         var name = "document"; var size = -1L
@@ -328,7 +367,7 @@ class LocalBrowserRuntime(private val context: Context) {
                     response.body.byteStream().use { input -> temp.outputStream().use { output -> val buffer = ByteArray(65536); while (true) { ensureActive(); val n = input.read(buffer); if (n < 0) break; require(temp.usableSpace > 32L * 1024 * 1024); output.write(buffer, 0, n); bytes += n; if (SystemClock.elapsedRealtime() - last > 300) { last = SystemClock.elapsedRealtime(); withContext(Dispatchers.Main) { transfer(Transfer(id, "downloading", bytes, total)) } } } } }
                     check(!file.exists() && temp.renameTo(file)); withContext(Dispatchers.Main) { transfer(Transfer(id, "done", bytes, bytes, file.path)) }
                 }
-            } catch (e: Exception) { temp.delete(); withContext(Dispatchers.Main + NonCancellable) { transfer(Transfer(id, "failed", error = e.message.orEmpty())) } }
+            } catch (e: Exception) { temp.delete(); withContext(Dispatchers.Main + NonCancellable) { transfer(Transfer(id, "failed", error = BrowserDiagnosticPrivacy.errorText(e.message))) } }
             finally { client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown(); withContext(Dispatchers.Main + NonCancellable) { downloads--; if (activity == null && downloads == 0) touch() } }
         }
         return JSONObject().put("transfer_id", id).put("destination", file.path)

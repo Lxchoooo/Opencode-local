@@ -21,8 +21,12 @@ class LocalBrowserService : Service() {
             val bundle = Bundle(message.data)
             scope.launch {
                 val result = try { mutex.withLock { runtime.execute(bundle.getString("method").orEmpty(), JSONObject(bundle.getString("args") ?: "{}")) } }
+                catch (_: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    JSONObject().put("error", "A operação do navegador excedeu o tempo limite")
+                }
                 catch (e: CancellationException) { throw e }
-                catch (e: Exception) { JSONObject().put("error", (e.message ?: "Falha no navegador").take(1000)) }
+                catch (e: Exception) { JSONObject().put("error", BrowserDiagnosticPrivacy.errorText(e.message)) }
                 runCatching { reply.send(Message.obtain(null, LocalBrowserClient.REQUEST).apply { data = Bundle().apply { putString("id", bundle.getString("id")); putString("result", result.toString()) } }) }
             }
             true
