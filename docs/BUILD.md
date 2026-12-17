@@ -114,3 +114,16 @@ OC_VERSION_CODE=6 OC_VERSION_NAME=0.6.0-agents-browser CI=true ./gradlew --max-w
 ```
 
 `TESTES_0_6.md` registra os testes e limitações; `VERSAO_0_6.md` descreve as ferramentas reais. Não inclua chaves de assinatura nem dados do diretório privado no código-fonte. O APK fornecido usa a chave local anterior, que permanece privada, para atualização sem desinstalar.
+
+## Release assinado ARM64 (GitHub Actions)
+
+O workflow manual `.github/workflows/release-arm64.yml` compila o runtime nativo e gera o APK `optimized` assinado, sem depuração (`isDebuggable=false`, R8 e redução de recursos), verifica assinatura, alinhamento de 16 KiB, manifesto de runtime, pacote, `versionCode` e `versionName`, e publica uma GitHub Release com o APK, `SHA256SUMS`, `.sha256`, `runtime-verification.txt` e `apksigner.txt`.
+
+A chave persistente fica no segredo `OC_SIGNING_KEYSTORE_BASE64` (PKCS12/base64 com alias `androiddebugkey`, senhas `android`). Sem o segredo o workflow gera uma chave temporária e avisa, mas releases publicadas devem usar a chave persistente para permitir atualização por cima. Dispare com:
+
+```sh
+gh workflow run release-arm64.yml --ref codex/warp-network-recovery \
+  -f version=0.8.2-warp-preview -f version_code=12 -f prerelease=true
+```
+
+O arquivo gerado é `app/build/outputs/apk/optimized/app-optimized.apk`; o workflow o renomeia para `OpenCode-<version>-arm64.apk` no asset da release.
