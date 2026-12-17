@@ -236,8 +236,8 @@ internal data class ModelInfoPayload(
     val limit: Limit? = null,
     val variants: List<Variant>? = null,
 ) {
-    @Serializable data class Capabilities(val input: List<String>? = null)
-    @Serializable data class Limit(val context: Int? = null)
+    @Serializable data class Capabilities(val input: List<String>? = null, val tools: Boolean? = null)
+    @Serializable data class Limit(val context: Int? = null, val output: Int? = null)
     @Serializable data class Variant(val id: String)
 
     // Match the server's protocol gate: Chat Completions can't carry audio.
@@ -275,6 +275,8 @@ internal data class ModelInfoPayload(
             name = name,
             inputs = capabilities?.input.orEmpty().filterTo(mutableSetOf()) { it != "audio" || acceptsAudio(version) },
             contextLimit = limit?.context?.takeIf { it > 0 },
+            outputLimit = limit?.output?.takeIf { it > 0 },
+            supportsTools = capabilities?.tools,
             catalogID = id?.takeIf { it != modelID },
             variants = (variants ?: emptyList()).map { it.id }.filter { it != "default" },
             canonicalProviderID = canonical,

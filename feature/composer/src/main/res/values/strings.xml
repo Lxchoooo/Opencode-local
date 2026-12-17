@@ -209,6 +209,10 @@
     <string name="composer_model_placeholder">Model</string>
     <string name="composer_model_list_full_description">Full</string>
     <string name="composer_model_list_half_description">Half</string>
+    <string name="composer_model_context_limit">Context %1$,d</string>
+    <string name="composer_model_output_limit">Output %1$,d</string>
+    <string name="composer_model_accepts_images">Images</string>
+    <string name="composer_model_supports_tools">Tools</string>
     <string name="composer_model_favorite_description">Favorite</string>
     <string name="composer_harness_effort_label">Local execution effort</string>
     <string name="composer_harness_effort_light">Local · Light</string>

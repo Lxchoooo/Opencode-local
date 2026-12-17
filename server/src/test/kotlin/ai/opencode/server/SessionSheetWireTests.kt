@@ -117,20 +117,23 @@ class SessionSheetWireTests {
         }
     }
 
-    @Test fun modelCatalogCarriesTheContextWindow() = runTest {
+    @Test fun modelCatalogCarriesDeclaredLimitsAndCapabilities() = runTest {
         val fixture = WireFixture { request ->
             when (request.path) {
                 "/api/model" -> Reply.Json(
                     200,
-                    """{"data":[{"id":"alias","modelID":"api-model","providerID":"p","name":"Model","enabled":true,"status":"active","limit":{"context":400000,"output":32000}},{"id":"same","modelID":"same","providerID":"p","name":"Same","enabled":true,"status":"active","limit":{"context":0,"output":1}}]}""",
+                    """{"data":[{"id":"alias","modelID":"api-model","providerID":"p","name":"Model","enabled":true,"status":"active","limit":{"context":400000,"output":32000},"capabilities":{"input":["text","image"],"tools":true}},{"id":"same","modelID":"same","providerID":"p","name":"Same","enabled":true,"status":"active","limit":{"context":0,"output":0},"capabilities":{"tools":false}},{"id":"unknown","modelID":"unknown","providerID":"p","name":"Unknown","enabled":true,"status":"active"}]}""",
                 )
                 else -> Reply.Json(200, """{"data":null}""")
             }
         }
         try {
             val catalog = OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/app")
-            assertEquals(listOf(400_000, null), catalog.models.map { it.contextLimit })
-            assertEquals(listOf("alias", null), catalog.models.map { it.catalogID })
+            assertEquals(listOf(400_000, null, null), catalog.models.map { it.contextLimit })
+            assertEquals(listOf(32_000, null, null), catalog.models.map { it.outputLimit })
+            assertEquals(listOf(true, false, null), catalog.models.map { it.supportsTools })
+            assertEquals(setOf("text", "image"), catalog.models.first().inputs)
+            assertEquals(listOf("alias", null, null), catalog.models.map { it.catalogID })
             assertTrue(catalog.models[0].matches(OpenCodeModelRef(id = "alias", providerID = "p")))
             assertFalse(catalog.models[0].matches(OpenCodeModelRef(id = "api-model", providerID = "p")))
             assertNull(catalog.models.model(OpenCodeModelRef(id = "api-model", providerID = "p")))

@@ -88,6 +88,10 @@ data class OpenCodeModel(
     val canonicalProviderID: String? = null,
     val catalogStatus: String = "active",
     val catalogEnabled: Boolean = true,
+    /** `limit.output`: the catalog’s maximum output tokens, if declared. */
+    val outputLimit: Int? = null,
+    /** `capabilities.tools`: null when the catalog provides no tool declaration. */
+    val supportsTools: Boolean? = null,
 ) {
     /** The catalog key: unique per provider, unlike [modelID]. */
     val key: String get() = catalogID ?: modelID

@@ -314,6 +314,8 @@ private fun OnePickerSectionHeader(title: String, isFirst: Boolean) {
 private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActions, modifier: Modifier = Modifier) {
     val removeFavoriteText = stringResource(R.string.composer_model_remove_favorite_action)
     val addFavoriteText = stringResource(R.string.composer_model_add_favorite_action)
+    val catalogSummary = modelCatalogSummary(item.model)
+    val subtitle = listOfNotNull(item.providerSubtitle, catalogSummary).joinToString(" · ").ifEmpty { null }
     val colors = OpenCodeTheme.colors
     val reduceMotion = rememberReduceMotion()
     val interaction = remember { MutableInteractionSource() }
@@ -378,7 +380,7 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                             )
                             .clearAndSetSemantics {
                                 contentDescription = item.model.name
-                                stateDescription = item.accessibilityValue
+                                stateDescription = listOfNotNull(item.accessibilityValue, catalogSummary).joinToString(", ")
                                 role = Role.Button
                                 selected = item.isCurrent
                                 onClick { actions.onPickModel(item); true }
@@ -408,7 +410,7 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            item.providerSubtitle?.let {
+                            subtitle?.let {
                                 Text(it, style = OpenCodeTextStyles.footnote, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -424,6 +426,20 @@ private fun OnePickerRowCell(item: OnePickerRowItem, actions: OnePickerListActio
             }
         }
     }
+}
+
+/** Catalog claims, not a live provider probe. Unknown data does not produce a badge. */
+@Composable
+private fun modelCatalogSummary(model: OpenCodeModel): String? {
+    val context = model.contextLimit?.takeIf { it > 0 }?.let {
+        stringResource(R.string.composer_model_context_limit, it)
+    }
+    val output = model.outputLimit?.takeIf { it > 0 }?.let {
+        stringResource(R.string.composer_model_output_limit, it)
+    }
+    val images = if ("image" in model.inputs) stringResource(R.string.composer_model_accepts_images) else null
+    val tools = if (model.supportsTools == true) stringResource(R.string.composer_model_supports_tools) else null
+    return listOfNotNull(context, output, images, tools).joinToString(" · ").ifEmpty { null }
 }
 
 /** A 0.35 s row hold (Android's long press is a little longer by default). */
