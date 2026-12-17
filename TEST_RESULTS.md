@@ -51,3 +51,11 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 
 - [Harness checks](https://github.com/taldoshawn/Opencode-local/actions/runs/50119507855): 54 testes Bun, 9 testes de recibos e 5 de identidade do APK passaram. Testes JVM Android e `lintDebug` passaram na terceira tentativa; as duas primeiras pararam no download de dependências com HTTP 429 do Maven Central.
 - [Build ARM64 de revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50119508016): assinatura v2, 14 bibliotecas ARM64 alinhadas e 7 checksums do runtime verificados. [ZIP de revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50119508016/artifacts/17147986456), SHA-256 `8460f7ebb789490a5b3698e1d0fdd767745d0bbc95575af72f94eed566c7a234`. Não é atualização de distribuição. Nenhuma release pública ou migração no Moto G34 foi executada.
+
+## Etapa de recuperação, contexto, interface e SAF
+
+- Motor integrado no Linux x86_64 com Bun 1.4.4 e upstream fixado: 61 Bun passaram. O binário recompilado aprovou `goal_review`, `loop_restart`, `loop_descriptions`, `loop_repair`, `permissions`, `checks` e `write_checkpoint`.
+- A fixture real de reinício matou o processo do motor depois de três falhas; o novo processo conservou a sessão e bloqueou a quarta execução sem produzir efeito adicional. O bloqueio é limitado a falhas assentadas, não garante reconciliação de comandos interrompidos.
+- A fixture de contexto retornou a evidência em linha 1, coluna UTF-16 4804, com resposta dentro de 1024 bytes.
+- Host JVM: 11 cenários do importador com sistema de arquivos real; um ensaio separado em dois processos verificou que o estágio ativo não é removido e que o estágio abandonado após encerramento abrupto pode ser recuperado. O adaptador SAF foi compilado contra o SDK Android 35. Também passaram seis casos de mascaramento/permissões e quatro casos de lógica do seletor em harnesses JVM; não são testes instrumentados.
+- 14 testes Python de benchmark, incluindo seis da CLI com ADB simulado. Os 14 testes Python existentes de validação de distribuição também passaram. Não há números físicos de desempenho ou validação de migração no Moto G34. CI Android e APK ARM64 desta etapa devem ser registrados após conferência dos jobs.
