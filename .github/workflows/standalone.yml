@@ -40,7 +40,10 @@ jobs:
       - name: SDK and sources
         shell: bash
         run: |
-          sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+          setup_sdk() { sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018'; }
+          # A damaged upstream SDK/NDK transfer fails before the project builds.
+          setup_sdk || { sleep 15; setup_sdk; }
+          test -s "$ANDROID_HOME/ndk/27.2.12479018/source.properties"
           engine_url="$(jq -r .engine.url standalone/SOURCES.lock.json)"
           engine_commit="$(jq -r .engine.commit standalone/SOURCES.lock.json)"
           git init work/engine
@@ -86,24 +89,49 @@ jobs:
           # Native runtime libraries and their manifest are staged under app/.
           rm -rf -- work/engine work/git work/ripgrep work/boringssl work/googletest work/bun
           df -h "$PWD" "$HOME"
-      - name: Build APK
+      - name: Build branch-specific test APK
+        id: build-apk
+        shell: bash
         run: |
           mkdir -p .local
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
-          bash standalone/scripts/gradle-ci.sh :app:assembleDebug
-      - name: Verify the signed ARM64 artifact
+          mkdir -p work/test-apk
+          if [[ "$GITHUB_REF" == refs/heads/codex/next-generation ]]; then
+            export OC_VERSION_NAME="ng-test-${GITHUB_SHA:0:12}"
+            bash standalone/scripts/gradle-ci.sh :app:assembleBenchmark
+            cp app/build/outputs/apk/benchmark/app-benchmark.apk work/test-apk/OpenCode-Local-Teste-arm64.apk
+            echo 'artifact=opencode-local-teste-arm64' >> "$GITHUB_OUTPUT"
+            echo 'package=ai.opencode.standalone.benchmark' >> "$GITHUB_OUTPUT"
+          else
+            bash standalone/scripts/gradle-ci.sh :app:assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk work/test-apk/app-debug.apk
+            echo 'artifact=standalone-arm64-review' >> "$GITHUB_OUTPUT"
+            echo 'package=ai.opencode.standalone.recovery' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify signed ARM64 APK and test package
         shell: bash
+        env:
+          EXPECTED_PACKAGE: ${{ steps.build-apk.outputs.package }}
         run: |
-          apk=app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
-          python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee app/build/outputs/apk/debug/runtime-verification.txt
-          sha256sum "$apk" > app/build/outputs/apk/debug/SHA256SUMS
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          shopt -s nullglob
+          files=(work/test-apk/*.apk)
+          [[ ${#files[@]} == 1 ]]
+          apk="${files[0]}"
+          "$sdk/aapt2" dump badging "$apk" > work/test-apk/apk-info.txt
+          actual="$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" work/test-apk/apk-info.txt)"
+          [[ "$actual" == "$EXPECTED_PACKAGE" ]]
+          grep -Fxq "native-code: 'arm64-v8a'" work/test-apk/apk-info.txt
+          if [[ "$EXPECTED_PACKAGE" == ai.opencode.standalone.benchmark ]]; then
+            grep -Fxq "application-label:'OpenCode Local (Test)'" work/test-apk/apk-info.txt
+          fi
+          "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee work/test-apk/signature.txt
+          "$sdk/zipalign" -c -P 16 4 "$apk"
+          python3 standalone/scripts/verify-apk-runtime.py "$apk" | tee work/test-apk/runtime-verification.txt
+          printf '%s\n' "$GITHUB_SHA" > work/test-apk/source-commit.txt
+          (cd work/test-apk && sha256sum -- *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: standalone-arm64-review
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/debug/SHA256SUMS
-            app/build/outputs/apk/debug/runtime-verification.txt
+          name: ${{ steps.build-apk.outputs.artifact }}
+          path: work/test-apk/
           if-no-files-found: error
