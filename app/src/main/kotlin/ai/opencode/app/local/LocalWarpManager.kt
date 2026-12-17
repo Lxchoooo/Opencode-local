@@ -250,6 +250,12 @@ class LocalWarpManager(private val context: Context) {
                     if (epoch.get() != generation) return@launch
                     if (healthy) {
                         failures = 0
+                        synchronized(this@LocalWarpManager) {
+                            if (epoch.get() == generation && current === slot && mutable.value.phase == Phase.Failed) {
+                                mutable.value = State(Phase.Connected, checkNotNull(slot).ip)
+                                AppLog.network.info { "WARP: rota voltou a responder; conexão preservada" }
+                            }
+                        }
                     } else {
                         failures++
                         if (slot?.process?.isAlive == true && failures < 2) return@withLock
