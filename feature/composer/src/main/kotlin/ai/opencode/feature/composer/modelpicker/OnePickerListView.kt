@@ -439,7 +439,8 @@ private fun modelCatalogSummary(model: OpenCodeModel): String? {
     }
     val images = if ("image" in model.inputs) stringResource(R.string.composer_model_accepts_images) else null
     val tools = if (model.supportsTools == true) stringResource(R.string.composer_model_supports_tools) else null
-    return listOfNotNull(context, output, images, tools).joinToString(" · ").ifEmpty { null }
+    val facts = listOfNotNull(context, output, images, tools).joinToString(" · ")
+    return if (facts.isEmpty()) null else stringResource(R.string.composer_model_catalog_summary, facts)
 }
 
 /** A 0.35 s row hold (Android's long press is a little longer by default). */

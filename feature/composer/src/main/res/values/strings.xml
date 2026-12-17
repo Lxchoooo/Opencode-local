@@ -209,6 +209,7 @@
     <string name="composer_model_placeholder">Model</string>
     <string name="composer_model_list_full_description">Full</string>
     <string name="composer_model_list_half_description">Half</string>
+    <string name="composer_model_catalog_summary">Catalog: %1$s</string>
     <string name="composer_model_context_limit">Context %1$,d</string>
     <string name="composer_model_output_limit">Output %1$,d</string>
     <string name="composer_model_accepts_images">Images</string>

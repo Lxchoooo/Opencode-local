@@ -213,6 +213,7 @@
     <string name="composer_model_placeholder">Modelo</string>
     <string name="composer_model_list_full_description">Tela inteira</string>
     <string name="composer_model_list_half_description">Meia tela</string>
+    <string name="composer_model_catalog_summary">Catálogo: %1$s</string>
     <string name="composer_model_context_limit">Contexto %1$,d</string>
     <string name="composer_model_output_limit">Saída %1$,d</string>
     <string name="composer_model_accepts_images">Imagens</string>
