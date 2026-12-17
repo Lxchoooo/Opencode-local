@@ -113,3 +113,9 @@ A revisão de runtime `6d3af5ae48a36dd85094a61f0956c385267a1745` gerou o [APK AR
 | L: subagentes | review e permissions verificam revisão separada e ausência de escalada de permissões. |
 | M: streaming intercalado | communication fragmenta UTF-8 e intercala texto/ferramenta, preservando uma única mensagem real. |
 | N: limites | provider_quota, provider_long_wait e persistência nativa. Alternativa automática de modelo/contexto exige implementação adicional. |
+
+## Prazo do teste de durabilidade no PR
+
+A execução automática [49939576629](https://github.com/taldoshawn/Opencode-local/actions/runs/49939576629) interrompeu o teste de restaurações encadeadas no prazo padrão do Bun, 5000 ms; não registrou falha de asserção. O mesmo teste passou nas rodadas anteriores. Um perfil local contou 92 chamadas fsyncSync de journaling nesse cenário, além das operações assíncronas do gravador.
+
+Esse teste funcional agora tem prazo próprio de 30 segundos, mantendo todas as verificações de recibos, conteúdo e conflito por troca externa de inode. O timeout global e o código de produção permanecem iguais. Uma prova local com atraso artificial explícito de 75 ms por fsync passou em 7,13 s, com as sete asserções; a suíte normal voltou a passar nos 49 casos. Esse ensaio é injeção de latência para validar o orçamento de teste, não medição do disco do runner ou do Moto G34.

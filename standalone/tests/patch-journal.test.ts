@@ -143,7 +143,7 @@ test("successive restores use exact receipts and still refuse external edits", (
   fs.renameSync(outside, file)
   expect((await restorePatch(root, fourth)).conflicts).toEqual(["chain.txt"])
   expect(fs.readFileSync(file, "utf8")).toBe("B")
-}))
+}), 30_000)
 
 test("local edits fail explicitly when a checkpoint cannot be stored", () => fixture(async root => {
   const file = path.join(root, "limit.txt")
