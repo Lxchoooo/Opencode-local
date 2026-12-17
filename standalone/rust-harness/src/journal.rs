@@ -1,0 +1,356 @@
+//! Bounded checkpoint journal for an application-private directory.
+//! Opening never runs an operation. Confirmation and recovery are explicit.
+use crate::{Event, State, TransitionError};
+use std::{
+    ffi::OsString,
+    fmt,
+    fs::{self, File, OpenOptions, TryLockError},
+    io::{self, Read, Write},
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
+};
+
+const MAGIC: &[u8; 8] = b"OCLJRNL1";
+const HEADER: usize = MAGIC.len() + 8;
+const RECORD: usize = 9;
+const FOOTER: usize = 8;
+pub const MAX_EVENTS: usize = 4096;
+const MAX_BYTES: usize = HEADER + MAX_EVENTS * RECORD + FOOTER;
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+#[derive(Debug)]
+pub enum JournalError {
+    Io(io::Error),
+    InvalidPath,
+    Busy,
+    TooLarge,
+    InvalidRecord,
+    InvalidTransition(TransitionError),
+    /// Rename succeeded but parent synchronization failed; inspect on reopening.
+    CommitUncertain(io::Error),
+    ReopenRequired,
+}
+
+impl fmt::Display for JournalError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io(e) => write!(f, "falha de armazenamento do checkpoint: {e}"),
+            Self::InvalidPath => {
+                f.write_str("o checkpoint precisa ser um arquivo comum em pasta privada")
+            }
+            Self::Busy => f.write_str("checkpoint já está em uso por outro processo"),
+            Self::TooLarge => f.write_str("checkpoint atingiu o limite de eventos"),
+            Self::InvalidRecord => f.write_str("formato de checkpoint inválido ou desconhecido"),
+            Self::InvalidTransition(e) => write!(f, "transição recusada: {e}"),
+            Self::CommitUncertain(e) => write!(
+                f,
+                "gravação incerta, reabra o checkpoint antes de continuar: {e}"
+            ),
+            Self::ReopenRequired => f.write_str("feche e reabra o checkpoint antes de continuar"),
+        }
+    }
+}
+impl std::error::Error for JournalError {}
+impl From<io::Error> for JournalError {
+    fn from(error: io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+#[derive(Debug)]
+pub struct Journal {
+    path: PathBuf,
+    _writer_lock: File,
+    events: Vec<Event>,
+    state: State,
+    reopen_required: bool,
+}
+
+impl Journal {
+    /// All writers must cooperate and preserve the sidecar lock. Use an existing
+    /// app-private directory and a filesystem supporting atomic rename and sync.
+    pub fn open(path: impl AsRef<Path>) -> Result<Self, JournalError> {
+        let path = path.as_ref();
+        let name = path.file_name().ok_or(JournalError::InvalidPath)?;
+        if name.to_str().is_none_or(|name| name.starts_with('.')) {
+            return Err(JournalError::InvalidPath);
+        }
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        let path = parent.canonicalize()?.join(name);
+        let lock_path = sidecar(&path, ".lock");
+        regular_or_missing(&lock_path)?;
+        let lock = private_options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(lock_path)?;
+        match lock.try_lock() {
+            Ok(()) => {}
+            Err(TryLockError::WouldBlock) => return Err(JournalError::Busy),
+            Err(TryLockError::Error(e)) => return Err(e.into()),
+        }
+        let events = if regular_or_missing(&path)? {
+            let mut bytes = Vec::new();
+            File::open(&path)?
+                .take((MAX_BYTES + 1) as u64)
+                .read_to_end(&mut bytes)?;
+            decode(&bytes)?
+        } else {
+            Vec::new()
+        };
+        let mut state = State::new();
+        for &event in &events {
+            state
+                .apply(event)
+                .map_err(JournalError::InvalidTransition)?;
+        }
+        Ok(Self {
+            path,
+            _writer_lock: lock,
+            events,
+            state,
+            reopen_required: false,
+        })
+    }
+
+    pub fn state(&self) -> &State {
+        &self.state
+    }
+    pub fn len(&self) -> usize {
+        self.events.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.events.is_empty()
+    }
+
+    pub fn append(&mut self, event: Event) -> Result<(), JournalError> {
+        if self.reopen_required {
+            return Err(JournalError::ReopenRequired);
+        }
+        let mut next = self.state;
+        next.apply(event).map_err(JournalError::InvalidTransition)?;
+        if event == Event::Recover && next == self.state {
+            return Ok(());
+        }
+        let reserve = if matches!(event, Event::Start { .. }) {
+            4
+        } else {
+            1
+        };
+        // Starting an operation must leave room for its recovery, confirmation and terminal event.
+        if MAX_EVENTS - self.events.len() < reserve {
+            return Err(JournalError::TooLarge);
+        }
+        let bytes = encode(
+            self.events.iter().chain(std::iter::once(&event)),
+            self.events.len() + 1,
+        );
+        if let Err(error) = replace_durably(&self.path, &bytes) {
+            self.reopen_required = matches!(error, JournalError::CommitUncertain(_));
+            return Err(error);
+        }
+        self.events.push(event);
+        self.state = next;
+        Ok(())
+    }
+}
+
+fn regular_or_missing(path: &Path) -> Result<bool, JournalError> {
+    match fs::symlink_metadata(path) {
+        Ok(data) if data.file_type().is_file() => Ok(true),
+        Ok(_) => Err(JournalError::InvalidPath),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(err) => Err(err.into()),
+    }
+}
+
+fn private_options() -> OpenOptions {
+    let mut options = OpenOptions::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options
+}
+
+fn sidecar(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = OsString::from(".");
+    name.push(path.file_name().expect("checked checkpoint basename"));
+    name.push(suffix);
+    path.with_file_name(name)
+}
+
+fn replace_durably(path: &Path, bytes: &[u8]) -> Result<(), JournalError> {
+    let parent = path.parent().ok_or(JournalError::InvalidPath)?;
+    let directory = File::open(parent)?;
+    for _ in 0..128 {
+        let nonce = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let tmp = sidecar(path, &format!(".tmp.{}.{nonce}", std::process::id()));
+        let mut handle = match private_options().write(true).create_new(true).open(&tmp) {
+            Ok(file) => file,
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(err) => return Err(err.into()),
+        };
+        if let Err(err) = handle.write_all(bytes).and_then(|()| handle.sync_all()) {
+            drop(handle);
+            let _ = fs::remove_file(&tmp);
+            return Err(err.into());
+        }
+        drop(handle);
+        if let Err(err) = fs::rename(&tmp, path) {
+            let _ = fs::remove_file(&tmp);
+            return Err(err.into());
+        }
+        return directory.sync_all().map_err(JournalError::CommitUncertain);
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "checkpoint temp file unavailable",
+    )
+    .into())
+}
+
+// This detects accidental corruption, not a malicious writer.
+fn checksum(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf29ce484222325_u64, |result, &byte| {
+        (result ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+    })
+}
+
+fn encode<'a>(events: impl Iterator<Item = &'a Event>, count: usize) -> Vec<u8> {
+    let mut bytes = Vec::with_capacity(HEADER + count * RECORD + FOOTER);
+    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(&(count as u64).to_le_bytes());
+    for event in events {
+        let (kind, id) = match *event {
+            Event::Start { id } => (1, id),
+            Event::ConfirmApplied { id } => (2, id),
+            Event::ConfirmNotApplied { id } => (3, id),
+            Event::Recover => (4, 0),
+            Event::Complete => (5, 0),
+            Event::Cancel => (6, 0),
+        };
+        bytes.push(kind);
+        bytes.extend_from_slice(&id.to_le_bytes());
+    }
+    let sum = checksum(&bytes);
+    bytes.extend_from_slice(&sum.to_le_bytes());
+    bytes
+}
+
+fn decode(bytes: &[u8]) -> Result<Vec<Event>, JournalError> {
+    if bytes.len() > MAX_BYTES {
+        return Err(JournalError::TooLarge);
+    }
+    if bytes.len() < HEADER + FOOTER || !bytes.starts_with(MAGIC) {
+        return Err(JournalError::InvalidRecord);
+    }
+    let count = u64::from_le_bytes(bytes[8..HEADER].try_into().expect("fixed header"));
+    if count > MAX_EVENTS as u64 {
+        return Err(JournalError::TooLarge);
+    }
+    let end = bytes.len() - FOOTER;
+    if end != HEADER + count as usize * RECORD
+        || checksum(&bytes[..end])
+            != u64::from_le_bytes(bytes[end..].try_into().expect("fixed footer"))
+    {
+        return Err(JournalError::InvalidRecord);
+    }
+    bytes[HEADER..end]
+        .chunks_exact(RECORD)
+        .map(|record| {
+            let id = u64::from_le_bytes(record[1..].try_into().expect("fixed record"));
+            match (record[0], id) {
+                (1, 1..) => Ok(Event::Start { id }),
+                (2, 1..) => Ok(Event::ConfirmApplied { id }),
+                (3, 1..) => Ok(Event::ConfirmNotApplied { id }),
+                (4, 0) => Ok(Event::Recover),
+                (5, 0) => Ok(Event::Complete),
+                (6, 0) => Ok(Event::Cancel),
+                _ => Err(JournalError::InvalidRecord),
+            }
+        })
+        .collect()
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    struct TestDir(PathBuf);
+    impl TestDir {
+        fn new() -> Self {
+            let root = std::env::temp_dir();
+            loop {
+                let nonce = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+                let path = root.join(format!("oc-journal-test-{}-{nonce}", std::process::id()));
+                match fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+                    Err(e) => panic!("could not create test dir: {e}"),
+                }
+            }
+        }
+    }
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn writer_lock_serializes_handles_and_is_reacquirable_after_drop() {
+        let dir = TestDir::new();
+        let path = dir.0.join("task.bin");
+        let mut first = Journal::open(&path).unwrap();
+        assert!(matches!(Journal::open(&path), Err(JournalError::Busy)));
+        first.append(Event::Start { id: 1 }).unwrap();
+        drop(first);
+        let second = Journal::open(&path).unwrap();
+        assert_eq!(second.len(), 1);
+        assert_eq!(second.state().phase(), crate::Phase::InFlight { id: 1 });
+    }
+
+    #[test]
+    fn structurally_valid_but_impossible_history_fails_closed() {
+        let dir = TestDir::new();
+        let path = dir.0.join("task.bin");
+        let impossible = [Event::ConfirmApplied { id: 1 }];
+        let bytes = encode(impossible.iter(), 1);
+        fs::write(&path, &bytes).unwrap();
+        assert!(matches!(
+            Journal::open(&path),
+            Err(JournalError::InvalidTransition(_))
+        ));
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+
+    #[test]
+    fn operation_at_capacity_can_still_recover_confirm_and_finish() {
+        let dir = TestDir::new();
+        let path = dir.0.join("task.bin");
+        let count = ((MAX_EVENTS - 4) / 2) as u64;
+        let completed: Vec<_> = (1..=count)
+            .flat_map(|id| [Event::Start { id }, Event::ConfirmApplied { id }])
+            .collect();
+        fs::write(&path, encode(completed.iter(), completed.len())).unwrap();
+        let mut log = Journal::open(&path).unwrap();
+        let id = count + 1;
+        log.append(Event::Start { id }).unwrap();
+        log.append(Event::Recover).unwrap();
+        log.append(Event::Recover).unwrap(); // no-op, consumes no space
+        log.append(Event::ConfirmApplied { id }).unwrap();
+        assert!(matches!(
+            log.append(Event::Start { id: id + 1 }),
+            Err(JournalError::TooLarge)
+        ));
+        log.append(Event::Complete).unwrap();
+        assert_eq!(log.len(), MAX_EVENTS);
+        assert_eq!(log.state.phase(), crate::Phase::Completed);
+    }
+}

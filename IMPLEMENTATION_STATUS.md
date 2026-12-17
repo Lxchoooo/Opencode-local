@@ -42,3 +42,7 @@ Veja [distribuição e migração](docs/next-generation/RELEASE_AND_MIGRATION.md
 A orientação atual é manter a interface que já está no OpenCode Local. Os layouts dos mockups e a proposta experimental de agrupamento visual não entram neste candidato. O trabalho restante prioriza motor, navegador, ferramentas, arquivos e testes na interface existente.
 
 O build de revisão na branch de desenvolvimento passa a usar a variante ARM64 `.benchmark`, identificada como “OpenCode Local (Teste)” em português, com dados privados separados. A assinatura de CI é descartável; não é atualização da instalação diária nem de um APK de teste anterior. Abra pelo ícone de teste e use uma pasta descartável. Não atribua a essa cópia preferência para abrir links do OpenCode e não use a pasta ou credenciais do app diário para a primeira verificação. Sem release nova ou mudança no main.
+
+## Primeiro módulo do núcleo Rust
+
+O checkpoint Rust independente já existe em [standalone/rust-harness](standalone/rust-harness). Nove testes no Linux passaram, incluindo matar um subprocesso depois da gravação da intenção, impedir reexecução e exigir conciliação; o tipo ARM64 Android passou em `cargo check`. O APK ainda usa TypeScript/Bun, a interface fica como está, e nenhum fluxo WARP foi alterado. Cargo check não gera um executável Android nem mede RAM.

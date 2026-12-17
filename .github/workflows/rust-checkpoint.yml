@@ -1,0 +1,35 @@
+name: Rust checkpoint prototype
+
+on:
+  push:
+    branches: [codex/next-generation]
+    paths:
+      - 'standalone/rust-harness/**'
+      - '.github/workflows/rust-checkpoint.yml'
+  pull_request:
+    paths:
+      - 'standalone/rust-harness/**'
+      - '.github/workflows/rust-checkpoint.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  checkpoint-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: standalone/rust-harness
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust and Android target
+        run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt --target aarch64-linux-android
+      - name: Validate format and reproduce process-interruption tests
+        run: |
+          cargo +1.91.1 fmt -- --check
+          cargo +1.91.1 test --locked --offline --all-targets
+      - name: Type-check for Android ARM64 (no linker or runtime)
+        run: cargo +1.91.1 check --locked --offline --all-targets --target aarch64-linux-android
