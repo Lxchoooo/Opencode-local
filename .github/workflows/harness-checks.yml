@@ -22,7 +22,7 @@ on:
         default: all
         options: [all, engine]
   push:
-    branches: [harness-reliability-088]
+    branches: [harness-reliability-088, codex/next-generation]
 
 permissions:
   contents: read
