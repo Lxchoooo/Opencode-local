@@ -33,15 +33,40 @@ class LocalBrowserActivity : ComponentActivity() {
     private val runtime by lazy { dependency(LocalBrowserRuntime) }
     private var browser by mutableStateOf<WebView?>(null)
     private var launchError by mutableStateOf("")
-    private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> lifecycleScope.launch { runCatching { runtime.manualUpload(uri) }.onFailure { launchError = it.message.orEmpty() } } }
-    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { values -> runtime.permission(values.isNotEmpty() && values.values.all { it }) }
+    private var chooserInFlight: String? = null
+    private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val id = chooserInFlight
+        chooserInFlight = null
+        if (id != null) lifecycleScope.launch {
+            runCatching { runtime.manualUpload(id, uri) }.onFailure { launchError = it.message.orEmpty() }
+        }
+    }
+    private var permissionInFlight by mutableStateOf<String?>(null)
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { values ->
+        val id = permissionInFlight
+        permissionInFlight = null
+        if (id != null) runtime.permission(id, values.isNotEmpty() && values.values.all { it })
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
+        chooserInFlight = savedInstanceState?.getString("browser.chooserInFlight")
         enableEdgeToEdge(); super.onCreate(savedInstanceState)
         setContent { OpenCodeAppTheme { Content() } }
     }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("browser.chooserInFlight", chooserInFlight)
+        super.onSaveInstanceState(outState)
+    }
     private fun attach() {
         runCatching { browser = runtime.attach(this) }.onFailure { launchError = it.message ?: "Android System WebView indisponível" }
-        runtime.onPicker = { types -> picker.launch(types) }
+        runtime.onPicker = { id, types ->
+            if (chooserInFlight != null) false else {
+                chooserInFlight = id
+                runCatching { picker.launch(types) }.onFailure {
+                    chooserInFlight = null
+                    launchError = BrowserDiagnosticPrivacy.errorText(it.message)
+                }.isSuccess
+            }
+        }
         runtime.onViewChanged = { browser = it }
         intent.dataString?.let { value -> runCatching { runtime.navigate(value) }.onFailure { launchError = it.message.orEmpty() } }
     }
@@ -121,10 +146,16 @@ class LocalBrowserActivity : ComponentActivity() {
                 for (i in entries.length() - 1 downTo 0) { val item = entries.getJSONObject(i); SettingsButtonRow(title = item.optString("title").ifBlank { item.getString("url") }, onClick = { runtime.manual(true); runtime.navigate(item.getString("url")); history = false }) }
             }
         }, confirmButton = { TextButton(onClick = { history = false }) { Text(getString(R.string.local_settings_close)) } })
-        state.approval?.let { file -> OpenCodeAlertDialog(onDismissRequest = { runtime.approveUpload(false) }, title = { Text(getString(R.string.local_browser_upload_title)) }, text = { Text(getString(R.string.local_browser_upload_consent, file.name, file.bytes, file.origin, file.sha256)) }, confirmButton = { TextButton(onClick = { runtime.approveUpload(true) }) { Text(getString(R.string.local_apklint_allow)) } }, dismissButton = { TextButton(onClick = { runtime.approveUpload(false) }) { Text(getString(R.string.local_apklint_deny)) } }) }
-        if (state.permissionResources.isNotEmpty()) OpenCodeAlertDialog(onDismissRequest = { runtime.permission(false) }, title = { Text(getString(R.string.local_browser_permissions)) }, text = { Text(state.permissionOrigin + "\n" + state.permissionResources.joinToString("\n")) }, confirmButton = { TextButton(onClick = {
-            val needed = state.permissionResources.mapNotNull { when (it) { PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO; PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA; else -> null } }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-            if (needed.isEmpty()) runtime.permission(true) else permissions.launch(needed.toTypedArray())
-        }) { Text(getString(R.string.local_browser_allow_once)) } }, dismissButton = { TextButton(onClick = { runtime.permission(false) }) { Text(getString(R.string.local_apklint_deny)) } })
+        state.approval?.let { file -> OpenCodeAlertDialog(onDismissRequest = { runtime.approveUpload(file.id, false) }, title = { Text(getString(R.string.local_browser_upload_title)) }, text = { Text(getString(R.string.local_browser_upload_consent, file.name, file.bytes, file.origin, file.sha256)) }, confirmButton = { TextButton(onClick = { runtime.approveUpload(file.id, true) }) { Text(getString(R.string.local_apklint_allow)) } }, dismissButton = { TextButton(onClick = { runtime.approveUpload(file.id, false) }) { Text(getString(R.string.local_apklint_deny)) } }) }
+        val permissionId = state.permissionId
+        val permissionOrigin = state.permissionOrigin
+        val permissionResources = state.permissionResources
+        if (permissionId.isNotEmpty() && permissionResources.isNotEmpty()) OpenCodeAlertDialog(onDismissRequest = { runtime.permission(permissionId, false) }, title = { Text(getString(R.string.local_browser_permissions)) }, text = { Text(permissionOrigin + "\n" + permissionResources.joinToString("\n")) }, confirmButton = { TextButton(enabled = permissionInFlight == null, onClick = {
+            val needed = permissionResources.mapNotNull { when (it) { PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO; PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA; else -> null } }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+            if (needed.isEmpty()) runtime.permission(permissionId, true) else {
+                permissionInFlight = permissionId
+                permissions.launch(needed.toTypedArray())
+            }
+        }) { Text(getString(R.string.local_browser_allow_once)) } }, dismissButton = { TextButton(onClick = { runtime.permission(permissionId, false) }) { Text(getString(R.string.local_apklint_deny)) } })
     }
 }

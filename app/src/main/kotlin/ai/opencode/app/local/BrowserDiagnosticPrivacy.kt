@@ -34,6 +34,51 @@ internal object BrowserDiagnosticPrivacy {
         unknownError,
     )
 
+    const val pageContext = 256
+    private const val hidden = "[redacted]"
+    private val credentials = listOf(
+        Regex("""(?im)\b(?:set-cookie|cookie|proxy-authorization|authorization)[ \t]*:[ \t]*([^\r\n]+)"""),
+        Regex("""(?i)\b(?:password|passwd|senha|client[-_ ]secret|secret|api[-_ ]?key|access[-_ ]token|refresh[-_ ]token|session[-_ ]token|id[-_ ]token|token)["']?[ \t]*[:=][ \t]*("[^"\r\n]*"|'[^'\r\n]*'|[^\s&,;}<>"']+)"""),
+        Regex("""(?i)\bbearer[ \t]+([A-Z0-9_.~+/-]{8,}={0,2})"""),
+        Regex("""\b(eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}|(?:gh[pousr]_|github_pat_|sk_live_|sk_test_|sk-proj-)[A-Za-z0-9_-]{12,})\b"""),
+    )
+    private val urls = Regex("""(?i)\bhttps?://[^\s<>"']+""")
+
+    /**
+     * Best-effort common credential masking. Ranges are from the source text,
+     * not the redacted output, so paging preserves the original offsets.
+     */
+    fun pageText(value: String, start: Int = 0, length: Int = value.length): String {
+        val begin = start.coerceIn(0, value.length)
+        val end = begin + length.coerceIn(0, value.length - begin)
+        if (begin == end) return ""
+        val spans = credentials.flatMap { pattern ->
+            pattern.findAll(value).mapNotNull { it.groups[1]?.range }.toList()
+        } + urls.findAll(value).filter {
+            '?' in it.value || '#' in it.value || '@' in it.value.substringAfter("://").substringBefore('/')
+        }.map { it.range }.toList()
+        return buildString {
+            var cursor = begin
+            for (span in spans.sortedWith(compareBy<IntRange> { it.first }.thenByDescending { it.last })) {
+                if (span.last < cursor || span.first >= end) continue
+                if (span.first >= cursor) {
+                    append(value, cursor, span.first)
+                    append(hidden)
+                } else if (cursor == begin) {
+                    append(hidden)
+                }
+                cursor = minOf(span.last + 1, end)
+            }
+            append(value, cursor, end)
+        }
+    }
+
+    fun permissionMatches(expectedId: String, currentId: String, requestedOrigin: String, activeUrl: String): Boolean {
+        val origin = originOnly(activeUrl)
+        return expectedId.isNotEmpty() && expectedId == currentId &&
+            origin.isNotEmpty() && origin != "about:blank" && origin == originOnly(requestedOrigin)
+    }
+
     fun originOnly(value: String): String {
         if (value == "about:blank") return value
         if (value.length > 8192) return ""

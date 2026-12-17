@@ -2,6 +2,7 @@ package ai.opencode.app.local
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BrowserDiagnosticPrivacyTests {
@@ -22,6 +23,37 @@ class BrowserDiagnosticPrivacyTests {
         )) {
             assertEquals("", BrowserDiagnosticPrivacy.originOnly(input))
         }
+    }
+
+    @Test fun keepsOrdinaryContentButMasksCommonCredentialFieldsAndPrivateLinks() {
+        val input = "Example page\nAPI key: dummyKey123\nCookie: session=dummyCookie\n" +
+            "Authorization: Bearer dummyBearer123\npassword=\"dummy value\"\n" +
+            "Link https://example.test/page?token=dummyQuery#fragment\nSee https://example.test/help."
+        val output = BrowserDiagnosticPrivacy.pageText(input)
+        assertTrue(output.contains("Example page"))
+        assertTrue(output.contains("See https://example.test/help."))
+        assertTrue(output.contains("API key: [redacted]"))
+        for (secret in listOf("dummyKey123", "dummyCookie", "dummyBearer123", "dummy value", "dummyQuery", "fragment")) {
+            assertFalse(output.contains(secret))
+        }
+    }
+
+    @Test fun overlappingSourceWindowMasksCredentialsAtPageBoundariesWithoutShiftingOffsets() {
+        val input = "Opening text; access_token=dummySecretValue rest of section"
+        val start = input.indexOf("Secret")
+        assertEquals("[redacted] rest of section", BrowserDiagnosticPrivacy.pageText(input, start))
+        assertEquals("Opening text; access_token=[redacted]", BrowserDiagnosticPrivacy.pageText(input, length = start))
+        assertEquals("", BrowserDiagnosticPrivacy.pageText(input, input.length + 1))
+    }
+
+    @Test fun requiresTheExactNativeApprovalRequestAndLiveOrigin() {
+        val requested = "https://example.test"
+        assertTrue(BrowserDiagnosticPrivacy.permissionMatches("current", "current", requested, "$requested/profile"))
+        assertFalse(BrowserDiagnosticPrivacy.permissionMatches("previous", "current", requested, requested))
+        assertFalse(BrowserDiagnosticPrivacy.permissionMatches("current", "current", requested, "https://other.test"))
+        assertFalse(BrowserDiagnosticPrivacy.permissionMatches("current", "current", requested, "about:blank"))
+        assertFalse(BrowserDiagnosticPrivacy.permissionMatches("current", "current", requested, "$requested:8443"))
+        assertFalse(BrowserDiagnosticPrivacy.permissionMatches("", "", requested, requested))
     }
 
     @Test fun onlyKnownBrowserMessagesAndBareHttpStatusesCanBeExported() {
