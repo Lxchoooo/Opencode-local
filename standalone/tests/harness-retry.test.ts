@@ -54,6 +54,7 @@ test("persisted progress clears only its session and expiry or clock reversal do
   } finally { guard.close() }
 }))
 
+// This stress test performs 530 real commits; hosted-runner disks can be slower.
 test("SQLite state is bounded across sessions and while changing input repeatedly", () => withDatabase(file => {
   const now = () => 5_000
   let guard = new HarnessRetry(file, now)
@@ -69,7 +70,7 @@ test("SQLite state is bounded across sessions and while changing input repeatedl
     expect(attempt(0).count).toBe(0)
     expect(attempt(529).count).toBe(1)
   } finally { guard.close() }
-}))
+}), 45_000)
 
 test("an invalid store degrades to the in-memory breaker rather than blocking engine startup", () => withDatabase(file => {
   writeFileSync(file, "not a database")
