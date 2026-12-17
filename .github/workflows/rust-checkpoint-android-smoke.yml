@@ -1,0 +1,160 @@
+name: Rust checkpoint Android runtime smoke
+
+on:
+  push:
+    branches: [codex/next-generation]
+    paths:
+      - '.github/workflows/rust-checkpoint-android-smoke.yml'
+      - 'standalone/rust-harness/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: rust-checkpoint-android-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checkpoint-android-runtime:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/next-generation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ANDROID_SERIAL: emulator-5554
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned NDK and disposable x86_64 image
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$sdk_root"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(find "$sdk_root/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)"
+          fi
+          test -x "$sdkmanager"
+          timeout 15m "$sdkmanager" 'platform-tools' 'emulator' 'ndk;27.2.12479018' 'system-images;android-35;google_apis;x86_64'
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_root" "$sdk_root" >> "$GITHUB_ENV"
+          printf '%s\n' "$sdk_root/platform-tools" "$sdk_root/emulator" "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
+      - name: Install emulator host audio library
+        shell: bash
+        run: |
+          # QEMU links libpulse.so.0 even when emulator audio is disabled.
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends libpulse0
+          # Use the SDK launcher: it configures the bundled QEMU/Qt library paths.
+          # Running ldd directly on QEMU reports those bundled libraries as missing.
+          timeout 20s emulator -version
+      - name: Link disposable x86_64 Android fixture
+        shell: bash
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal --target x86_64-linux-android
+          ndk_bin="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ndk_bin/x86_64-linux-android33-clang"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
+          test -x "$CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER"
+          cargo +1.91.1 build --manifest-path standalone/rust-harness/Cargo.toml --locked --offline --release --target x86_64-linux-android
+      - name: Exercise bound Rust checkpoint in disposable Android emulator
+        shell: bash
+        run: |
+          mkdir -p work/rust-avd
+          test -c /dev/kvm || { echo "::error::This runner has no hardware accelerator"; exit 1; }
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          timeout 20s emulator -accel-check
+          # Keep creator and emulator on the same private registry, regardless of runner defaults.
+          unset ANDROID_SDK_HOME
+          export ANDROID_USER_HOME="$RUNNER_TEMP/opencode-android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | timeout 60s avdmanager create avd --name opencode-rust-checkpoint --package 'system-images;android-35;google_apis;x86_64' --device pixel_6 --path "$ANDROID_AVD_HOME/opencode-rust-checkpoint.avd" --force
+          test -s "$ANDROID_AVD_HOME/opencode-rust-checkpoint.ini"
+          test -s "$ANDROID_AVD_HOME/opencode-rust-checkpoint.avd/config.ini"
+          timeout 20s emulator -list-avds | tr -d '\r' | grep -Fx 'opencode-rust-checkpoint'
+          timeout 20s adb start-server
+          devices() { timeout 15s adb devices | awk 'NR > 1 && NF { print $1, $2 }'; }
+          before="$(devices)"
+          [[ -z "$before" ]] || { echo "::error::The fixture requires an empty ADB server"; exit 1; }
+
+          emulator -avd opencode-rust-checkpoint -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu software > work/rust-avd/emulator.log 2>&1 &
+          emulator_pid="$!"
+          cleanup() {
+            timeout 10s adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1 || true
+            kill "$emulator_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for _ in $(seq 1 60); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -n 80 work/rust-avd/emulator.log
+              exit 1
+            fi
+            if [[ "$(timeout 3s adb -s "$ANDROID_SERIAL" get-state 2>/dev/null || true)" == device ]]; then
+              ready=true
+              break
+            fi
+            sleep 3
+          done
+          if [[ "$ready" != true ]]; then
+            tail -n 80 work/rust-avd/emulator.log
+            exit 1
+          fi
+          timeout 180s bash -c '
+            until [[ "$(timeout 10s adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do
+              sleep 3
+            done
+          '
+          live="$(devices)"
+          [[ "$live" == "$ANDROID_SERIAL device" ]] || { echo "::error::Expected exactly the connected fixture emulator"; exit 1; }
+          adb_fixture() { timeout 20s adb -s "$ANDROID_SERIAL" "$@"; }
+          test "$(adb_fixture shell getprop ro.build.version.sdk | tr -d '\r')" = 35
+          test "$(adb_fixture shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
+          remote="$(adb_fixture shell mktemp -d /data/local/tmp/ocl-rust.XXXXXXXX | tr -d '\r')"
+          [[ "$remote" =~ ^/data/local/tmp/ocl-rust\.[a-zA-Z0-9]{8}$ ]]
+          probe="$remote/probe"
+          journal="$remote/checkpoint"
+          adb_fixture push standalone/rust-harness/target/x86_64-linux-android/release/opencode-rust-harness "$probe"
+          adb_fixture shell chmod 700 "$probe"
+          workspace=11111111111111111111111111111111
+          task=22222222222222222222222222222222
+          other=33333333333333333333333333333333
+          bound() { adb_fixture shell "$probe" checkpoint-bound "$journal" "$workspace" "$@"; }
+          reject() {
+            local output rc
+            set +e
+            output="$(bound "$@" 2>&1)"
+            rc=$?
+            set -e
+            printf '%s\n' "$output"
+            [[ "$rc" -eq 1 && "$output" == *"$expected"* ]]
+          }
+          digest() {
+            adb_fixture exec-out cat "$journal" | sha256sum | cut -d ' ' -f 1
+          }
+          {
+            expected='Não foi possível abrir o checkpoint' reject "$task" status
+            bound "$task" init | grep -Fx 'phase=Ready'
+            bound "$task" start 1 | grep -Fx 'phase=InFlight { id: 1 }'
+            before="$(digest)"
+            bound "$task" status | grep -Fx 'phase=NeedsReview { id: 1 }'
+            expected='checkpoint pertence a outra tarefa ou workspace' reject "$other" recover
+            expected='Operação recusada no checkpoint' reject "$task" start 2
+            test "$(digest)" = "$before"
+            bound "$task" recover | grep -Fx 'phase=NeedsReview { id: 1 }'
+            after="$(digest)"
+            test "$after" != "$before"
+            bound "$task" recover | grep -Fx 'phase=NeedsReview { id: 1 }'
+            test "$(digest)" = "$after"
+            bound "$task" confirm-applied 1 | grep -Fx 'phase=Ready'
+            bound "$task" start 2 | grep -Fx 'phase=InFlight { id: 2 }'
+            echo "PASS: Android 35 x86_64, isolated CLI fixture, no app integration"
+          } | tee work/rust-avd/checkpoint-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-checkpoint-android-runtime-results
+          path: work/rust-avd/
+          if-no-files-found: ignore
