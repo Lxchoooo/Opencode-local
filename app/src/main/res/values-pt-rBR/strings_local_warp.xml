@@ -1,11 +1,12 @@
 <resources>
     <string name="local_warp_title">Conectividade WARP</string>
     <string name="local_warp_description">Usa a adaptação wgcf e wireproxy extraída do instalar-termux, sem Termux ou Debian. Encaminha as requisições do motor por um proxy HTTP local; outros apps mantêm sua conexão. A rota ativa permanece enquanto outra é testada.</string>
-    <string name="local_warp_auto_note">Cotas de provedor não alteram a rota nem reenviam mensagens. Aguarde a renovação indicada pelo serviço ou escolha explicitamente um modelo autorizado. Reconectar WARP verifica a conectividade com o perfil salvo; não garante outro IP público.</string>
+    <string name="local_warp_auto">Detectar cota gratuita ou HTTP 429 e rotacionar WARP</string>
+    <string name="local_warp_auto_note">Após erro confirmado de cota gratuita ou limite de requisições (HTTP 429) em modelo DeepSeek gratuito, troca para outro IP público diferente e ainda não usado e o sonda com uma sessão descartável antes de enviar “Continue.” no chat afetado. Erros de contexto, compactação, modelo e conteúdo são ignorados. Respeita Retry-After, evita eventos duplicados, pausa após cinco rotações em 30 minutos e repete rotação ou sonda falha após 3 minutos (até 3 vezes). As conexões da rota antiga encerram após 15 segundos; outros chats podem ser afetados. Outro IP pode não restabelecer a disponibilidade do provedor.</string>
     <string name="local_warp_connect">Conectar WARP e reiniciar motor</string>
     <string name="local_warp_import">Importar perfil WARP existente (.conf)</string>
     <string name="local_warp_imported">Perfil WARP importado para o armazenamento privado. Conecte o WARP para ativá-lo.</string>
-    <string name="local_warp_rotate">Reconectar e testar WARP</string>
+    <string name="local_warp_rotate">Rotacionar IP WARP e testar rota</string>
     <string name="local_warp_disable">Desativar WARP e reiniciar motor</string>
     <string name="local_warp_off">WARP desconectado</string>
     <string name="local_warp_registering">Criando perfil WARP</string>

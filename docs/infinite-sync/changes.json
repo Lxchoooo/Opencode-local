@@ -47,8 +47,8 @@
     {
       "commit": "f26db1209af62094d2d5c02386e09f458fbb2779",
       "title": "fix(infinite): drive the watch turn retries iteratively, not recursively",
-      "status": "Não aplicável",
-      "decision": "Watcher Rust com recursão não é empacotado; observador de cota removido.",
+      "status": "Adaptado, P0",
+      "decision": "LocalQuotaWatcher em Kotlin agenda retries de recuperação em jobs iterativos (3 min, até 3) em vez de recursão; Rust não é empacotado.",
       "paths": [
         "opencode-app/crates/infinite-core/src/watch.rs"
       ]
@@ -733,7 +733,7 @@
       "commit": "5eadf451ed0f3ba0098b20b9d0fc8b2218c5d6c6",
       "title": "fix(infinite): stop the IP poll from reconnecting a live WARP tunnel",
       "status": "Adaptado, P0",
-      "decision": "ensureConnected: reutilização do processo com probe de saúde; reconnect explícito aceita mesmo IP.",
+      "decision": "ensureConnected reutiliza o processo vivo com probe de saúde; reconnect/rotação explícitos exigem IP público diferente e fora de used64.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs"
       ]
@@ -741,8 +741,8 @@
     {
       "commit": "5e60a0cf2281c8618aff42d7c079645078d8a8ed",
       "title": "fix(infinite): detect the free limit on a failure that never reached a step",
-      "status": "Excluído",
-      "decision": "A falha estruturada de cota permanece visível; não aciona rotação nem prompt automático.",
+      "status": "Implementado, P0",
+      "decision": "LocalQuotaWatcher observa session.execution.failed/session.step.failed/session.error com error.type provider.free-limit (data ou properties) e aciona rotação, probe e Continue.; HTTP 429 genérico também é recuperável.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs"
       ]
@@ -751,7 +751,7 @@
       "commit": "9ffbc8d494df0fc0bfb37ced2cb2e01993dcb980",
       "title": "fix(infinite): stop burning an address just because the exit changed",
       "status": "Adaptado, P0",
-      "decision": "Sem lista de IPs gastos. A conectividade não depende de IP diferente.",
+      "decision": "LocalWarpManager só grava em used64 o IP que falhou por cota/429; mudança de saída sem cota não queima endereço. Rotação exige IP diferente fora de used64 por 24 h.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs"
       ]
@@ -760,7 +760,7 @@
       "commit": "042fe84f7bf33ed53c7dfb416d146a396286cc31",
       "title": "fix(desktop): let Stop cancel the retries a failed rotation queued",
       "status": "Adaptado, P0",
-      "decision": "Não há fila de retry de rotação por cota. stop invalida operação e encerra processos.",
+      "decision": "stop() cancela retryJobs, stream SSE e subprocessos; epoch invalida operação antiga e o ID determinístico evita Continue. duplicado.",
       "paths": [
         "opencode-app/packages/desktop/src/main/infinite/infinite.ts"
       ]
@@ -786,8 +786,8 @@
     {
       "commit": "544693effb101e0ba4c9ee2e7a4c9b2ee19c3c14",
       "title": "fix(desktop): stop swallowing event-stream failures and retrying at 1 Hz",
-      "status": "Não aplicável",
-      "decision": "Watcher Electron de cota não empacotado. SSE normal e jobs persistentes do motor continuam existentes.",
+      "status": "Adaptado, P0",
+      "decision": "LocalQuotaWatcher reconecta o SSE com backoff exponencial de 1 s a 30 s; não empacota o watcher Electron.",
       "paths": [
         "opencode-app/packages/desktop/src/main/infinite/infinite.ts"
       ]
@@ -869,8 +869,8 @@
     {
       "commit": "40c5be8c90250ae410df353154c6bdb30774e41b",
       "title": "fix(desktop): do not count a busy lock as a failed IP hunt",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Adaptado, P0",
+      "decision": "Sem trava desktop de caça a IPs; o orçamento de 5 rotações/30 min e o estado WARP não contam bloqueio como falha.",
       "paths": [
         "opencode-app/packages/desktop/src/main/infinite/infinite.ts"
       ]
@@ -896,8 +896,8 @@
     {
       "commit": "6bbab158708dabaf47ef0a1c6cf38053b27441aa",
       "title": "fix(infinite): one owner for limit recovery, and four smaller leaks",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Implementado, P0",
+      "decision": "LocalQuotaWatcher é o único dono da recuperação por cota/429 (rotação, probe, retomada e bloqueio de sonda); estado, canal e retries têm limites e cancelamento.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/net.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -917,8 +917,8 @@
     {
       "commit": "c0d895a94dee209f005ddb88b11e37505d551ce6",
       "title": "fix(infinite): close four defects around rotation and the provider config",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Adaptado, P0",
+      "decision": "Rotação WARP exige IP diferente/não usado, geração invalida operação antiga e perfis/parâmetros são validados; configuração de provedor desktop fora do escopo.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/net.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -930,8 +930,8 @@
     {
       "commit": "afb1e45846c0bfdd201359e2de3b81e729104c45",
       "title": "fix(infinite): hand a spent route over and keep waiting chats queued",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Implementado, P0",
+      "decision": "Rota gasta (IP que falhou por cota/429) vai para used64; chats pendentes mantêm retry de 3 min até 3× e a rotação só publica após probe ok.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -941,8 +941,8 @@
     {
       "commit": "5b330555ef8125c1c0918eb8c43738c3b74c700e",
       "title": "fix(infinite): close live rotation state when a foreground action ends",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Parcial, P0",
+      "decision": "Sem UI desktop de rotação ao vivo; no Android o estado WARP é StateFlow e cada operação termina em Connected, Failed ou Waiting.",
       "paths": [
         "opencode-app/crates/infinite-core/src/watch.rs"
       ]
@@ -950,8 +950,8 @@
     {
       "commit": "d027893bb7e42dde2ebb987e5560a15a9eebe6b0",
       "title": "fix(infinite): keep recovery banner & live IP attempt count synced and cancel probes promptly",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Parcial, P0",
+      "decision": "LocalQuotaWatcher cancela probe/retries em stop() e bloqueia a sessão de sonda por 5 min; banner/contagem ao vivo desktop não portados (UI mostra fase e detalhe).",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -962,8 +962,8 @@
     {
       "commit": "00865dce6b2718ee0497424c8d883a41e118b57a",
       "title": "feat(infinite): add opt-in \"Auto-resume goal on free limit\" checkbox",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Não aplicável",
+      "decision": "Objetivo/goal opt-in do Infinite desktop não existe no Android; a retomada usa Continue. após probe ok.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -973,8 +973,8 @@
     {
       "commit": "c4583291f841c7d38f58a4f5f529910114869dcf",
       "title": "fix(infinite): 2 s pause between extra rotate-forever tries; say when WARP keeps the old tunnel",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Parcial",
+      "decision": "Rotate-forever desktop não existe no Android; a rotação mantém a rota antiga até a nova responder e a aposenta em 15 s.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -984,8 +984,8 @@
     {
       "commit": "a637338826d2adf06c6d3295c4d1e7b42c8431f3",
       "title": "feat(infinite): add \"Rotate until it works\" + Stop and harden opt-in WARP key recovery",
-      "status": "Excluído / não aplicável",
-      "decision": "Fluxo de busca de IPs/retomada por cota não é portado; correções gerais equivalentes constam nas linhas específicas.",
+      "status": "Parcial",
+      "decision": "Android não tem rotate-until-it-works infinito nem recuperação opt-in de chave WARP; rotação tenta até 8 endpoints com orçamento 5/30 min e stop cancela.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/probe.rs",
@@ -1007,7 +1007,7 @@
       "commit": "d4a2276eaf517f576003e5bed382572117624f1c",
       "title": "feat(warp): opt-in \"stable\" WARP hardening, off by default",
       "status": "Parcial, P1",
-      "decision": "Hardening WARP não copiado automaticamente; mantém perfil importado validado e parâmetros atuais.",
+      "decision": "Hardening opt-in desktop não copiado; Android mantém perfil importado validado, MTU 1280, PersistentKeepalive 15 e pool de endpoints.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/net.rs",
@@ -1018,8 +1018,8 @@
     {
       "commit": "8fd336808f82418f5b70ed1f0604b98ca8ce7c3f",
       "title": "fix(warp): stabilize WARP across restrictive and changing Wi-Fi networks",
-      "status": "Parcial, P1",
-      "decision": "Pool de endpoints, teste real de túnel, perfil persistente e encerramento já presentes. Ajustes MTU/keepalive dependem de aparelho/rede.",
+      "status": "Implementado, P1",
+      "decision": "12 endpoints, MTU 1280, PersistentKeepalive 15, perfil persistente, trace real e encerramento presentes; mudança Wi-Fi/dados e redes restritivas ainda exigem teste físico.",
       "paths": [
         "opencode-app/crates/infinite-core/src/engine/mod.rs",
         "opencode-app/crates/infinite-core/src/engine/net.rs",

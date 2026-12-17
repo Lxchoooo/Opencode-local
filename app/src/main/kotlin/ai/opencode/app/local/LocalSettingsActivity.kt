@@ -71,6 +71,7 @@ class LocalSettingsActivity : ComponentActivity() {
     private val warp by lazy { dependency(LocalWarpManager) }
     private var warpReady by mutableStateOf(false)
     private var warpTerms by mutableStateOf(false)
+    private var warpAuto by mutableStateOf(LocalNetworkSettings.warpAuto())
     private val warpImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) operation {
             val text = withContext(Dispatchers.IO) {
@@ -593,6 +594,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
                                             Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.reconnect() } }
                                             Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
+                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto, onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
                                             Note(R.string.local_warp_auto_note)
                                             Note(R.string.local_warp_description)
                                             Action(R.string.local_warp_terms_link) { launchSettings(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/"))) }

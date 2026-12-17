@@ -67,6 +67,7 @@ private class EngineOwner(private val context: Context) {
     private var failedProbes = 0
     private val diagnostics = EngineDiagnostics(context)
     private val warp by lazy { dependency(LocalWarpManager) }
+    @Volatile private var quotaWatcher: LocalQuotaWatcher? = null
     fun pid(): Long? = enginePid?.takeIf { child?.isAlive == true }
 
     suspend fun checkHealth(): Unit = withContext(Dispatchers.IO) {
@@ -96,6 +97,7 @@ private class EngineOwner(private val context: Context) {
     }
 
     fun stop() {
+        quotaWatcher?.stop(); quotaWatcher = null
         if (LocalNetworkSettings.warpEnabled()) warp.stop()
         child?.let {
             // Release the old observer sockets before a replacement engine reattaches the same jobs.
@@ -269,6 +271,10 @@ private class EngineOwner(private val context: Context) {
                         ProjectArchive(device,project).update(file.relativeTo(root).invariantSeparatorsPath,true,sessionID)
                     }
                 )
+                if (LocalNetworkSettings.warpEnabled()) {
+                    quotaWatcher?.stop()
+                    quotaWatcher = LocalQuotaWatcher(server, warp, readers).also { it.start() }
+                }
                 server
             } catch (error: Throwable) {
                 diagnostics.record("engine_start_failed", "type=${error.javaClass.simpleName}")

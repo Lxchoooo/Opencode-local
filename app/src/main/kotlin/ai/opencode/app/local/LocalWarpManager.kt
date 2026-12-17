@@ -4,9 +4,9 @@ import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
-import kotlinx.coroutines.channels.Channel
 import android.content.Context
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -14,10 +14,14 @@ import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.net.ProxySelector
 import java.net.ServerSocket
+import java.net.SocketAddress
+import java.net.URI
 import java.security.MessageDigest
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
@@ -25,7 +29,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Android-native port of the wgcf/wireproxy WARP adapter embedded in instalar-termux. */
-class LocalWarpManager(private val context: Context) {
+class LocalWarpManager(private val context: Context) : QuotaWarpRecovery {
     enum class Phase { Off, Registering, Connecting, Connected, Rotating, Waiting, Failed }
     data class State(val phase: Phase = Phase.Off, val ip: String = "", val detail: String = "")
     private val mutable = MutableStateFlow(State())
@@ -37,6 +41,7 @@ class LocalWarpManager(private val context: Context) {
     private val processes = ConcurrentHashMap.newKeySet<Process>()
     private val directory = File(context.noBackupFilesDir, "standalone/warp-wg").apply { mkdirs(); android.system.Os.chmod(path, 448) }
     private val profileFile = File(directory, "wgcf-profile.conf")
+    private val usedFile = File(directory, "used64")
     private val registrationAttempt = File(directory, "registration-attempt")
     private var endpointIndex = 0
     @Volatile private var front: WarpSwitchboard? = null
@@ -46,16 +51,45 @@ class LocalWarpManager(private val context: Context) {
     private var watchJob: Job? = null
     private var recoveryJob: Job? = null
     private val recoveryWake = Channel<Unit>(Channel.CONFLATED)
+    @Volatile override var lastFlipMs: Long = 0; private set
+    @Volatile override var lastRotationMs: Long = 0; private set
+    @Volatile private var tracePort = 0
     private val binary by lazy { mapOf("wgcf" to executable("libocwgcf.so"), "wireproxy" to executable("libocwireproxy.so")) }
     private data class Slot(val process: Process, val port: Int, val config: File, val ip: String)
+
+    private val traceClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 2; maxRequestsPerHost = 1 })
+            .proxySelector(object : ProxySelector() {
+                override fun select(uri: URI): List<Proxy> {
+                    val port = tracePort
+                    return if (port in 1..65535) listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", port))) else listOf(Proxy.NO_PROXY)
+                }
+                override fun connectFailed(uri: URI, sa: SocketAddress, ioe: IOException) {}
+            })
+            .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS).callTimeout(6, TimeUnit.SECONDS)
+            .followRedirects(false).retryOnConnectionFailure(false)
+            .proxyAuthenticator { _, response ->
+                if (response.request.header("Proxy-Authorization") != null) null else response.request.newBuilder()
+                    .header("Proxy-Authorization", okhttp3.Credentials.basic("opencode", proxyPassword)).build()
+            }.build()
+    }
+
     fun hasProfile(): Boolean = profileFile.isFile
+
+    override fun waiting(milliseconds: Long) {
+        mutable.value = State(Phase.Waiting, current?.ip.orEmpty(), "${milliseconds / 1000}s")
+    }
+
+    override fun recoveryFailed() {
+        mutable.value = State(Phase.Failed, current?.ip.orEmpty(), "recovery")
+    }
 
     suspend fun ensureConnected(): String = withContext(Dispatchers.IO) {
         val generation = epoch.incrementAndGet()
         mutex.withLock {
             val slot = current
-            val healthy = slot?.process?.isAlive == true && front != null &&
-                probe(slot.port) != null
+            val healthy = slot != null && slot.process.isAlive && front != null && probe(slot.port) != null
             if (!healthy) connectLocked(generation)
             synchronized(this@LocalWarpManager) {
                 check(epoch.get() == generation) { "Conexão cancelada" }
@@ -64,6 +98,7 @@ class LocalWarpManager(private val context: Context) {
             }
         }
     }
+
     suspend fun enable(): Unit = withContext(Dispatchers.IO) {
         val generation = epoch.incrementAndGet()
         mutex.withLock {
@@ -75,21 +110,41 @@ class LocalWarpManager(private val context: Context) {
             }
         }
     }
+
+    override suspend fun rotate(quota: Boolean): Boolean = withContext(Dispatchers.IO) {
+        val generation = epoch.incrementAndGet()
+        try {
+            mutex.withLock { connectLocked(generation, rotation = true, quota = quota) }
+            synchronized(this@LocalWarpManager) {
+                if (epoch.get() == generation && current != null && front != null) startRecovery(generation)
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
+            synchronized(this@LocalWarpManager) {
+                if (epoch.get() == generation && current != null && front != null) startRecovery(generation)
+            }
+            throw e
+        }
+        if (quota) delay(16000)
+        true
+    }
+
     suspend fun reconnect(): Unit = withContext(Dispatchers.IO) {
         val generation = epoch.incrementAndGet()
-        mutex.withLock {
-            try { connectLocked(generation) }
-            finally {
-                synchronized(this@LocalWarpManager) {
-                    if (epoch.get() == generation && front != null) startRecovery(generation)
-                }
+        try {
+            mutex.withLock { connectLocked(generation, rotation = true) }
+        } finally {
+            synchronized(this@LocalWarpManager) {
+                if (epoch.get() == generation && current != null && front != null) startRecovery(generation)
             }
         }
     }
+
     suspend fun disable() = withContext(Dispatchers.IO) {
         LocalNetworkSettings.setWarpEnabled(false)
         stop()
     }
+
     @Synchronized fun stop() {
         epoch.incrementAndGet()
         recoveryJob?.cancel(); recoveryJob = null
@@ -97,8 +152,11 @@ class LocalWarpManager(private val context: Context) {
         front?.close(); front = null; current?.config?.delete(); retired?.config?.delete(); current = null
         retireJob?.cancel(); retireJob = null; retired = null
         processes.toList().forEach { it.destroy(); if (it.isAlive) it.destroyForcibly() }; processes.clear()
+        lastFlipMs = 0
+        lastRotationMs = 0
         mutable.value = State()
     }
+
     suspend fun importProfile(text: String) = withContext(Dispatchers.IO) {
         val normalized = InstallerWarpPolicy.profile(text)
         val generation = epoch.incrementAndGet()
@@ -116,6 +174,7 @@ class LocalWarpManager(private val context: Context) {
             } finally { temporary.delete() }
         }
     }
+
     private suspend fun enroll(generation: Int) {
         check(LocalNetworkSettings.warpTermsAccepted()) { "Confirme os termos WARP ou importe um perfil" }
         synchronized(this@LocalWarpManager) {
@@ -130,9 +189,9 @@ class LocalWarpManager(private val context: Context) {
                 writePrivate(File(temporary, account.name), account.readText())
             } else {
                 val last = registrationAttempt.takeIf { it.isFile && it.length() <= 64 }?.readText()?.toLongOrNull() ?: 0L
-                check(System.currentTimeMillis() - last >= 900000L) { "Cadastro WARP pausado por 15 minutos; aguarde ou importe um perfil" }
                 synchronized(this@LocalWarpManager) {
                     check(epoch.get() == generation)
+                    check(System.currentTimeMillis() - last >= 900000L) { "Cadastro WARP pausado por 15 minutos; aguarde ou importe um perfil" }
                     writePrivate(registrationAttempt, System.currentTimeMillis().toString())
                 }
                 command("wgcf", listOf("register", "--accept-tos"), temporary, generation)
@@ -154,7 +213,8 @@ class LocalWarpManager(private val context: Context) {
             }
         } finally { temporary.deleteRecursively() }
     }
-    private suspend fun connectLocked(generation: Int) {
+
+    private suspend fun connectLocked(generation: Int, rotation: Boolean = false, quota: Boolean = false) {
         currentCoroutineContext().ensureActive(); check(epoch.get() == generation)
         synchronized(this@LocalWarpManager) {
             retired?.let(::closeSlot); retired = null; retireJob?.cancel(); retireJob = null
@@ -170,9 +230,15 @@ class LocalWarpManager(private val context: Context) {
                 if (front == null) front = try { WarpSwitchboard() } catch (_: java.net.BindException) { WarpSwitchboard(0) }
             }
             val old = current
+            val oldKey = old?.ip?.takeIf { it.isNotBlank() }?.let { InstallerWarpPolicy.networkKey(it) }
+            val used = if (rotation) readUsed().toMutableMap() else mutableMapOf()
+            if (rotation && quota && oldKey != null) {
+                used[oldKey] = System.currentTimeMillis()
+                saveUsed(used)
+            }
             synchronized(this@LocalWarpManager) {
                 check(epoch.get() == generation)
-                mutable.value = State(if (old != null) Phase.Rotating else Phase.Connecting, old?.ip.orEmpty())
+                mutable.value = State(if (old != null || rotation) Phase.Rotating else Phase.Connecting, old?.ip.orEmpty())
             }
             repeat(8) {
                 currentCoroutineContext().ensureActive(); check(epoch.get() == generation)
@@ -194,13 +260,18 @@ class LocalWarpManager(private val context: Context) {
                         ip = probe(port)
                     }
                 }
-                if (ip != null) {
-                    run {
-                        val ready = candidate!!.copy(ip = ip!!)
-                        synchronized(this) {
+                val address = ip
+                if (address != null) {
+                    val key = InstallerWarpPolicy.networkKey(address)
+                    val acceptable = !rotation || (key != oldKey && key !in used)
+                    if (acceptable) {
+                        val ready = candidate!!.copy(ip = address)
+                        synchronized(this@LocalWarpManager) {
                             check(epoch.get() == generation)
                             checkNotNull(front).select(port)
                             current = ready; candidate = null
+                            lastFlipMs = System.currentTimeMillis()
+                            if (rotation) lastRotationMs = lastFlipMs
                             mutable.value = State(Phase.Connected, ready.ip)
                             watchJob?.cancel()
                             watchJob = cleanup.launch {
@@ -218,25 +289,30 @@ class LocalWarpManager(private val context: Context) {
                             retired = old
                             if (old != null) retireJob = cleanup.launch { delay(15000); synchronized(this@LocalWarpManager) { if (retired === old) { closeSlot(old); retired = null } } }
                         }
+                        AppLog.network.info { "WARP: rota ativa rotação=$rotation" }
                         return
                     }
+                    AppLog.network.info { "WARP: endpoint repetiu IP já usado; tentando próximo" }
                 }
                 closeSlot(candidate!!); candidate = null
             }
-            error("Nenhum endpoint WARP forneceu uma rota válida")
-        } catch (e: Exception) {
+            error(if (rotation) "Nenhum endpoint WARP forneceu um IP público diferente e não usado" else "Nenhum endpoint WARP forneceu uma rota válida")
+        } catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
             synchronized(this@LocalWarpManager) {
                 if (epoch.get() == generation) {
-                    mutable.value = State(Phase.Failed, current?.ip.orEmpty(), "connect")
+                    mutable.value = State(Phase.Failed, current?.ip.orEmpty(), if (current == null) "connect" else "rotation")
                     if (current == null && previousFront == null) { front?.close(); front = null }
                 }
             }
             throw e
         } finally { candidate?.let(::closeSlot) }
     }
+
     @Synchronized private fun startRecovery(generation: Int) {
         check(epoch.get() == generation)
         recoveryJob?.cancel()
+        while (recoveryWake.tryReceive().isSuccess) Unit
         recoveryJob = cleanup.launch {
             var failures = 0
             while (isActive && epoch.get() == generation) {
@@ -246,13 +322,13 @@ class LocalWarpManager(private val context: Context) {
                     ensureActive()
                     if (epoch.get() != generation) return@launch
                     val slot = current
-                    val healthy = slot?.process?.isAlive == true && probe(slot.port) != null
+                    val healthy = slot != null && slot.process.isAlive && probe(slot.port) != null
                     if (epoch.get() != generation) return@launch
                     if (healthy) {
                         failures = 0
                         synchronized(this@LocalWarpManager) {
                             if (epoch.get() == generation && current === slot && mutable.value.phase == Phase.Failed) {
-                                mutable.value = State(Phase.Connected, checkNotNull(slot).ip)
+                                mutable.value = State(Phase.Connected, slot?.ip.orEmpty())
                                 AppLog.network.info { "WARP: rota voltou a responder; conexão preservada" }
                             }
                         }
@@ -277,33 +353,52 @@ class LocalWarpManager(private val context: Context) {
             }
         }
     }
+
     private suspend fun probe(port: Int): String? = try {
         trace(port)
     } catch (e: CancellationException) { throw e }
     catch (_: Exception) { null }
 
     private suspend fun trace(port: Int): String = runInterruptible(Dispatchers.IO) {
-        val client = OkHttpClient.Builder().proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", port)))
-            .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS).callTimeout(6, TimeUnit.SECONDS)
-            .followRedirects(false).proxyAuthenticator { _, response ->
-                if (response.request.header("Proxy-Authorization") != null) null else response.request.newBuilder()
-                    .header("Proxy-Authorization", okhttp3.Credentials.basic("opencode", proxyPassword)).build()
-            }.build()
-        try {
-            client.newCall(Request.Builder().url("https://www.cloudflare.com/cdn-cgi/trace").build()).execute().use { response ->
-                check(response.isSuccessful)
-                val bytes = response.body?.byteStream()?.readNBytes(8193) ?: error("trace missing")
-                check(bytes.size <= 8192)
-                val fields = bytes.toString(Charsets.UTF_8).lineSequence().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
-                check(fields["warp"] in setOf("on", "plus"))
-                fields.getValue("ip").also { InstallerWarpPolicy.networkKey(it) }
-            }
-        } finally { client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown() }
+        tracePort = port
+        traceClient.connectionPool.evictAll()
+        traceClient.newCall(Request.Builder().url("https://www.cloudflare.com/cdn-cgi/trace").build()).execute().use { response ->
+            check(response.isSuccessful)
+            val bytes = response.body.byteStream().readNBytes(8193)
+            check(bytes.size <= 8192)
+            val fields = bytes.toString(Charsets.UTF_8).lineSequence().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+            check(fields["warp"] in setOf("on", "plus"))
+            fields.getValue("ip").also { InstallerWarpPolicy.networkKey(it) }
+        }
     }
+
+    @Synchronized override fun permitAutomaticRotation(): Boolean {
+        val file = File(directory, "auto-attempts")
+        val now = System.currentTimeMillis()
+        val recent = if (file.isFile && file.length() < 4096) file.readLines().mapNotNull { it.toLongOrNull() }.filter { now - it in 0..1800000L } else emptyList()
+        if (recent.size >= 5) return false
+        writePrivate(file, (recent + now).joinToString("\n"))
+        return true
+    }
+
+    private fun readUsed(): Map<String, Long> = runCatching {
+        check(!usedFile.exists() || usedFile.length() < 65536)
+        usedFile.takeIf { it.exists() }?.readLines()?.takeLast(256)?.mapNotNull { line ->
+            val parts = line.split(' ')
+            val time = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+            val key = parts.getOrNull(1) ?: return@mapNotNull null
+            if (System.currentTimeMillis() - time in 0 until 86400000L && key.matches(Regex("[0-9a-f]{8,32}"))) key to time else null
+        }?.toMap().orEmpty()
+    }.getOrDefault(emptyMap())
+
+    private fun saveUsed(value: Map<String, Long>) =
+        writePrivate(usedFile, value.entries.toList().takeLast(256).joinToString("\n") { "${it.value} ${it.key}" })
+
     private fun closeSlot(slot: Slot) {
         slot.process.destroy(); if (slot.process.isAlive) slot.process.destroyForcibly()
         processes.remove(slot.process); slot.config.delete()
     }
+
     private fun spawn(tool: String, args: List<String>, cwd: File): Process {
         val process = ProcessBuilder(listOf(binary.getValue(tool).path) + args).directory(cwd).redirectErrorStream(true).redirectOutput(File("/dev/null")).apply {
             environment().clear()
@@ -311,6 +406,7 @@ class LocalWarpManager(private val context: Context) {
         }.start()
         processes.add(process); return process
     }
+
     private suspend fun command(tool: String, args: List<String>, cwd: File, generation: Int? = null) {
         val process = synchronized(this@LocalWarpManager) {
             if (generation != null) check(epoch.get() == generation)
@@ -321,6 +417,7 @@ class LocalWarpManager(private val context: Context) {
             check(exit == 0) { "$tool falhou (exit=$exit); verifique conectividade ou importe seu perfil WARP" }
         } finally { if (process.isAlive) process.destroyForcibly(); processes.remove(process) }
     }
+
     private fun executable(name: String): File {
         val manifest = Properties().apply { context.assets.open("standalone/runtime-${ai.opencode.app.BuildConfig.STANDALONE_ABI}.properties").use { load(it) } }
         val file = File(context.applicationInfo.nativeLibraryDir, name)
@@ -329,6 +426,7 @@ class LocalWarpManager(private val context: Context) {
         check(file.canExecute() && digest.digest().joinToString("") { "%02x".format(it) } == manifest.getProperty(name)) { "WARP runtime integrity failure" }
         return file
     }
+
     private fun writePrivate(file: File, value: String) {
         val temporary = File.createTempFile("warp-", ".tmp", file.parentFile)
         try {
@@ -337,6 +435,7 @@ class LocalWarpManager(private val context: Context) {
             android.system.Os.rename(temporary.path, file.path)
         } finally { temporary.delete() }
     }
+
     companion object Key : DependencyKey<LocalWarpManager> {
         override val liveValue get() = LocalWarpManager(dependency(AppContext))
         override val testValue get(): LocalWarpManager = error("WARP is disabled in JVM tests")
