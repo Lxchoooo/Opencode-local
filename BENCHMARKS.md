@@ -26,3 +26,18 @@ python3 standalone/tests/compare-harness.py \
 - Registrar cinco cold starts e três sessões por cenário: idle, conversa extensa em streaming, navegador e tarefa com terminal. Usar `standalone/scripts/benchmark.py` para registrar memória por UID nos mesmos checkpoints; registrar mediana/p95 dos frames e PSS de cada processo com medições repetidas.
 - Verificar abertura do teclado, scroll da conversa e seletor a 60/120 Hz, distinguir tela 120 Hz de frames efetivamente renderizados. Registrar prefixo de build do APK, taxa do painel, RAM, pressão de memória e dados de Perfetto quando disponíveis.
 - **Resultado no Moto G34: não medido.** Sem essa medição não se afirma 60/120 FPS, economia de bateria nem ganho de RAM.
+
+
+### Coleta automatizada de inicialização e PSS no Android
+
+Com a variante de teste `.benchmark` preparada conforme [distribuição e migração](docs/next-generation/RELEASE_AND_MIGRATION.md):
+
+```sh
+python3 standalone/scripts/benchmark-android-start.py \
+  --serial "$SERIAL" --build-ref "$COMMIT" --trials 5 --settle-seconds 5 \
+  --output startup-candidate.json
+```
+
+O script encerra e abre apenas `.benchmark` para o usuário ativo, sem instalar, apagar dados, solicitar root ou tocar na versão diária. Mede `TotalTime` do Android ([primeira exibição](https://developer.android.com/topic/performance/baselineprofiles/manually-create-measure)), não o tempo de o motor ficar pronto. O PSS soma apenas os processos com o UID da fixture, não renderizadores isolados nem processos do sistema. Se algum processo não responder ou o conjunto mudar durante a amostragem, a rodada não entra no total de memória.
+
+Compare builds no mesmo aparelho, com a mesma versão do SO, estados equivalentes da fixture e condições térmicas, de rede e compilação equivalentes. Cold start aqui significa processo encerrado, sem limpar os caches do SO. Com cinco amostras, o p95 pelo posto mais próximo é o maior valor. O código de versão vem do Android; guarde junto o SHA-256 do APK conferido antes da instalação, pois o commit é informado pelo operador. Esta coleta não mede jank, FPS, GPU ou bateria. A validação local usa ADB simulado e não comprova desempenho físico.
