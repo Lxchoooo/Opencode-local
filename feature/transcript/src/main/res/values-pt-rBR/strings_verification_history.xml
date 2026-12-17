@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcript_verification_history">Histórico de verificações (%1$d)</string>
+    <string name="transcript_verification_snapshot_note">Registro do motor, do mais recente ao mais antigo. Esses eventos não comprovam a conclusão da tarefa.</string>
+    <string name="transcript_verification_omitted">Eventos anteriores não retidos: %1$d</string>
+    <string name="transcript_verification_event_stamp">Evento %1$d · %2$s</string>
+    <string name="transcript_verification_attempt">Tentativa iniciada no evento %1$d</string>
+    <string name="transcript_verification_plan_created">Plano de verificação criado</string>
+    <string name="transcript_verification_plan_replaced">Plano de verificação substituído</string>
+    <string name="transcript_verification_step_state">%1$s: de %2$s para %3$s</string>
+    <string name="transcript_verification_pending">pendente</string>
+    <string name="transcript_verification_running">em execução</string>
+    <string name="transcript_verification_passed">aprovada</string>
+    <string name="transcript_verification_failed">falhou</string>
+    <string name="transcript_verification_interrupted">interrompida</string>
+    <string name="transcript_verification_stale">desatualizada</string>
+    <string name="transcript_verification_unverified">não verificada</string>
+    <string name="transcript_verification_shell_started">Comando de verificação iniciado</string>
+    <string name="transcript_verification_shell_exited">Comando de verificação finalizado</string>
+    <string name="transcript_verification_shell_failed">Comando de verificação falhou</string>
+    <string name="transcript_verification_shell_interrupted">Comando de verificação interrompido</string>
+    <string name="transcript_verification_runtime_restarted">Motor reiniciado</string>
+    <string name="transcript_verification_dependency_rerun">Dependência executada novamente</string>
+    <string name="transcript_verification_dependency_no_longer_passed">Dependência deixou de estar aprovada</string>
+    <string name="transcript_verification_revision_changed">A revisão verificada mudou</string>
+    <string name="transcript_verification_revision_unavailable">Revisão verificada indisponível</string>
+    <string name="transcript_verification_background">em segundo plano</string>
+</resources>

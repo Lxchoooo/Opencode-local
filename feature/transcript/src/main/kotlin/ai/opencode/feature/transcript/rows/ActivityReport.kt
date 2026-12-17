@@ -11,6 +11,7 @@ internal data class Operation(val label: String, val icon: String, val kind: Str
 internal data class ActivityReport(
     val state: String, val failed: Boolean, val facts: List<String>,
     val link: String? = null, val patch: String? = null,
+    val verificationHistory: VerificationHistory? = null,
 )
 
 internal object ActivityReports {
@@ -131,7 +132,7 @@ internal object ActivityReports {
         }
     }
 
-    fun report(call: OpenCodeToolCall): ActivityReport {
+    fun report(call: OpenCodeToolCall, includeVerificationHistory: Boolean = true): ActivityReport {
         fun input(k: String) = call.input.obj?.get(k)?.string?.take(240)
         val observation = call.metadata["androidWait"]?.string
         val jobID = call.metadata["jobID"]?.string
@@ -284,6 +285,10 @@ internal object ActivityReports {
         val start = call.startedAt
         val end = call.completedAt
         if (start != null && end != null && end >= start) facts += "${Duration.between(start,end).toMillis()} ms · chamada"
-        return ActivityReport(state, failed || state == "Falhou" || state == "Conflito de revisão", facts.filter { it.isNotBlank() }.map { it.take(250) }, link, patch)
+        val history = if (includeVerificationHistory && call.name == "task_checks" &&
+            call.status == OpenCodeToolCall.Status.Completed && !failed && call.decline == null
+        ) VerificationHistory.decode(call.metadata["verificationHistory"]) else null
+        return ActivityReport(state, failed || state == "Falhou" || state == "Conflito de revisão",
+            facts.filter { it.isNotBlank() }.map { it.take(250) }, link, patch, history)
     }
 }

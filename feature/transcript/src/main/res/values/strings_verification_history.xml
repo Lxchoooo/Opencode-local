@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transcript_verification_history">Verification history (%1$d)</string>
+    <string name="transcript_verification_snapshot_note">Snapshot recorded by the engine, newest first. These events do not prove the task is complete.</string>
+    <string name="transcript_verification_omitted">Earlier events no longer retained: %1$d</string>
+    <string name="transcript_verification_event_stamp">Event %1$d · %2$s</string>
+    <string name="transcript_verification_attempt">Attempt started at event %1$d</string>
+    <string name="transcript_verification_plan_created">Verification plan created</string>
+    <string name="transcript_verification_plan_replaced">Verification plan replaced</string>
+    <string name="transcript_verification_step_state">%1$s: %2$s to %3$s</string>
+    <string name="transcript_verification_pending">pending</string>
+    <string name="transcript_verification_running">running</string>
+    <string name="transcript_verification_passed">passed</string>
+    <string name="transcript_verification_failed">failed</string>
+    <string name="transcript_verification_interrupted">interrupted</string>
+    <string name="transcript_verification_stale">out of date</string>
+    <string name="transcript_verification_unverified">unverified</string>
+    <string name="transcript_verification_shell_started">Verification command started</string>
+    <string name="transcript_verification_shell_exited">Verification command exited</string>
+    <string name="transcript_verification_shell_failed">Verification command failed</string>
+    <string name="transcript_verification_shell_interrupted">Verification command interrupted</string>
+    <string name="transcript_verification_runtime_restarted">Engine restarted</string>
+    <string name="transcript_verification_dependency_rerun">Dependency rerun</string>
+    <string name="transcript_verification_dependency_no_longer_passed">Dependency no longer passed</string>
+    <string name="transcript_verification_revision_changed">Checked revision changed</string>
+    <string name="transcript_verification_revision_unavailable">Checked revision unavailable</string>
+    <string name="transcript_verification_background">in the background</string>
+</resources>

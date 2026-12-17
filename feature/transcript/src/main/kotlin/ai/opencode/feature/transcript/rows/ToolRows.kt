@@ -471,7 +471,7 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle) {
         )
         val call = (row.kind as? InlineToolRow.Kind.Tool)?.call
         val detail = if (call != null && ActivityReports.operation(call) != null) {
-            val report = remember(call) { ActivityReports.report(call) }
+            val report = remember(call) { ActivityReports.report(call, includeVerificationHistory = false) }
             listOfNotNull(report.state, call.inputPath?.substringAfterLast('/') ?: call.input.obj?.get("workflow_id")?.string).joinToString(" · ")
         } else row.detail
         if (detail != null) {
@@ -513,6 +513,7 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall)
             Text(report.state, style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
                 color = if (report.failed) colors.danger else colors.text)
             for (fact in report.facts) Text(fact, style = TranscriptFonts.toolFont, color = colors.secondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            report.verificationHistory?.takeIf { it.events.isNotEmpty() }?.let { VerificationTimeline(it) }
             call.declineReason?.let { ActivityPages("Motivo", null, it) }
             call.error?.let { Text(it.take(300), style = TranscriptFonts.toolFont, color = colors.danger, maxLines = 4, overflow = TextOverflow.Ellipsis) }
             report.link?.let { url ->
