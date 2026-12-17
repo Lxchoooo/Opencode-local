@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { createHash, randomUUID } from "node:crypto"
 import { currentEffort } from "./effort"
+import { recordVerificationEvent, verificationHistory, type VerificationHistory, type VerificationState } from "./verification-history"
 
 type Step = {
   id: string, command: string, after?: readonly string[],
@@ -9,20 +10,21 @@ type Step = {
   workdir?: string,
 }
 type Requirement = { id: string, description: string }
-type State = "pending" | "running" | "passed" | "failed" | "interrupted" | "stale" | "unverified"
 type Entry = {
-  id: string, key: string, after: string[], state: State, exit?: number, at?: number,
+  id: string, key: string, after: string[], state: VerificationState, exit?: number, at?: number, attempt?: number,
   token?: string, owner?: string, revision?: string, inputs?: string[], criterion?: string, priority?: number, covers?: string[],
   workdir?: string,
 }
-type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[], goal?: string }
+type Journal = { id: string, root?: string, steps: Entry[], requirements?: Requirement[], goal?: string, history?: VerificationHistory }
 type CheckInput = { steps?: readonly Step[], replace?: string, requirements?: readonly Requirement[],
-  goal?: string, supervise?: boolean }
+  goal?: string, supervise?: boolean, history?: boolean }
 type ShellResult = { exit?: number, signal?: string, killed?: string, timeout?: boolean }
 const epoch = randomUUID()
 const hash = (s: string) => createHash("sha256").update(s).digest("hex")
 const ignored = new Set([".git", ".gradle", "node_modules", "build", "target"])
 const maxEntries = 4096
+const maxPlanBytes = 65536
+const maxJournalBytes = maxPlanBytes + 8192
 
 function fingerprint(root: string, session: string) {
   const entries: string[] = []
@@ -107,11 +109,11 @@ function journal(session: string, stateHome: string) {
   const file = path.join(dir, hash(session) + ".json")
   function load(): Journal | undefined {
     try {
-      if (fs.lstatSync(file).size > 65536) throw Error("Diário de verificações inválido")
+      if (fs.lstatSync(file).size > maxJournalBytes) throw Error("Diário de verificações inválido")
       const data: Journal = JSON.parse(fs.readFileSync(file, "utf8"))
       for (const step of data.steps) {
         if ((step.state === "running" && step.owner !== epoch) || (step.state as string) === "background") {
-          reset(step, "interrupted")
+          transition(data, step, "interrupted", "runtime-restarted")
         }
       }
       return data
@@ -125,8 +127,12 @@ function journal(session: string, stateHome: string) {
     const fd = fs.openSync(tmp, "wx", 0o600)
     try {
       try {
+        const planSize = Buffer.byteLength(JSON.stringify(data, (key, value) =>
+          key === "history" || key === "attempt" ? undefined : value))
         const serialized = JSON.stringify(data)
-        if (Buffer.byteLength(serialized) > 65536) throw Error("Plano excede o limite de armazenamento")
+        if (planSize > maxPlanBytes || Buffer.byteLength(serialized) > maxJournalBytes) {
+          throw Error("Plano excede o limite de armazenamento")
+        }
         fs.writeFileSync(fd, serialized)
         fs.fsyncSync(fd)
       }
@@ -139,7 +145,16 @@ function journal(session: string, stateHome: string) {
   return { load, save }
 }
 
-function reset(step: Entry, state: State = "pending") {
+type StepEvent = Extract<Parameters<typeof recordVerificationEvent>[1], { kind: "step-state" }>
+
+function transition(plan: Journal, step: Entry, state: VerificationState, reason: StepEvent["reason"]) {
+  const from = step.state
+  if (from !== state) {
+    const sequence = recordVerificationEvent(plan, { kind: "step-state", step: step.id, from, to: state,
+      reason, ...(step.attempt === undefined ? {} : { attempt: step.attempt }) })
+    if (state === "running") step.attempt = sequence
+    else delete step.attempt
+  }
   step.state = state
   delete step.token
   delete step.owner
@@ -154,12 +169,12 @@ function refresh(plan: Journal, revision: (step: Entry) => string | undefined) {
   for (const step of plan.steps) {
     if (step.state !== "passed") continue
     if (!ready(plan, step)) {
-      reset(step, "stale")
+      transition(plan, step, "stale", "dependency-no-longer-passed")
       continue
     }
     const value = revision(step)
-    if (!value || !step.revision) reset(step, "unverified")
-    else if (value !== step.revision) reset(step, "stale")
+    if (!value || !step.revision) transition(plan, step, "unverified", "revision-unavailable")
+    else if (value !== step.revision) transition(plan, step, "stale", "revision-changed")
   }
 }
 
@@ -269,8 +284,8 @@ function replan(previous: Journal, plan: Journal) {
         JSON.stringify(old.inputs) !== JSON.stringify(step.inputs) ||
         JSON.stringify(old.covers) !== JSON.stringify(step.covers) ||
         step.covers?.some(id => oldRequirements.get(id) !== newRequirements.get(id)) || !ready(plan, step)) continue
-    const { state, revision, at, exit, owner, token } = old
-    Object.assign(step, { state, revision, at, exit, owner, token })
+    const { state, revision, at, exit, owner, token, attempt } = old
+    Object.assign(step, { state, revision, at, exit, owner, token, attempt })
   }
   const retained = new Set(plan.steps.map(step => step.token))
   if (previous.steps.some(step => step.state === "running" && !retained.has(step.token))) {
@@ -306,6 +321,12 @@ export function checks(session: string, root: string, input: CheckInput) {
       refresh(plan, plan.root === root ? revision : () => undefined)
       replan(plan, replacement)
     }
+    if (plan?.root === root && plan.goal === goal) {
+      replacement.history = plan.history
+      recordVerificationEvent(replacement, { kind: "plan-replaced", previousPlan: plan.id })
+    } else {
+      recordVerificationEvent(replacement, { kind: "plan-created" })
+    }
     plan = replacement
   }
   if (plan) {
@@ -322,6 +343,7 @@ export function checks(session: string, root: string, input: CheckInput) {
   return JSON.stringify({
     plan: plan?.id,
     goal: plan?.goal,
+    ...(input.history ? { history: verificationHistory(plan) } : {}),
     checksPassed,
     requirements,
     requirementsCovered,
@@ -362,10 +384,10 @@ export function beginShell(session: string, root: string, command: string, workd
   for (const other of plan.steps) {
     if (!other.after.some(id => affected.has(id))) continue
     if (other.state === "running") throw Error("Uma verificação dependente ainda está em execução.")
-    reset(other)
+    transition(plan, other, "pending", "dependency-rerun")
     affected.add(other.id)
   }
-  reset(step, "running")
+  transition(plan, step, "running", "shell-started")
   delete step.at
   delete step.exit
   const token = randomUUID()
@@ -375,14 +397,17 @@ export function beginShell(session: string, root: string, command: string, workd
   return (output?: ShellResult) => {
     const current = store.load()
     const active = current?.steps.find(step => step.token === token)
-    if (!current || !active) return
+    if (!current || current.root !== root || !active) return
     const atExit = revisions(root, session)
     refresh(current, atExit)
     const revision = atExit(active)
     const success = output?.exit === 0 && !output.signal && !output.killed && !output.timeout
-    reset(active, !output ? "interrupted" : !success ? "failed"
-      : !ready(current, active) ? "stale"
-      : !before || !revision ? "unverified" : before !== revision ? "stale" : "passed")
+    if (!output) transition(current, active, "interrupted", "shell-interrupted")
+    else if (!success) transition(current, active, "failed", "shell-failed")
+    else if (!ready(current, active)) transition(current, active, "stale", "dependency-no-longer-passed")
+    else if (!before || !revision) transition(current, active, "unverified", "revision-unavailable")
+    else if (before !== revision) transition(current, active, "stale", "revision-changed")
+    else transition(current, active, "passed", "shell-exited")
     active.revision = active.state === "passed" ? revision : undefined
     active.exit = output?.exit
     active.at = Date.now()

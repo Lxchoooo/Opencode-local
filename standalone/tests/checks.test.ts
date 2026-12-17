@@ -1,5 +1,5 @@
 import { test, expect, afterEach } from "bun:test"
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { checks, checkInputPaths, beginShell, trackShell, finishShell, shellWorkdir } from "../engine/checks"
@@ -228,4 +228,95 @@ test("changing workdir invalidates carried evidence", () => {
   checks("one", root, { replace: state().plan, steps: [{ ...step, workdir: "." }] })
   expect(state().steps[0].state).toBe("pending")
   expect(state().steps[0].workdir).toBeUndefined()
+})
+
+test("verification history is opt-in, persisted and ties shell completion to its original attempt", () => {
+  const { root, run, state } = fixture()
+  const history = () => JSON.parse(checks("one", root, { history: true })).history
+  const plan1 = JSON.parse(checks("one", root, { steps })).plan
+  const finish = run(0)
+  const start = history().events.at(-1)
+  const plan2 = JSON.parse(checks("one", root, { steps, replace: plan1 })).plan
+  finish({ exit: 0 })
+  finish({ exit: 7 })
+  expect(state().history).toBeUndefined()
+  expect(history()).toMatchObject({
+    version: 1,
+    latestSequence: 4,
+    omitted: 0,
+    events: [
+      { kind: "plan-created", plan: plan1, sequence: 1 },
+      { kind: "step-state", plan: plan1, sequence: 2, step: "unit", from: "pending", to: "running",
+        reason: "shell-started", attempt: 2 },
+      { kind: "plan-replaced", plan: plan2, sequence: 3, previousPlan: plan1 },
+      { kind: "step-state", plan: plan2, sequence: 4, step: "unit", from: "running", to: "passed",
+        reason: "shell-exited", attempt: start.sequence },
+    ],
+  })
+  expect(JSON.stringify(history())).not.toContain("npm test")
+  expect(JSON.stringify(history())).not.toContain(root)
+})
+
+test("history is bounded, omits other sessions and is reset when the objective changes", () => {
+  const { root, run, state } = fixture()
+  checks("one", root, { steps, goal: "Prior goal" })
+  for (let i = 0; i < 20; i++) run(0)({ exit: i % 2 })
+  const result = JSON.parse(checks("one", root, { history: true })).history
+  expect(result.latestSequence).toBe(41)
+  expect(result.omitted).toBe(17)
+  expect(result.events).toHaveLength(24)
+  expect(result.events[0].sequence).toBe(18)
+  const other = join(root, "other")
+  mkdirSync(other)
+  const wrong = JSON.parse(checks("one", other, { history: true }))
+  expect(wrong.verificationStatus).toBe("wrong-project")
+  expect(wrong.history).toBeUndefined()
+  expect(JSON.parse(checks("two", root, { history: true })).history.events).toEqual([])
+  checks("one", root, { steps, goal: "New goal", replace: state().plan })
+  expect(JSON.parse(checks("one", root, { history: true })).history.events.map((event: { kind: string }) => event.kind))
+    .toEqual(["plan-created"])
+})
+
+test("history restores interrupted runs only once and records dependency invalidation", () => {
+  const { root, source, run } = fixture()
+  checks("one", root, { steps })
+  run(0)({ exit: 0 })
+  run(1)({ exit: 0 })
+  writeFileSync(source, "external change")
+  const history = () => JSON.parse(checks("one", root, { history: true })).history
+  expect(history().events.slice(-2).map((event: { reason: string }) => event.reason))
+    .toEqual(["revision-changed", "dependency-no-longer-passed"])
+
+  const finish = run(0)
+  const stateDirectory = join(process.env.XDG_STATE_HOME!, "oc-checks")
+  const journalFile = join(stateDirectory, readdirSync(stateDirectory)[0])
+  const saved = JSON.parse(readFileSync(journalFile, "utf8"))
+  expect(saved.history.events.at(-1).to).toBe("running")
+  saved.steps[0].owner = "previous-runtime"
+  writeFileSync(journalFile, JSON.stringify(saved))
+  const resumed = history()
+  expect(resumed.events.at(-1)).toMatchObject({
+    kind: "step-state", step: "unit", from: "running", to: "interrupted",
+    reason: "runtime-restarted", attempt: saved.steps[0].attempt,
+  })
+  finish({ exit: 0 })
+  expect(history()).toEqual(resumed)
+})
+
+test("legacy plans without history retain verified evidence and start recording new transitions", () => {
+  const { root, run, state } = fixture()
+  checks("one", root, { steps })
+  run(0)({ exit: 0 })
+  const stateDirectory = join(process.env.XDG_STATE_HOME!, "oc-checks")
+  const journalFile = join(stateDirectory, readdirSync(stateDirectory)[0])
+  const saved = JSON.parse(readFileSync(journalFile, "utf8"))
+  delete saved.history
+  writeFileSync(journalFile, JSON.stringify(saved))
+  const history = () => JSON.parse(checks("one", root, { history: true })).history
+  expect(history().events).toEqual([])
+  expect(state().steps[0].state).toBe("passed")
+  run(1)({ exit: 0 })
+  expect(state().checksPassed).toBeTrue()
+  expect(history().events.map((event: { step: string, to: string }) => [event.step, event.to]))
+    .toEqual([["integration", "running"], ["integration", "passed"]])
 })

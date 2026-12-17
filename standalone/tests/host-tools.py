@@ -232,7 +232,7 @@ class Model(http.server.BaseHTTPRequestHandler):
                     {'id':'test','command':'test -f only.txt','after':['build'],'workdir':'pkg'},
                 ]}),
                 ('write', {'path':'file.txt','content':'change'}),
-                ('task_checks', {}),
+                ('task_checks', {'history': True}),
             ]
         if args.case == 'background':
             notified = any('<background-result' in str(m.get('content')) and 'BACKGROUND_RESULT_OK' in str(m.get('content'))
@@ -540,6 +540,14 @@ try:
         invalidated = json.loads(results[7])
         assert not invalidated['checksPassed']
         assert {step['state'] for step in invalidated['steps']} == {'stale'}
+        history = invalidated['history']
+        assert history['version'] == 1 and history['latestSequence'] == 8 and history['omitted'] == 0, history
+        events = history['events']
+        assert [(event['step'], event['to'], event['attempt']) for event in events[1:5]] == [
+            ('build', 'running', 2), ('build', 'passed', 2), ('test', 'running', 4), ('test', 'passed', 4)]
+        assert events[5]['kind'] == 'plan-replaced' and events[5]['previousPlan'] == registered['plan']
+        assert [event['reason'] for event in events[6:]] == ['revision-changed', 'dependency-no-longer-passed']
+        assert all(event['plan'] == replanned['plan'] for event in events[5:])
     elif args.case == 'checkpoint':
         messages = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
         listed = json.loads(messages[1])['checkpoints']
