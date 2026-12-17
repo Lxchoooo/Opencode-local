@@ -158,6 +158,24 @@ impl Journal {
         })
     }
 
+    /// Persist an empty identity-bound journal. An existing file is never replaced.
+    /// The writer lock obtained by open_bound remains held through the commit.
+    pub fn initialize_bound(&mut self) -> Result<(), JournalError> {
+        if self.reopen_required {
+            return Err(JournalError::ReopenRequired);
+        }
+        let identity = self.identity.ok_or(JournalError::IdentityMismatch)?;
+        if regular_or_missing(&self.path)? {
+            return Err(io::Error::from(io::ErrorKind::AlreadyExists).into());
+        }
+        let bytes = encode(std::iter::empty(), 0, Some(identity));
+        if let Err(error) = replace_durably(&self.path, &bytes) {
+            self.reopen_required = matches!(error, JournalError::CommitUncertain(_));
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn state(&self) -> &State {
         &self.state
     }
