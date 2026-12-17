@@ -14,9 +14,16 @@
 
 ## Ainda não demonstrado
 
-- Gradle local não obteve a distribuição fixada e não havia SDK Android configurado. Teste completo de modelo/seletor, lint Android e build ARM64 do candidato dependem da execução de CI.
+- Gradle local não obteve a distribuição fixada e não havia SDK Android configurado. Os testes JVM Android, lint do app e build ARM64 passaram no GitHub Actions (ver abaixo); não houve teste em dispositivo.
 - Assertivas novas no teste instrumentado de WebView não foram executadas neste ambiente.
 - Moto G34, FPS, uso de RAM/bateria, streaming em produção, atualização sobre APK assinado, dispositivos com fontes grandes e migração de dados: sem medição/teste nesta etapa.
 - O [build ARM64 assinado](https://github.com/taldoshawn/Opencode-local/actions/runs/50069350350) citado no inventário é da base, não do candidato. O workflow não publicador usa assinatura de revisão; não instalar por cima do APK de uso diário nem desinstalar o original para contornar divergência.
 
-GitHub Actions para o código desta etapa: [harness](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445218) e [ARM64 revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445178). O estado inicial foi em execução. O comparativo host completo está em [BENCHMARKS.md](BENCHMARKS.md).
+GitHub Actions para o código desta etapa: [harness](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445218) e [ARM64 revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445178). Ambos concluíram com sucesso no commit `3c906f4`. O comparativo host completo está em [BENCHMARKS.md](BENCHMARKS.md).
+
+## APK ARM64 de revisão de `3c906f4`
+
+- [Artefato do Actions](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445178/artifacts/17141013726): `standalone-arm64-review.zip`, SHA-256 `64aba0537b3d559d23eb510f80a47a871740232824945ed363738c0c4bb5e383`. Conferido localmente.
+- `app-debug.apk`: SHA-256 `13cb89a78587334554418553c5be1cb9e045a63392c044cab706d43faded7771`, confere com `SHA256SUMS` do artefato. Manifesto lido do APK: `ai.opencode.standalone.recovery`, versionCode 1, versionName 0.1.0.
+- CI verificou assinatura v2, alinhamento e execução empacotada: 14 bibliotecas ARM64 alinhadas, 7 checksums de runtime. Não foi executado no Moto G34. Assinatura apenas de revisão: **não é atualização** da release assinada versão interna 12.
+- [Relatório JVM Android](https://github.com/taldoshawn/Opencode-local/actions/runs/50107445218/artifacts/17141664875): módulos server, transcript, composer, session, drawer e app; `lintDebug` aprovado.
