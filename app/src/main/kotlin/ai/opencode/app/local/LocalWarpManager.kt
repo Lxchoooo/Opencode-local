@@ -3,6 +3,8 @@ package ai.opencode.app.local
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.log.AppLog
+import kotlinx.coroutines.channels.Channel
 import android.content.Context
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,8 @@ class LocalWarpManager(private val context: Context) {
     private var retired: Slot? = null
     private var retireJob: Job? = null
     private var watchJob: Job? = null
+    private var recoveryJob: Job? = null
+    private val recoveryWake = Channel<Unit>(Channel.CONFLATED)
     private val binary by lazy { mapOf("wgcf" to executable("libocwgcf.so"), "wireproxy" to executable("libocwireproxy.so")) }
     private data class Slot(val process: Process, val port: Int, val config: File, val ip: String)
     fun hasProfile(): Boolean = profileFile.isFile
@@ -55,6 +59,7 @@ class LocalWarpManager(private val context: Context) {
             if (!healthy) connectLocked(generation)
             synchronized(this@LocalWarpManager) {
                 check(epoch.get() == generation) { "Conexão cancelada" }
+                startRecovery(generation)
                 "http://opencode:$proxyPassword@127.0.0.1:${checkNotNull(front).port}"
             }
         }
@@ -66,12 +71,20 @@ class LocalWarpManager(private val context: Context) {
             synchronized(this@LocalWarpManager) {
                 check(epoch.get() == generation) { "Conexão cancelada" }
                 LocalNetworkSettings.setWarpEnabled(true)
+                startRecovery(generation)
             }
         }
     }
     suspend fun reconnect(): Unit = withContext(Dispatchers.IO) {
         val generation = epoch.incrementAndGet()
-        mutex.withLock { connectLocked(generation) }
+        mutex.withLock {
+            try { connectLocked(generation) }
+            finally {
+                synchronized(this@LocalWarpManager) {
+                    if (epoch.get() == generation && front != null) startRecovery(generation)
+                }
+            }
+        }
     }
     suspend fun disable() = withContext(Dispatchers.IO) {
         LocalNetworkSettings.setWarpEnabled(false)
@@ -79,6 +92,7 @@ class LocalWarpManager(private val context: Context) {
     }
     @Synchronized fun stop() {
         epoch.incrementAndGet()
+        recoveryJob?.cancel(); recoveryJob = null
         watchJob?.cancel(); watchJob = null
         front?.close(); front = null; current?.config?.delete(); retired?.config?.delete(); current = null
         retireJob?.cancel(); retireJob = null; retired = null
@@ -196,6 +210,8 @@ class LocalWarpManager(private val context: Context) {
                                         front?.clear(); current = null
                                         closeSlot(ready)
                                         mutable.value = State(Phase.Failed, detail = "process")
+                                        AppLog.network.notice { "WARP: processo encerrado; recuperação agendada" }
+                                        recoveryWake.trySend(Unit)
                                     }
                                 }
                             }
@@ -217,6 +233,43 @@ class LocalWarpManager(private val context: Context) {
             }
             throw e
         } finally { candidate?.let(::closeSlot) }
+    }
+    @Synchronized private fun startRecovery(generation: Int) {
+        check(epoch.get() == generation)
+        recoveryJob?.cancel()
+        recoveryJob = cleanup.launch {
+            var failures = 0
+            while (isActive && epoch.get() == generation) {
+                val wait = if (failures == 0) 120000L else InstallerWarpPolicy.recoveryDelay(failures)
+                withTimeoutOrNull(wait) { recoveryWake.receive() }
+                mutex.withLock {
+                    ensureActive()
+                    if (epoch.get() != generation) return@launch
+                    val slot = current
+                    val healthy = slot?.process?.isAlive == true && probe(slot.port) != null
+                    if (epoch.get() != generation) return@launch
+                    if (healthy) {
+                        failures = 0
+                    } else {
+                        failures++
+                        if (slot?.process?.isAlive == true && failures < 2) return@withLock
+                        if (!hasProfile()) {
+                            AppLog.network.notice { "WARP: recuperação suspensa; perfil ausente" }
+                            return@launch
+                        }
+                        AppLog.network.notice { "WARP: falha de conectividade; tentativa=$failures" }
+                        try {
+                            connectLocked(generation)
+                            failures = 0
+                            AppLog.network.info { "WARP: conexão recuperada; sessão e histórico preservados" }
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) {
+                            AppLog.network.notice { "WARP: reconexão falhou; esperaMs=${InstallerWarpPolicy.recoveryDelay(failures)}" }
+                        }
+                    }
+                }
+            }
+        }
     }
     private suspend fun probe(port: Int): String? = try {
         trace(port)

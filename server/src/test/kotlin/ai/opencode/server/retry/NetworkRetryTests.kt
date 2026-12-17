@@ -370,6 +370,20 @@ class RetryPolicyTests {
     }
 
     @Test
+    fun sendWaitsForLong429WithoutDuplicatingSuccessfulWork() = runTest {
+        val clock = ScriptedClock()
+        var attempts = 0
+        val result = NetworkRetry.run(RetryPolicy.send, RequestIdempotency.Idempotent, clock = clock, environment = RetryEnvironment.online(0.0)) {
+            attempts++
+            if (attempts == 1) throw OpenCodeClientError("Rate limited", statusCode = 429, retryAfter = 180.0)
+            "completed"
+        }
+        assertEquals("completed", result)
+        assertEquals(2, attempts)
+        assertEquals(listOf(180.seconds), clock.sleeps)
+    }
+
+    @Test
     fun honoursRetryAfter() = runTest {
         val clock = ScriptedClock()
         NetworkRetry.run(RetryPolicy.request, RequestIdempotency.Idempotent, clock = clock, environment = RetryEnvironment.online(0.0)) { attempt ->

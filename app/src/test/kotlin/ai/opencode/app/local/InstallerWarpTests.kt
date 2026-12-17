@@ -13,6 +13,12 @@ import java.util.Base64
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class InstallerWarpTests {
+    @Test fun recoveryBackoffIsBoundedAndDoesNotBusyLoop() {
+        assertEquals(5000L, InstallerWarpPolicy.recoveryDelay(1))
+        assertEquals(10000L, InstallerWarpPolicy.recoveryDelay(2))
+        assertEquals(300000L, InstallerWarpPolicy.recoveryDelay(100))
+    }
+
     @Test fun profileRejectsCommandsAndPublicListenersAndCanonicalizesIpv6() {
         val key = Base64.getEncoder().encodeToString(ByteArray(32) { 1 })
         val profile = "[Interface]\nPrivateKey = $key\nAddress = 172.16.0.2/32\nDNS = 1.1.1.1\n[Peer]\nPublicKey = $key\nAllowedIPs = 0.0.0.0/0\nEndpoint = engage.cloudflareclient.com:2408\n"

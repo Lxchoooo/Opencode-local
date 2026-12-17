@@ -5,6 +5,7 @@ import java.util.Base64
 
 /** Port of instalar-termux's warp-cli adapter; no installer or shell evaluation. */
 object InstallerWarpPolicy {
+    fun recoveryDelay(failures: Int): Long = minOf(300000L, 5000L shl (failures - 1).coerceIn(0, 6))
     val endpoints = listOf("188.114.97.1:2408", "188.114.96.1:2408", "188.114.99.1:2408", "188.114.98.1:2408", "162.159.195.1:2408", "162.159.192.1:2408", "engage.cloudflareclient.com:2408")
     fun networkKey(ip: String): String {
         require(ip.length <= 64 && ip.matches(Regex("[0-9a-fA-F:.]+")))

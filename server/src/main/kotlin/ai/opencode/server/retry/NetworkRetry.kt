@@ -149,7 +149,7 @@ data class RetryPolicy(
         val request = RetryPolicy(maxAttempts = 5, baseDelay = 1.seconds, maxDelay = 8.seconds, retryWindow = 30.seconds)
 
         /** What the person sent: kept trying, at most 15 s apart, for five minutes of failures. */
-        val send = RetryPolicy(maxAttempts = null, baseDelay = 1.seconds, maxDelay = 15.seconds, retryWindow = 300.seconds)
+        val send = RetryPolicy(maxAttempts = null, baseDelay = 1.seconds, maxDelay = 15.seconds, retryWindow = 300.seconds, longestRetryAfter = 300.seconds)
 
         /** One attempt: the caller owns retrying, or a fast answer matters more. */
         val once = RetryPolicy(maxAttempts = 1, baseDelay = Duration.ZERO, maxDelay = Duration.ZERO, retryWindow = null, waitsForNetwork = false)
