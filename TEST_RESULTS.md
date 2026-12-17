@@ -32,5 +32,11 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 
 - Motor: 54 testes Bun aprovados. Fixture de integração com servidor Linux e provedor determinístico confirmou as transições reais pela REST, preservação de snapshots e ausência do metadado no tráfego ao modelo.
 - Transcript: 25 testes JUnit no host (8 novos), com Kotlin 2.4.21, usando classes reais de parsing, processamento de atividades e modelos; a execução isolada usa substitutos mínimos de infraestrutura de recursos/Compose. Não é um teste Android ou de TalkBack.
-- Recursos localizados: 25 pares de chaves/argumentos en e pt-BR verificados. Testes Android/CI e APK desta etapa devem ser ligados ao respectivo commit, não ao APK da etapa 1.
+- Recursos localizados: 25 pares de chaves/argumentos en e pt-BR verificados. Testes Android e APK desta etapa aprovados no respectivo commit (detalhes abaixo).
 - Verificação independente do APK da etapa 1 com ferramentas SDK oficiais: `aapt2` confirmou ARM64 e package/versionCode; `apksigner` confirmou o certificado de revisão SHA-256 `61698f6302aa7d6e495d996ddec010e3e97d9c248e0001ba39e38b43e02ae227`; `zipalign -c -P 16 4` passou.
+
+## CI da etapa 2 — `9e3ba4a`
+
+- [Harness checks](https://github.com/taldoshawn/Opencode-local/actions/runs/50112263863): host, JVM Android e lint aprovados. No [XML publicado](https://github.com/taldoshawn/Opencode-local/actions/runs/50112263863/artifacts/17145636084), `VerificationHistoryTests`: 8 testes, zero falhas, erros ou ignorados.
+- [Build ARM64 de revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50112263478) aprovado. [ZIP do APK](https://github.com/taldoshawn/Opencode-local/actions/runs/50112263478/artifacts/17145170477) SHA-256 `41779b9e1c7c47ab452246b8988b8eb1721f402583c5ecc3049d3841decbfbb6`; APK SHA-256 `3863d7821359415a9e74d8c667e8631a38e2d1efd6b6dff0cefbd561194fb267`, conferido contra `SHA256SUMS`. Manifesto verificado: `ai.opencode.standalone.recovery`, `versionCode=1`, `versionName=0.1.0`; ABI `arm64-v8a`.
+- CI verificou assinatura v2 e 14 bibliotecas ARM64 alinhadas, com 7 checksums de runtime. Certificado de revisão SHA-256 `d981166f7d231eb91cdfb0d2a0b85223b8d190a2ab1637e53aaff37e4e1c71f0`, distinto da release anterior. Não é atualização da instalação existente. Sem teste em Moto G34, migração, TalkBack ou FPS.
