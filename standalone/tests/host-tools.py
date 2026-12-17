@@ -8,7 +8,7 @@ parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
 wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
-parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', 'loop_descriptions', 'loop_repair', 'communication', 'provider_quota', 'provider_transient', 'provider_long_wait', *wait_cases])
+parser.add_argument('case', choices=['checks','goal_review','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', 'loop_descriptions', 'loop_repair', 'loop_restart', 'communication', 'provider_quota', 'provider_transient', 'provider_long_wait', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
@@ -31,7 +31,7 @@ if args.case == 'checks':
     (root / 'pkg').mkdir()
     (root / 'pkg' / 'only.txt').write_text('nested\n')
 if args.case == 'goal_review':
-    (root / 'goal.py').write_text('def calculate_total(): return 42\n')
+    (root / 'goal.py').write_text('# ' + 'á' * 4800 + ' FUNÇÃO_HTTP_RETRY\ndef calculate_total(): return 42\n', encoding='utf-8')
 requests = []
 wait_is_apk = args.case == 'apklint_wait_restart'
 wait_tool = 'apklint_wait' if wait_is_apk else 'github_action_wait'
@@ -168,6 +168,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'test -f only.txt','description':'test','workdir':'pkg'}),
             ('task_checks',{}),
         ], 'loop_repair': [('shell', {'command':'test -f repaired.txt','description':'Attempt '+str(n)}) for n in range(4)] + [('write',{'path':'repaired.txt','content':'fixed'}), ('shell',{'command':'test -f repaired.txt','description':'Check the repair'})], 'loop_descriptions': [('shell', {'command':'printf x >> attempts.log; exit 9','description':'Attempt '+str(n)}) for n in range(5)], 'communication': [('read', {'path':'result.txt'})] * 8, 'provider_quota':[], 'provider_transient':[], 'provider_long_wait':[], 'goal_review': [], 'background': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
+        'loop_restart': [('shell', {'command':'printf x >> attempts.log; exit 9','description':'Attempt '+str(n)}) for n in range(4)],
         'shell_environment': [('shell', {'command': (
             'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
             '&& test -n "$OPENCODE_SESSION_ID" && printf "SHELL_ENVIRONMENT_OK"'), 'description': 'Check launcher isolation'})],
@@ -185,6 +186,9 @@ class Model(http.server.BaseHTTPRequestHandler):
         ], 'intel':intel,'edit': [('write', {'path': 'test.py', 'content': 'def hello():\n    return 12\n'}), ('read', {'path': 'test.py', 'inspect': 'outline'}), ('edit', {'path': 'test.py', 'oldString': 'return 12', 'newString': 'return 42'}), ('read', {'path': 'test.py', 'inspect': 'references hello'})], 'loop': [('edit', {'path': 'quotes.py', 'oldString': "'olá'", 'newString': 'changed'})] * 4, 'rollback': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** Add File: bad.json\n+abc\n*** End Patch'})], 'patch': [('patch', {'patchText': '*** Begin Patch\n*** Add File: other.py\n+print(42)\n*** End Patch'})]}[args.case]
         i = len(messages)
         reply = 'FIXTURE_REPLY_OK'
+        if args.case == 'loop_restart' and 'FIXTURE_RESTART_RETRY' not in json.dumps(body.get('messages', [])):
+            calls = calls[:3]
+            reply = 'FIXTURE_RESTART_PHASE_ONE'
         if args.case == 'communication':
             reply = 'FIXTURE_REPLY_OK — Verifiquei a evidência local. A leitura foi concluída.'
         if args.case in wait_cases:
@@ -206,7 +210,7 @@ class Model(http.server.BaseHTTPRequestHandler):
             calls = [('task_checks', {'goal': 'Verify isolated calculation',
                 'requirements': [{'id': 'test', 'description': 'Verify fixture result'}],
                 'steps': [{'id': 'test', 'command': 'test 42 = 42', 'covers': ['test'], 'inputs': ['goal.py']}]}),
-                ('code_intel', {'action': 'context_search', 'files': ['goal.py'], 'query': 'calculate total', 'budgetBytes': 1024})]
+                ('code_intel', {'action': 'context_search', 'files': ['goal.py'], 'query': 'funcao http retry', 'budgetBytes': 1024})]
             if reviewing:
                 reports = []
                 for message in messages:
@@ -321,7 +325,7 @@ env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/us
 if args.case == 'shell_environment' and not args.qemu:
     env.pop('BUN_JSC_useJIT')  # Bun's terminal FFI needs the native JIT.
 device = None
-if args.case in (*wait_cases, 'shell_environment', 'communication'):
+if args.case in (*wait_cases, 'shell_environment', 'communication', 'loop_restart'):
     device = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DeviceBridge)
     threading.Thread(target=device.serve_forever, daemon=True).start()
     bridge = {'type': 'remote', 'url': f'http://127.0.0.1:{device.server_port}/mcp',
@@ -380,6 +384,16 @@ try:
         print('MEM', next((x.strip() for x in open(f'/proc/{p.pid}/smaps_rollup') if x.startswith('Pss:'))), flush=True)
         messages = api(f'/api/session/{session}/message')
         rendered = json.dumps(messages, ensure_ascii=False)
+        if args.case == 'loop_restart' and not released and 'FIXTURE_RESTART_PHASE_ONE' in rendered:
+            assert (root / 'attempts.log').read_text() == 'xxx'
+            p.kill()
+            p.wait(timeout=15)
+            p.stdin.close()
+            p = start_engine()
+            endpoint = ready(p)
+            api(f'/api/session/{session}/prompt', 'POST', {'text': 'FIXTURE_RESTART_RETRY'})
+            released = True
+            continue
         if args.case in wait_cases and not released and wait_calls and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
             jobs = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
             assert len(jobs) == 1 and jobs[0]['status'] == 'running', jobs
@@ -518,7 +532,9 @@ try:
         primary = [request for request in requests if request.get('tools') and 'Stop acting as the assistant. You are now the reviewer' not in json.dumps(request.get('messages', []))]
         results = [msg['content'] for msg in primary[-1]['messages'] if msg['role'] == 'tool']
         assert json.loads(results[0])['requirementsCovered'] is False, results
-        assert json.loads(results[1])['rows'][0]['line'] == 1, results
+        evidence = json.loads(results[1])['rows'][0]
+        assert evidence['line'] == 1 and evidence['column'] == 4804, evidence
+        assert evidence['snippetTruncated'] and 'FUNÇÃO_HTTP_RETRY' in evidence['snippet'], evidence
         assert len(results[1].encode()) <= 1024, results
         assert json.loads(results[-1])['requirementsCovered'], results
         assert 'FIXTURE_PREMATURE_REPLY' in rendered, rendered
@@ -636,6 +652,14 @@ try:
         final_call = next(part for message in messages['data'] for part in message.get('content', [])
                           if part.get('type') == 'tool' and part.get('id') == 'fixture-tool-5')
         assert final_call['state']['metadata']['exit'] == 0, 'A verified repair did not reopen the command'
+    elif args.case == 'loop_restart':
+        assert released and (root / 'attempts.log').read_text() == 'xxx', 'Restart permitted a fourth actual execution'
+        guarded = next(part for message in messages['data'] for part in message.get('content', [])
+                       if part.get('type') == 'tool' and part.get('id') == 'fixture-tool-3')
+        retry = guarded['state']['metadata']['harnessRetry']
+        assert retry == {'version': 1, 'outcome': 'blocked', 'kind': 'shell', 'attempts': 3,
+                         'retryAfterMs': retry['retryAfterMs']} and 0 < retry['retryAfterMs'] <= 60_000, retry
+        assert 'harnessRetry' not in transcript, 'Internal retry state leaked to the provider'
     elif args.case == 'loop_descriptions':
         assert (root / 'attempts.log').read_text() == 'xxx', 'Cosmetic descriptions re-executed a failing command'
         assert transcript.count('Falhas repetidas') >= 2

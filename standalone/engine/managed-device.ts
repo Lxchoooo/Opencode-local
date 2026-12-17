@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { Effect } from "effect"
+import { startHarnessRetry } from "./harness-retry"
 
 export type AndroidWait = { tool: "github_action_wait" | "apklint_wait"; target: string }
 type Bridge = { url: string; authorization: string }
@@ -32,9 +33,11 @@ export function startManagedDevice(): (() => void) | undefined {
     lock.close()
     throw new Error("Another Android engine owns this data directory")
   }
+  const closeRetry = startHarnessRetry(join(base, ".android-harness-retry-v1.sqlite"))
   bridge = { url, authorization }
   return () => {
     bridge = undefined
+    closeRetry()
     lock.close()
   }
 }

@@ -63,7 +63,7 @@ jobs:
           python3 standalone/tests/openrouter-refresh.py "$native_dir/libopencode.so"
           cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o "$native_dir/libocpty.so"
           python3 standalone/tests/test_pty.py "$native_dir/libocpty.so"
-          for fixture in checks goal_review background edit loop patch rollback intel syntax review permissions checkpoint write_checkpoint shell_environment github_wait_restart apklint_wait_restart wait_cancel wait_revoked wait_reapprove wait_compaction communication provider_quota provider_transient provider_long_wait loop_descriptions loop_repair; do
+          for fixture in checks goal_review background edit loop patch rollback intel syntax review permissions checkpoint write_checkpoint shell_environment github_wait_restart apklint_wait_restart wait_cancel wait_revoked wait_reapprove wait_compaction communication provider_quota provider_transient provider_long_wait loop_descriptions loop_repair loop_restart; do
             python3 standalone/tests/host-tools.py --native-dir "$native_dir" "$fixture"
           done
 

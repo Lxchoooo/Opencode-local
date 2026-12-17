@@ -1,5 +1,6 @@
 import { test, expect } from "bun:test"
 import { searchContext } from "../engine/context-search"
+import { queryPageKey } from "../engine/source-graph"
 
 test("context search ranks authorized snippets across languages", () => {
   const sources = [{ file: "/project/cache.ts", text: "// header\nfunction refreshCache() {}\n// tail" },
@@ -47,4 +48,41 @@ test("context pages respect UTF-8 budgets and make forward progress past large r
   expect(omitted).toBe(1)
   expect(seen.size).toBe(25)
   expect(() => searchContext(sources, "procurar", 0, 999)).toThrow()
+})
+
+test("context search matches identifiers and accents and ranks exact token phrases", () => {
+  const sources = [
+    { file: "controls.kt", text: "fun parse HTTP something configuração() {}\n\n\nfun parseHTTPConfiguração() {}" },
+  ]
+  const report = JSON.parse(searchContext(sources, "http configuração").output)
+  expect(report.rows.map((row: { line: number }) => row.line)).toEqual([4, 1])
+  expect(report.rows[0].column).toBe(10)
+  expect(report.rows[0].snippet).toContain("parseHTTPConfiguração")
+  expect(JSON.parse(searchContext(sources, "HTTPConfiguração").output).rows[0].line).toBe(4)
+  expect(JSON.parse(searchContext(sources, "http config").output).rows[0].line).toBe(1)
+})
+
+test("context search locates long-line evidence and keeps it in compact UTF-8 paging", () => {
+  const line = "😀".repeat(2300) + "const STATUS_RETRY = true;" + "漢".repeat(300)
+  const text = "界".repeat(500) + "\r\n" + line + "\r\n" + "é".repeat(500)
+  const sources = [{ file: "generated.ts", text }]
+  const result = searchContext(sources, "status retry", 0, 1024).output
+  expect(Buffer.byteLength(result)).toBeLessThanOrEqual(1024)
+  const report = JSON.parse(result)
+  expect(report.rows).toHaveLength(1)
+  expect(report.rows[0]).toMatchObject({ line: 2, column: 4607, snippetTruncated: true })
+  expect(report.rows[0].snippet).toContain("STATUS_RETRY")
+  expect(report.rows[0].snippet).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/)
+  expect(report.rows[0].snippet).not.toContain("\r")
+})
+
+test("context pages remain bound to ordered sources and query", () => {
+  const sources = [{ file: "one.py", text: "def refreshCache():\n    pass" }, { file: "two.rs", text: "fn refresh_cache() {}" }]
+  const report = JSON.parse(searchContext(sources, "refresh cache").output)
+  const oldKey = queryPageKey(report.snapshot, ["context_search", "refresh cache"])
+  expect(report.pageKey).not.toBe(oldKey)
+  expect(() => searchContext(sources, "refresh cache", 1, 1024, report.snapshot, oldKey)).toThrow(/restart at skip=0/)
+  expect(() => searchContext([...sources].reverse(), "refresh cache", 1, 1024, report.snapshot, report.pageKey)).toThrow(/snapshot/)
+  expect(() => searchContext(sources, "refresh", 1, 1024, report.snapshot, report.pageKey)).toThrow(/query/)
+  expect(JSON.parse(searchContext(sources, "refresh cache", 1, 1024, report.snapshot, report.pageKey).output).rows).toHaveLength(1)
 })

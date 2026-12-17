@@ -371,24 +371,30 @@ export const OutstandingItem = Schema.Union([
         })`)
     replace("if (!Schema.is(ID)(data.shellID)) return", "finishShell(data.shellID)\n        if (!Schema.is(ID)(data.shellID)) return")
   } else if (file.endsWith("/tool/runtime.ts")) {
-    source = 'import { attempt, progress } from '+JSON.stringify(import.meta.dir+"/analysis.ts")+'\n'+source
-    replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))",`
+    source = 'import { attempt, progress } from '+JSON.stringify(import.meta.dir+"/harness-retry.ts")+'\n'+source
+    replace("const result = yield* tool.execute(decoded, context).pipe(Effect.mapError(settleError))\n    return yield* settle(tool, result, context.codemode === true)",`
       const name = effectiveName(tool)
       const retry = attempt(context.sessionID,name,decoded)
-      if (retry.blocked) return yield* new Tool.Error({message:"Falhas repetidas na mesma operação ("+(retry.kind ?? "tool")+", "+retry.count+" tentativas). Inspecione a causa e corrija a entrada; não aguarde para repetir a mesma falha. Mude a abordagem ou relate o bloqueio. Janela de proteção: "+Math.ceil(retry.retryAfterMs/1000)+"s."})
-      const result = yield* tool.execute(decoded, context).pipe(
+      if (retry.metadata) return yield* new Tool.Error({
+        message:"Falhas repetidas na mesma operação ("+retry.metadata.kind+", "+retry.metadata.attempts+" tentativas). Inspecione a causa e corrija a entrada; não aguarde para repetir a mesma falha. Mude a abordagem ou relate o bloqueio. Janela de proteção: "+Math.ceil(retry.metadata.retryAfterMs/1000)+"s.",
+        metadata: { harnessRetry: retry.metadata },
+      })
+      const raw = yield* tool.execute(decoded, context).pipe(
         Effect.mapError(settleError),
         Effect.tapError(error => Effect.sync(() => {
           if (error.error === undefined) retry.fail("tool")
         })))
-      if (name === "shell" && result.output?.shellID) {
-        // The command is still running.
-      } else if (name === "shell" && result.output?.exitCode !== 0) retry.fail("shell")
-      else if (result.output?.isError === true) retry.fail("integration")
+      // An output-schema error is not evidence that a tool's side effects did not occur.
+      const settled = yield* settle(tool, raw, context.codemode === true)
+      if (name === "shell" && raw.output?.shellID) {
+        // An admitted background command is not a settled outcome.
+      } else if (name === "shell" && raw.output?.exitCode !== 0) retry.fail("shell")
+      else if (raw.output?.isError === true) retry.fail("integration")
       else {
         retry.pass()
         if (["edit", "write", "patch"].includes(name)) progress(context.sessionID)
-      }`)
+      }
+      return settled`)
   } else if (file.endsWith("/permission.ts")) {
     replace("return PermissionPolicy.fromRules(agent?.permissions ?? missingAgentPermissions, session.permissions ?? [])",`
       return {
