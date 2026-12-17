@@ -298,10 +298,7 @@ fn encode<'a>(
     bytes
 }
 
-fn decode(
-    bytes: &[u8],
-    identity: Option<CheckpointIdentity>,
-) -> Result<Vec<Event>, JournalError> {
+fn decode(bytes: &[u8], identity: Option<CheckpointIdentity>) -> Result<Vec<Event>, JournalError> {
     if bytes.len() > MAX_BYTES {
         return Err(JournalError::TooLarge);
     }
@@ -458,7 +455,10 @@ mod tests {
     fn legacy_file_is_not_claimed_by_a_bound_open() {
         let dir = TestDir::new();
         let path = dir.0.join("legacy.bin");
-        Journal::open(&path).unwrap().append(Event::Complete).unwrap();
+        Journal::open(&path)
+            .unwrap()
+            .append(Event::Complete)
+            .unwrap();
         let bytes = fs::read(&path).unwrap();
         let identity = CheckpointIdentity {
             workspace: [1; ID_BYTES],
