@@ -46,3 +46,8 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 - 14 testes Python locais (identidade do APK: 5; recibos e ordem de versões: 9) passaram. O inventário das 17 releases públicas foi aceito no modo somente leitura: piso histórico `12` e nenhum recibo posterior no momento da auditoria.
 - A saída real de `aapt2` e `apksigner` da release `v0.8.2-warp-preview` foi reconhecida pelo verificador com o pacote e certificado esperados. YAML e scripts Bash passaram validação estática; nenhuma chave foi lida ou usada para uma nova distribuição.
 - O workflow manual assinado/público **não foi disparado**: sem novo APK de distribuição, sem tag criada e sem teste de atualização em aparelho. O build de revisão e os testes em push continuam separados da publicação.
+
+### CI da etapa 3 — `03161e2`
+
+- [Harness checks](https://github.com/taldoshawn/Opencode-local/actions/runs/50119507855): 54 testes Bun, 9 testes de recibos e 5 de identidade do APK passaram. Testes JVM Android e `lintDebug` passaram na terceira tentativa; as duas primeiras pararam no download de dependências com HTTP 429 do Maven Central.
+- [Build ARM64 de revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50119508016): assinatura v2, 14 bibliotecas ARM64 alinhadas e 7 checksums do runtime verificados. [ZIP de revisão](https://github.com/taldoshawn/Opencode-local/actions/runs/50119508016/artifacts/17147986456), SHA-256 `8460f7ebb789490a5b3698e1d0fdd767745d0bbc95575af72f94eed566c7a234`. Não é atualização de distribuição. Nenhuma release pública ou migração no Moto G34 foi executada.
