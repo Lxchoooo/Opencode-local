@@ -46,3 +46,7 @@ O build de revisão na branch de desenvolvimento passa a usar a variante ARM64 `
 ## Primeiro módulo do núcleo Rust
 
 O checkpoint Rust independente já existe em [standalone/rust-harness](standalone/rust-harness). Nove testes no Linux passaram, incluindo matar um subprocesso depois da gravação da intenção, impedir reexecução e exigir conciliação; o tipo ARM64 Android passou em `cargo check`. O APK ainda usa TypeScript/Bun, a interface fica como está, e nenhum fluxo WARP foi alterado. Cargo check não gera um executável Android nem mede RAM.
+
+## Prévia ARM64 com checkpoint Rust experimental
+
+A prévia isolada [`2c91e7c`](https://github.com/taldoshawn/Opencode-local/commit/2c91e7c204c9613ce37ea6f90c4617823748c743) corrige a quebra de linha de Contexto/Saída, agrupa comandos Shell bem-sucedidos em blocos expansíveis sem esconder falhas nem aprovações, e limita a transferência de sessão por JSON a 8 MiB. O adaptador opt-in executou sua verificação de checkpoint dentro do app no emulador Android 15 x86_64. O APK de teste próprio ARM64 foi construído e verificado em CI, sem teste físico. O motor padrão não foi substituído; continuam pendentes a migração do banco e sessões e as medições de desempenho no Moto G34. Consulte [resultados](TEST_RESULTS.md#prévia-rust-com-teste-dentro-do-app--2c91e7c).
