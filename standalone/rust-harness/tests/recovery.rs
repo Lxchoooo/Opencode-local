@@ -1,4 +1,7 @@
-use opencode_rust_harness::{Event, Phase, journal::Journal};
+use opencode_rust_harness::{
+    Event, Phase,
+    journal::{CheckpointIdentity, Journal},
+};
 use std::{
     fs::{self, File},
     io::Read,
@@ -10,6 +13,9 @@ use std::{
 };
 
 const WORKER_PATH: &str = "OCL_RECOVERY_TEST_WORKER_PATH";
+const WORKER_BOUND: &str = "OCL_RECOVERY_TEST_WORKER_BOUND";
+const WORKSPACE_HEX: &str = "11111111111111111111111111111111";
+const TASK_HEX: &str = "22222222222222222222222222222222";
 static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
 
 struct TempDir(PathBuf);
@@ -70,7 +76,18 @@ fn record_intent_then_wait() {
         return;
     };
     let path = PathBuf::from(path);
-    let mut journal = Journal::open(&path).unwrap();
+    let mut journal = if std::env::var_os(WORKER_BOUND).is_some_and(|value| value == "1") {
+        Journal::resume_bound(
+            &path,
+            CheckpointIdentity {
+                workspace: [0x11; 16],
+                task: [0x22; 16],
+            },
+        )
+        .unwrap()
+    } else {
+        Journal::open(&path).unwrap()
+    };
     journal.append(Event::Start { id: 1 }).unwrap();
     fs::write(path.with_extension("ready"), b"persisted").unwrap();
     loop {
@@ -79,10 +96,7 @@ fn record_intent_then_wait() {
     }
 }
 
-#[test]
-fn abrupt_process_death_needs_review() {
-    let temp = TempDir::new();
-    let path = temp.log();
+fn spawn_writer(path: &Path, bound: bool) -> Worker {
     let mut worker = Worker(
         Command::new(std::env::current_exe().unwrap())
             .args([
@@ -91,7 +105,8 @@ fn abrupt_process_death_needs_review() {
                 "--ignored",
                 "--nocapture",
             ])
-            .env(WORKER_PATH, &path)
+            .env(WORKER_PATH, path)
+            .env(WORKER_BOUND, if bound { "1" } else { "0" })
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -110,6 +125,14 @@ fn abrupt_process_death_needs_review() {
         );
         thread::sleep(Duration::from_millis(10));
     }
+    worker
+}
+
+#[test]
+fn abrupt_process_death_needs_review() {
+    let temp = TempDir::new();
+    let path = temp.log();
+    let mut worker = spawn_writer(&path, false);
     assert!(
         !run(&path, &["status"]).status.success(),
         "live writer holds the lock"
@@ -237,4 +260,37 @@ fn bound_protocol_initializes_once_and_refuses_cross_scope_resume() {
         "phase=NeedsReview { id: 1 }\nlast_operation=1\n"
     );
     assert_eq!(fs::read(&path).unwrap(), pending);
+}
+
+#[test]
+fn bound_worker_interruption_requires_explicit_recovery_without_replay() {
+    let temp = TempDir::new();
+    let path = temp.log();
+    let bound = |task: &str, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_opencode-rust-harness"))
+            .arg("checkpoint-bound")
+            .arg(&path)
+            .args([WORKSPACE_HEX, task])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(bound(TASK_HEX, &["init"]).status.success());
+    let mut worker = spawn_writer(&path, true);
+    assert!(!bound(TASK_HEX, &["status"]).status.success());
+    worker.0.kill().unwrap();
+    assert!(!worker.0.wait().unwrap().success());
+    let before = fs::read(&path).unwrap();
+    assert!(bound(TASK_HEX, &["status"]).status.success());
+    assert!(!bound(WORKSPACE_HEX, &["recover"]).status.success());
+    assert!(!bound(TASK_HEX, &["start", "2"]).status.success());
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert!(bound(TASK_HEX, &["recover"]).status.success());
+    let recovered = fs::read(&path).unwrap();
+    assert_eq!(recovered.len(), before.len() + 9);
+    assert!(bound(TASK_HEX, &["recover"]).status.success());
+    assert!(!bound(TASK_HEX, &["start", "2"]).status.success());
+    assert_eq!(fs::read(&path).unwrap(), recovered);
+    assert!(bound(TASK_HEX, &["confirm-applied", "1"]).status.success());
+    assert!(bound(TASK_HEX, &["start", "2"]).status.success());
 }
