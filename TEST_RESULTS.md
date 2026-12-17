@@ -91,3 +91,8 @@ GitHub Actions para o código desta etapa: [harness](https://github.com/taldosha
 
 - O APK entregue [2a0d8b5](https://github.com/taldoshawn/Opencode-local/actions/runs/50153797697/job/154658167327) e o APK posterior não entregue [8731ce2](https://github.com/taldoshawn/Opencode-local/actions/runs/50155749974/job/154666067298) têm o mesmo package `ai.opencode.standalone.benchmark`, mas certificados SHA-256 distintos (`e5ecb502…ef61a` e `4e48fa71…72763`). Esses APKs não são candidatos a atualização direta um do outro. Não desinstale para contornar essa incompatibilidade: há risco de perder os dados locais dessa instalação de teste.
 - Antes de oferecer uma segunda prévia, verifique o par package/certificado. Uma edição experimental separada deve ter identificação própria; uma série que promete atualizar a mesma instalação precisa de assinatura estável dedicada e teste de atualização. Nenhuma mudança de assinatura ou publicação foi feita.
+
+### Encerramento abrupto com checkpoint vinculado — `0a0b117`
+
+- [CI Rust](https://github.com/taldoshawn/Opencode-local/actions/runs/50166038571): 13 testes host passaram, incluindo encerramento abrupto entre intenção e confirmação no modo vinculado. Houve recusa do ID errado, leitura sem gravar, recuperação explícita e idempotente, e desbloqueio só após confirmação do ID correto. O link ARM64 passou, sem execução física.
+- [Novo teste Android x86_64](https://github.com/taldoshawn/Opencode-local/actions/runs/50167206419) usa um emulador descartável para executar o binário Rust fora do app. Pendente. Não adiciona o Rust ao APK entregue.
