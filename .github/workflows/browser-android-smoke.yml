@@ -54,6 +54,19 @@ jobs:
           timeout 15m "$sdkmanager" 'platform-tools' 'emulator' 'platforms;android-37.1' 'build-tools;36.0.0' 'system-images;android-35;google_apis;x86_64'
           printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_root" "$sdk_root" >> "$GITHUB_ENV"
           printf '%s\n' "$sdk_root/platform-tools" "$sdk_root/emulator" "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
+      - name: Install emulator host audio library
+        shell: bash
+        run: |
+          # QEMU links libpulse.so.0 even when emulator audio is disabled.
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends libpulse0
+          qemu="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+          test -x "$qemu"
+          ldd "$qemu" | tee /tmp/opencode-emulator-libraries.txt
+          if grep -F 'not found' /tmp/opencode-emulator-libraries.txt; then
+            echo "::error::Missing emulator host library"
+            exit 1
+          fi
       - name: Start fixture emulator and run only the real-browser test
         shell: bash
         run: |
