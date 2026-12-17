@@ -530,6 +530,8 @@ try:
         results = [msg['content'] for msg in requests[-1]['messages'] if msg['role']=='tool']
         registered = json.loads(results[0])
         assert registered['next'] == ['build'] and registered['steps'][0]['inputs'] == ['file.txt'], registered
+        assert 'history' not in registered and 'history' not in json.loads(results[4]), 'Timeline leaked into default model output'
+        assert '"verificationHistory"' not in transcript, 'Tool metadata leaked to the model'
         assert registered['steps'][1]['workdir'] == 'pkg', registered
         assert 'Dependências pendentes' in results[1]
         assert json.loads(results[4])['checksPassed']
@@ -548,6 +550,16 @@ try:
         assert events[5]['kind'] == 'plan-replaced' and events[5]['previousPlan'] == registered['plan']
         assert [event['reason'] for event in events[6:]] == ['revision-changed', 'dependency-no-longer-passed']
         assert all(event['plan'] == replanned['plan'] for event in events[5:])
+        checks_metadata = {
+            part['id']: part['state']['metadata']['verificationHistory']
+            for message in messages['data'] if message['type'] == 'assistant'
+            for part in message.get('content', [])
+            if part['type'] == 'tool' and part['name'] == 'task_checks' and part['state']['status'] == 'completed'
+        }
+        assert {key: item['latestSequence'] for key, item in checks_metadata.items()} == {
+            'fixture-tool-0': 1, 'fixture-tool-4': 5, 'fixture-tool-5': 6, 'fixture-tool-7': 8,
+        }, checks_metadata
+        assert checks_metadata['fixture-tool-7'] == history, checks_metadata
     elif args.case == 'checkpoint':
         messages = [msg['content'] for msg in requests[-1]['messages'] if msg['role'] == 'tool']
         listed = json.loads(messages[1])['checkpoints']

@@ -293,7 +293,7 @@ function replan(previous: Journal, plan: Journal) {
   }
 }
 
-export function checks(session: string, root: string, input: CheckInput) {
+export function checkReport(session: string, root: string, input: CheckInput) {
   const stateHome = process.env.XDG_STATE_HOME
   if (!stateHome) throw Error("Diretório de estado indisponível")
   const store = journal(session, stateHome)
@@ -301,9 +301,9 @@ export function checks(session: string, root: string, input: CheckInput) {
   const revision = revisions(root, session)
   if (input.supervise === true) throw Error("Use o comando nativo /goal para supervisao; task_checks registra evidencias, nao inicia execucao.")
   if (plan?.root && plan.root !== root && !input.steps) {
-    return JSON.stringify({ plan: plan.id, checksPassed: false, requirementsCovered: false, goalVerified: false,
+    return { output: JSON.stringify({ plan: plan.id, checksPassed: false, requirementsCovered: false, goalVerified: false,
       verificationStatus: "wrong-project", steps: [], requirements: [], next: [],
-      evidenceNote: "O plano pertence a outro diretorio. Use replace para criar um plano neste projeto; nenhuma evidencia anterior foi alterada." })
+      evidenceNote: "O plano pertence a outro diretorio. Use replace para criar um plano neste projeto; nenhuma evidencia anterior foi alterada." }) }
   }
   if ((input.requirements !== undefined || input.goal !== undefined || input.supervise !== undefined) && !input.steps) {
     throw Error("Requisitos e supervisao exigem um plano de etapas")
@@ -340,10 +340,11 @@ export function checks(session: string, root: string, input: CheckInput) {
       state: linked.length === 0 ? "uncovered" : linked.every(step => step.state === "passed") ? "commands-passed" : "pending" }
   })
   const requirementsCovered = requirements.length > 0 && requirements.every(req => req.state === "commands-passed")
-  return JSON.stringify({
+  const history = verificationHistory(plan)
+  const output = JSON.stringify({
     plan: plan?.id,
     goal: plan?.goal,
-    ...(input.history ? { history: verificationHistory(plan) } : {}),
+    ...(input.history ? { history } : {}),
     checksPassed,
     requirements,
     requirementsCovered,
@@ -359,6 +360,11 @@ export function checks(session: string, root: string, input: CheckInput) {
       inputs: step.inputs, criterion: step.criterion, priority: step.priority, covers: step.covers, workdir: step.workdir,
     })) ?? [],
   })
+  return { output, ...(plan && { metadata: { verificationHistory: history } }) }
+}
+
+export function checks(session: string, root: string, input: CheckInput) {
+  return checkReport(session, root, input).output
 }
 
 export function beginShell(session: string, root: string, command: string, workdir = ".") {

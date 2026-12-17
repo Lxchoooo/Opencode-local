@@ -188,7 +188,7 @@ export const OutstandingItem = Schema.Union([
     replace("await fs.writeFile(value, bytes)", "await safeWrite(value, bytes)")
   } else if (file.endsWith("/tool/plugin/edit.ts")) {
     importAdapter("context-search", "searchContext")
-    source = 'import { checks, checkInputPaths } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
+    source = 'import { checkReport, checkInputPaths } from '+JSON.stringify(import.meta.dir+"/checks.ts")+'\nimport { Environment } from "../../environment/index.js"\nimport { FileAccess } from "../../file-access.js"\nimport { analyze } from '+JSON.stringify(import.meta.dir+"/intelligence.ts")+'\n'+source
     source = 'import { listPatches, patchPaths, restorePatch } from '+JSON.stringify(import.meta.dir+"/patch-journal.ts")+'\nimport { Bom } from "@opencode/util/bom"\n'+source
     replace("    yield* ctx.tool",`
     const access = yield* FileAccess.Service
@@ -214,7 +214,7 @@ export const OutstandingItem = Schema.Union([
               return yield* new ToolFailure({message:"Entradas de verificação exigem caminhos locais sem links."})
           }
         }
-        return yield* Effect.try({try:()=>({output:checks(context.sessionID,cwd.absolute,input)}),
+        return yield* Effect.try({try:()=>checkReport(context.sessionID,cwd.absolute,input),
           catch:e=>new ToolFailure({message:String(e)})})
       }).pipe(Effect.mapError(toolFailure("Falha ao consultar plano")))
     })).pipe(Effect.orDie)

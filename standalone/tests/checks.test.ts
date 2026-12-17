@@ -2,7 +2,7 @@ import { test, expect, afterEach } from "bun:test"
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { checks, checkInputPaths, beginShell, trackShell, finishShell, shellWorkdir } from "../engine/checks"
+import { checkReport, checks, checkInputPaths, beginShell, trackShell, finishShell, shellWorkdir } from "../engine/checks"
 
 const previous = process.env.XDG_STATE_HOME
 const dirs: string[] = []
@@ -319,4 +319,25 @@ test("legacy plans without history retain verified evidence and start recording 
   expect(state().checksPassed).toBeTrue()
   expect(history().events.map((event: { step: string, to: string }) => [event.step, event.to]))
     .toEqual([["integration", "running"], ["integration", "passed"]])
+})
+
+test("tool metadata contains the saved timeline without expanding ordinary model output", () => {
+  const { root, run } = fixture()
+  const empty = checkReport("one", root, {})
+  expect(empty.metadata).toBeUndefined()
+  expect(JSON.parse(empty.output).verificationStatus).toBe("no-plan")
+  checks("one", root, { steps })
+  run(0)({ exit: 0 })
+  const ordinary = checkReport("one", root, {})
+  const explicit = checkReport("one", root, { history: true })
+  expect(JSON.parse(ordinary.output).history).toBeUndefined()
+  expect(explicit.metadata?.verificationHistory).toEqual(JSON.parse(explicit.output).history)
+  expect(ordinary.metadata).toEqual(explicit.metadata)
+  expect(ordinary.metadata?.verificationHistory?.events.at(-1)?.kind).toBe("step-state")
+  const other = join(root, "another")
+  mkdirSync(other)
+  const foreign = checkReport("one", other, { history: true })
+  expect(foreign.metadata).toBeUndefined()
+  expect(JSON.parse(foreign.output).history).toBeUndefined()
+  expect(JSON.parse(foreign.output).verificationStatus).toBe("wrong-project")
 })
