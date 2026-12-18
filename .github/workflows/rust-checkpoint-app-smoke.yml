@@ -64,7 +64,17 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: true
+          # Use only the dependency cache populated by this branch's passing JVM job.
+          cache-disabled: true
+      - name: Restore isolated Android JVM dependencies
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        id: android-jvm-deps
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: oc-ng-android-jvm-deps-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('**/*.gradle.kts', '**/*.gradle', '**/*.versions.toml', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.lockfile', '**/verification-metadata.xml') }}
       - name: Install test SDK and disposable x86_64 image
         shell: bash
         run: |
