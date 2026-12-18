@@ -22,13 +22,14 @@ test -x "$readelf"
 export "CARGO_TARGET_${cargo_target}_LINKER=$linker"
 export "CARGO_TARGET_${cargo_target}_RUSTFLAGS=-C link-arg=-Wl,-z,max-page-size=16384"
 export CARGO_TARGET_DIR="$repo/work/rust-mock-target"
-rustup toolchain install 1.89.0 --profile minimal --target "$rust_target"
+# Rust 1.89 File::try_lock is unsupported on Android; match the checkpoint toolchain.
+rustup toolchain install 1.98.0 --profile minimal --target "$rust_target"
 export "CC_${rust_target//-/_}=$linker"
 export "AR_${rust_target//-/_}=$ndk_bin/llvm-ar"
 if [[ "${OC_RUST_FETCH_DEPS:-0}" == 1 ]]; then
-  cargo +1.89.0 fetch --manifest-path standalone/rust-engine/Cargo.toml --locked --target "$rust_target"
+  cargo +1.98.0 fetch --manifest-path standalone/rust-engine/Cargo.toml --locked --target "$rust_target"
 fi
-cargo +1.89.0 build --manifest-path standalone/rust-engine/Cargo.toml --locked --offline --release --target "$rust_target"
+cargo +1.98.0 build --manifest-path standalone/rust-engine/Cargo.toml --locked --offline --release --target "$rust_target"
 bin="$CARGO_TARGET_DIR/$rust_target/release/local-engine"
 headers="$("$readelf" -h -l -W "$bin")"
 case "$abi" in

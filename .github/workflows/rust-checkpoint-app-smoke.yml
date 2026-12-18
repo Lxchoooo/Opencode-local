@@ -144,7 +144,11 @@ jobs:
           before="$(devices)"
           [[ -z "$before" ]] || { echo "::error::The fixture requires an empty ADB server"; exit 1; }
 
-          emulator -avd opencode-checkpoint-app -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu software > work/checkpoint-app-avd/emulator.log 2>&1 &
+          # The API 37 image crash-looped in SurfaceFlinger with automatic software
+          # selection (ANGLE/SwiftShader plus lavapipe). Try explicit SwiftShader.
+          gpu=software
+          if [[ "$CHECKPOINT_API" == 37 ]]; then gpu=swiftshader; fi
+          emulator -avd opencode-checkpoint-app -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" > work/checkpoint-app-avd/emulator.log 2>&1 &
           emulator_pid="$!"
           cleanup() {
             timeout 15s adb -s "$ANDROID_SERIAL" logcat -b crash -b system -d -t 2500 > work/checkpoint-app-avd/logcat.txt 2>&1 || true
@@ -182,7 +186,7 @@ jobs:
           release="$(timeout 15s adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.release | tr -d '\r')"
           sdk_full="$(timeout 15s adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk_full | tr -d '\r')"
           {
-            printf 'serial=%s\nandroid_sdk=%s\nabi=%s\ngpu=software\n' "$ANDROID_SERIAL" "$api" "$abi"
+            printf 'serial=%s\nandroid_sdk=%s\nabi=%s\ngpu=%s\n' "$ANDROID_SERIAL" "$api" "$abi" "$gpu"
             printf 'android_release=%s\nandroid_sdk_full=%s\nimage_package=%s\n' "$release" "$sdk_full" "$CHECKPOINT_IMAGE"
             timeout 15s adb -s "$ANDROID_SERIAL" shell df -k /data
             timeout 15s adb version
