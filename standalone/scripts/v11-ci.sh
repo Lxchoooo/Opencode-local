@@ -5,7 +5,7 @@ set -euo pipefail
 case "$1" in
   preflight|37) api=37; image='system-images;android-37.1;google_apis_ps16k;x86_64'; gpu=swangle ;;
   35) api=35; image='system-images;android-35;google_apis;x86_64'; gpu=software ;;
-  arm64) api=0 ;;
+  arm64|arm17-pair) api=0 ;;
   *) exit 2 ;;
 esac
 tools="$ANDROID_HOME/build-tools/36.0.0"
@@ -162,6 +162,13 @@ test ! -e .local/debug.keystore
 keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Disposable Android Test' -keyalg RSA -keysize 2048 -validity 2
 gradle=(bash standalone/scripts/gradle-ci.sh -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint)
 shopt -s nullglob
+if [[ $1 == arm17-pair ]]; then
+  cert=$(keytool -exportcert -keystore .local/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+  python3 standalone/scripts/arm17-pair.py --ci-dependencies --tools "$tools" --cert "$cert"
+  echo "Build-only verification: no device, no installation"
+  cat app/build/outputs/apk/arm17.json
+  exit 0
+fi
 if (( ! api )); then
   slot="p${GITHUB_RUN_ID}a${GITHUB_RUN_ATTEMPT}"
   "${gradle[@]}" "-PstandaloneCheckpointSlot=$slot" :app:assembleRustCheckpoint

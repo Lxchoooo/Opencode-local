@@ -11,9 +11,10 @@ import android.widget.TextView
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** Runs only on a disposable, offline emulator. The fixture observes Bun through its read API. */
+/** Runs only on a disposable, offline installation. The fixture observes Bun through its read API. */
 internal class BunReturnUi(private val instrumentation: Instrumentation) {
     private val context = instrumentation.targetContext
+    private val physical = context.packageName != Arm17Guard.BASE
     private val automation = instrumentation.uiAutomation
 
     private fun <T : Any> await(label: String, seconds: Long = 30, read: () -> T?): T {
@@ -38,6 +39,7 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
     }
 
     private fun nodes(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
+        if (physical && root.packageName != context.packageName) return@sequence
         if (root.isVisibleToUser && root.packageName == context.packageName) yield(root)
         for (i in 0 until root.childCount) root.getChild(i)?.let { yieldAll(nodes(it)) }
     }
@@ -57,6 +59,10 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
     private fun roots(): Sequence<AccessibilityNodeInfo> {
         automation.clearCache()
         val active = automation.rootInActiveWindow
+        if (physical) {
+            check(Arm17Guard.offline(context))
+            return sequenceOf(active).filterNotNull().filter { it.packageName == context.packageName }
+        }
         if (active != null && declineNotifications(active)) return emptySequence()
         return sequenceOf(active).filterNotNull() +
             automation.windows.asSequence().mapNotNull { it.root }
@@ -119,9 +125,13 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
     private fun press(tag: String) = preview(tag) { check(it.performClick()) }
 
     fun run(connect: (BunRoundTrip) -> Unit, checkBun: () -> Unit, stop: () -> Unit) {
-        check(context.packageName == "ai.opencode.standalone.rustcheckpoint")
-        check(android.os.Build.SUPPORTED_ABIS.first() == "x86_64")
-        check(android.os.Build.HARDWARE.startsWith("ranchu") || android.os.Build.HARDWARE.startsWith("goldfish"))
+        if (physical) {
+            check(File(context.noBackupFilesDir, "arm17.used").isFile && Arm17Guard.offline(context))
+        } else {
+            check(context.packageName == "ai.opencode.standalone.rustcheckpoint")
+            check(android.os.Build.SUPPORTED_ABIS.first() == "x86_64")
+            check(android.os.Build.HARDWARE.startsWith("ranchu") || android.os.Build.HARDWARE.startsWith("goldfish"))
+        }
         check(context.getSystemService(android.net.ConnectivityManager::class.java)!!.activeNetwork == null)
         val base = context.noBackupFilesDir
         val home = File(base, "standalone/home")
@@ -135,8 +145,10 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
                 val previous = requireNotNull(automation.serviceInfo)
                 try {
                     val info = requireNotNull(automation.serviceInfo)
-                    info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
-                        android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+                    if (!physical) {
+                        info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                            android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+                    }
                     automation.serviceInfo = info
                     connect(fixture)
                     openComposer()
@@ -178,6 +190,7 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
                     checkBun()
                     SystemClock.sleep(1000)
                     fixture.verify(true)
+                    if (physical) check(Arm17Guard.offline(context))
                 } finally {
                     automation.serviceInfo = previous
                     instrumentation.runOnMainSync { activity.finish() }

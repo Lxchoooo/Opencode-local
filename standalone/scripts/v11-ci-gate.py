@@ -117,12 +117,12 @@ def payload(path, abi, test):
         return digests
 
 
-def pair(app, test, abi, tools):
+def pair(app, test, abi, tools, expected=APP):
     result = []
     for path, is_test in [(app, False), (test, True)]:
         before = sha(path)
         cert = signer(run(tools / "apksigner", "verify", "--verbose", "--print-certs", path))
-        package = manifest(run(tools / "aapt2", "dump", "xmltree", path, "--file", "AndroidManifest.xml"), is_test)
+        package = manifest(run(tools / "aapt2", "dump", "xmltree", path, "--file", "AndroidManifest.xml"), is_test, expected)
         run(tools / "zipalign", "-c", "-P", "16", "4", path)
         libraries = payload(path, abi, is_test)
         require(before == sha(path), "APK changed during verification")

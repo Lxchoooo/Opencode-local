@@ -12,7 +12,7 @@ defaults:
     shell: bash
 jobs:
   preflight:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test' && !startsWith(github.event.head_commit.message, '[arm17-pair]')
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -26,7 +26,7 @@ jobs:
       - name: Probe clean Android 17.1 before building
         run: bash standalone/scripts/v11-ci.sh preflight
   verify:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test' && !startsWith(github.event.head_commit.message, '[arm17-pair]')
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +70,7 @@ jobs:
           TARGET: '37'
         run: bash standalone/scripts/v11-ci.sh "$TARGET"
   acceptance:
-    if: always()
+    if: always() && !startsWith(github.event.head_commit.message, '[arm17-pair]')
     needs: [preflight, verify, android17]
     runs-on: ubuntu-24.04
     steps:
@@ -85,3 +85,40 @@ jobs:
             echo "::error::Incomplete Android validation"
             exit 1
           }
+  arm17-pair:
+    name: ARM64 pair only (no device acceptance)
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test' && startsWith(github.event.head_commit.message, '[arm17-pair]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Verify isolated app and instrumentation before app-only upload
+        run: bash standalone/scripts/v11-ci.sh arm17-pair
+      - name: Match the single app file to the verified receipt
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(app/build/outputs/apk/rustCheckpoint/*.apk)
+          [[ ${#apps[@]} == 1 && ${apps[0]} == app/build/outputs/apk/rustCheckpoint/app-rustCheckpoint.apk ]]
+          [[ -f ${apps[0]} && ! -L ${apps[0]} ]]
+          digest=$(jq -er .appHash app/build/outputs/apk/arm17.json)
+          [[ $digest =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$digest" "${apps[0]}" | sha256sum -c -
+      - name: Retain only the isolated experimental ARM64 app
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenCode-Local-v11-experimental-ARM64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: app/build/outputs/apk/rustCheckpoint/app-rustCheckpoint.apk
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

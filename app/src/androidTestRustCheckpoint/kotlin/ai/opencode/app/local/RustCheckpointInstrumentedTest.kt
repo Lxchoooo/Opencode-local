@@ -18,6 +18,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RustCheckpointInstrumentedTest {
+    @org.junit.Rule @JvmField val currentTest = org.junit.rules.TestName()
+
+    @org.junit.Before fun checkSlottedTest() {
+        if (InstrumentationRegistry.getInstrumentation().targetContext.packageName != Arm17Guard.BASE) {
+            require(currentTest.methodName == "launcherBunRustSameBun")
+        }
+    }
+
     @Test fun composerResolvesPackagedPreviewPanel() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -29,7 +37,12 @@ class RustCheckpointInstrumentedTest {
     }
 
     @Test fun launcherBunRustSameBun() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val arguments = InstrumentationRegistry.getArguments()
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("offlineRoundTrip") == "true")
+        if (instrumentation.targetContext.packageName != Arm17Guard.BASE || arguments.containsKey("physical")) {
+            Arm17Guard.admit(instrumentation, arguments)
+        }
         val engine = ai.opencode.core.dependencies.dependency(LocalEngineClient)
         check(engine.pid() == null)
         check(!LocalNetworkSettings.warpEnabled() && LocalNetworkSettings.proxy().isEmpty())

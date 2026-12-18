@@ -61,6 +61,28 @@ class PrivateGate(unittest.TestCase):
             with self.subTest(change=list(change)), self.assertRaises(ValueError):
                 gate.payload(self.apk, "arm64-v8a", False)
 
+    def test_arm17_pair_is_bound_to_the_same_slot(self):
+        fixture(self.apk)
+        test = self.root / "test.apk"
+        fixture(test)
+        name = gate.APP + ".p123456789012345678a1"
+        app = (f'E: manifest\n A: package="{name}"'
+               '\n E: activity\n A: name="ai.opencode.app.MainActivity"'
+               '\n E: activity\n A: name="ai.opencode.app.local.RustPreviewActivity"')
+        runner = (f'E: manifest\n A: package="{name}.test"\n E: instrumentation'
+                  f'\n A: name="{gate.RUNNER}"\n A: targetPackage="{name}"')
+        sig = "Verified using v2 scheme (APK Signature Scheme v2): true\nSigner #1 certificate SHA-256 digest: " + "a"*64
+        def verify(tree, expected=name):
+            with patch.object(gate, "run", side_effect=[sig, app, "", sig, tree, ""]):
+                return gate.pair(self.apk, test, "arm64-v8a", self.root, expected)
+        self.assertEqual(verify(runner)["apks"][1]["package"], name + ".test")
+        for change in [runner.replace(name+".test", gate.APP+".test"), runner.replace(name+'"', gate.APP+'"'),
+                       runner.replace(gate.RUNNER, "wrong.runner")]:
+            with self.assertRaises(ValueError):
+                verify(change)
+        with self.assertRaises(ValueError):
+            verify(runner, gate.APP)
+
     def test_old_test_apk(self):
         with zipfile.ZipFile(self.apk, "w") as apk:
             apk.writestr("AndroidManifest.xml", "fixture")
