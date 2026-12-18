@@ -55,7 +55,7 @@ jobs:
       CHECKPOINT_CLASS: ai.opencode.app.local.RustCheckpointInstrumentedTest
       ANDROID_SERIAL: emulator-5554
       CHECKPOINT_API: ${{ matrix.api }}
-      CHECKPOINT_IMAGE: ${{ matrix.api == 37 && 'system-images;android-37.0;google_apis;x86_64' || 'system-images;android-35;google_apis;x86_64' }}
+      CHECKPOINT_IMAGE: ${{ matrix.api == 37 && 'system-images;android-37.1;google_apis_ps16k;x86_64' || 'system-images;android-35;google_apis;x86_64' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -193,7 +193,7 @@ jobs:
             timeout 20s emulator -version
           } > work/checkpoint-app-avd/device.txt
           [[ "$api" == "$CHECKPOINT_API" && "$abi" == x86_64 ]] || { echo "::error::Expected API $CHECKPOINT_API x86_64; got API $api $abi"; exit 1; }
-          [[ "$CHECKPOINT_API" != 37 || "$release" == 17 || "$release" == 17.0 ]] || { echo "::error::Expected Android 17.0; got $release"; exit 1; }
+          [[ "$CHECKPOINT_API" != 37 || ( "$release" == 17 || "$release" == 17.0 ) && "$sdk_full" == 37.1 ]] || { echo "::error::Expected Android 17 API 37.1; got release $release SDK $sdk_full"; exit 1; }
           timeout 150s bash -c '
             set -o pipefail
             ready=0
