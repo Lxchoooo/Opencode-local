@@ -10,6 +10,7 @@ from migrate import migrate, digest
 here = Path(__file__).resolve().parent
 app = here.parents[1] / "app/src"
 sources = sorted((app / "rustCheckpoint").rglob("*.kt"))
+sources += list((here.parents[1] / "feature/session/src/main").rglob("Rust*.kt"))
 sources += list((app / "testRustCheckpoint").rglob("RustCheckpointAdapterTests.kt"))
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -18,10 +19,10 @@ with tempfile.TemporaryDirectory() as tmp:
     with closing(sqlite3.connect(db)) as conn:
         conn.executescript("""
             CREATE TABLE session_v2(id TEXT PRIMARY KEY,metadata TEXT);
-            CREATE TABLE session_message(id TEXT,session_id TEXT,seq INTEGER,data TEXT);
+            CREATE TABLE session_message(id TEXT,session_id TEXT,seq INTEGER,type TEXT,data TEXT);
             CREATE TABLE session_part(message_id TEXT,session_id TEXT,ordinal INTEGER,data TEXT);
             INSERT INTO session_v2 VALUES('fixture','{}');
-            INSERT INTO session_message VALUES('m1','fixture',1,'{"text":"/counter"}');
+            INSERT INTO session_message VALUES('m1','fixture',1,'user','{"text":"/counter"}');
         """)
     key = digest(db)
     migrate(db, dest, key)

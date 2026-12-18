@@ -14,7 +14,7 @@ import org.json.JSONObject
 
 /** Worker-thread fixture only. No registration with the device bridge or automatic fallback. */
 internal class RustMockEngine private constructor(
-    private val process: Process,
+    internal val process: Process,
     private val origin: String,
     private val authorization: String,
 ) : Closeable {
@@ -84,6 +84,15 @@ internal class RustMockEngine private constructor(
         fun send(key: String, text: String) {
             require(key.matches(Regex("[A-Za-z0-9_-]{1,64}")) && text.isNotBlank() && text.toByteArray().size <= 4096)
             call(path + "prompt", JSONObject().put("id", key).put("text", text))
+        }
+
+        fun contextPreview(): JSONObject? = call(path + "context").optJSONObject("data")
+
+        fun sendConfirmed(key: String, text: String, preview: JSONObject) {
+            require(key.matches(Regex("[A-Za-z0-9_-]{1,64}")) && text.isNotBlank() && text.toByteArray().size <= 4096)
+            require(preview.getString("chat") == id && preview.getJSONArray("entries").length() in 1..6)
+            call(path + "prompt", JSONObject().put("id", key).put("text", text)
+                .put("context", preview).put("confirmed", true))
         }
 
         fun cancel(key: String) {

@@ -356,4 +356,7 @@
     <string name="session_media_earlier_failed">Não foi possível carregar as mensagens anteriores. Verifique sua conexão e tente novamente.</string>
     <string name="session_media_earlier_nothing_new">Nada novo nas mensagens que acabaram de ser carregadas. As anteriores podem ter mais.</string>
     <string name="session_screen_vision">Visão de tela</string>
+    <string name="session_rust_review">Revisar rascunho no Rust…</string>
+    <string name="session_rust_text_only">Use apenas texto de até 4.096 bytes UTF-8, fora de uma aprovação ou ditado.</string>
+    <string name="session_rust_unavailable">Prévia Rust indisponível. O rascunho foi mantido.</string>
 </resources>

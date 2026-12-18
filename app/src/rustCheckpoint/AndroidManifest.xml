@@ -4,6 +4,8 @@
     <application android:label="@string/app_local_rust_checkpoint_name" tools:replace="android:label">
         <activity android:name=".local.RustPreviewActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" />
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode">
+            <meta-data android:name="ai.opencode.preview.PANEL" android:resource="@layout/rust_session_panel" />
+        </activity>
     </application>
 </manifest>

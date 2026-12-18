@@ -145,6 +145,8 @@ with tempfile.TemporaryDirectory() as root:
             config = [str(listener.getsockname()[1]), "unit/model", "--archive", dest]
             start(*config)
             assert api("/api/archive/session/s/message")["data"][2]["data"]["text"] == "/counter"
+            api("/api/session", {"id":"ses_untyped", "source":"s"})
+            assert api("/api/session/ses_untyped/context")["data"] is None
             assert api(session + "permission")["data"] == []
             assert api(session + "message")["data"] == []
             try:
@@ -195,7 +197,9 @@ with tempfile.TemporaryDirectory() as root:
                 assert api(child+"message")["data"] == []
                 api(child+"prompt", {"id":"branch","text":"/counter"})
             else:
-                assert api(child+"permission")["data"][0]["id"] == "ask_branch"
+                pending = api(child+"message")["pending"]
+                assert pending == api(child+"permission")["data"]
+                assert pending[0]["id"] == "ask_branch" and pending[0]["requestID"] == "branch"
                 api(child+"permission/ask_branch/reply", {"decision":"once"})
                 api(child+"permission/ask_branch/reply", {"decision":"once"})
                 assert api(child+"message")["data"][0]["text"] == "Counter: 1"
@@ -248,8 +252,30 @@ import threading
 import time
 
 calls = []
+requests_seen = []
 disconnected = threading.Event()
 gates = {name: threading.Event() for name in ("live", "abort", "kill")}
+
+
+usage = {"prompt_tokens": 4, "completion_tokens": 2, "total_tokens": 6}
+usage_cases = {
+    "valid": ("completed", usage),
+    "inline": ("completed", usage),
+    "overflow": ("interrupted", None),
+    "fraction": ("interrupted", None),
+    "length": ("interrupted", None),
+    "zero": ("completed", dict.fromkeys(usage, 0)),
+    "absent": ("completed", None),
+    "duplicate": ("interrupted", None),
+    "invalid": ("interrupted", None),
+    "partial": ("interrupted", None),
+    "negative": ("interrupted", None),
+    "early": ("interrupted", None),
+    "late": ("interrupted", None),
+    "error": ("interrupted", None),
+    "nostop": ("interrupted", None),
+    "nodone": ("interrupted", None),
+}
 
 
 class Provider(BaseHTTPRequestHandler):
@@ -260,7 +286,8 @@ class Provider(BaseHTTPRequestHandler):
         assert self.path == "/v1/chat/completions" and not self.headers.get("Authorization")
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert body["stream"] and body["model"] == "unit/model"
-        text = body["messages"][0]["content"]
+        requests_seen.append(body["messages"])
+        text = body["messages"][-1]["content"]
         calls.append(text)
         if text == "quota":
             self.send_response(429)
@@ -288,6 +315,35 @@ class Provider(BaseHTTPRequestHandler):
                 frame({"tool_calls": [{"name": "fixture.increment"}]})
                 return
             frame({"content": "Olá"})
+            if text.startswith("usage-"):
+                case = text[6:]
+                stats = {
+                    "invalid": dict(usage, total_tokens=7),
+                    "overflow": dict(usage, prompt_tokens=2**63-1),
+                    "fraction": dict(usage, completion_tokens=2.5),
+                    "partial": {"prompt_tokens": 4},
+                    "negative": dict(usage, completion_tokens=-1, total_tokens=3),
+                    "zero": dict.fromkeys(usage, 0),
+                }.get(case, usage)
+                trailer = {"choices": [], "usage": stats}
+                if case == "error":
+                    trailer["error"] = {"message": "fixture"}
+                if case == "early":
+                    chunk(json.dumps(trailer))
+                if case == "inline":
+                    chunk(json.dumps({"choices":[{"delta":{}, "finish_reason":"stop"}], "usage":stats}))
+                elif case != "nostop":
+                    frame({}, "length" if case == "length" else "stop")
+                if case not in ("absent", "nostop", "early", "inline", "length"):
+                    chunk(json.dumps(trailer))
+                if case == "duplicate":
+                    chunk(json.dumps(trailer))
+                if case == "late":
+                    frame({"content":"unexpected"})
+                if case != "nodone":
+                    chunk("[DONE]")
+                self.wfile.write(b"0\r\n\r\n")
+                return
             if text == "drop":
                 return
             if text == "abort":
@@ -316,6 +372,118 @@ def wait_row(state, expected):
 with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     config = [str(server.server_port), "unit/model"]
+    a, b = "/api/session/ses_a/", "/api/session/ses_b/"
+
+    def say(path, key, text, preview=None):
+        payload = {"id": key, "text": text}
+        if preview:
+            payload.update(context=preview, confirmed=True)
+        api(path+"prompt", payload)
+        for _ in range(150):
+            row = api(path+"message")["data"][-1]
+            if row["state"] != "streaming":
+                assert row["state"] == ("interrupted" if text == "drop" else "completed"), row
+                return payload
+            time.sleep(.02)
+        raise AssertionError("provider did not settle")
+
+    try:
+        start(*config)
+        for key in ("ses_a", "ses_b"):
+            api("/api/session", {"id":key})
+        say(a, "a1", "alpha")
+        say(b, "b1", "private-b")
+        first = api(a+"context")["data"]
+        assert first and first["entries"][0]["content"] == "alpha", first
+        assert api(a+"message")["canPreview"]
+        api(b+"prompt", {"id":"cross", "text":"leak", "context":first, "confirmed":True}, 409)
+        api(a+"prompt", {"id":"tool11", "text":"/counter"})
+        reply = a+"permission/ask_tool11/reply"
+        api(reply, {"decision":"once"})
+        say(a, "lost", "drop")
+        assert api(a+"context")["data"] == first
+        second = say(a, "a2", "beta", first)
+        assert requests_seen[-1] == [{"role":"user","content":"alpha"},
+                                     {"role":"assistant","content":"Olá mundo"},
+                                     {"role":"user","content":"beta"}]
+        api(a+"prompt", dict(second, id="stale"), 409)
+        say(a, "a3", "gamma")
+        assert requests_seen[-1] == [{"role":"user","content":"gamma"}]
+        say(a, "a4", "delta")
+        pairs_preview = api(a+"context")["data"]
+        assert [e["content"] for e in pairs_preview["entries"]] == ["beta","Olá mundo","gamma","Olá mundo","delta","Olá mundo"]
+        assert [e["content"] for e in api(b+"context")["data"]["entries"]] == ["private-b","Olá mundo"]
+        before = api(a+"message")
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start(*config)
+        api(a+"prompt", second)
+        api(a+"prompt", {"id":"tool11","text":"/counter"})
+        api(reply, {"decision":"once"})
+        assert api(a+"message") == before and api(a+"context")["data"] == pairs_preview
+        assert not api(a+"permission")["data"]
+        assert calls == ["alpha","private-b","drop","beta","gamma","delta"]
+        say(a, "a5", "á"*2043, pairs_preview)
+        capped = api(a+"context")["data"]
+        assert capped["bytes"] == 4096 and len(capped["entries"]) == 2
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start(str(server.server_port), "unit/other")
+        assert api(a+"context")["data"] is None
+        api(a+"prompt", second, 409)
+        assert len(calls) == 7
+        with closing(sqlite3.connect(Path(root)/"mock-v1.sqlite")) as db:
+            assert db.execute("SELECT id FROM receipts").fetchall() == [("tool11",)]
+            assert db.execute("SELECT count(*) FROM context_receipts").fetchone() == (2,)
+        print("two chats, approved bounded pairs, restart and single tool receipt OK")
+    finally:
+        process.kill()
+        process.wait()
+        server.shutdown()
+        calls.clear()
+        requests_seen.clear()
+
+
+with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    config = [str(server.server_port), "unit/model"]
+    try:
+        start(*config)
+        for case, (state, expected) in usage_cases.items():
+            payload = {"id":case, "text":"usage-" + case}
+            api(session + "prompt", payload)
+            wait_row(state, "Olá")
+            snapshot = api(session + "message")
+            row = snapshot["data"][-1]
+            assert row["usage"] == expected, row
+            if case in ("length", "nostop"):
+                assert row["error"] == "incomplete"
+            if case == "nodone":
+                assert row["error"] == "interrupted"
+            assert (row["error"] is None) == (state == "completed"), row
+            api(session + "prompt", payload)
+            assert api(session + "message") == snapshot
+            if case == "valid":
+                assert snapshot["cursor"] == 3
+                assert api("/api/event", count=3)[-1]["type"] == "message.completed"
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start(*config)
+        api(session + "prompt", {"id":"valid", "text":"usage-valid"})
+        assert api(session + "message") == snapshot
+        assert calls == ["usage-" + key for key in usage_cases]
+        print("usage trailer, nullable totals, invalid termination and durable replay OK")
+    finally:
+        process.kill()
+        process.wait()
+        server.shutdown()
+        calls.clear()
+        requests_seen.clear()
+
+
+with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    config = [str(server.server_port), "unit/model"]
     try:
         start(*config)
         assert api("/api/info")["model"] == {"providerID": "loopback", "id": "unit/model"}
@@ -333,6 +501,7 @@ with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0)
         api(session + "prompt", {"id": "forbidden", "text": "forbidden"})
         api(session + "prompt", {"id": "abort", "text": "abort"})
         wait_row("streaming", "Olá")
+        api(session + "prompt", {"id":"competing", "text":"/counter"}, 409)
         api(session + "abort", {"requestID": "abort"})
         assert disconnected.wait(3)
         wait_row("cancelled", "Olá")
@@ -353,6 +522,7 @@ with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0)
         api(session + "prompt", {"id":"quota", "text":"quota"})
         wait_row("interrupted", "")
         limited = api(session + "message")["data"][-1]
+        assert limited["usage"] is None
         assert limited["error"] == "rate_limited" and limited["retryAt"] >= time.time() + 118
         api("/shutdown", {})
         process.wait(timeout=3)
@@ -389,3 +559,135 @@ with tempfile.TemporaryDirectory() as root:
     finally:
         process.kill()
         process.wait()
+
+with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    calls.clear()
+    requests_seen.clear()
+    source = Path(root) / "closed.sqlite"
+    dest = Path(root) / "verified"
+    with closing(sqlite3.connect(source)) as db, db:
+        db.executescript("""
+            CREATE TABLE session_v2(id TEXT PRIMARY KEY,metadata TEXT);
+            CREATE TABLE session_message(id TEXT,session_id TEXT,seq INTEGER,type TEXT,data TEXT);
+            CREATE TABLE session_part(message_id TEXT,session_id TEXT,ordinal INTEGER,type TEXT,data TEXT);
+            INSERT INTO session_v2 VALUES('origin','{}'),('other','{}');
+            INSERT INTO session_message VALUES('secret','other',1,'user','{"text":"other chat"}');
+            INSERT INTO session_message VALUES('reply','origin',12,'assistant','{}');
+            INSERT INTO session_message VALUES('hidden','origin',13,'system','{"text":"internal"}');
+            INSERT INTO session_message VALUES('command','origin',14,'tool','{"text":"/counter"}');
+            INSERT INTO session_part VALUES('reply','origin',0,'text','{"text":"olá"}');
+            INSERT INTO session_part VALUES('reply','origin',1,'tool','{"text":"/counter"}');
+        """)
+        db.executemany("INSERT INTO session_message VALUES(?, 'origin', ?, 'user', ?)",
+                       [(f"u{i}", i, json.dumps({"text":str(i)})) for i in range(1,11)] +
+                       [("huge", 11, json.dumps({"text":"á"*2049}))])
+    key = digest(source)
+    migrate(source, dest, key)
+    archived = digest(dest / "archive-v1.sqlite")
+    try:
+        start(str(server.server_port), "unit/model", "--archive", dest)
+        api("/api/session", {"id":"ses_copy", "source":"origin"})
+        chat = "/api/session/ses_copy/"
+        assert api(session + "context")["data"] is None
+        reviewed = api(chat + "context")["data"]
+        assert [r["id"] for r in reviewed["entries"]] == ["u6", "u7", "u8", "u9", "u10", "reply"]
+        assert reviewed["bytes"] == 10 and reviewed["digest"] == key
+        request = {"id":"approved", "text":"continue", "context":reviewed}
+        api(chat + "prompt", request, 400)
+        request["confirmed"] = True
+        for patch_value in ({"chat":"ses_other"}, {"model":"changed"}, {"port":1}, {"entries":[]}):
+            api(chat + "prompt", dict(request, context=dict(reviewed, **patch_value)), 409)
+        api(chat + "prompt", dict(request, text="/counter"), 400)
+        assert not calls and not api(chat+"message")["data"] and not api(chat+"permission")["data"]
+        for payload in (request, {"id":"plain","text":"no history"}):
+            api(chat+"prompt", payload)
+            for _ in range(100):
+                if api(chat+"message")["data"][-1]["state"] == "completed":
+                    break
+                time.sleep(0.02)
+            else:
+                raise AssertionError("provider did not complete")
+        api(chat+"prompt", request)
+        api(chat+"prompt", {"id":"approved", "text":"continue"}, 409)
+        api(chat+"prompt", dict(request, confirmed=False), 409)
+        api(chat+"prompt", dict(request, context=dict(reviewed, digest="wrong")), 409)
+        api(chat+"prompt", dict(request, id="plain", text="no history"), 409)
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start(str(server.server_port), "unit/model", "--archive", dest)
+        api(chat+"prompt", request)
+        api(chat+"prompt", dict(request, context=dict(reviewed, entries=[])), 409)
+        assert len(api(chat+"message")["data"]) == 2
+        expected = [{"role":r["role"],"content":r["content"]} for r in reviewed["entries"]]
+        assert requests_seen == [expected + [{"role":"user","content":"continue"}],
+                                 [{"role":"user","content":"no history"}]]
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start(str(server.server_port), "unit/other", "--archive", dest)
+        changed = api(chat+"context")["data"]
+        assert changed["model"] == "unit/other"
+        api(chat+"prompt", request, 409)
+        api(chat+"prompt", dict(request, context=changed), 409)
+        assert len(requests_seen) == 2
+        api("/shutdown", {})
+        process.wait(timeout=3)
+        start()
+        assert api(chat+"context")["data"] is None
+        api(chat+"prompt", dict(request,id="disabled"),409)
+        api(chat+"prompt", request, 409)
+        api(chat+"prompt", {"id":"plain", "text":"no history"})
+        assert len(api(chat+"message")["data"]) == 2
+        assert digest(source) == key and digest(dest / "archive-v1.sqlite") == archived
+        print("bounded confirmed context, session isolation and no carryover OK")
+    finally:
+        process.kill()
+        process.wait()
+        server.shutdown()
+
+# Optional integration with the pinned host Bun build. Only read the database
+# created under this run's temporary directory, never a supplied profile.
+import os
+import sys
+
+if native := os.getenv("OPENCODE_TEST_BUN_NATIVE"):
+    with tempfile.TemporaryDirectory() as root, ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
+        here = Path(__file__).resolve().parent
+        subprocess.run([sys.executable, here.parent / "tests/host-tools.py",
+                        "--native-dir", Path(native).resolve(), "checks"],
+                       cwd=root, check=True, timeout=180, stdout=subprocess.DEVNULL)
+        source, = Path(root).glob("work/chat-fixture-*/data/opencode/opencode-stable.db")
+        key, counts = preview(source)
+        assert counts["sessions"] == 1 and counts["messages"] > 1 and counts["parts"] > 0
+        dest = Path(root) / "archive"
+        migrate(source, dest, key)
+        archive_hash = digest(dest / "archive-v1.sqlite")
+        requests_seen.clear()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            start(str(server.server_port), "unit/model", "--archive", dest)
+            origin, = api("/api/archive/session")["data"]
+            api("/api/session", {"id":"ses_from_bun","source":origin["id"]})
+            chat = "/api/session/ses_from_bun/"
+            context = api(chat+"context")["data"]
+            assert context["digest"] == key
+            assert [item["role"] for item in context["entries"]] == ["user", "assistant"]
+            assert "FIXTURE_REPLY_OK" in context["entries"][-1]["content"]
+            assert not requests_seen and not api(chat+"permission")["data"]
+            request = {"id":"next", "text":"resume", "context":context, "confirmed":True}
+            api(chat+"prompt", request)
+            for _ in range(100):
+                if api(chat+"message")["data"][-1]["state"] == "completed":
+                    break
+                time.sleep(0.02)
+            else:
+                raise AssertionError("Bun fixture continuation failed")
+            api(chat+"prompt", request)
+            assert len(requests_seen) == 1 and len(requests_seen[0]) == 3
+            assert not api(chat+"permission")["data"]
+            assert digest(source) == key and digest(dest / "archive-v1.sqlite") == archive_hash
+            print("Bun checks SQLite -> migration -> Rust confirmed continuation OK", counts)
+        finally:
+            process.kill()
+            process.wait()
+            server.shutdown()

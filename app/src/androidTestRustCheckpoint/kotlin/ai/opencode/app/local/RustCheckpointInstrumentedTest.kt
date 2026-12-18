@@ -5,6 +5,7 @@ import ai.opencode.app.local.RustCheckpointAdapter.Phase
 import ai.opencode.app.local.RustCheckpointAdapter.Scope
 import ai.opencode.app.local.RustCheckpointAdapter.Snapshot
 import ai.opencode.app.local.RustCheckpointAdapter.Unavailable
+import ai.opencode.feature.session.RustComposerDraft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -17,12 +18,47 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RustCheckpointInstrumentedTest {
-    @Test fun previewSelectsEchoSendsReconnectsAndReturnsToBun() {
+    @Test fun composerResolvesPackagedPreviewPanel() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val layout = requireNotNull(ai.opencode.feature.session.RustSessionPanel.layout(context))
+        instrumentation.runOnMainSync {
+            val panel = android.view.LayoutInflater.from(context).inflate(layout, null, false) as RustPreviewPanel
+            panel.close()
+        }
+    }
+
+    @Test fun launcherBunRustSameBun() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("offlineRoundTrip") == "true")
+        val engine = ai.opencode.core.dependencies.dependency(LocalEngineClient)
+        check(engine.pid() == null)
+        check(!LocalNetworkSettings.warpEnabled() && LocalNetworkSettings.proxy().isEmpty())
+        var original: Long? = null
+        BunReturnUi(InstrumentationRegistry.getInstrumentation()).run(
+            connect = { fixture ->
+                val server = kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeout(480000L) {
+                        while (engine.pid() == null) kotlinx.coroutines.delay(200)
+                    }
+                    original = requireNotNull(engine.pid())
+                    engine.start()
+                }
+                check(engine.pid() == original)
+                fixture.connect(server.url, server.password)
+            },
+            checkBun = { check(original != null && engine.pid() == original) },
+            stop = engine.stop,
+        )
+    }
+
+    @Test fun previewSelectsEchoSendsReconnectsAndClosesActivity() {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("rustMock") == "true")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         assertEquals("ai.opencode.standalone.rustcheckpoint", context.packageName)
+        val ticket = checkNotNull(RustComposerDraft.offer("Olá", plainTextOnly = true))
         val intent = android.content.Intent(context, RustPreviewActivity::class.java)
+            .putExtra(RustComposerDraft.Extra, ticket)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         val activity = instrumentation.startActivitySync(intent)
         fun use(tag: String, perform: (android.view.View) -> Unit) {
@@ -53,7 +89,11 @@ class RustCheckpointInstrumentedTest {
         try {
             click("echo")
             click("new")
-            use("prompt") { (it as android.widget.EditText).setText("Olá") }
+            use("prompt") {
+                assertEquals("Olá", (it as android.widget.EditText).text.toString())
+                assertNull(RustComposerDraft.take(ticket))
+                assertNull(activity.window.decorView.findViewWithTag<android.view.View>("preview_output"))
+            }
             click("send")
             expectEcho()
             click("reconnect")

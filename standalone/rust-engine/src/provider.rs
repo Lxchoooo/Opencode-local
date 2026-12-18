@@ -9,6 +9,34 @@ use std::{
     time::{Duration, Instant},
 };
 
+struct Usage {
+    prompt: i64,
+    completion: i64,
+    total: i64,
+}
+
+impl Usage {
+    fn parse(value: &Value) -> Result<Self, &'static str> {
+        let count = |name: &str| {
+            value[name]
+                .as_i64()
+                .filter(|n| *n >= 0)
+                .ok_or("invalid_usage")
+        };
+        let prompt = count("prompt_tokens")?;
+        let completion = count("completion_tokens")?;
+        let total = count("total_tokens")?;
+        if prompt.checked_add(completion) != Some(total) {
+            return Err("invalid_usage");
+        }
+        Ok(Self {
+            prompt,
+            completion,
+            total,
+        })
+    }
+}
+
 #[derive(Default)]
 pub struct Active {
     id: String,
@@ -58,9 +86,10 @@ impl Local {
         &self,
         id: &str,
         prompt: &str,
+        mut history: Vec<Value>,
         retry_at: &mut Option<i64>,
         mut emit: impl FnMut(&str) -> bool,
-    ) -> Result<(), &'static str> {
+    ) -> Result<Option<Usage>, &'static str> {
         let timeout = Duration::from_secs(5);
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut socket =
@@ -79,9 +108,8 @@ impl Local {
             }
             active.socket = Some(socket.try_clone().map_err(|_| "transport")?);
         }
-        let body =
-            json!({"model":self.model,"messages":[{"role":"user","content":prompt}],"stream":true})
-                .to_string();
+        history.push(json!({"role":"user","content":prompt}));
+        let body = json!({"model":self.model,"messages":history,"stream":true}).to_string();
         write!(
             socket,
             concat!(
@@ -157,6 +185,7 @@ impl Local {
         let mut stream = BufReader::new(input);
         let mut data = String::new();
         let mut stopped = false;
+        let mut usage = None;
         let mut bytes = 0;
         for _ in 0..4096 {
             if Instant::now() > deadline {
@@ -174,14 +203,36 @@ impl Local {
                 continue;
             }
             if data.trim() == "[DONE]" {
-                return if stopped { Ok(()) } else { Err("incomplete") };
+                return if stopped {
+                    Ok(usage)
+                } else {
+                    Err("incomplete")
+                };
             }
             let frame: Value = serde_json::from_str(&data).map_err(|_| "invalid_frame")?;
             data.clear();
-            let choice = &frame["choices"][0];
+            if !frame["error"].is_null() {
+                return Err("provider_error");
+            }
+            let choices = frame["choices"].as_array().ok_or("invalid_frame")?;
+            if stopped {
+                if usage.is_some() || !choices.is_empty() {
+                    return Err("invalid_trailer");
+                }
+                usage = Some(Usage::parse(&frame["usage"])?);
+                continue;
+            }
+            let [choice] = choices.as_slice() else {
+                return Err("invalid_frame");
+            };
+            if !frame["usage"].is_null() {
+                if choice["finish_reason"] != "stop" {
+                    return Err("invalid_usage");
+                }
+                usage = Some(Usage::parse(&frame["usage"])?);
+            }
             let delta = &choice["delta"];
-            if stopped
-                || !delta.is_object()
+            if !delta.is_object()
                 || !delta["tool_calls"].is_null()
                 || !delta["function_call"].is_null()
             {
@@ -206,13 +257,17 @@ impl Local {
         }
         Err("frame_limit")
     }
-    pub fn run(self, id: String, prompt: String, mut db: Connection) {
+    pub fn run(self, id: String, prompt: String, history: Vec<Value>, mut db: Connection) {
         let mut retry_at = None;
-        let result = self.read(&id, &prompt, &mut retry_at, |chunk| {
-            update(&mut db, &id, Some(chunk), None, None).unwrap_or(false)
+        let result = self.read(&id, &prompt, history, &mut retry_at, |chunk| {
+            update(&mut db, &id, Some(chunk), None, None, None).unwrap_or(false)
         });
         self.disconnect(&id);
-        let _ = update(&mut db, &id, None, result.err(), retry_at);
+        let (failure, usage) = match result {
+            Ok(usage) => (None, usage),
+            Err(code) => (Some(code), None),
+        };
+        let _ = update(&mut db, &id, None, failure, retry_at, usage);
     }
 }
 
@@ -222,6 +277,7 @@ fn update(
     chunk: Option<&str>,
     failure: Option<&str>,
     retry_at: Option<i64>,
+    usage: Option<Usage>,
 ) -> rusqlite::Result<bool> {
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let state = if chunk.is_some() {
@@ -252,6 +308,11 @@ fn update(
             json!({"code":code,"retry":false,"retryAt":retry_at}),
         )?
     } else {
+        // Commit usage only with a completed, still-active turn. Cancellation wins the same state guard.
+        if let Some(usage) = usage {
+            tx.execute("INSERT INTO token_usage(turn,input_tokens,output_tokens,total_tokens) VALUES(?,?,?,?)",
+                params![id, usage.prompt, usage.completion, usage.total])?;
+        }
         let answer: String =
             tx.query_row("SELECT response FROM turns WHERE id=?", [id], |r| r.get(0))?;
         event(&tx, id, "message.completed", json!(answer))?;
@@ -266,7 +327,7 @@ pub fn recover(db: &mut Connection) -> rusqlite::Result<()> {
         .query_map([], |r| r.get::<_, String>(0))?
         .collect::<Result<Vec<_>, _>>()?;
     for id in ids {
-        update(db, &id, None, Some("restart"), None)?;
+        update(db, &id, None, Some("restart"), None, None)?;
     }
     Ok(())
 }

@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Disposable Android test only. No external model, repository writes, or APK retention.
+set -euo pipefail
+[[ ${GITHUB_REPOSITORY:-} == taldoshawn/Opencode-local && ${GITHUB_REF:-} == refs/heads/codex/v11-android-test ]]
+case "$1" in
+  preflight|37) api=37; image='system-images;android-37.1;google_apis_ps16k;x86_64'; gpu=swiftshader ;;
+  35) api=35; image='system-images;android-35;google_apis;x86_64'; gpu=software ;;
+  arm64) api=0 ;;
+  *) exit 2 ;;
+esac
+tools="$ANDROID_HOME/build-tools/36.0.0"
+gate=standalone/scripts/v11-ci-gate.py
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$tools:$PATH"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+packages=('platforms;android-37.1' 'build-tools;36.0.0')
+if [[ $1 != preflight ]]; then packages+=('ndk;27.2.12479018'); fi
+if ((api)); then
+  packages+=(platform-tools emulator "$image")
+  sudo apt-get -o Acquire::Retries=2 update -qq
+  sudo apt-get install -y --no-install-recommends libpulse0 acl
+fi
+timeout 15m sdkmanager "${packages[@]}" </dev/null
+test -s "$ANDROID_HOME/platforms/android-37.1/android.jar"
+test -x "$tools/aapt2"
+export ANDROID_JAR="$ANDROID_HOME/platforms/android-37.1/android.jar"
+python3 -B standalone/tests/test_private_android_gate.py
+mkdir -p work
+boot_device() {
+  test -s "$ANDROID_HOME/${image//;/\/}/source.properties"
+  test -c /dev/kvm
+  sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+  export ANDROID_SERIAL=emulator-5554
+  export ANDROID_AVD_HOME="$RUNNER_TEMP/v11-avd"
+  mkdir "$ANDROID_AVD_HOME"
+  printf 'no\n' | timeout 90s avdmanager create avd --name v11 --device pixel_6 --package "$image" --path "$ANDROID_AVD_HOME/v11.avd"
+  cfg="$ANDROID_AVD_HOME/v11.avd/config.ini"
+  sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$cfg"
+  printf '\ndisk.dataPartition.size=4096M\n' >> "$cfg"
+  adb start-server
+  [[ -z "$(adb devices | awk 'NR>1 && NF')" ]]
+  emulator -avd v11 -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" >work/emulator.log 2>&1 &
+  emulator_pid=$!
+  trap 'timeout 10s adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+  device=(adb -s "$ANDROID_SERIAL")
+  timeout 180s "${device[@]}" wait-for-device
+  timeout 480s "${device[@]}" shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+  probe=(python3 "$gate" avd --serial "$ANDROID_SERIAL" --api "$api")
+  "${probe[@]}" >work/start.json
+  "${device[@]}" shell svc wifi disable
+  "${device[@]}" shell svc data disable
+  "${device[@]}" shell cmd connectivity airplane-mode enable
+  "${device[@]}" shell input keyevent 82
+  release=$("${device[@]}" shell getprop ro.build.version.release | tr -d '\r')
+  full=$("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r')
+  [[ $api == 35 && ( $release == 15 || $release == 15.0 ) ||
+     $api == 37 && ( $release == 17 || $release == 17.0 ) && $full == 37.1 ]]
+  [[ "$(adb devices | awk 'NR>1 && NF {print $1, $2}')" == "$ANDROID_SERIAL device" ]]
+  "${probe[@]}" >work/ready.json
+  cmp work/start.json work/ready.json
+  cat work/ready.json
+  echo "Verified release=$release full=$full"
+}
+if [[ $1 == preflight ]]; then
+  boot_device
+  exit 0
+fi
+if ((api)); then abi=x86_64; target=x86_64-linux-android; else abi=arm64-v8a; target=aarch64-linux-android; fi
+export ANDROID_ABI="$abi"
+export OC_RUST_FETCH_DEPS=1
+bash standalone/scripts/stage-rust-checkpoint.sh "$abi"
+bash standalone/scripts/stage-rust-mock.sh "$abi"
+export OPENCODE_SOURCE="$PWD/work/engine" GIT_SOURCE="$PWD/work/git" RIPGREP_SOURCE="$PWD/work/ripgrep"
+export BORINGSSL_SOURCE="$PWD/work/boringssl" GOOGLETEST_SOURCE="$PWD/work/googletest"
+export GO_EXECUTABLE
+GO_EXECUTABLE=$(command -v go)
+git init -q work/engine
+git -C work/engine fetch --depth 1 "$(jq -r .engine.url standalone/SOURCES.lock.json)" "$(jq -r .engine.commit standalone/SOURCES.lock.json)"
+git -C work/engine checkout --detach FETCH_HEAD
+git clone -q --depth 1 --branch v2.52.0 https://github.com/git/git.git work/git
+git clone -q --depth 1 --branch 15.1.0 https://github.com/BurntSushi/ripgrep.git work/ripgrep
+git clone -q --depth 1 --branch android-13.0.0_r1 https://android.googlesource.com/platform/external/boringssl work/boringssl
+git clone -q --depth 1 --branch release-1.11.0 https://github.com/google/googletest.git work/googletest
+python3 -m pip install cmake==3.31.6 ninja==1.11.1.3
+rustup toolchain install 1.91.1 --profile minimal --target "$target"
+bash standalone/scripts/download-bun.sh "$PWD/work/bun"
+export PATH="$PWD/work/bun/bun-linux-x64:$PATH"
+export ANDROID_BUN="$PWD/work/bun/bun-linux-aarch64-android/bun"
+if ((api)); then
+  curl -fsSL --retry 2 https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64-android-baseline.zip -o work/android-x64.zip
+  echo 'a7ee2956033938c14a7fc10ce7cc0c755acd688340c2a218adc75ff6ca767ded  work/android-x64.zip' | sha256sum -c -
+  unzip -q work/android-x64.zip -d work/bun
+  export ANDROID_BUN="$PWD/work/bun/bun-linux-x64-android-baseline/bun"
+fi
+bash standalone/scripts/build-engine.sh
+bash standalone/scripts/build-pty.sh
+bash standalone/scripts/build-tools.sh
+bash standalone/scripts/build-spake.sh
+python3 standalone/scripts/stage-manifest.py "$abi"
+cc -shared -fPIC -O2 -Wall -Wextra -Werror standalone/native/pty.c -o work/libocpty-host.so
+python3 standalone/tests/test_pty.py "$PWD/work/libocpty-host.so"
+rm -rf -- work/engine work/git work/ripgrep work/boringssl work/googletest work/bun
+export OC_VERSION_NAME="rust-test-${GITHUB_SHA:0:12}"
+mkdir -p .local
+test ! -e .local/debug.keystore
+keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Disposable Android Test' -keyalg RSA -keysize 2048 -validity 2
+gradle=(bash standalone/scripts/gradle-ci.sh -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint)
+shopt -s nullglob
+if (( ! api )); then
+  slot="p${GITHUB_RUN_ID}a${GITHUB_RUN_ATTEMPT}"
+  "${gradle[@]}" "-PstandaloneCheckpointSlot=$slot" :app:assembleRustCheckpoint
+  apps=(app/build/outputs/apk/rustCheckpoint/*.apk)
+  (( ${#apps[@]} == 1 ))
+  python3 "$gate" arm --slot "$slot" --tools "$tools" --staged "work/rust-checkpoint-jni/$abi" "${apps[0]}"
+  exit 0
+fi
+if ((api == 35)); then
+  "${gradle[@]}" :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest \
+    :feature:session:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug
+fi
+"${gradle[@]}" :feature:composer:testDebugUnitTest --tests ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests \
+  :feature:transcript:testDebugUnitTest --tests ai.opencode.feature.transcript.rows.InlineRowsTests \
+  :app:testRustCheckpointUnitTest --tests ai.opencode.app.local.RustCheckpointAdapterTests \
+  --tests ai.opencode.app.local.LocalSessionTransferTests --tests ai.opencode.app.local.LocalSessionImportTests \
+  :app:assembleRustCheckpoint :app:assembleRustCheckpointAndroidTest
+apps=(app/build/outputs/apk/rustCheckpoint/*.apk)
+tests=(app/build/outputs/apk/androidTest/rustCheckpoint/*.apk)
+(( ${#apps[@]} == 1 && ${#tests[@]} == 1 ))
+python3 "$gate" pair --tools "$tools" --abi "$abi" "${apps[0]}" "${tests[0]}"
+for lib in libocrustcheckpoint.so libocrustmock.so; do
+  unzip -p "${apps[0]}" "lib/$abi/$lib" | cmp - "work/rust-checkpoint-jni/$abi/$lib"
+done
+sha256sum "${apps[0]}" "${tests[0]}" >work/pair.sha256
+boot_device
+class=ai.opencode.app.local.RustCheckpointInstrumentedTest
+results=app/build/outputs/androidTest-results
+instrument() {
+  local suite=$1 methods=$2 filter='' method
+  IFS=',' read -ra names <<<"$methods"
+  for method in "${names[@]}"; do filter+="${filter:+,}$class#$method"; done
+  "${probe[@]}" >work/current.json
+  cmp work/start.json work/current.json
+  timeout 30m ./gradlew -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint "-Pandroid.testInstrumentationRunnerArguments.class=$filter" \
+    -Pandroid.testInstrumentationRunnerArguments.rustMock=true -Pandroid.testInstrumentationRunnerArguments.offlineRoundTrip=true \
+    :app:connectedRustCheckpointAndroidTest >"work/$suite.log" 2>&1 || { echo "::error::$suite instrumentation failed"; exit 1; }
+  "${probe[@]}" >work/current.json
+  cmp work/start.json work/current.json
+  check=(python3 standalone/scripts/check-instrumentation.py "$results" --class "$class" --device "$ANDROID_SERIAL")
+  "${check[@]}" --exact-count "${#names[@]}"
+  for method in "${names[@]}"; do "${check[@]}" --method "$method"; done
+  sha256sum -c work/pair.sha256
+  find "$results" -name 'TEST-*.xml' -exec sha256sum {} +
+  echo "PASS api=$api suite=$suite methods=$methods"
+  mv "$results" "work/$suite-xml"
+}
+instrument continuity launcherBunRustSameBun
+instrument checkpoint composerResolvesPackagedPreviewPanel,previewSelectsEchoSendsReconnectsAndClosesActivity,mockPromptRequiresExplicitOptIn,isolatesScopesAndReopensWithoutReplay

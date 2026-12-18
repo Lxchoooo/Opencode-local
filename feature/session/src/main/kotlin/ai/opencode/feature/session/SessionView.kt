@@ -633,13 +633,66 @@ private fun SessionAttachmentMenu(
     importer: SessionAttachmentImporter,
     menu: SessionAttachmentMenuState,
 ) {
+    val context = LocalContext.current
+    val preview = remember(context) { RustSessionPanel.layout(context) }
+    val taskIdentity by store.observe { it.taskIdentity }
+    var panel by remember(taskIdentity) { mutableStateOf<RustSessionPanel?>(null) }
+    var pickerOwner by remember(taskIdentity) { mutableStateOf<RustSessionPanel?>(null) }
+    val archive = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (pickerOwner === panel) panel?.documents(result.data.takeIf { result.resultCode == android.app.Activity.RESULT_OK })
+        pickerOwner = null
+    }
+    panel?.let { current ->
+        DisposableEffect(current) {
+            onDispose {
+                if (pickerOwner === current) pickerOwner = null
+                current.close()
+            }
+        }
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { panel = null },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false, dismissOnClickOutside = false, decorFitsSystemWindows = false,
+            ),
+        ) {
+            androidx.compose.ui.viewinterop.AndroidView(factory = { current }, modifier = Modifier.fillMaxSize())
+        }
+    }
+    fun reviewInRust() {
+        if (!menu.plusMenuIsOpen || preview == null || panel != null) return
+        host.fieldLink.input?.flushEdits()
+        val state = store.state
+        val ticket = RustComposerDraft.offer(
+            state.draft,
+            plainTextOnly = !state.isAnsweringRequest && !state.hasPendingRequests &&
+                state.pendingAttachments.isEmpty() && state.pendingFiles.isEmpty() &&
+                state.pendingLocation == null && !state.isLocating && !state.isDictating &&
+                !state.isPreparingDictation && !state.isFinishingDictation && state.dictationHold == null,
+        )
+        menu.closeAttachmentMenu()
+        if (ticket == null) {
+            android.widget.Toast.makeText(context, R.string.session_rust_text_only, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        var opening: RustSessionPanel? = null
+        try {
+            val view = android.view.LayoutInflater.from(context).inflate(preview, null, false) as RustSessionPanel
+            opening = view
+            view.open(ticket, { pickerOwner = view; archive.launch(it) }, { panel = null })
+            panel = view
+        } catch (_: RuntimeException) {
+            opening?.close()
+            android.widget.Toast.makeText(context, R.string.session_rust_unavailable, android.widget.Toast.LENGTH_LONG).show()
+        } finally {
+            RustComposerDraft.discard(ticket)
+        }
+    }
     val isOpen = menu.plusMenuIsOpen
     var showsCamera by remember { mutableStateOf(false) }
     val pasteboard = remember { dependency(ai.opencode.core.dependencies.PasteboardClient) }
     var opened by remember { mutableIntStateOf(0) }
     var tapped by remember { mutableIntStateOf(0) }
     var dismissedAt by remember { mutableLongStateOf(0L) }
-    val taskIdentity by store.observe { it.taskIdentity }
     val hasPendingRequests by store.observe { it.hasPendingRequests }
     val dictating by store.observe { it.isPreparingDictation || it.isDictating || it.dictationHold != null }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -747,7 +800,7 @@ private fun SessionAttachmentMenu(
     SideEffect {
         host.isAttachmentMenuOpen = isOpen
         host.onPlusTapped = ::toggle
-        host.attachmentDropdown = { SessionAttachmentDropdown(store, menu, onChoose = ::choose, onDismiss = ::dismiss) }
+        host.attachmentDropdown = { SessionAttachmentDropdown(store, menu, onChoose = ::choose, onDismiss = ::dismiss, reviewRust = if (preview != null) ::reviewInRust else null) }
         host.closeAttachmentMenu = { menu.closeAttachmentMenu() }
     }
     // Not focusable, the menu gets neither Back nor a hardware Escape: both close it here.
@@ -765,6 +818,7 @@ private fun SessionAttachmentDropdown(
     menu: SessionAttachmentMenuState,
     onChoose: (AttachmentMenuItem) -> Unit,
     onDismiss: () -> Unit,
+    reviewRust: (() -> Unit)?,
 ) {
     val expanded = menu.plusMenuIsOpen
     val supportsFileUploads by store.observe { it.supportsFileUploads }
@@ -787,6 +841,9 @@ private fun SessionAttachmentDropdown(
             var rowModifier = Modifier.testTag("attachment-menu-${item.name.lowercase()}")
             if (index == 0) rowModifier = rowModifier.accessibilityFocusTarget(firstRow)
             MenuItem(item.title, item.systemImage, rowModifier) { onChoose(item) }
+        }
+        if (reviewRust != null) {
+            MenuItem(stringResource(R.string.session_rust_review), SFSymbol.ArrowUp, Modifier.testTag("attachment-menu-rust"), reviewRust)
         }
     }
 }

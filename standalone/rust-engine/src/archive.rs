@@ -141,3 +141,79 @@ pub fn page(db: &Connection, path: &str, offset: u32) -> Result<Value> {
     }
     Ok(json!({"data":data,"nextOffset":next,"readOnly":true}))
 }
+
+/// Only typed conversation text can cross the preview boundary. Read at most the
+/// last 24 envelopes and eight text parts per assistant. Skip oversized entries
+/// whole. Never reinterpret archived commands as tool or system messages.
+pub fn context(store: &Connection, source: &str, digest: &str) -> rusqlite::Result<Value> {
+    if !store
+        .prepare("SELECT 1 FROM origin WHERE sha256=?")?
+        .exists([digest])?
+    {
+        return Ok(Value::Null);
+    }
+    let has_type = store
+        .prepare("SELECT 1 FROM pragma_table_info('messages') WHERE name='type'")?
+        .exists([])?;
+    let typed_parts = store
+        .prepare("SELECT 1 FROM pragma_table_info('parts') WHERE name='type'")?
+        .exists([])?;
+    if !has_type {
+        // A JSON field supplied by a message cannot establish its speaker.
+        return Ok(Value::Null);
+    }
+    let mut stmt = store.prepare(
+        "SELECT id,type,
+        CASE WHEN length(CAST(data AS BLOB))<=65536 AND json_type(data,'$.text')='text'
+             THEN json_extract(data,'$.text') END
+        FROM messages WHERE session_id=? ORDER BY seq DESC LIMIT 24",
+    )?;
+    let mut rows = stmt.query([source])?;
+    let mut entries = Vec::new();
+    let mut total = 0;
+    while let Some(row) = rows.next()? {
+        let Some(role) = row.get::<_, Option<String>>(1)? else {
+            continue;
+        };
+        if !matches!(role.as_str(), "user" | "assistant") {
+            continue;
+        }
+        let id: String = row.get(0)?;
+        if id.len() > 128 {
+            continue;
+        }
+        let mut text = row.get::<_, Option<String>>(2)?.unwrap_or_default();
+        if role == "assistant" && text.is_empty() && typed_parts {
+            let mut parts = store.prepare(
+                "SELECT json_extract(data,'$.text') FROM parts
+                WHERE message_id=? AND session_id=? AND type='text'
+                AND length(CAST(data AS BLOB))<=65536 AND json_type(data,'$.text')='text'
+                ORDER BY ordinal LIMIT 8",
+            )?;
+            for part in parts.query_map([&id, source], |r| r.get::<_, String>(0))? {
+                if !text.is_empty() {
+                    text.push('\n')
+                }
+                text.push_str(&part?);
+                if text.len() > 4096 {
+                    break;
+                }
+            }
+        }
+        if text.trim().is_empty() || text.len() + total > 4096 {
+            continue;
+        }
+        let entry = json!({"id":id,"role":role,"content":text});
+        entries.push(entry);
+        if json!(entries).to_string().len() > 6144 {
+            entries.pop();
+            continue;
+        }
+        total += text.len();
+        if entries.len() == 6 {
+            break;
+        }
+    }
+    entries.reverse();
+    Ok(json!({"source":source,"digest":digest,"bytes":total,"entries":entries}))
+}

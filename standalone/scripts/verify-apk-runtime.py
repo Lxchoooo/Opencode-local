@@ -13,10 +13,10 @@ RUNTIME = {
 }
 
 
-def verify_elf(library, name):
+def verify_elf(library, name, machine=183):
     header = library.read(64)
-    if not header.startswith(b"\x7fELF\x02\x01\x01") or struct.unpack_from("<H", header, 18)[0] != 183:
-        raise ValueError(f"Expected a little-endian AArch64 ELF in {name}")
+    if len(header) != 64 or not header.startswith(b"\x7fELF\x02\x01\x01") or struct.unpack_from("<H", header, 18)[0] != machine:
+        raise ValueError(f"Expected little-endian ELF64 machine {machine} in {name}")
     offset = struct.unpack_from("<Q", header, 32)[0]
     entry_size, count = struct.unpack_from("<HH", header, 54)
     if entry_size != 56 or not 1 <= count <= 128 or not 64 <= offset <= 65536:
@@ -27,7 +27,7 @@ def verify_elf(library, name):
         kind, _, position, address, _, _, _, alignment = struct.unpack("<IIQQQQQQ", library.read(entry_size))
         if kind == 1:
             load_segment = True
-            if alignment < 16384 or (position - address) % 16384 != 0:
+            if alignment < 16384 or alignment & (alignment - 1) or (position - address) % alignment != 0:
                 raise ValueError(f"Misaligned ELF load segment in {name}")
     if not load_segment:
         raise ValueError(f"Missing ELF load segments in {name}")

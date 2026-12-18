@@ -39,10 +39,18 @@ fn event(db: &Connection, id: &str, kind: &str, data: Value) -> rusqlite::Result
     db.execute("INSERT INTO events(payload) VALUES(?)", [v.to_string()])?;
     Ok(())
 }
-fn rows(db: &Connection, session: &str, sql: &str) -> rusqlite::Result<Value> {
-    let mut stmt = db.prepare(sql)?;
-    let data=stmt.query_map([session],|r| Ok(json!({"id":r.get::<_,String>(0)?,"text":r.get::<_,String>(1)?,"state":r.get::<_,String>(2)?})))?.collect::<Result<Vec<_>,_>>()?;
-    Ok(json!({"data":data}))
+fn permissions(db: &Connection, session: &str) -> rusqlite::Result<Vec<Value>> {
+    db.prepare(
+        "SELECT id,prompt FROM turns WHERE chat=? AND state='waiting' ORDER BY seq LIMIT 32",
+    )?
+    .query_map([session], |row| {
+        let id: String = row.get(0)?;
+        Ok(
+            json!({"id":format!("ask_{id}"),"requestID":id,"toolID":format!("tool_{id}"),
+               "text":row.get::<_,String>(1)?,"state":"waiting"}),
+        )
+    })?
+    .collect()
 }
 enum Plan<'a> {
     Echo(&'a str),
@@ -61,6 +69,84 @@ impl FixtureProvider {
             Plan::Echo(prompt)
         }
     }
+}
+
+fn conversation_context(
+    db: &Connection,
+    local: &provider::Local,
+    session: &str,
+    replay: Option<&str>,
+) -> rusqlite::Result<Value> {
+    // Rebuild a replay from the turns that existed before its original submission.
+    let mut stmt = db.prepare(
+        "SELECT t.id,t.prompt,t.response FROM turns t JOIN provider_turns p ON p.turn=t.id
+         WHERE t.chat=? AND p.model=? AND p.port=? AND t.state='completed'
+         AND t.seq < coalesce((SELECT seq FROM turns WHERE id=?),9223372036854775807)
+         ORDER BY t.seq DESC LIMIT 3",
+    )?;
+    let mut rows = stmt.query(params![session, local.model, local.port, replay])?;
+    let mut entries = Vec::new();
+    let mut bytes = 0;
+    while let Some(row) = rows.next()? {
+        let id: String = row.get(0)?;
+        let prompt: String = row.get(1)?;
+        let answer: String = row.get(2)?;
+        let size = prompt.len() + answer.len();
+        if answer.trim().is_empty() || bytes + size > 4096 {
+            break;
+        }
+        entries.push(json!({"id":format!("assistant_{id}"),"role":"assistant","content":answer}));
+        entries.push(json!({"id":format!("user_{id}"),"role":"user","content":prompt}));
+        if json!(entries).to_string().len() > 6144 {
+            entries.truncate(entries.len() - 2);
+            break;
+        }
+        bytes += size;
+    }
+    if entries.is_empty() {
+        return Ok(Value::Null);
+    }
+    entries.reverse();
+    Ok(json!({"source":session,"scope":"conversation","entries":entries,"bytes":bytes}))
+}
+
+// Native receipts bind ordered message IDs to the session instead of an archive hash.
+fn receipt_origin(preview: &Value) -> Option<&str> {
+    if preview["scope"] == "conversation" {
+        Some("conversation-v1")
+    } else {
+        preview["digest"].as_str()
+    }
+}
+
+fn preview_context(
+    db: &Connection,
+    store: Option<&Connection>,
+    local: Option<&provider::Local>,
+    session: &str,
+    replay: Option<&str>,
+) -> rusqlite::Result<Value> {
+    let Some(local) = local else {
+        return Ok(Value::Null);
+    };
+    let parent = db
+        .query_row(
+            "SELECT source,digest FROM chats WHERE id=? AND source IS NOT NULL",
+            [session],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+        )
+        .optional()?;
+    let mut value = match (parent, store) {
+        (Some((source, digest)), Some(store)) => archive::context(store, &source, &digest)?,
+        (Some(_), None) => return Ok(Value::Null),
+        (None, _) => conversation_context(db, local, session, replay)?,
+    };
+    if !value.is_null() {
+        value["model"] = json!(local.model);
+        value["port"] = json!(local.port);
+        value["chat"] = json!(session);
+    }
+    Ok(value)
 }
 
 fn route(
@@ -149,30 +235,48 @@ fn route(
     }
     if method == "GET" {
         return Ok(match action {
-            "permission" => (
+            "context" => (
                 200,
-                rows(
-                    db,
-                    session,
-                    "SELECT 'ask_'||id,prompt,state FROM turns WHERE chat=? AND state='waiting' ORDER BY rowid LIMIT 32",
-                )?,
+                json!({"data":preview_context(db,archive,local,session,None)?}),
             ),
+            "permission" => (200, json!({"data":permissions(db,session)?})),
             "message" => {
                 let snapshot = db.unchecked_transaction()?;
                 let cursor: i64 =
                     snapshot
                         .query_row("SELECT coalesce(max(seq),0) FROM events", [], |r| r.get(0))?;
-                let data=snapshot.prepare("SELECT t.id,prompt,response,state,code,retry_at
+                let data=snapshot.prepare("SELECT t.id,prompt,response,state,code,retry_at,c.ids,u.input_tokens,u.output_tokens,u.total_tokens
                     FROM (SELECT * FROM turns WHERE chat=? ORDER BY seq DESC LIMIT 32) t
-                    LEFT JOIN failures f ON f.id=t.id ORDER BY t.seq")?
+                    LEFT JOIN failures f ON f.id=t.id LEFT JOIN context_receipts c ON c.turn=t.id
+                    LEFT JOIN token_usage u ON u.turn=t.id ORDER BY t.seq")?
                     .query_map([session],|r|{
                         let id:String=r.get(0)?;
-                        Ok(json!({"id":format!("msg_{id}"),"requestID":id,"prompt":r.get::<_,String>(1)?,
+                        let usage = match r.get::<_,Option<i64>>(7)? {
+                            Some(input) => json!({"prompt_tokens":input,"completion_tokens":r.get::<_,i64>(8)?,"total_tokens":r.get::<_,i64>(9)?}),
+                            None => Value::Null,
+                        };
+                        Ok(json!({"id":format!("msg_{id}"),"requestID":id,"usage":usage,"prompt":r.get::<_,String>(1)?,
                             "text":r.get::<_,String>(2)?,"state":r.get::<_,String>(3)?,
-                            "error":r.get::<_,Option<String>>(4)?,"retryAt":r.get::<_,Option<i64>>(5)?}))
+                            "error":r.get::<_,Option<String>>(4)?,"retryAt":r.get::<_,Option<i64>>(5)?,"contextIDs":r.get::<_,Option<String>>(6)?}))
                     })?.collect::<Result<Vec<_>,_>>()?;
+                let parent: Option<String> =
+                    snapshot.query_row("SELECT source FROM chats WHERE id=?", [session], |r| {
+                        r.get(0)
+                    })?;
+                let can_preview = match (parent.as_ref(), local) {
+                    (Some(_), Some(_)) => archive.is_some(),
+                    (None, Some(config)) => {
+                        !conversation_context(&snapshot, config, session, None)?.is_null()
+                    }
+                    _ => false,
+                };
+                let pending = permissions(&snapshot, session)?;
                 snapshot.commit()?;
-                (200, json!({"data":data,"cursor":cursor}))
+                (
+                    200,
+                    json!({"data":data,"cursor":cursor,"source":parent,"pending":pending,
+                    "canPreview":can_preview}),
+                )
             }
             _ => invalid,
         });
@@ -225,7 +329,74 @@ fn route(
             return Ok(invalid);
         };
         if let Some((old, _)) = previous {
-            return Ok(if old == prompt { ok } else { conflict });
+            if old != prompt {
+                return Ok(conflict);
+            }
+            // A replay must describe the same one-turn grant, including its destination.
+            let granted = tx
+                .prepare("SELECT 1 FROM context_receipts WHERE turn=?")?
+                .exists([id])?;
+            if !granted {
+                return Ok(
+                    if v.get("context").is_none() && v.get("confirmed").is_none() {
+                        ok
+                    } else {
+                        conflict
+                    },
+                );
+            }
+            let preview = preview_context(&tx, archive, local, session, Some(id))?;
+            if preview.is_null() || v["confirmed"] != true || v["context"] != preview {
+                return Ok(conflict);
+            }
+            let ids: Vec<_> = preview["entries"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| &item["id"])
+                .collect();
+            let same = tx
+                .prepare(
+                    "SELECT 1 FROM context_receipts
+                WHERE turn=? AND source=? AND digest=? AND ids=? AND model=? AND port=?",
+                )?
+                .exists(params![
+                    id,
+                    preview["source"].as_str(),
+                    receipt_origin(&preview),
+                    json!(ids).to_string(),
+                    preview["model"].as_str(),
+                    preview["port"].as_i64()
+                ])?;
+            return Ok(if same { ok } else { conflict });
+        }
+        if tx
+            .prepare("SELECT 1 FROM turns WHERE state='streaming' AND chat=?")?
+            .exists([session])?
+        {
+            return Ok(conflict);
+        }
+        let mut history = Vec::new();
+        if v.get("context").is_some() || v.get("confirmed").is_some() {
+            if v["confirmed"] != true || !matches!(FixtureProvider::plan(prompt), Plan::Echo(_)) {
+                return Ok(invalid);
+            }
+            let preview = preview_context(&tx, archive, local, session, None)?;
+            if preview.is_null() || v["context"] != preview {
+                return Ok(conflict);
+            }
+            let entries = preview["entries"].as_array().unwrap();
+            if entries.is_empty() {
+                return Ok(invalid);
+            }
+            let mut ids = Vec::new();
+            for item in entries {
+                ids.push(item["id"].clone());
+                history.push(json!({"role":item["role"],"content":item["content"]}));
+            }
+            tx.execute("INSERT INTO context_receipts(turn,source,digest,ids,model,port) VALUES(?,?,?,?,?,?)",
+                params![id,preview["source"].as_str(),receipt_origin(&preview),json!(ids).to_string(),
+                    preview["model"].as_str(),preview["port"].as_i64()])?;
         }
         tx.execute(
             "INSERT INTO turns(id,prompt,state,response,chat) VALUES(?,?,'waiting','',?)",
@@ -267,13 +438,17 @@ fn route(
                 )? {
                     return Ok(conflict);
                 }
+                tx.execute(
+                    "INSERT INTO provider_turns(turn,model,port) VALUES(?,?,?)",
+                    params![id, config.model, config.port],
+                )?;
                 let writer = Connection::open(&config.db)?;
                 tx.execute("UPDATE turns SET state='streaming' WHERE id=?", [id])?;
                 tx.commit()?;
                 config.reserve(id);
                 let key = id.to_owned();
                 let prompt = prompt.to_owned();
-                std::thread::spawn(move || config.run(key, prompt, writer));
+                std::thread::spawn(move || config.run(key, prompt, history, writer));
                 return Ok(ok);
             }
             Plan::Echo(prompt) => {
@@ -494,6 +669,9 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     stage("sqlite-schema");
     let active = Arc::new(AtomicUsize::new(0));
     db.execute_batch("PRAGMA synchronous=FULL;
+ CREATE TABLE IF NOT EXISTS context_receipts(turn TEXT PRIMARY KEY,source TEXT NOT NULL,digest TEXT NOT NULL,ids TEXT NOT NULL,model TEXT NOT NULL,port INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS provider_turns(turn TEXT PRIMARY KEY,model TEXT NOT NULL,port INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS token_usage(turn TEXT PRIMARY KEY,input_tokens INTEGER NOT NULL,output_tokens INTEGER NOT NULL,total_tokens INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS failures(id TEXT PRIMARY KEY,code TEXT NOT NULL,retry_at INTEGER);
  CREATE TABLE IF NOT EXISTS turns(seq INTEGER PRIMARY KEY,id TEXT UNIQUE,prompt TEXT,state TEXT,response TEXT);
  CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY);
