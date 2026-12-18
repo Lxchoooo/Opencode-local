@@ -42,9 +42,23 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
         for (i in 0 until root.childCount) root.getChild(i)?.let { yieldAll(nodes(it)) }
     }
 
+    // The first completed session can ask about notifications. Only decline that
+    // system prompt on the guarded disposable emulator. Never grant permissions.
+    private fun declineNotifications(root: AccessibilityNodeInfo): Boolean {
+        val owner = root.packageName?.toString() ?: return false
+        if (owner != "com.android.permissioncontroller" && owner != "com.google.android.permissioncontroller") return false
+        if (listOf("notifications", "notificações").none { root.findAccessibilityNodeInfosByText(it).isNotEmpty() }) return false
+        val deny = sequenceOf(owner, "com.android.permissioncontroller").distinct()
+            .mapNotNull { root.findAccessibilityNodeInfosByViewId("$it:id/permission_deny_button").singleOrNull() }.firstOrNull()
+            ?: return false
+        return deny.isEnabled && deny.isClickable && deny.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
     private fun roots(): Sequence<AccessibilityNodeInfo> {
         automation.clearCache()
-        return sequenceOf(automation.rootInActiveWindow).filterNotNull() +
+        val active = automation.rootInActiveWindow
+        if (active != null && declineNotifications(active)) return emptySequence()
+        return sequenceOf(active).filterNotNull() +
             automation.windows.asSequence().mapNotNull { it.root }
     }
 
@@ -121,7 +135,8 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
                 val previous = requireNotNull(automation.serviceInfo)
                 try {
                     val info = requireNotNull(automation.serviceInfo)
-                    info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                    info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                        android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
                     automation.serviceInfo = info
                     connect(fixture)
                     openComposer()
