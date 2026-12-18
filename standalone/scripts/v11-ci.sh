@@ -31,7 +31,13 @@ if ((api == 37)); then
   fi
   echo "API 37.1 image=$image renderer=$gpu"
 fi
-timeout 15m sdkmanager "${packages[@]}" </dev/null
+if ! timeout 15m sdkmanager "${packages[@]}" </dev/null 2>&1 | tee "$RUNNER_TEMP/sdk-install.log"; then
+  grep -qF 'Error on ZipFile unknown archive' "$RUNNER_TEMP/sdk-install.log" || exit 1
+  sleep 15
+  # Retry only the official SDK download using a new temporary directory.
+  scratch=$(mktemp -d)
+  TMPDIR="$scratch" JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$scratch" timeout 15m sdkmanager "${packages[@]}" </dev/null
+fi
 test -s "$ANDROID_HOME/platforms/android-37.1/android.jar"
 test -x "$tools/aapt2"
 export ANDROID_JAR="$ANDROID_HOME/platforms/android-37.1/android.jar"
@@ -185,14 +191,15 @@ boot_device
 class=ai.opencode.app.local.RustCheckpointInstrumentedTest
 results=app/build/outputs/androidTest-results
 instrument() {
-  local suite=$1 methods=$2 filter='' method
-  IFS=',' read -ra names <<<"$methods"
-  for method in "${names[@]}"; do filter+="${filter:+,}$class#$method"; done
+  local suite=$1 method=$2
+  local filter="$class#$method"
+  [[ ! -e "$results" && ! -e "work/reports/$suite/$method" ]]
+  echo "Running $filter"
   "${probe[@]}" >work/current.json
   cmp work/start.json work/current.json
   timeout 30m ./gradlew --stacktrace -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint "-Pandroid.testInstrumentationRunnerArguments.class=$filter" \
     -Pandroid.testInstrumentationRunnerArguments.rustMock=true -Pandroid.testInstrumentationRunnerArguments.offlineRoundTrip=true \
-    :app:connectedRustCheckpointAndroidTest >"work/$suite.log" 2>&1 || {
+    :app:connectedRustCheckpointAndroidTest --rerun >"work/$suite.log" 2>&1 || {
     echo "$suite gradle exit=$?"
     timeout 15s "${device[@]}" logcat -d -t 12000 >work/device.log || true
     python3 - "$results" "work/$suite.log" work/device.log <<'DIAG'
@@ -219,15 +226,21 @@ DIAG
   "${probe[@]}" >work/current.json
   cmp work/start.json work/current.json
   check=(python3 standalone/scripts/check-instrumentation.py "$results" --class "$class" --device "$ANDROID_SERIAL")
-  "${check[@]}" --exact-count "${#names[@]}"
-  for method in "${names[@]}"; do "${check[@]}" --method "$method"; done
+  "${check[@]}" --method "$method" --exact-count 1
   sha256sum -c work/pair.sha256
-  find "$results" -name 'TEST-*.xml' -exec sha256sum {} +
-  echo "PASS api=$api suite=$suite methods=$methods"
-  mv "$results" "work/$suite-xml"
+  mv "$results" "work/reports/$suite/$method"
+  find "work/reports/$suite/$method" -name 'TEST-*.xml' -exec sha256sum {} +
+  echo "PASS api=$api suite=$suite method=$method"
 }
+mkdir work/reports
+mkdir work/reports/{continuity,checkpoint}
 instrument continuity launcherBunRustSameBun
-instrument checkpoint composerResolvesPackagedPreviewPanel,previewSelectsEchoSendsReconnectsAndClosesActivity,mockPromptRequiresExplicitOptIn,isolatesScopesAndReopensWithoutReplay
+instrument checkpoint composerResolvesPackagedPreviewPanel
+instrument checkpoint previewSelectsEchoSendsReconnectsAndClosesActivity
+instrument checkpoint mockPromptRequiresExplicitOptIn
+instrument checkpoint isolatesScopesAndReopensWithoutReplay
+python3 standalone/scripts/check-instrumentation.py work/reports/checkpoint --class "$class" --device "$ANDROID_SERIAL" --exact-count 4
+python3 standalone/scripts/check-instrumentation.py work/reports --class "$class" --device "$ANDROID_SERIAL" --exact-count 5
 
 if ((api == 35)); then
   timeout 15s "${device[@]}" emu kill
