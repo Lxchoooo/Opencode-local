@@ -38,14 +38,37 @@ boot_device() {
   printf '\ndisk.dataPartition.size=4096M\n' >> "$cfg"
   adb start-server
   [[ -z "$(adb devices | awk 'NR>1 && NF')" ]]
-  emulator -avd v11 -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" >work/emulator.log 2>&1 &
+  graphics=()
+  if ((api == 37)); then graphics=(-feature -Vulkan -memory 4096 -cores 2); fi
+  emulator "${graphics[@]}" -avd v11 -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" >work/emulator.log 2>&1 &
   emulator_pid=$!
   trap 'timeout 10s adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
   device=(adb -s "$ANDROID_SERIAL")
   timeout 180s "${device[@]}" wait-for-device
   timeout 480s "${device[@]}" shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
   probe=(python3 "$gate" avd --serial "$ANDROID_SERIAL" --api "$api")
-  "${probe[@]}" >work/start.json
+  if ! "${probe[@]}" >work/start.json; then
+    # Only emit known service states, PIDs and crash counts from the blank AVD.
+    for sample in 1 2 3; do
+      for name in package activity; do
+        state=$(timeout 8s "${device[@]}" shell service check "$name" | tr -d '\r' || true)
+        case "$state" in
+          "Service $name: found"|"Service $name: not found") echo "$state" ;;
+          *) echo "$name unexpected response" ;;
+        esac
+      done
+      for process in system_server surfaceflinger; do
+        pid=$(timeout 8s "${device[@]}" shell pidof "$process" | tr -d '\r' || true)
+        if [[ $pid =~ ^[1-9][0-9]*$ ]]; then echo "$process=$pid"; else echo "$process unavailable"; fi
+      done
+      sleep 4
+    done
+    timeout 12s "${device[@]}" logcat -b crash -d -t 2000 >work/crash.log || true
+    for marker in surfaceflinger system_server FatalSignal libvulkan OutOfMemoryError SIGABRT SIGSEGV; do
+      echo "$marker count=$(grep -icF "$marker" work/crash.log || true)"
+    done
+    exit 1
+  fi
   "${device[@]}" shell svc wifi disable
   "${device[@]}" shell svc data disable
   "${device[@]}" shell cmd connectivity airplane-mode enable
