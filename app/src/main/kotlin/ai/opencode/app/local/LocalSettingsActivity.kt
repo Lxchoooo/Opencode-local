@@ -676,6 +676,13 @@ class LocalSettingsActivity : ComponentActivity() {
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }
+                                            val preview = remember {
+                                                Intent().setClassName(packageName, "ai.opencode.app.local.RustPreviewActivity")
+                                                    .takeIf { it.resolveActivityInfo(packageManager, 0) != null }
+                                            }
+                                            if (preview != null) {
+                                                Action(R.string.local_engine_rust_preview) { startActivity(preview) }
+                                            }
                                             Action(R.string.local_engine_diagnostics) {
                                                 output = EngineDiagnostics(this@LocalSettingsActivity).read()
                                                     .ifBlank { getString(R.string.local_engine_diagnostics_empty) }

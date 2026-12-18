@@ -66,6 +66,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
@@ -375,7 +376,7 @@ internal fun OnePickerRowCell(
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = max(44.0, item.rowHeight).dp)
+                .heightIn(min = max(48.0, item.rowHeight).dp)
                 .graphicsLayer { scaleX = bounce.value; scaleY = bounce.value },
         ) {
             if (highlight != null) {
@@ -401,7 +402,7 @@ internal fun OnePickerRowCell(
                         Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .heightIn(min = max(44.0, item.rowHeight).dp)
+                            .heightIn(min = max(48.0, item.rowHeight).dp)
                             .combinedClickable(
                                 interactionSource = interaction,
                                 indication = null,
@@ -480,11 +481,13 @@ internal fun OnePickerRowCell(
 /** Catalog claims, not a live provider probe. Unknown data does not produce a badge. */
 @Composable
 private fun modelCatalogFacts(model: OpenCodeModel): List<String> {
+    val locale = LocalConfiguration.current.locales[0]
+    val numbers = remember(locale) { java.text.NumberFormat.getIntegerInstance(locale) }
     val context = model.contextLimit?.takeIf { it > 0 }?.let {
-        stringResource(R.string.composer_model_context_limit, it)
+        stringResource(R.string.composer_model_context_limit, numbers.format(it))
     }
     val output = model.outputLimit?.takeIf { it > 0 }?.let {
-        stringResource(R.string.composer_model_output_limit, it)
+        stringResource(R.string.composer_model_output_limit, numbers.format(it))
     }
     val images = if ("image" in model.inputs) stringResource(R.string.composer_model_accepts_images) else null
     val tools = if (model.supportsTools == true) stringResource(R.string.composer_model_supports_tools) else null
@@ -517,8 +520,8 @@ private fun OnePickerLevelButton(item: OnePickerRowItem, onPickLevel: (String?) 
     Box {
         Row(
             Modifier
-                .widthIn(min = 44.dp)
-                .heightIn(min = 44.dp)
+                .widthIn(min = 48.dp)
+                .heightIn(min = 48.dp)
                 .padding(end = 10.dp)
                 .clickable(role = Role.Button) { menuOpen = true }
                 .semantics {
@@ -577,7 +580,7 @@ private fun OnePickerShowAllRow(footer: OnePickerFooterSnapshot, onTap: () -> Un
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onTap)
             .semantics { contentDescription = title; stateDescription = hiddenText }
             .testTag("model-show-all")

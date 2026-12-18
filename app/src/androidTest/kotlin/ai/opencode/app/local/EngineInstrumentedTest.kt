@@ -16,6 +16,34 @@ import org.json.JSONObject
 
 @RunWith(AndroidJUnit4::class)
 class EngineInstrumentedTest {
+    @Test fun privateExportSurvivesReopenAndConsumesTicketsEvenOnFailure() {
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val cache = java.nio.file.Files.createTempDirectory(context.cacheDir.toPath(), "export-").toFile()
+        val output = java.io.File.createTempFile("export-", ".json", context.noBackupFilesDir)
+        try {
+            val bytes = """{"info":{"id":"ses_fixture"},"messages":[]}""".encodeToByteArray()
+            fun stage() = LocalSessionExportStaging(cache).stage(bytes.inputStream())
+            val ticket = stage()
+            val reopened = LocalSessionExportStaging(cache)
+            reopened.deliver(ticket) { output.outputStream() }
+            assertArrayEquals(bytes, output.readBytes())
+            val failed = stage()
+            assertThrows(java.io.IOException::class.java) {
+                reopened.deliver(failed) { throw java.io.IOException("fixture") }
+            }
+            val cancelled = stage()
+            reopened.discard(cancelled)
+            for (used in listOf(ticket, failed, cancelled)) {
+                assertThrows(LocalSessionExportStaging.Unavailable::class.java) {
+                    reopened.deliver(used) { error("destination reopened") }
+                }
+            }
+        } finally {
+            output.delete()
+            cache.deleteRecursively()
+        }
+    }
+
     @Test fun selectEachAvailableChatModelWithoutSending() = runBlocking<Unit> {
         val engine = dependency(LocalEngineClient)
         try {

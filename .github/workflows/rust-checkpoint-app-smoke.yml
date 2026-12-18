@@ -14,6 +14,8 @@ on:
       - 'app/src/main/**/RustCheckpoint*.kt'
       - 'standalone/rust-harness/**'
       - 'standalone/scripts/stage-rust-checkpoint.sh'
+      - 'standalone/scripts/stage-rust-mock.sh'
+      - 'standalone/rust-engine/**'
       - 'standalone/scripts/check-instrumentation.py'
   workflow_dispatch:
     inputs:
@@ -51,7 +53,6 @@ jobs:
     timeout-minutes: 50
     env:
       CHECKPOINT_CLASS: ai.opencode.app.local.RustCheckpointInstrumentedTest
-      CHECKPOINT_METHOD: isolatesScopesAndReopensWithoutReplay
       ANDROID_SERIAL: emulator-5554
       CHECKPOINT_API: ${{ matrix.api }}
       CHECKPOINT_IMAGE: ${{ matrix.api == 37 && 'system-images;android-37.0;google_apis;x86_64' || 'system-images;android-35;google_apis;x86_64' }}
@@ -100,8 +101,20 @@ jobs:
           # Use the SDK launcher: it configures the bundled QEMU/Qt library paths.
           # Running ldd directly on QEMU reports those bundled libraries as missing.
           timeout 20s emulator -version
-      - name: Stage the x86_64 checkpoint executable into the experimental APK
-        run: bash standalone/scripts/stage-rust-checkpoint.sh x86_64
+      - name: Stage the x86_64 Rust executables into the experimental APK
+        run: |
+          bash standalone/scripts/stage-rust-checkpoint.sh x86_64
+          OC_RUST_FETCH_DEPS=1 bash standalone/scripts/stage-rust-mock.sh x86_64
+      - name: Compile APKs and run JVM tests before booting the emulator
+        shell: bash
+        run: |
+          mkdir -p .local
+          keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
+          timeout --kill-after=30s 30m bash standalone/scripts/gradle-ci.sh --continue -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint \
+            :feature:composer:testDebugUnitTest --tests 'ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests' \
+            :feature:transcript:testDebugUnitTest --tests 'ai.opencode.feature.transcript.rows.InlineRowsTests' \
+            :app:testRustCheckpointUnitTest --tests 'ai.opencode.app.local.RustCheckpointAdapterTests' --tests 'ai.opencode.app.local.LocalSessionTransferTests' --tests 'ai.opencode.app.local.LocalSessionImportTests' \
+            :app:assembleRustCheckpoint :app:assembleRustCheckpointAndroidTest
       - name: Verify the installed checkpoint from the app context
         shell: bash
         run: |
@@ -177,14 +190,16 @@ jobs:
           } > work/checkpoint-app-avd/device.txt
           [[ "$api" == "$CHECKPOINT_API" && "$abi" == x86_64 ]] || { echo "::error::Expected API $CHECKPOINT_API x86_64; got API $api $abi"; exit 1; }
           [[ "$CHECKPOINT_API" != 37 || "$release" == 17 || "$release" == 17.0 ]] || { echo "::error::Expected Android 17.0; got $release"; exit 1; }
-          keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
+          timeout 90s bash -c 'until timeout 8s adb -s "$ANDROID_SERIAL" shell cmd package path android | grep -q "^package:"; do sleep 2; done'
           gradle_status=0
-          timeout --kill-after=30s 25m bash standalone/scripts/gradle-ci.sh --continue -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint -Pandroid.testInstrumentationRunnerArguments.class="$CHECKPOINT_CLASS#$CHECKPOINT_METHOD" \
-            :feature:composer:testDebugUnitTest --tests 'ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests' \
-            :feature:transcript:testDebugUnitTest --tests 'ai.opencode.feature.transcript.rows.InlineRowsTests' \
-            :app:testRustCheckpointUnitTest --tests 'ai.opencode.app.local.RustCheckpointAdapterTests' --tests 'ai.opencode.app.local.LocalSessionTransferTests' --tests 'ai.opencode.app.local.LocalSessionImportTests' \
+          timeout --kill-after=30s 15m bash standalone/scripts/gradle-ci.sh -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint \
+            -Pandroid.testInstrumentationRunnerArguments.class="$CHECKPOINT_CLASS" -Pandroid.testInstrumentationRunnerArguments.rustMock=true \
             :app:connectedRustCheckpointAndroidTest || gradle_status=$?
-          python3 standalone/scripts/check-instrumentation.py app/build/outputs/androidTest-results --class "$CHECKPOINT_CLASS" --method "$CHECKPOINT_METHOD" --exact-count 1 --device "$ANDROID_SERIAL"
+          results=app/build/outputs/androidTest-results
+          python3 standalone/scripts/check-instrumentation.py "$results" --class "$CHECKPOINT_CLASS" --exact-count 3 --device "$ANDROID_SERIAL"
+          for method in previewSelectsEchoSendsReconnectsAndReturnsToBun mockPromptRequiresExplicitOptIn isolatesScopesAndReopensWithoutReplay; do
+            python3 standalone/scripts/check-instrumentation.py "$results" --class "$CHECKPOINT_CLASS" --method "$method" --device "$ANDROID_SERIAL"
+          done
           exit "$gradle_status"
 
       - uses: actions/upload-artifact@v4

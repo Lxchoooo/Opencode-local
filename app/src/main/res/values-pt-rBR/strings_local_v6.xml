@@ -24,4 +24,5 @@
 <string name="local_agents_mode_all">Principal e subagente</string>
 <string name="local_engine_diagnostics">Diagnóstico do motor</string>
 <string name="local_engine_diagnostics_empty">Nenhum diagnóstico do motor registrado</string>
+<string name="local_engine_rust_preview">Conversa experimental em Rust</string>
 </resources>

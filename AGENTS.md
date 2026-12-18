@@ -283,3 +283,7 @@ Add a new library only with a one-line justification here.
 Standalone additions: Conscrypt provides public TLS exporter APIs for ADB pairing without hidden APIs; Bouncy Castle provides SPAKE2 packet cryptography and X.509 identity certificates. Vendored libadb is used under Apache-2.0, an independent JNI bridge delegates SPAKE2 to pinned AOSP BoringSSL; source and local diffs are shipped for rebuilding.
 
 Standalone instrumented tests explicitly depend on androidx.test:runner; the JVM suite uses the OpenJDK Conscrypt provider instead of the Android JNI artifact.
+
+Experimental standalone Rust server only: tiny_http handles HTTP framing, serde_json encodes wire events, and rusqlite with bundled SQLite commits mock effects and receipts together.
+- chunked_transfer decodes streamed HTTP chunks from the explicitly selected loopback fixture without DNS or redirects.
+- httpdate parses HTTP-date Retry-After values without adding a network client.

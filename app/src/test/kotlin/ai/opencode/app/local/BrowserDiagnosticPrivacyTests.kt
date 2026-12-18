@@ -70,4 +70,10 @@ class BrowserDiagnosticPrivacyTests {
             assertFalse(output.contains("fake"))
         }
     }
+
+    @Test fun quotedHeadersAndLateWindowsRemainPrivate() {
+        val text = "token=dummyValue ".repeat(10000) + """{"Authorization":"Basic fakePrivateValue"}"""
+        assertEquals("[redacted]", BrowserDiagnosticPrivacy.pageText(text, text.indexOf("fakePrivate")))
+        assertEquals("token=[redacted]", BrowserDiagnosticPrivacy.pageText(text, 0, 9))
+    }
 }

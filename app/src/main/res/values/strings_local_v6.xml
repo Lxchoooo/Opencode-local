@@ -24,4 +24,5 @@
 <string name="local_agents_mode_all">Primary and subagent</string>
 <string name="local_engine_diagnostics">Engine diagnostics</string>
 <string name="local_engine_diagnostics_empty">No engine diagnostics recorded</string>
+<string name="local_engine_rust_preview">Experimental Rust chat</string>
 </resources>

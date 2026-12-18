@@ -87,10 +87,12 @@
     <string name="local_workspace_import_failed">Não foi possível importar a pasta. Nenhum projeto incompleto foi adicionado. Confira o acesso e o espaço disponível.</string>
     <plurals name="local_workspace_files">
         <item quantity="one">%d arquivo</item>
+        <item quantity="many">%d arquivos</item>
         <item quantity="other">%d arquivos</item>
     </plurals>
     <plurals name="local_workspace_folders">
         <item quantity="one">%d pasta</item>
+        <item quantity="many">%d pastas</item>
         <item quantity="other">%d pastas</item>
     </plurals>
 </resources>

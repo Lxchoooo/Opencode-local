@@ -221,8 +221,8 @@
     <string name="composer_model_filter_tools">Suporta ferramentas</string>
     <string name="composer_model_filter_empty">Nenhum modelo corresponde ao filtro</string>
     <string name="composer_model_filter_reset">Limpar filtro</string>
-    <string name="composer_model_context_limit">Contexto %1$,d</string>
-    <string name="composer_model_output_limit">Saída %1$,d</string>
+    <string name="composer_model_context_limit">Contexto %1$s</string>
+    <string name="composer_model_output_limit">Saída %1$s</string>
     <string name="composer_model_accepts_images">Imagens</string>
     <string name="composer_model_supports_tools">Ferramentas</string>
     <string name="composer_model_favorite_description">Favoritar</string>

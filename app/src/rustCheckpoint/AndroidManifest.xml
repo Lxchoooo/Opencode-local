@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <application android:label="@string/app_local_rust_checkpoint_name" tools:replace="android:label" />
+    <application android:label="@string/app_local_rust_checkpoint_name" tools:replace="android:label">
+        <activity android:name=".local.RustPreviewActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" />
+    </application>
 </manifest>

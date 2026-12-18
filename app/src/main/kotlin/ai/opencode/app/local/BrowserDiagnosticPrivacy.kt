@@ -37,7 +37,7 @@ internal object BrowserDiagnosticPrivacy {
     const val pageContext = 256
     private const val hidden = "[redacted]"
     private val credentials = listOf(
-        Regex("""(?im)\b(?:set-cookie|cookie|proxy-authorization|authorization)[ \t]*:[ \t]*([^\r\n]+)"""),
+        Regex("""(?im)\b(?:set-cookie|cookie|proxy-authorization|authorization)["']?[ \t]*:[ \t]*([^\r\n]+)"""),
         Regex("""(?i)\b(?:password|passwd|senha|client[-_ ]secret|secret|api[-_ ]?key|access[-_ ]token|refresh[-_ ]token|session[-_ ]token|id[-_ ]token|token)["']?[ \t]*[:=][ \t]*("[^"\r\n]*"|'[^'\r\n]*'|[^\s&,;}<>"']+)"""),
         Regex("""(?i)\bbearer[ \t]+([A-Z0-9_.~+/-]{8,}={0,2})"""),
         Regex("""\b(eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}|(?:gh[pousr]_|github_pat_|sk_live_|sk_test_|sk-proj-)[A-Za-z0-9_-]{12,})\b"""),
@@ -52,11 +52,24 @@ internal object BrowserDiagnosticPrivacy {
         val begin = start.coerceIn(0, value.length)
         val end = begin + length.coerceIn(0, value.length - begin)
         if (begin == end) return ""
-        val spans = credentials.flatMap { pattern ->
-            pattern.findAll(value).mapNotNull { it.groups[1]?.range }.toList()
-        } + urls.findAll(value).filter {
-            '?' in it.value || '#' in it.value || '@' in it.value.substringAfter("://").substringBefore('/')
-        }.map { it.range }.toList()
+        // A match can begin before the requested page. Keep only intersecting spans.
+        val spans = buildList {
+            for (pattern in credentials) {
+                for (match in pattern.findAll(value)) {
+                    if (match.range.first >= end) break
+                    val range = match.groups[1]?.range ?: continue
+                    if (range.last >= begin && range.first < end) add(range)
+                }
+            }
+            for (match in urls.findAll(value)) {
+                if (match.range.first >= end) break
+                if (match.range.last < begin) continue
+                val url = match.value
+                if ('?' in url || '#' in url || '@' in url.substringAfter("://").substringBefore('/')) {
+                    add(match.range)
+                }
+            }
+        }
         return buildString {
             var cursor = begin
             for (span in spans.sortedWith(compareBy<IntRange> { it.first }.thenByDescending { it.last })) {

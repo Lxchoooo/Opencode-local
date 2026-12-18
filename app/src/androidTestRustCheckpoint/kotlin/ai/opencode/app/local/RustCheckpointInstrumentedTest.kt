@@ -17,6 +17,73 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RustCheckpointInstrumentedTest {
+    @Test fun previewSelectsEchoSendsReconnectsAndReturnsToBun() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("rustMock") == "true")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        assertEquals("ai.opencode.standalone.rustcheckpoint", context.packageName)
+        val intent = android.content.Intent(context, RustPreviewActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent)
+        fun use(tag: String, perform: (android.view.View) -> Unit) {
+            repeat(200) {
+                var found = false
+                instrumentation.runOnMainSync {
+                    val view = activity.window.decorView.findViewWithTag<android.view.View>("preview_$tag")
+                    if (view != null && view.isEnabled) {
+                        perform(view)
+                        found = true
+                    }
+                }
+                if (found) return
+                android.os.SystemClock.sleep(50)
+            }
+            error("Missing preview control $tag")
+        }
+        fun click(tag: String) = use(tag) { check(it.performClick()) }
+        fun expectEcho() {
+            repeat(200) {
+                var matched = false
+                use("output") { matched = (it as android.widget.TextView).text.toString() == "Echo: Olá" }
+                if (matched) return
+                android.os.SystemClock.sleep(50)
+            }
+            error("Rust preview did not stream the expected response")
+        }
+        try {
+            click("echo")
+            click("new")
+            use("prompt") { (it as android.widget.EditText).setText("Olá") }
+            click("send")
+            expectEcho()
+            click("reconnect")
+            expectEcho()
+            click("bun")
+            instrumentation.waitForIdleSync()
+            org.junit.Assert.assertTrue(activity.isFinishing)
+        } finally {
+            instrumentation.runOnMainSync { if (!activity.isFinishing) activity.finish() }
+        }
+    }
+
+    @Test fun mockPromptRequiresExplicitOptIn() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertNull(RustMockEngine.open(context, enabled = false))
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("rustMock") == "true")
+        assertEquals("ai.opencode.standalone.rustcheckpoint", context.packageName)
+        val id = UUID.randomUUID().toString()
+        repeat(2) {
+            checkNotNull(RustMockEngine.open(context, enabled = true)).use { engine ->
+                engine.prompt(id, "Olá")
+                val rows = engine.messages()
+                val row = (0 until rows.length()).map { rows.getJSONObject(it) }
+                    .single { it.getString("id") == "msg_$id" }
+                assertEquals("Echo: Olá", row.getString("text"))
+            }
+        }
+    }
+
+
     @Test fun isolatesScopesAndReopensWithoutReplay() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("ai.opencode.standalone.rustcheckpoint", context.packageName)

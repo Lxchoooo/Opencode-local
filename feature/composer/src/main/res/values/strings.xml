@@ -217,8 +217,8 @@
     <string name="composer_model_filter_tools">Supports tools</string>
     <string name="composer_model_filter_empty">No models match this filter</string>
     <string name="composer_model_filter_reset">Clear filter</string>
-    <string name="composer_model_context_limit">Context %1$,d</string>
-    <string name="composer_model_output_limit">Output %1$,d</string>
+    <string name="composer_model_context_limit">Context %1$s</string>
+    <string name="composer_model_output_limit">Output %1$s</string>
     <string name="composer_model_accepts_images">Images</string>
     <string name="composer_model_supports_tools">Tools</string>
     <string name="composer_model_favorite_description">Favorite</string>

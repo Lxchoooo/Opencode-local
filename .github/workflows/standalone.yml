@@ -112,6 +112,7 @@ jobs:
           mkdir -p work/test-apk
           if [[ "$RUST_CHECKPOINT" == true ]]; then
             bash standalone/scripts/stage-rust-checkpoint.sh arm64-v8a
+            OC_RUST_FETCH_DEPS=1 bash standalone/scripts/stage-rust-mock.sh arm64-v8a
             export OC_VERSION_NAME="rust-test-${GITHUB_SHA:0:12}"
             [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]{0,19}$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,8}$ ]]
             checkpoint_slot="p${GITHUB_RUN_ID}a${GITHUB_RUN_ATTEMPT}"
@@ -154,6 +155,8 @@ jobs:
             grep -Fxq "application-label:'OpenCode Local (Rust Preview)'" work/test-apk/apk-info.txt
             unzip -p "$apk" lib/arm64-v8a/libocrustcheckpoint.so > work/checkpoint-from-apk.so
             cmp -- work/checkpoint-from-apk.so work/rust-checkpoint-jni/arm64-v8a/libocrustcheckpoint.so
+            unzip -p "$apk" lib/arm64-v8a/libocrustmock.so > work/rust-mock-from-apk.so
+            cmp -- work/rust-mock-from-apk.so work/rust-checkpoint-jni/arm64-v8a/libocrustmock.so
           fi
           "$sdk/apksigner" verify --verbose --print-certs "$apk" | tee work/test-apk/signature.txt
           grep -Fqx 'Verified using v2 scheme (APK Signature Scheme v2): true' work/test-apk/signature.txt
