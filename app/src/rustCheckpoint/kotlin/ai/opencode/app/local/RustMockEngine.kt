@@ -204,8 +204,18 @@ internal class RustMockEngine private constructor(
             try {
                 child.outputStream.write((auth + "\n").toByteArray())
                 child.outputStream.flush()
-                val line = reader.submit<String> { child.inputStream.bufferedReader().use { it.readLine() } }
+                val line = reader.submit<String?> { child.inputStream.bufferedReader().use { it.readLine() } }
                     .get(5, TimeUnit.SECONDS)
+                if (line == null) {
+                    val exited = child.waitFor(1, TimeUnit.SECONDS)
+                    val stderr = if (exited) child.errorStream.use { String(it.readNBytes(2048), Charsets.UTF_8) } else ""
+                    // Fixed labels only: never expose raw stderr, paths or authorization.
+                    val stage = Regex("rust-preview-stage=(auth|lock-open|lock-owner|sqlite-open|sqlite-schema|recovery|bind)")
+                        .findAll(stderr).lastOrNull()?.groupValues?.get(1) ?: "before-main"
+                    val reason = if (stderr.contains("CANNOT LINK EXECUTABLE")) "linker" else "no-handshake"
+                    val status = if (exited) child.exitValue().toString() else "running"
+                    error("Rust preview startup failed ($reason, stage=$stage, exit=$status)")
+                }
                 val origin = JSONObject(line).getString("url")
                 require(origin.matches(Regex("http://127[.]0[.]0[.]1:[0-9]{1,5}")))
                 val engine = RustMockEngine(child, origin, auth)

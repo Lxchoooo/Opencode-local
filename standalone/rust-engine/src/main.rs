@@ -430,6 +430,12 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     if !matches!(args.len(), 3 | 5) || args[1] != "--experimental-mock" {
         return Err("expected --experimental-mock PRIVATE_DIRECTORY".into());
     }
+    let stage = |name: &str| {
+        if supervised {
+            eprintln!("rust-preview-stage={name}");
+        }
+    };
+    stage("auth");
     let mut auth = String::new();
     if supervised {
         use std::io::BufRead;
@@ -475,13 +481,17 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         .as_deref()
         .map(|dir| archive::open(std::path::Path::new(dir)).map_err(|_| "unverified archive"))
         .transpose()?;
+    stage("lock-open");
     let lock = std::fs::OpenOptions::new()
         .create(true)
         .truncate(false)
         .write(true)
         .open(path_db.with_extension("lock"))?;
+    stage("lock-owner");
     lock.try_lock()?;
+    stage("sqlite-open");
     let mut db = Connection::open(&path_db)?;
+    stage("sqlite-schema");
     let active = Arc::new(AtomicUsize::new(0));
     db.execute_batch("PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS failures(id TEXT PRIMARY KEY,code TEXT NOT NULL,retry_at INTEGER);
@@ -504,7 +514,9 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             CREATE INDEX IF NOT EXISTS events_chat ON events(json_extract(payload,'$.sessionID'),seq);")?;
         tx.commit()?;
     }
+    stage("recovery");
     provider::recover(&mut db)?;
+    stage("bind");
     let server = Server::http("127.0.0.1:0")?;
     println!(
         "{}",

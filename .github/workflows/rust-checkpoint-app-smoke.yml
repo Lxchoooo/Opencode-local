@@ -147,7 +147,7 @@ jobs:
           emulator -avd opencode-checkpoint-app -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu software > work/checkpoint-app-avd/emulator.log 2>&1 &
           emulator_pid="$!"
           cleanup() {
-            timeout 15s adb -s "$ANDROID_SERIAL" logcat -d -t 1500 -s AndroidRuntime:E > work/checkpoint-app-avd/logcat.txt 2>&1 || true
+            timeout 15s adb -s "$ANDROID_SERIAL" logcat -b crash -b system -d -t 2500 > work/checkpoint-app-avd/logcat.txt 2>&1 || true
             timeout 10s adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1 || true
             kill "$emulator_pid" 2>/dev/null || true
           }
@@ -190,7 +190,20 @@ jobs:
           } > work/checkpoint-app-avd/device.txt
           [[ "$api" == "$CHECKPOINT_API" && "$abi" == x86_64 ]] || { echo "::error::Expected API $CHECKPOINT_API x86_64; got API $api $abi"; exit 1; }
           [[ "$CHECKPOINT_API" != 37 || "$release" == 17 || "$release" == 17.0 ]] || { echo "::error::Expected Android 17.0; got $release"; exit 1; }
-          timeout 90s bash -c 'until timeout 8s adb -s "$ANDROID_SERIAL" shell cmd package path android | grep -q "^package:"; do sleep 2; done'
+          timeout 150s bash -c '
+            set -o pipefail
+            ready=0
+            until (( ready >= 5 )); do
+              if timeout 8s adb -s "$ANDROID_SERIAL" shell cmd package path android | grep -q "^package:" &&
+                 timeout 8s adb -s "$ANDROID_SERIAL" shell service check activity | tr -d "\r" | grep -q "found$"; then
+                ready=$((ready+1))
+              else
+                ready=0
+              fi
+              sleep 3
+            done
+          '
+          timeout 15s adb -s "$ANDROID_SERIAL" shell pidof system_server >> work/checkpoint-app-avd/device.txt
           gradle_status=0
           timeout --kill-after=30s 15m bash standalone/scripts/gradle-ci.sh -PstandaloneTestAbi=x86_64 -PstandaloneTestBuildType=rustCheckpoint \
             -Pandroid.testInstrumentationRunnerArguments.class="$CHECKPOINT_CLASS" -Pandroid.testInstrumentationRunnerArguments.rustMock=true \
