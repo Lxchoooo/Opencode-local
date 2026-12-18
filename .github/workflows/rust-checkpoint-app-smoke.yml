@@ -8,6 +8,7 @@ on:
       - '.github/workflows/standalone.yml'
       - 'app/build.gradle.kts'
       - 'app/src/rustCheckpoint/**'
+      - 'app/src/androidTest/**'
       - 'app/src/androidTestRustCheckpoint/**'
       - 'app/src/testRustCheckpoint/**'
       - 'app/src/main/**/RustCheckpoint*.kt'

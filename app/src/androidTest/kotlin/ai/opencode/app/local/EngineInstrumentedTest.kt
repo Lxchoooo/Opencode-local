@@ -286,9 +286,17 @@ class EngineInstrumentedTest {
             } finally { config.disconnect() }
             val sessions = LocalSessionFiles(server).list()
             assertTrue(sessions.any { it.id == session.getString("id") })
-            val exported = LocalSessionFiles(server).export(session.getString("id"), androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.cacheDir)
-            try { assertEquals(session.getString("id"), JSONObject(exported.readText()).getJSONObject("data").getJSONObject("info").getString("id")) }
-            finally { exported.delete() }
+            val cacheDir = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+            val staging = LocalSessionExportStaging(cacheDir)
+            val ticket = LocalSessionFiles(server).stageExport(session.getString("id"), staging)
+            try {
+                val exported = java.io.ByteArrayOutputStream()
+                staging.deliver(ticket) { exported }
+                val info = JSONObject(exported.toString(Charsets.UTF_8.name())).getJSONObject("data").getJSONObject("info")
+                assertEquals(session.getString("id"), info.getString("id"))
+            } finally {
+                staging.discard(ticket)
+            }
         } finally { engine.stop() }
     }
 }
