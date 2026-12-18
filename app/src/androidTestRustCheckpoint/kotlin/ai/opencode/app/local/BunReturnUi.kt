@@ -22,7 +22,11 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
             read()?.let { return it }
             SystemClock.sleep(150)
         } while (SystemClock.elapsedRealtime() < end)
-        error("Timed out waiting for $label")
+        val visible = roots().flatMap { nodes(it) }.toList()
+        val markers = listOf("New Session", "Message", "Try Again", "Reconnect", "Settings", "Continue",
+            "Connect", "Retry", "Get started", "Skip", "Start", "Local", "project", "folder", "server", "error")
+            .filter { tag -> visible.any { node -> listOf(node.text, node.contentDescription).any { it?.contains(tag, true) == true } } }
+        error("Timed out waiting for $label UI-count=${visible.size} UI-fields=${visible.count { it.isEditable }} UI-tags=$markers")
     }
 
     private fun nodes(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
@@ -30,8 +34,14 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
         for (i in 0 until root.childCount) root.getChild(i)?.let { yieldAll(nodes(it)) }
     }
 
+    private fun roots(): Sequence<AccessibilityNodeInfo> {
+        automation.clearCache()
+        return sequenceOf(automation.rootInActiveWindow).filterNotNull() +
+            automation.windows.asSequence().mapNotNull { it.root }
+    }
+
     private fun find(match: (AccessibilityNodeInfo) -> Boolean) =
-        automation.windows.asSequence().mapNotNull { it.root }
+        roots()
             .flatMap { nodes(it) }.firstOrNull(match)
 
     private fun visibleReply(text: String) {
@@ -48,8 +58,18 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
         check(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 
+    // A fresh install may land in the drawer. Never open a second draft on return.
+    private fun openComposer() {
+        val labels = listOf("New Session", "Nova sessão")
+        val target = await("Bun entry", 120) {
+            find { it.isEnabled && it.isClickable && it.contentDescription?.toString() in labels }
+                ?: find { it.isEnabled && it.isEditable && it.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT) }
+        }
+        if (!target.isEditable) check(target.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+
     private fun edit(text: String, previous: String? = null) {
-        val field = await("Bun composer", 480) {
+        val field = await("Bun composer", 90) {
             find { it.isEditable && it.isEnabled && (previous == null || it.text?.toString() == previous) }
         }
         check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
@@ -96,6 +116,7 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
                     info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
                     automation.serviceInfo = info
                     connect(fixture)
+                    openComposer()
                     edit("BunBefore")
                     click("Send message", "Enviar mensagem")
                     fixture.verify(false)
