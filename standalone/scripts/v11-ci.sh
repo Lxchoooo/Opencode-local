@@ -96,6 +96,10 @@ boot_device() {
   "${device[@]}" shell svc wifi disable
   "${device[@]}" shell svc data disable
   "${device[@]}" shell cmd connectivity airplane-mode enable
+  # Keep this disposable AVD interactive throughout compilation, install and UI polling.
+  "${device[@]}" shell settings put system screen_off_timeout 3600000
+  "${device[@]}" shell svc power stayon true
+  "${device[@]}" shell input keyevent KEYCODE_WAKEUP
   "${device[@]}" shell input keyevent 82
   release=$("${device[@]}" shell getprop ro.build.version.release | tr -d '\r')
   full=$("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r')
@@ -202,7 +206,7 @@ for source, paths in (("JUnit", xml), ("Gradle", [Path(sys.argv[2])]), ("AVD", [
     for marker in ("INSTALL_FAILED", "No tests found", "Process crashed", "Could not resolve", "Starting 1 tests", "No space left", "daemon disappeared", "FAILED", "Timed out", "TestRunner: started", "TestRunner: finished", "FATAL EXCEPTION", "UnsatisfiedLinkError", "Fatal signal", "Bun composer", "Send message", "Review draft", "Add attachment", "edited Bun draft", "visible Reply", "Requires a fresh disposable emulator", "Unable to find instrumentation"):
         if marker.lower() in data.lower():
             print(source, marker)
-    for info in re.findall(r"UI-(?:count|fields)=[0-9]+|UI-tags=\[[a-zA-Z ,]{0,200}\]", data)[:3]:
+    for info in re.findall(r"awake=(?:true|false)|active=(?:app|system|permission|none|other)|UI-(?:count|fields)=[0-9]+|UI-tags=\[[a-zA-Z ,]{0,200}\]", data)[:5]:
         print(source, info)
     matches = re.findall(r"(?:BunReturnUi|RustCheckpointInstrumentedTest|BunRoundTrip|RustMockEngine|RustPreviewActivity|LocalEngineClient|RustArchiveImport)\.kt:[0-9]+|\b[A-Z][A-Za-z]{1,45}(?:Exception|Error)\b|:app:[a-zA-Z]+ FAILED|INSTALL_FAILED_[A-Z_]+",data)
     print(source, list(dict.fromkeys(matches))[:40])

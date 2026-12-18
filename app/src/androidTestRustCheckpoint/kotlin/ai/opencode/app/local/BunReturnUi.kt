@@ -26,7 +26,15 @@ internal class BunReturnUi(private val instrumentation: Instrumentation) {
         val markers = listOf("New Session", "Message", "Try Again", "Reconnect", "Settings", "Continue",
             "Connect", "Retry", "Get started", "Skip", "Start", "Local", "project", "folder", "server", "error")
             .filter { tag -> visible.any { node -> listOf(node.text, node.contentDescription).any { it?.contains(tag, true) == true } } }
-        error("Timed out waiting for $label UI-count=${visible.size} UI-fields=${visible.count { it.isEditable }} UI-tags=$markers")
+        val awake = context.getSystemService(android.os.PowerManager::class.java)!!.isInteractive
+        val active = when (automation.rootInActiveWindow?.packageName?.toString()) {
+            context.packageName -> "app"
+            "com.android.systemui" -> "system"
+            "com.android.permissioncontroller", "com.google.android.permissioncontroller" -> "permission"
+            null -> "none"
+            else -> "other"
+        }
+        error("Timed out waiting for $label awake=$awake active=$active UI-count=${visible.size} UI-fields=${visible.count { it.isEditable }} UI-tags=$markers")
     }
 
     private fun nodes(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
