@@ -114,12 +114,17 @@ internal class BunRoundTrip : Closeable {
                 check(expected.take(users.size) == users && expected.take(turns.size) == turns)
                 if (users == expected && rows.last().optString("outcome") == "succeeded") {
                     check(rows.count { it.getString("type") == "idle" } == expected.size)
-                    check(rows.map { it.getString("type") } == expected.flatMap { listOf("user", "assistant", "idle") })
+                    // The app can persist its agent/model choices before the first prompt.
+                    // Keep their IDs in the immutable prefix, never ignore arbitrary messages.
+                    val setup = rows.takeWhile { it.getString("type") in setOf("agent-switched", "model-switched") }
+                    check(setup.distinctBy { it.getString("type") }.size == setup.size)
+                    val conversation = rows.drop(setup.size)
+                    check(conversation.map { it.getString("type") } == expected.flatMap { listOf("user", "assistant", "idle") })
                     val ids = rows.map { it.getString("id") }
                     check(ids.distinct().size == ids.size && ids.take(firstIds.size) == firstIds)
                     if (firstIds.isEmpty()) firstIds = ids
                     expected.indices.forEach { index ->
-                        val reply = rows[index * 3 + 1]
+                        val reply = conversation[index * 3 + 1]
                         check(reply.getJSONObject("model").getString("providerID") == "fixture")
                         val parts = reply.getJSONArray("content")
                         check(parts.length() == 1 && parts.getJSONObject(0).getString("type") == "text")

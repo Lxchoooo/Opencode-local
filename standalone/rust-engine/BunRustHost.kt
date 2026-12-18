@@ -31,6 +31,8 @@ fun main(args: Array<String>) {
                 val reader = bun.inputStream.bufferedReader()
                 fixture.connect(JSONObject(reader.readLine()).getString("url"), lease)
                 val id = fixture.api("session", "{}").getJSONObject("data").getString("id")
+                fixture.api("session/$id/agent", """{"agent":"build"}""")
+                fixture.api("session/$id/model", """{"model":{"providerID":"fixture","id":"chat"}}""")
                 fun send(text: String) { fixture.api("session/$id/prompt", JSONObject().put("text", text).toString()) }
                 send("BunBefore")
                 fixture.verify(false)
