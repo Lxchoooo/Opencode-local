@@ -160,10 +160,10 @@ if (( ! api )); then
   python3 "$gate" arm --slot "$slot" --tools "$tools" --staged "work/rust-checkpoint-jni/$abi" "${apps[0]}"
   exit 0
 fi
-if ((api == 35)); then
+debug_checks() {
   bash standalone/scripts/gradle-ci.sh :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest \
     :feature:session:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug
-fi
+}
 "${gradle[@]}" :feature:composer:testDebugUnitTest --tests ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests \
   :feature:transcript:testDebugUnitTest --tests ai.opencode.feature.transcript.rows.InlineRowsTests \
   :app:testRustCheckpointUnitTest --tests ai.opencode.app.local.RustCheckpointAdapterTests \
@@ -186,14 +186,27 @@ instrument() {
   for method in "${names[@]}"; do filter+="${filter:+,}$class#$method"; done
   "${probe[@]}" >work/current.json
   cmp work/start.json work/current.json
-  timeout 30m ./gradlew -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint "-Pandroid.testInstrumentationRunnerArguments.class=$filter" \
+  timeout 30m ./gradlew --stacktrace -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint "-Pandroid.testInstrumentationRunnerArguments.class=$filter" \
     -Pandroid.testInstrumentationRunnerArguments.rustMock=true -Pandroid.testInstrumentationRunnerArguments.offlineRoundTrip=true \
     :app:connectedRustCheckpointAndroidTest >"work/$suite.log" 2>&1 || {
-    # Report only allowlisted categories. Keep app output and raw XML on the runner.
-    for marker in INSTALL_FAILED AssertionError IllegalStateException NullPointerException TimeoutException SecurityException DeviceException "No tests found" "Process crashed" "Could not resolve"; do
-      if grep -qF "$marker" "work/$suite.log"; then echo "$suite: $marker"; fi
-    done
-    grep -Eo '(BunReturnUi|RustCheckpointInstrumentedTest|BunRoundTrip|RustMockEngine|RustPreviewActivity)\.kt:[0-9]+' "work/$suite.log" | sort -u || true
+    echo "$suite gradle exit=$?"
+    timeout 15s "${device[@]}" logcat -d -t 12000 >work/device.log || true
+    python3 - "$results" "work/$suite.log" work/device.log <<'DIAG'
+from pathlib import Path
+import re, sys
+xml = list(Path(sys.argv[1]).rglob("TEST-*.xml"))
+print("XML reports", len(xml))
+for source, paths in (("JUnit", xml), ("Gradle", [Path(sys.argv[2])]), ("AVD", [Path(sys.argv[3])])):
+    data = "\n".join(p.read_text(errors="replace")[-4000000:] for p in paths)
+    # Never publish device logs, assertion content, command lines, or user values.
+    for marker in ("INSTALL_FAILED", "No tests found", "Process crashed", "Could not resolve", "Starting 1 tests", "No space left", "daemon disappeared", "FAILED", "Timed out", "TestRunner: started", "TestRunner: finished", "FATAL EXCEPTION", "UnsatisfiedLinkError", "Fatal signal", "Bun composer", "Send message", "Review draft", "Add attachment", "edited Bun draft", "visible Reply", "Requires a fresh disposable emulator", "Unable to find instrumentation"):
+        if marker.lower() in data.lower():
+            print(source, marker)
+    matches = re.findall(r"(?:BunReturnUi|RustCheckpointInstrumentedTest|BunRoundTrip|RustMockEngine|RustPreviewActivity|LocalEngineClient|RustArchiveImport)\.kt:[0-9]+|\b[A-Z][A-Za-z]{1,45}(?:Exception|Error)\b|:app:[a-zA-Z]+ FAILED|INSTALL_FAILED_[A-Z_]+",data)
+    print(source, list(dict.fromkeys(matches))[:40])
+DIAG
+    "${probe[@]}" || true
+    df -h "$PWD" | awk 'NR==2 {print "Free space", $4}'
     echo "::error::$suite instrumentation failed"
     exit 1
   }
@@ -209,3 +222,10 @@ instrument() {
 }
 instrument continuity launcherBunRustSameBun
 instrument checkpoint composerResolvesPackagedPreviewPanel,previewSelectsEchoSendsReconnectsAndClosesActivity,mockPromptRequiresExplicitOptIn,isolatesScopesAndReopensWithoutReplay
+
+if ((api == 35)); then
+  timeout 15s "${device[@]}" emu kill
+  wait "$emulator_pid" || true
+  trap - EXIT
+  debug_checks
+fi
