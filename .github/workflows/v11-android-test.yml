@@ -26,11 +26,11 @@ jobs:
       - name: Probe clean Android 17.1 before building
         run: bash standalone/scripts/v11-ci.sh preflight
   verify:
-    needs: preflight
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/v11-android-test'
     strategy:
       fail-fast: false
       matrix:
-        target: ['35', '37', arm64]
+        target: ['35', arm64]
     runs-on: ubuntu-24.04
     timeout-minutes: 105
     steps:
@@ -49,3 +49,39 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: bash standalone/scripts/v11-ci.sh "$TARGET"
+  android17:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Build and validate locally on the disposable runner
+        env:
+          TARGET: '37'
+        run: bash standalone/scripts/v11-ci.sh "$TARGET"
+  acceptance:
+    if: always()
+    needs: [preflight, verify, android17]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require both installed suites and the signed ARM64 checks
+        env:
+          BOOT: ${{ needs.preflight.result }}
+          PAIR: ${{ needs.verify.result }}
+          API37: ${{ needs.android17.result }}
+        run: |
+          echo "Preflight=$BOOT API35-and-ARM64=$PAIR API37.1=$API37"
+          [[ $BOOT == success && $PAIR == success && $API37 == success ]] || {
+            echo "::error::Incomplete Android validation"
+            exit 1
+          }

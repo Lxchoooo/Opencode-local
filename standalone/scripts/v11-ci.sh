@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ ${GITHUB_REPOSITORY:-} == taldoshawn/Opencode-local && ${GITHUB_REF:-} == refs/heads/codex/v11-android-test ]]
 case "$1" in
-  preflight|37) api=37; image='system-images;android-37.1;google_apis_ps16k;x86_64'; gpu=swiftshader ;;
+  preflight|37) api=37; image='system-images;android-37.1;google_apis_ps16k;x86_64'; gpu=swangle ;;
   35) api=35; image='system-images;android-35;google_apis;x86_64'; gpu=software ;;
   arm64) api=0 ;;
   *) exit 2 ;;
@@ -18,6 +18,15 @@ if ((api)); then
   packages+=(platform-tools emulator "$image")
   sudo apt-get -o Acquire::Retries=2 update -qq
   sudo apt-get install -y --no-install-recommends libpulse0 acl
+fi
+if ((api == 37)); then
+  alternative='system-images;android-37.1;google_apis;x86_64'
+  timeout 120s sdkmanager --list >sdk-images.txt </dev/null
+  if awk '{print $1}' sdk-images.txt | grep -Fx "$alternative" >/dev/null; then
+    image=$alternative
+    packages[-1]=$image
+  fi
+  echo "API 37.1 image=$image renderer=$gpu"
 fi
 timeout 15m sdkmanager "${packages[@]}" </dev/null
 test -s "$ANDROID_HOME/platforms/android-37.1/android.jar"
@@ -39,7 +48,11 @@ boot_device() {
   adb start-server
   [[ -z "$(adb devices | awk 'NR>1 && NF')" ]]
   graphics=()
-  if ((api == 37)); then graphics=(-feature -Vulkan -memory 4096 -cores 2); fi
+  if ((api == 37)); then
+    emulator -help-gpu >work/gpu-modes.txt 2>&1 || true
+    grep -qw swangle work/gpu-modes.txt || { echo "::error::No confirmed swangle support"; exit 1; }
+  fi
+  if ((api == 37)); then graphics=(-memory 4096 -cores 2); fi
   emulator "${graphics[@]}" -avd v11 -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" >work/emulator.log 2>&1 &
   emulator_pid=$!
   trap 'timeout 10s adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
@@ -47,7 +60,15 @@ boot_device() {
   timeout 180s "${device[@]}" wait-for-device
   timeout 480s "${device[@]}" shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
   probe=(python3 "$gate" avd --serial "$ANDROID_SERIAL" --api "$api")
-  if ! "${probe[@]}" >work/start.json; then
+  check_boot() {
+    "${probe[@]}" >work/start.json || return 1
+    if ((api == 37)); then
+      sleep 50
+      "${probe[@]}" >work/stable.json || return 1
+      cmp work/start.json work/stable.json || return 1
+    fi
+  }
+  if ! check_boot; then
     # Only emit known service states, PIDs and crash counts from the blank AVD.
     for sample in 1 2 3; do
       for name in package activity; do
