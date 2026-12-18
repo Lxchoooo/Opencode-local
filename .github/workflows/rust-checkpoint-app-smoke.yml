@@ -118,6 +118,13 @@ jobs:
           printf 'no\n' | timeout 60s avdmanager create avd --name opencode-checkpoint-app --package "$CHECKPOINT_IMAGE" --device pixel_6 --path "$ANDROID_AVD_HOME/opencode-checkpoint-app.avd" --force
           test -s "$ANDROID_AVD_HOME/opencode-checkpoint-app.ini"
           test -s "$ANDROID_AVD_HOME/opencode-checkpoint-app.avd/config.ini"
+          # The Android 17 image filled the default /data before APK install.
+          if [[ "$CHECKPOINT_API" == 37 ]]; then
+            avd_config="$ANDROID_AVD_HOME/opencode-checkpoint-app.avd/config.ini"
+            sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$avd_config"
+            printf '\ndisk.dataPartition.size=4096M\n' >> "$avd_config"
+            grep -Fx 'disk.dataPartition.size=4096M' "$avd_config"
+          fi
           timeout 20s emulator -list-avds | tr -d '\r' | grep -Fx 'opencode-checkpoint-app'
           timeout 20s adb start-server
           devices() { timeout 15s adb devices | awk 'NR > 1 && NF { print $1, $2 }'; }
@@ -164,6 +171,7 @@ jobs:
           {
             printf 'serial=%s\nandroid_sdk=%s\nabi=%s\ngpu=software\n' "$ANDROID_SERIAL" "$api" "$abi"
             printf 'android_release=%s\nandroid_sdk_full=%s\nimage_package=%s\n' "$release" "$sdk_full" "$CHECKPOINT_IMAGE"
+            timeout 15s adb -s "$ANDROID_SERIAL" shell df -k /data
             timeout 15s adb version
             timeout 20s emulator -version
           } > work/checkpoint-app-avd/device.txt
