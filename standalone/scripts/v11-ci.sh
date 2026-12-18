@@ -25,6 +25,9 @@ if ((api == 37)); then
   if awk '{print $1}' sdk-images.txt | grep -Fx "$alternative" >/dev/null; then
     image=$alternative
     packages[-1]=$image
+  else
+    echo "::error::No alternate official API 37.1 image. The ps16k AVD lost system_server in run 50321762903."
+    exit 1
   fi
   echo "API 37.1 image=$image renderer=$gpu"
 fi
@@ -158,7 +161,7 @@ if (( ! api )); then
   exit 0
 fi
 if ((api == 35)); then
-  "${gradle[@]}" :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest \
+  bash standalone/scripts/gradle-ci.sh :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest \
     :feature:session:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug
 fi
 "${gradle[@]}" :feature:composer:testDebugUnitTest --tests ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests \
@@ -185,7 +188,15 @@ instrument() {
   cmp work/start.json work/current.json
   timeout 30m ./gradlew -PstandaloneLocalPreview=false "-PstandaloneTestAbi=$abi" -PstandaloneTestBuildType=rustCheckpoint "-Pandroid.testInstrumentationRunnerArguments.class=$filter" \
     -Pandroid.testInstrumentationRunnerArguments.rustMock=true -Pandroid.testInstrumentationRunnerArguments.offlineRoundTrip=true \
-    :app:connectedRustCheckpointAndroidTest >"work/$suite.log" 2>&1 || { echo "::error::$suite instrumentation failed"; exit 1; }
+    :app:connectedRustCheckpointAndroidTest >"work/$suite.log" 2>&1 || {
+    # Report only allowlisted categories. Keep app output and raw XML on the runner.
+    for marker in INSTALL_FAILED AssertionError IllegalStateException NullPointerException TimeoutException SecurityException DeviceException "No tests found" "Process crashed" "Could not resolve"; do
+      if grep -qF "$marker" "work/$suite.log"; then echo "$suite: $marker"; fi
+    done
+    grep -Eo '(BunReturnUi|RustCheckpointInstrumentedTest|BunRoundTrip|RustMockEngine|RustPreviewActivity)\.kt:[0-9]+' "work/$suite.log" | sort -u || true
+    echo "::error::$suite instrumentation failed"
+    exit 1
+  }
   "${probe[@]}" >work/current.json
   cmp work/start.json work/current.json
   check=(python3 standalone/scripts/check-instrumentation.py "$results" --class "$class" --device "$ANDROID_SERIAL")
