@@ -61,18 +61,23 @@ android {
             isProfileable = true
         }
         create("optimized") {
+            val production = providers.gradleProperty("standaloneProduction").orNull == "true"
             initWith(getByName("release"))
             matchingFallbacks += "release"
-            applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
-            // Distribution is signed separately by the Harness maintainer.
-            val harnessRelease = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
-            if (harnessRelease) {
-                require(localPreview && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
+            val version090 = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
+            if (production) require(!localPreview && version090)
+            applicationIdSuffix = when {
+                production -> ".production"
+                localPreview -> ".harness"
+                else -> ".recovery"
+            }
+            if (version090) {
+                require((production || localPreview) && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
-            signingConfig = if (harnessRelease) null else signingConfigs.getByName("debug")
+            signingConfig = if (version090) null else signingConfigs.getByName("debug")
             isDebuggable = false
-            isProfileable = true
+            isProfileable = !production
         }
     }
     buildFeatures {
