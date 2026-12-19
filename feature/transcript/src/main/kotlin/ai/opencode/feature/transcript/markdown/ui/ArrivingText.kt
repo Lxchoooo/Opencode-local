@@ -122,9 +122,10 @@ internal fun ArrivingText(
     val reveal = LocalTranscriptTextReveal.current ?: remember { TranscriptTextReveal() }
     val colors = OpenCodeTheme.colors
     val density = LocalDensity.current
-    val now = reveal.now()
-    // Typeset math sits in the text as images; it appears without the per-character fade.
-    val active = if (presented.hasMath) emptyList() else arrivals.filter { now - it.time < it.duration }
+    val active = if (arrivals.isNotEmpty() && TextFadeBudget.eligible(presented.text.length, presented.hasMath)) {
+        val now = reveal.now()
+        arrivals.filter { now - it.time < it.duration }
+    } else emptyList()
     val ends = active.maxOfOrNull { it.time + it.duration }
     val frame = rememberRevealFrame(ends, reveal.now)
     // Offscreen layer for DstOut/Plus chunk fades (drawn inside `drawWithContent` instead of
@@ -192,14 +193,16 @@ internal fun ArrivingText(
                     )
                     .drawWithContent {
                         val result = layout
-                        val drawNow = if (result != null && active.isNotEmpty()) {
+                        // Do not subscribe this draw to frame changes when the layer is oversized.
+                        val withinBudget = active.isNotEmpty() && TextFadeBudget.fits(size.width, size.height)
+                        val drawNow = if (result != null && withinBudget) {
                             frame.longValue
                             reveal.now()
                         } else {
                             0.0
                         }
-                        val fading = result != null && offscreenLayer != null && active.isNotEmpty() &&
-                            ends != null && drawNow < ends && size.width > 0f && size.height > 0f
+                        val fading = result != null && offscreenLayer != null && withinBudget &&
+                            ends != null && drawNow < ends
                         if (fading) {
                             offscreenLayer.compositingStrategy = LayerCompositingStrategy.Offscreen
                             offscreenLayer.record {

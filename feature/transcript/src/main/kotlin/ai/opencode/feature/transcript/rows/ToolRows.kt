@@ -649,15 +649,18 @@ private fun ActivityPages(label: String, language: String?, value: String, alway
     if (!always) ActivityButton(if (visible) "Ocultar · $label" else label) { visible = !visible }
     if (!visible && !always) return
     var index by remember(label) { mutableStateOf(0) }
-    val size = 4096
+    val size = DiffPreviewLines.STRIDE
     val last = (value.length - 1).coerceAtLeast(0) / size
     val page = index.coerceIn(0,last)
-    fun boundary(offset: Int): Int = if (offset in 1 until value.length && value[offset].isLowSurrogate()) offset-1 else minOf(offset,value.length)
-    val text = value.substring(boundary(page*size), boundary((page+1)*size))
     if (page > 0) ActivityButton("Página anterior · ${page+1}/${last+1}") { index = page - 1 }
     if (language == "diff") {
-        DiffPreview(remember(text) { DiffPreviewLines.lines(text, Int.MAX_VALUE) }, wraps = true)
+        DiffPreview(remember(value, page) { DiffPreviewLines.page(value, page) }, wraps = true)
     } else {
+        val text = remember(value, page) {
+            fun boundary(offset: Int) = if (offset in 1 until value.length && value[offset].isLowSurrogate()) offset - 1 else offset
+            val start = page * size
+            value.substring(boundary(start), boundary(start + minOf(size, value.length - start)))
+        }
         val palette = SyntaxHighlighter.Palette.current
         val styled = remember(text, language, palette) {
             buildAnnotatedString {

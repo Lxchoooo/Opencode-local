@@ -217,37 +217,38 @@ data class InlineToolRow(
 
         fun rows(items: List<OpenCodeTranscriptItem>): List<InlineToolRow> {
             val rows = mutableListOf<InlineToolRow>()
-            val shells = mutableListOf<OpenCodeTranscriptItem.Tool>()
-            fun flushShells() {
-                if (shells.isEmpty()) return
-                val first = shells.first()
-                val kind = if (shells.size == 1) Kind.Tool(first.call) else Kind.Shells(shells.map { it.call })
-                rows += InlineToolRow(first.id, shells.map { it.id }, kind)
-                shells.clear()
+            // Keep the run private until its boundary. Copying both prefixes on every read
+            // made grouping n adjacent reads quadratic on the composition thread.
+            val pending = mutableListOf<OpenCodeTranscriptItem.Tool>()
+            var reads = false
+            fun flush() {
+                if (pending.isEmpty()) return
+                val first = pending.first()
+                val kind = when {
+                    pending.size == 1 -> Kind.Tool(first.call)
+                    reads -> Kind.Reads(pending.map { it.call })
+                    else -> Kind.Shells(pending.map { it.call })
+                }
+                rows += InlineToolRow(first.id, pending.map { it.id }, kind)
+                pending.clear()
             }
             for (item in items) {
-                if (item is OpenCodeTranscriptItem.Tool && isMergeableShell(item.call)) {
-                    shells += item
-                    continue
-                }
-                flushShells()
-                when (item) {
-                    is OpenCodeTranscriptItem.Tool -> {
-                        val call = item.call
-                        val last = rows.lastOrNull()
-                        if (isMergeableRead(call) && last != null) {
-                            val kind = last.kind
-                            if (kind is Kind.Reads) {
-                                rows[rows.lastIndex] = last.copy(kind = Kind.Reads(kind.calls + call), memberIDs = last.memberIDs + item.id)
-                                continue
-                            }
-                            if (kind is Kind.Tool && isMergeableRead(kind.call)) {
-                                rows[rows.lastIndex] = last.copy(kind = Kind.Reads(listOf(kind.call, call)), memberIDs = last.memberIDs + item.id)
-                                continue
-                            }
-                        }
-                        rows += InlineToolRow(item.id, listOf(item.id), Kind.Tool(call))
+                if (item is OpenCodeTranscriptItem.Tool) {
+                    val read = isMergeableRead(item.call)
+                    if (read || isMergeableShell(item.call)) {
+                        if (read != reads) flush()
+                        reads = read
+                        pending += item
+                        continue
                     }
+                }
+                // Non-row items used to end pending shells but leave adjacent reads mergeable.
+                if (reads && item !is OpenCodeTranscriptItem.Tool && item !is OpenCodeTranscriptItem.Notice &&
+                    item !is OpenCodeTranscriptItem.Reasoning) continue
+                flush()
+                when (item) {
+                    is OpenCodeTranscriptItem.Tool ->
+                        rows += InlineToolRow(item.id, listOf(item.id), Kind.Tool(item.call))
                     is OpenCodeTranscriptItem.Notice ->
                         rows += InlineToolRow(item.id, listOf(item.id), Kind.Notice(item.text, item.isError))
                     is OpenCodeTranscriptItem.Reasoning ->
@@ -255,7 +256,7 @@ data class InlineToolRow(
                     else -> continue
                 }
             }
-            flushShells()
+            flush()
             return rows
         }
 
@@ -277,9 +278,10 @@ data class InlineToolRow(
         }
 
         private fun isMergeableRead(call: OpenCodeToolCall): Boolean =
-            call.name == "read" && call.status in listOf(
-                OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Running, OpenCodeToolCall.Status.Completed,
-            )
+            call.name == "read" && when (call.status) {
+                OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Running, OpenCodeToolCall.Status.Completed -> true
+                else -> false
+            }
 
         /**
          * A row's one-line detail. Code Mode's `execute` names the tools its script called (or the

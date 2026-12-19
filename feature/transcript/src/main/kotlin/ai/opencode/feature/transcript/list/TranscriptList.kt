@@ -294,7 +294,7 @@ private fun TranscriptListContent(
     val builder = remember { TranscriptSnapshotBuilder() }
     val dividerDecision = if (mark != null && newDivider.decidedGeneration != mark.generation) mark.entryID to false else null
     val snapshot = builder.build(configuration, newDivider.fitGeneration, dividerDecision)
-    val items = snapshot.items.asReversed()
+    val items = snapshot.newestFirst
     val jumpItems by rememberUpdatedState(items)
     LaunchedEffect(saveKey,builder) {
         TranscriptJump.pending.collect { queued ->
@@ -321,16 +321,11 @@ private fun TranscriptListContent(
     }
 
     val agentReveal = remember { TranscriptAgentMessageReveal() }
-    val seenKeys = remember { HashSet<Any>() }
+    val arrivals = remember { TranscriptArrivals() }
     val arrivingKeys = remember { HashSet<Any>() }
-    val firstBuild = seenKeys.isEmpty()
-    val newKeys = ArrayList<Any>()
-    var showsWorking = false
-    for (item in items) {
-        if (item == TranscriptItemID.Working) showsWorking = true
-        if (item == TranscriptItemID.NewDivider) continue
-        if (seenKeys.add(item.key)) newKeys.add(item.key)
-    }
+    val firstBuild = arrivals.isEmpty
+    val newItems = arrivals.update(items)
+    val showsWorking = arrivals.showsWorking
     // Rows replacing the Working line appear at full height, or the list dips as it leaves.
     val previousBuild = remember { PreviousBuild() }
     val workingLeft = previousBuild.showedWorking && !showsWorking
@@ -341,12 +336,12 @@ private fun TranscriptListContent(
     previousBuild.endKey = endKey
     // Rows under an undecided New mark appear at full height, so the decision measures them.
     val marksArrivals = mark != null && newDivider.decidedGeneration != mark.generation
-    if (!firstBuild && (newKeys.isNotEmpty() || endRowMoved) && scroller.isFollowing) {
+    if (!firstBuild && (newItems.isNotEmpty() || endRowMoved) && scroller.isFollowing) {
         listState.requestScrollToItem(0)
-        val animates = newKeys.size <= MAX_ARRIVING_ROWS && !marksArrivals && !workingLeft && !reduceMotion
-        if (animates) arrivingKeys.addAll(newKeys)
-        for (item in items) {
-            if (item.key !in newKeys || item !is TranscriptItemID.Message) continue
+        val animates = newItems.size <= MAX_ARRIVING_ROWS && !marksArrivals && !workingLeft && !reduceMotion
+        if (animates) newItems.mapTo(arrivingKeys) { it.key }
+        for (item in newItems) {
+            if (item !is TranscriptItemID.Message) continue
             val message = when (val row = snapshot.rows[item.stableID]) {
                 is MessageRow.Entry -> TranscriptUserMessage.from(row.entry)
                 is MessageRow.Queued -> TranscriptUserMessage.from(row.input)
@@ -801,7 +796,7 @@ private fun TranscriptListContent(
     }
 }
 
-private fun currentItems(builder: TranscriptSnapshotBuilder): List<TranscriptItemID> = builder.snapshot.items.asReversed()
+private fun currentItems(builder: TranscriptSnapshotBuilder): List<TranscriptItemID> = builder.snapshot.newestFirst
 
 private fun decideNewMessages(
     entryID: String,

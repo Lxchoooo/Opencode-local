@@ -36,6 +36,23 @@ private fun read(id: String, path: String, status: OpenCodeToolCall.Status = Ope
 private fun str(value: String) = OpenCodeJSONValue.Str(value)
 
 class InlineRowsTests {
+    @Test fun longReadRunPreservesDisclosureIdentityErrorsAndOriginalPayloads() {
+        val inputs = List(2048) { read("r$it", "dados/ação😃$it.kt") }
+        val failure = read("failed", "failed", OpenCodeToolCall.Status.Error)
+        val pending = read("tail", "tail", OpenCodeToolCall.Status.Streaming)
+        val grouped = InlineToolRow.rows(inputs + failure + pending)
+        assertEquals(listOf("r0", "failed", "tail"), grouped.map { it.id })
+        assertEquals(inputs.map { it.id }, grouped.first().memberIDs)
+        val calls = (grouped.first().kind as InlineToolRow.Kind.Reads).calls
+        assertEquals(inputs.map { (it as OpenCodeTranscriptItem.Tool).call }, calls)
+        assertTrue(grouped[1].isFailed)
+        assertTrue(grouped.last().isRunning)
+        val done = InlineToolRow.rows(inputs + read("tail", "tail")).single()
+        assertEquals("r0", done.id)
+        assertFalse(done.isRunning)
+        assertEquals(2048, calls.size)
+    }
+
     @Test fun consecutiveReadsMergeIntoOneRow() {
         val rows = InlineToolRow.rows(listOf(
             tool("t1", call("shell", mapOf("command" to str("rg -l approvedChannels")))),

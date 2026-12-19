@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application android:label="@string/app_local_benchmark_name" tools:replace="android:label">
+        <activity android:name=".ChatBenchmarkActivity" android:excludeFromRecents="true" android:exported="true" />
         <!-- Explicit ADB launch only. This fixture has no store, provider or file actions. -->
         <activity
             android:name=".PickerBenchmarkActivity"

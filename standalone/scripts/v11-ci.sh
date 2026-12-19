@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Disposable Android test only. No external model, repository writes, or APK retention.
+# Disposable Android builds. Artifact retention is restricted by the calling workflow.
 set -euo pipefail
-[[ ${GITHUB_REPOSITORY:-} == taldoshawn/Opencode-local && ${GITHUB_REF:-} == refs/heads/codex/v11-android-test ]]
+[[ ${GITHUB_REPOSITORY:-} == taldoshawn/Opencode-local ]]
+chat=false
+case "${GITHUB_REF:-}:$1" in
+  refs/heads/codex/chat-performance-test:35|refs/heads/codex/chat-performance-test:arm64) chat=true ;;
+  refs/heads/codex/v11-android-test:*) ;;
+  *) exit 2 ;;
+esac
 case "$1" in
   preflight|37) api=37; image='system-images;android-37.1;google_apis_ps16k;x86_64'; gpu=swangle ;;
   35) api=35; image='system-images;android-35;google_apis;x86_64'; gpu=software ;;
@@ -171,16 +177,27 @@ if [[ $1 == arm17-pair ]]; then
 fi
 if (( ! api )); then
   slot="p${GITHUB_RUN_ID}a${GITHUB_RUN_ATTEMPT}"
+  if $chat; then gradle+=(-PstandaloneChatR8=true); fi
   "${gradle[@]}" "-PstandaloneCheckpointSlot=$slot" :app:assembleRustCheckpoint
   apps=(app/build/outputs/apk/rustCheckpoint/*.apk)
   (( ${#apps[@]} == 1 ))
   python3 "$gate" arm --slot "$slot" --tools "$tools" --staged "work/rust-checkpoint-jni/$abi" "${apps[0]}"
+  if $chat; then
+    test -s app/build/outputs/mapping/rustCheckpoint/mapping.txt
+    unzip -tq "${apps[0]}" >/dev/null
+    sha256sum "${apps[0]}" >work/arm64.sha256
+  fi
   exit 0
 fi
 debug_checks() {
   bash standalone/scripts/gradle-ci.sh :server:testDebugUnitTest :feature:composer:testDebugUnitTest :feature:transcript:testDebugUnitTest \
     :feature:session:testDebugUnitTest :feature:drawer:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug
 }
+if $chat; then
+  "${gradle[@]}" :feature:media:testDebugUnitTest --tests ai.opencode.feature.media.DiffPageTest \
+    :feature:transcript:testDebugUnitTest --tests '*TranscriptArrivalsTest' --tests '*TextFadeBudgetTest' \
+    --tests '*MarkdownStreamTests.largeUnicodeTailSettlesAfterInterruptionAndReplacement' :app:assembleBenchmark
+fi
 "${gradle[@]}" :feature:composer:testDebugUnitTest --tests ai.opencode.feature.composer.modelpicker.OnePickerCatalogLayoutTests \
   :feature:transcript:testDebugUnitTest --tests ai.opencode.feature.transcript.rows.InlineRowsTests \
   :app:testRustCheckpointUnitTest --tests ai.opencode.app.local.RustCheckpointAdapterTests \
@@ -250,6 +267,7 @@ python3 standalone/scripts/check-instrumentation.py work/reports/checkpoint --cl
 python3 standalone/scripts/check-instrumentation.py work/reports --class "$class" --device "$ANDROID_SERIAL" --exact-count 5
 
 if ((api == 35)); then
+  if $chat; then bash standalone/scripts/chat-smoke.sh; fi
   timeout 15s "${device[@]}" emu kill
   wait "$emulator_pid" || true
   trap - EXIT

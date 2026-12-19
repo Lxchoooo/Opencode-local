@@ -74,9 +74,11 @@ android {
             if ("release" !in matchingFallbacks) matchingFallbacks += "release"
             applicationIdSuffix = ".rustcheckpoint" + (checkpointSlot?.let { ".$it" } ?: "")
             signingConfig = signingConfigs.getByName("debug")
-            // Keep fixture Kotlin bytecode available to the instrumentation APK.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Keep the instrumentation variant unminified. Only shrink the isolated chat preview.
+            val shrinkChat = providers.gradleProperty("standaloneChatR8").orNull == "true"
+            require(!shrinkChat || checkpointSlot != null)
+            isMinifyEnabled = shrinkChat
+            isShrinkResources = shrinkChat
         }
         create("optimized") {
             initWith(getByName("release"))
