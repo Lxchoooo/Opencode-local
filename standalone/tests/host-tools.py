@@ -7,7 +7,7 @@ parser = argparse.ArgumentParser(description='Local deterministic protocol test 
 parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
-wait_cases = ('github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
+wait_cases = ('wait_reuse', 'github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
 parser.add_argument('case', choices=['checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
 args = parser.parse_args()
 if bool(args.qemu) != bool(args.bionic_root):
@@ -222,6 +222,8 @@ class Model(http.server.BaseHTTPRequestHandler):
         if tools and i < len(calls):
             name, params = calls[i]
             delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'fixture-tool-' + str(i), 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(params)}}]}
+            if args.case == 'wait_reuse':
+                delta['tool_calls'].append(dict(delta['tool_calls'][0], index=1, id='fixture-twin'))
             finish = 'tool_calls'
         else:
             delta = {'role': 'assistant', 'content': reply}
@@ -308,6 +310,19 @@ try:
     print('SESSION', session, flush=True)
     api(f'/api/session/{session}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
     print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': 'Run the isolated file test, then reply.'}), flush=True)
+    if args.case == 'wait_reuse':
+        import sqlite3
+        def durable_waits():
+            path = base / 'data/opencode/opencode-stable.db'
+            db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)
+            try:
+                rows = db.execute("SELECT id, notification_id, status, recovery FROM job WHERE kind='android_wait' ORDER BY id").fetchall()
+                return [(job, notice, state, json.loads(payload)) for job, notice, state, payload in rows]
+            finally:
+                db.close()
+        other = api('/api/session', 'POST', {})['data']['id']
+        api(f'/api/session/{other}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
+        api(f'/api/session/{other}/prompt', 'POST', {'text': 'Observe the same fixture in another session.'})
     released = False
     for i in range(240 if args.qemu else 100):
         time.sleep(1)
@@ -317,6 +332,19 @@ try:
         if args.case in wait_cases and not released and wait_calls and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
             jobs = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
             assert len(jobs) == 1 and jobs[0]['status'] == 'running', jobs
+            if args.case == 'wait_reuse':
+                second = json.dumps(api(f'/api/session/{other}/message'))
+                if 'FIXTURE_WAITING_FOR_EVENT' not in second:
+                    continue
+                other_jobs = api(f'/api/experimental/job?sessionID={other}&kind=android_wait')['data']
+                assert len(other_jobs) == 1 and other_jobs[0]['id'] != jobs[0]['id']
+                for history, job in [(rendered, jobs[0]), (second, other_jobs[0])]:
+                    assert history.count('Monitoring GitHub Actions') == 2 and history.count(job['id']) >= 2
+                assert len(wait_calls) == 2
+                persisted = durable_waits()
+                assert len(persisted) == len({r[1] for r in persisted}) == 2
+                assert {r[0] for r in persisted} == {jobs[0]['id'], other_jobs[0]['id']}
+                assert all(r[2] == 'running' for r in persisted)
             if args.case == 'wait_cancel':
                 calls_before_cancel = len(requests)
                 api(f"/api/experimental/job/{jobs[0]['id']}/cancel", 'POST')
@@ -369,13 +397,16 @@ try:
                 assert len(pending) == 1 and pending[0]['metadata']['input'] == wait_args, pending
                 assert len(wait_calls) == 1 and len(requests) == before, 'Operation resumed before approval'
                 api(f"/api/session/{session}/permission/{pending[0]['id']}/reply", 'POST', {'decision': 'once'})
-            while len(wait_calls) != 2 and time.monotonic() < deadline:
+            expected = 4 if args.case == "wait_reuse" else 2
+            while len(wait_calls) != expected and time.monotonic() < deadline:
                 time.sleep(0.2)
-            assert len(wait_calls) == 2 and wait_calls[0] != wait_calls[1], 'The known observation was not reattached'
+            assert len(wait_calls) == len(set(wait_calls)) == expected, 'The known observation was not reattached'
             time.sleep(2)
             assert len(requests) == before, 'Unexpected inference while resuming the observation'
             jobs_after = api(f'/api/experimental/job?sessionID={session}&kind=android_wait')['data']
             assert len(jobs_after) == 1 and jobs_after[0]['id'] == jobs[0]['id'], jobs_after
+            if args.case == "wait_reuse":
+                assert durable_waits() == persisted
             wait_release.set()
         if args.case == 'background' and not released and 'FIXTURE_WAITING_FOR_EVENT' in rendered:
             model_calls = len(requests)
@@ -384,12 +415,29 @@ try:
             (root / '.git' / 'fixture-release').touch()
             released = True
         if 'FIXTURE_REPLY_OK' in rendered:
+            if args.case == 'wait_reuse':
+                second = json.dumps(api(f'/api/session/{other}/message'))
+                if 'FIXTURE_REPLY_OK' not in second:
+                    continue
+                assert second.count('ANDROID_WAIT_ACTUAL_RESULT') == 1 and len(wait_calls) == 4
             break
     assert 'FIXTURE_REPLY_OK' in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
     if args.case in wait_cases:
         assert not wait_errors, wait_errors
+        if args.case == 'wait_reuse':
+            assert not durable_waits()
+            p.kill()
+            p.wait(timeout=15)
+            p.stdin.close()
+            p = start_engine()
+            endpoint = ready(p)
+            time.sleep(6)
+            for key in (session, other):
+                history = json.dumps(api(f'/api/session/{key}/message'))
+                assert history.count('ANDROID_WAIT_ACTUAL_RESULT') == 1 and 'FIXTURE_REPLY_OK' in history
+            assert len(wait_calls) == 4 and not durable_waits() and not wait_errors
         if args.case == 'wait_revoked':
             assert len(wait_calls) == 1, wait_calls
             assert rendered.count('Permission to observe this operation was revoked') == 1, rendered

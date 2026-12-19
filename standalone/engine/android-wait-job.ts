@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto"
-import { Effect } from "effect"
+import { Effect, Semaphore } from "effect"
 import type { Job } from "../../core/src/job.js"
 import type { Session } from "../../core/src/session.js"
 import type { SessionExecution } from "../../core/src/session/execution.js"
 import { BackgroundResult } from "../../core/src/session/background-result.js"
 import { SessionMessage } from "../../core/src/session/message.js"
 import type { Tool } from "../../core/src/tool.js"
-import { type AndroidWait, waitOnDevice, waitWindow } from "./managed-device"
+import { type AndroidWait, sameWaitTarget, waitOnDevice, waitWindow } from "./managed-device"
 
 export type Recovery = Extract<Job.Recovery, { kind: "android_wait" }>
 type Services = {
@@ -82,8 +82,48 @@ export function deliver(services: Services, job: Pick<Job.Background, "id" | "no
   )
 }
 
+function receipt(saved: Recovery, id: string) {
+  return {
+    output: { jobID: id, state: "waiting", target: saved.target },
+    content: `Monitoring ${title(saved.tool)} (${saved.target}) in the background. The engine will deliver the actual result to this session. Do not poll or repeat the remote operation while waiting.`,
+    metadata: { jobID: id, androidWait: saved.tool },
+  }
+}
+
+// The managed engine owns an exclusive SQLite lease. Serialize only admission,
+// never the observation. Keep the original deadline, permission and notification.
+const admission = Semaphore.makeUnsafe(1)
+
 export const track = Effect.fnUntraced(function* (services: Services, saved: Recovery, previous?: Job.Background,
   authorize: Effect.Effect<void, unknown> = Effect.void) {
+  const unavailable = {
+    output: { state: "unconfirmed", target: saved.target },
+    content: "No active observation confirmed during recovery. Do not repeat the remote operation.",
+    metadata: { androidWait: saved.tool },
+  }
+  if (previous) {
+    // Never replace a resident generation, even while settling. Check memory
+    // first, then reread the durable outbox in case delivery already removed it.
+    if (previous.status !== "running" || (yield* services.jobs.get(previous.id))) return unavailable
+    const row = (yield* services.jobs.pendingBackground).find(job =>
+      job.id === previous.id && job.notificationID === previous.notificationID)
+    const r = row?.recovery
+    if (row?.status !== "running" || r?.kind !== "android_wait" ||
+        r.sessionID !== saved.sessionID || r.agent !== saved.agent || r.messageID !== saved.messageID ||
+        r.callID !== saved.callID || r.deadline !== saved.deadline ||
+        r.tool !== saved.tool || r.target !== saved.target) return unavailable
+  } else {
+    for (const job of yield* services.jobs.pendingBackground) {
+      const other = job.recovery
+      if (job.status === "running" && other.kind === "android_wait" &&
+          other.sessionID === saved.sessionID && other.agent === saved.agent &&
+          other.tool === saved.tool && sameWaitTarget(other, saved.target)) {
+        const live = yield* services.jobs.get(job.id)
+        return live?.status === "running" && live.notificationID === job.notificationID
+          ? receipt(other, job.id) : unavailable
+      }
+    }
+  }
   const id = previous?.id ?? "android-wait-" + createHash("sha256")
     .update(JSON.stringify([saved.sessionID, saved.messageID, saved.callID])).digest("hex").slice(0, 24)
   const notificationID = previous?.notificationID ?? SessionMessage.ID.create()
@@ -109,9 +149,5 @@ export const track = Effect.fnUntraced(function* (services: Services, saved: Rec
     const { info } = yield* services.jobs.wait({ id })
     if (info && !info.quiet) yield* deliver(services, { ...info, notificationID }, saved)
   }).pipe(Effect.forkDetach({ startImmediately: true }))
-  return {
-    output: { jobID: id, state: "waiting", target: saved.target },
-    content: `Monitoring ${title(saved.tool)} (${saved.target}) in the background. The engine will deliver the actual result to this session. Do not poll or repeat the remote operation while waiting.`,
-    metadata: { jobID: id, androidWait: saved.tool },
-  }
-})
+  return receipt(saved, id)
+}, admission.withPermits(1))

@@ -63,6 +63,12 @@ export function androidWait(tool: string, input: unknown): AndroidWait | undefin
   }
 }
 
+export function sameWaitTarget(wait: AndroidWait, target: unknown) {
+  if (wait.tool === "apklint_wait") return target === wait.target
+  const valid = androidWait(wait.tool, { url: target })
+  return valid !== undefined && valid.target.toLowerCase() === wait.target.toLowerCase()
+}
+
 async function body(response: Response) {
   if (!response.ok || !response.body) throw new Error(`Android bridge returned HTTP ${response.status}`)
   const reader = response.body.getReader()
@@ -111,7 +117,7 @@ export function waitOnDevice(wait: AndroidWait, deadline: number) {
         }
         let result
         try { result = JSON.parse(item.text) } catch { throw new Error("Android bridge could not observe this operation") }
-        if ((wait.tool === "github_action_wait" ? result?.html_url : result?.id) !== wait.target) {
+        if (!sameWaitTarget(wait, wait.tool === "github_action_wait" ? result?.html_url : result?.id)) {
           throw new Error("Android wait returned a different operation")
         }
         // Keep service output as quoted JSON data inside the engine's synthetic result envelope.

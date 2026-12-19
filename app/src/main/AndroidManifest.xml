@@ -43,12 +43,7 @@
         <provider android:name=".local.LocalDocumentsProvider" android:authorities="${applicationId}.local.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
             <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
         </provider>
-        <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="true" android:label="@string/app_local_tools">
-            <intent-filter android:priority="-1">
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+        <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="false" android:label="@string/app_local_tools" />
         <service android:name=".local.LocalDeviceService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated persistent local debugging connection for AI development tools" />
         </service>

@@ -183,24 +183,25 @@ data class InlineToolRow(
          */
         fun rows(items: List<OpenCodeTranscriptItem>): List<InlineToolRow> {
             val rows = mutableListOf<InlineToolRow>()
+            val pending = mutableListOf<OpenCodeTranscriptItem.Tool>()
+            fun flush() {
+                if (pending.isEmpty()) return
+                val first = pending.first()
+                val kind = if (pending.size == 1) Kind.Tool(first.call) else Kind.Reads(pending.map { it.call })
+                rows += InlineToolRow(first.id, pending.map { it.id }, kind)
+                pending.clear()
+            }
             for (item in items) {
+                if (item is OpenCodeTranscriptItem.Tool && isMergeableRead(item.call)) {
+                    pending += item
+                    continue
+                }
+                if (item !is OpenCodeTranscriptItem.Tool && item !is OpenCodeTranscriptItem.Notice &&
+                    item !is OpenCodeTranscriptItem.Reasoning) continue
+                flush()
                 when (item) {
-                    is OpenCodeTranscriptItem.Tool -> {
-                        val call = item.call
-                        val last = rows.lastOrNull()
-                        if (isMergeableRead(call) && last != null) {
-                            val kind = last.kind
-                            if (kind is Kind.Reads) {
-                                rows[rows.lastIndex] = last.copy(kind = Kind.Reads(kind.calls + call), memberIDs = last.memberIDs + item.id)
-                                continue
-                            }
-                            if (kind is Kind.Tool && isMergeableRead(kind.call)) {
-                                rows[rows.lastIndex] = last.copy(kind = Kind.Reads(listOf(kind.call, call)), memberIDs = last.memberIDs + item.id)
-                                continue
-                            }
-                        }
-                        rows += InlineToolRow(item.id, listOf(item.id), Kind.Tool(call))
-                    }
+                    is OpenCodeTranscriptItem.Tool ->
+                        rows += InlineToolRow(item.id, listOf(item.id), Kind.Tool(item.call))
                     is OpenCodeTranscriptItem.Notice ->
                         rows += InlineToolRow(item.id, listOf(item.id), Kind.Notice(item.text, item.isError))
                     is OpenCodeTranscriptItem.Reasoning ->
@@ -208,6 +209,7 @@ data class InlineToolRow(
                     else -> continue
                 }
             }
+            flush()
             return rows
         }
 
@@ -229,9 +231,10 @@ data class InlineToolRow(
         }
 
         private fun isMergeableRead(call: OpenCodeToolCall): Boolean =
-            call.name == "read" && call.status in listOf(
-                OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Running, OpenCodeToolCall.Status.Completed,
-            )
+            call.name == "read" && when (call.status) {
+                OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Running, OpenCodeToolCall.Status.Completed -> true
+                else -> false
+            }
 
         /**
          * A row's one-line detail. Code Mode's `execute` names the tools its script called (or the

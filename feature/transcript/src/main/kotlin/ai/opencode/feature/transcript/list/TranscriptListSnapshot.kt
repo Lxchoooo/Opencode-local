@@ -56,6 +56,9 @@ data class TranscriptListSnapshot(
     val props: Map<String, RowProps>,
     val runs: Map<String, UserMessageRun>,
 ) {
+    // One view per immutable snapshot, including remeasurements while scrolling.
+    val newestFirst = items.asReversed()
+
     companion object {
         val empty = TranscriptListSnapshot(emptyList(), emptyList(), emptyMap(), emptyMap(), emptyMap())
 

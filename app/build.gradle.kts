@@ -64,7 +64,13 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = if (localPreview) ".harness" else ".recovery"
-            signingConfig = signingConfigs.getByName("debug")
+            // Distribution is signed separately by the Harness maintainer.
+            val harnessRelease = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
+            if (harnessRelease) {
+                require(localPreview && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
+                require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
+            }
+            signingConfig = if (harnessRelease) null else signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = true
         }

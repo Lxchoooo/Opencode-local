@@ -1,0 +1,89 @@
+name: Harness 89 unsigned verification
+on:
+  push:
+    branches: ['codex/harness-090-build-check']
+permissions:
+  contents: read
+concurrency:
+  group: harness89-unsigned
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/harness-090-build-check' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Require reviewed sources and prelicensed SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ( export GIT_INDEX_FILE="$RUNNER_TEMP/check.index"
+            git read-tree HEAD
+            git update-index --force-remove .github/workflows/harness89.yml
+            test "$(git write-tree)" = 3840a5f54025ff0b1db73e456fa0994400f833c1 )
+          test -s "$ANDROID_HOME/licenses/android-sdk-license"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          packages=('platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018')
+          if ! timeout 15m "$sdk" "${packages[@]}" </dev/null > "$RUNNER_TEMP/sdk.log" 2>&1; then
+            grep -qF 'Error on ZipFile unknown archive' "$RUNNER_TEMP/sdk.log" || exit 1
+            scratch=$(mktemp -d)
+            TMPDIR="$scratch" JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$scratch" timeout 15m "$sdk" "${packages[@]}" </dev/null > "$RUNNER_TEMP/sdk-retry.log" 2>&1
+          fi
+          test -s "$ANDROID_HOME/platforms/android-37.1/package.xml"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+      - name: Rebuild engine and reuse verified Harness helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          export OPENCODE_SOURCE="$RUNNER_TEMP/engine" ANDROID_ABI=arm64-v8a
+          git init -q "$OPENCODE_SOURCE"
+          git -C "$OPENCODE_SOURCE" fetch --depth 1 https://github.com/anomalyco/opencode.git d98c6c183c72d0f9aa66108721b2a27c04936df2
+          git -C "$OPENCODE_SOURCE" checkout --detach FETCH_HEAD
+          bash standalone/scripts/download-bun.sh "$RUNNER_TEMP/bun"
+          export PATH="$RUNNER_TEMP/bun/bun-linux-x64:$PATH"
+          export ANDROID_BUN="$RUNNER_TEMP/bun/bun-linux-aarch64-android/bun"
+          dest=app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$dest"
+          bash standalone/scripts/build-engine.sh > "$RUNNER_TEMP/engine.log" 2>&1
+          grep -aFq 'No active observation confirmed during recovery' "$dest/libopencode.so"
+          curl -fsSL https://github.com/taldoshawn/Opencode-local/releases/download/v0.8.8-harness-preview/OpenCode-0.8.8-harness-preview-arm64.apk -o "$RUNNER_TEMP/base.apk"
+          echo "5ce8e963f62b943e2104c6d400ebe492f491469ec5ae5406481fff61080b9ebb  $RUNNER_TEMP/base.apk" | sha256sum -c -
+          python3 standalone/scripts/verify-apk-runtime.py "$RUNNER_TEMP/base.apk"
+          python3 - "$RUNNER_TEMP/base.apk" "$dest" <<'PY'
+          import pathlib, runpy, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in runpy.run_path('standalone/scripts/verify-apk-runtime.py')['RUNTIME'] - {'libopencode.so'}:
+                  (pathlib.Path(sys.argv[2])/name).write_bytes(z.read('lib/arm64-v8a/'+name))
+          PY
+          python3 standalone/scripts/stage-manifest.py arm64-v8a
+      - name: Verify unsigned R8 output on runner only
+        shell: bash
+        env:
+          OC_VERSION_NAME: '0.9.0'
+          OC_VERSION_CODE: '89'
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          bash gradlew --no-daemon --max-workers=2 -PstandaloneLocalPreview=true :app:assembleOptimized > "$RUNNER_TEMP/gradle.log" 2>&1 || { echo "::error::assembleOptimized failed"; grep -E "^> Task :[a-zA-Z0-9:_-]+ FAILED$" "$RUNNER_TEMP/gradle.log" || true; exit 1; }
+          apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          test -s app/build/outputs/mapping/optimized/mapping.txt
+          unzip -tq "$apk"
+          zipalign -c -P 16 4 "$apk"
+          python3 standalone/scripts/verify-apk-runtime.py "$apk"
+          report=$(aapt2 dump badging "$apk")
+          [[ $(grep '^package:' <<<"$report") == "package: name='ai.opencode.standalone.harness' versionCode='89' versionName='0.9.0' "* ]]
+          [[ $(grep '^native-code:' <<<"$report") == "native-code: 'arm64-v8a'" ]]
+          [[ $(grep '^launchable-activity:' <<<"$report") == "launchable-activity: name='ai.opencode.app.MainActivity' "* ]]
+          if grep -q '^application-debuggable' <<<"$report"; then exit 1; fi
+          if apksigner verify "$apk" > "$RUNNER_TEMP/sign.log" 2>&1; then exit 1; fi
+          grep -Ei 'missing META-INF/MANIFEST.MF|no signatures|no jar signatures|no signers' "$RUNNER_TEMP/sign.log"
+          echo 'Verified unsigned Harness 0.9.0 (89) ai.opencode.standalone.harness ARM64 R8 16KiB one launcher MainActivity'
+          sha256sum "$apk"
