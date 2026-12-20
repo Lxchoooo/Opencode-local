@@ -1,16 +1,17 @@
-name: Production 89 unsigned diagnostics
+name: Production 89 isolated distribution
 on:
   push:
     branches: ['codex/production-090-dist']
 permissions:
   contents: read
 concurrency:
-  group: production-090-unsigned
+  group: production-090-dist
   cancel-in-progress: false
 jobs:
-  diagnose:
+  distribution:
     if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/production-090-dist' && github.run_attempt == 1
     runs-on: ubuntu-24.04
+    environment: production-090-signing
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -186,3 +187,54 @@ jobs:
           assert all(re.fullmatch(r"ai[.]opencode[.]standalone[.]production[.][a-zA-Z0-9._-]+",n) for n in names)
           PY
           echo "Verified unsigned production 0.9.0 (89) ARM64 R8 16 KiB single launcher" >&3
+      - name: Sign only the verified bytes
+        shell: bash
+        env:
+          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
+          CERT: 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b
+        run: |
+          set -euo pipefail
+          umask 077
+          alias_name=androiddebugkey
+          export OC_KEY_PASSWORD=android
+          [[ $CERT =~ ^[0-9a-f]{64}$ && -n $STORE ]]
+          [[ $CERT != 3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f ]]
+          [[ $CERT == 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b ]]
+          key=$(mktemp -p /dev/shm)
+          trap 'rm -f "$key"' EXIT
+          printf %s "$STORE" | base64 -d > "$key"
+          unset STORE
+          actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_KEY_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ $actual == "$CERT" ]]
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$key" --ks-key-alias "$alias_name" --ks-pass env:OC_KEY_PASSWORD --key-pass env:OC_KEY_PASSWORD --v1-signing-enabled false --v2-signing-enabled true --out "$RUNNER_TEMP/OpenCode-0.9.0-arm64.apk" "$RUNNER_TEMP/input.apk"
+      - name: Verify distribution identity
+        shell: bash
+        env:
+          CERT: 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          apk="$RUNNER_TEMP/OpenCode-0.9.0-arm64.apk"
+          expected=$CERT
+          sign=$(apksigner verify --verbose --print-certs "$apk")
+          [[ $(grep '^Number of signers:' <<<"$sign") == 'Number of signers: 1' ]]
+          grep -Eq '^Verified using v2 scheme( \(APK Signature Scheme v2\))?: true$' <<<"$sign"
+          [[ $(grep -c ' certificate SHA-256 digest:' <<<"$sign") == 1 ]]
+          [[ $(sed -En 's/^(Signer #1|V2 Signer:) certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' <<<"$sign") == "$expected" ]]
+          report=$(aapt2 dump badging "$apk")
+          [[ $(grep '^package:' <<<"$report") == "package: name='ai.opencode.standalone.production' versionCode='89' versionName='0.9.0' "* ]]
+          [[ $(grep '^native-code:' <<<"$report") == "native-code: 'arm64-v8a'" ]]
+          [[ $(grep '^launchable-activity:' <<<"$report") == "launchable-activity: name='ai.opencode.app.MainActivity' "* ]]
+          if grep -q '^application-debuggable' <<<"$report"; then exit 1; fi
+          zipalign -c -P 16 4 "$apk"
+          unzip -tq "$apk"
+          aapt2 dump xmltree "$apk" --file AndroidManifest.xml | cmp - "$RUNNER_TEMP/manifest"
+          echo "Verified signature v2 certificate SHA256 $expected"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-090-production-arm64
+          path: ${{ runner.temp }}/OpenCode-0.9.0-arm64.apk
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
