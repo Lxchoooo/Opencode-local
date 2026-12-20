@@ -89,8 +89,40 @@ jobs:
           python3 standalone/scripts/stage-manifest.py arm64-v8a
           set -euo pipefail
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          gradle_step() {
+            local log="$RUNNER_TEMP/gradle.log" reason=unknown
+            bash gradlew "$@" > "$log" 2>&1 && return 0
+          echo "OC89-code-$?"
+          python3 - "$log" <<'TRACE'
+          import re,sys
+          log=open(sys.argv[1],errors='replace').read()[-2000000:]
+          for kind,pattern in [
+           ('cause',r'^(?:Caused by: |Exception in thread "main" |(?:> )?)([a-zA-Z][a-zA-Z0-9.]{1,110}(?:Exception|Error))(?=:|$)'),
+           ('frame',r'^\s+at (?:org\.gradle|java\.|com\.android)[^(]*\(([A-Za-z0-9]+\.(?:java|kt):[0-9]+)\)'),
+           ('task',r'^> Task (:[:A-Za-z0-9_-]+)(?: FAILED)?$'),
+           ('line',r"^.*?/(build\.gradle\.kts|settings\.gradle\.kts)' line: ([0-9]+)$"),
+           ('hint',r'(Connection refused|Read-only file system|UnknownHostException|Permission denied|No such file or directory|not a directory|timed out|No space left on device|Unsupported class file|Could not resolve|Could not install Gradle distribution|HTTP response code: [0-9]{3}|Failed to find target|Could not find or load main class|No matching variant|Could not determine java version|Could not create service|Could not initialize class|Could not determine the dependencies|Unable to get mutable Windows environment variable map)')]:
+              matches=list(dict.fromkeys(':'.join(m.groups()) for m in re.finditer(pattern,log,re.M)))
+              for value in dict.fromkeys(matches[:1]+matches[-2:]):
+                  print('OC89-'+kind+'-'+value)
+          TRACE
+            if grep -Eq 'Failed to find target|SDK location not found|Build Tools revision|licenses have not been accepted' "$log"; then reason=sdk
+            elif grep -Eq 'No space left on device' "$log"; then reason=disk
+            elif grep -Eq 'Permission denied|Read-only file system' "$log"; then reason=permissions
+            elif grep -Eq 'PKIX path|SSLHandshakeException' "$log"; then reason=tls
+            elif grep -Eq 'ConnectException|SocketTimeoutException|UnknownHostException|timed out' "$log"; then reason=network
+            elif grep -Eq 'Could not resolve|Could not find .*:|Plugin .* was not found' "$log"; then reason=dependencies
+            elif grep -Eq 'OutOfMemoryError|daemon disappeared' "$log"; then reason=memory_or_daemon
+            elif grep -Eq '^> Task :app:minifyOptimizedWithR8 FAILED' "$log"; then reason=r8
+            elif grep -Eq 'Compilation error|^e: ' "$log"; then reason=compiler
+            fi
+            echo "OC89-gradle-$reason"
+            return 1
+          }
+          echo OC89-phase-wrapper
+          gradle_step --version
           echo OC89-phase-gradle
-          bash gradlew --no-daemon --max-workers=2 -PstandaloneProduction=true :app:assembleOptimized > "$RUNNER_TEMP/gradle.log" 2>&1 || { echo "::error::assembleOptimized failed"; grep -E "^> Task :[a-zA-Z0-9:_-]+ FAILED$" "$RUNNER_TEMP/gradle.log" || true; exit 1; }
+          gradle_step --stacktrace --no-daemon --max-workers=2 -PstandaloneProduction=true :app:assembleOptimized
           echo OC89-phase-output
           apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
           test -s app/build/outputs/mapping/optimized/mapping.txt
@@ -100,8 +132,12 @@ jobs:
             -v "$RUNNER_TEMP/source:/src:ro" -v "$RUNNER_TEMP/result:/out:rw" \
             -v "$RUNNER_TEMP/build89.sh:/build89.sh:ro" -v "$JAVA_HOME:/opt/jdk:ro" \
             -v "$ANDROID_HOME:/opt/android:ro" oc89-builder bash /build89.sh > "$RUNNER_TEMP/build89.log" 2>&1 || {
-              phase=$(grep -Ex 'OC89-phase-(bootstrap|source|bun|engine|marker|base|helpers|stage|gradle|output)' "$RUNNER_TEMP/build89.log" | tail -1 || true)
+              phase=$(grep -Ex 'OC89-phase-(bootstrap|source|bun|engine|marker|base|helpers|stage|wrapper|gradle|output)' "$RUNNER_TEMP/build89.log" | tail -1 || true)
               echo "::error::Isolated build failed at ${phase:-container}"
+              if [[ "$phase" == OC89-phase-wrapper || "$phase" == OC89-phase-gradle ]]; then
+                grep -Ex 'OC89-(code-[0-9]{1,3}|(cause|task|frame|line|hint)-[A-Za-z0-9.: _-]{1,125})' "$RUNNER_TEMP/build89.log" | tail -16 || true
+                grep -Ex 'OC89-gradle-(sdk|disk|permissions|tls|network|dependencies|memory_or_daemon|r8|compiler|unknown)' "$RUNNER_TEMP/build89.log" | tail -1 || true
+              fi
               exit 1
             }
       - name: Verify sole unsigned input after container exit
