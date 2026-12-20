@@ -53,7 +53,7 @@ jobs:
           cat > "$RUNNER_TEMP/build89.sh" <<'BUILD'
           set -euo pipefail
           echo OC89-phase-bootstrap
-          export JAVA_TOOL_OPTIONS=-Duser.home=/tmp/home GRADLE_USER_HOME=/tmp/home/.gradle HOME=/tmp/home RUNNER_TEMP=/tmp/work CI=true OC_VERSION_NAME=0.9.0 OC_VERSION_CODE=89
+          export JAVA_TOOL_OPTIONS="-Duser.home=/tmp/home -Djavax.net.ssl.trustStore=/opt/runner-cacerts" GRADLE_USER_HOME=/tmp/home/.gradle HOME=/tmp/home RUNNER_TEMP=/tmp/work CI=true OC_VERSION_NAME=0.9.0 OC_VERSION_CODE=89
           export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android ANDROID_SDK_ROOT=/opt/android PATH="/opt/jdk/bin:$PATH"
           mkdir -p "$HOME" "$RUNNER_TEMP" /tmp/project
           cd /tmp/project
@@ -128,7 +128,12 @@ jobs:
           test -s app/build/outputs/mapping/optimized/mapping.txt
           install -m 600 "$apk" /out/input.apk
           BUILD
+          # Resolve the runner JDK's public CA bundle before crossing the container boundary.
+          roots=$(realpath -e "$JAVA_HOME/lib/security/cacerts")
+          test -f "$roots" && test -s "$roots" || exit 1
+          install -m 0444 "$roots" "$RUNNER_TEMP/runner-cacerts"
           docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/runner-cacerts:/opt/runner-cacerts:ro" \
             -v "$RUNNER_TEMP/source:/src:ro" -v "$RUNNER_TEMP/result:/out:rw" \
             -v "$RUNNER_TEMP/build89.sh:/build89.sh:ro" -v "$JAVA_HOME:/opt/jdk:ro" \
             -v "$ANDROID_HOME:/opt/android:ro" oc89-builder bash /build89.sh > "$RUNNER_TEMP/build89.log" 2>&1 || {
