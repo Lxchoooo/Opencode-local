@@ -216,11 +216,19 @@ jobs:
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
           apk="$RUNNER_TEMP/OpenCode-0.9.0-arm64.apk"
           expected=$CERT
+          # Default verification uses the actual manifest SDK range.
+          # Also check v2 on API 24-27 where v3 cannot supersede it.
+          check_identity() {
+            local sign="$1"
+            [[ $(grep '^Number of signers:' <<<"$sign") == 'Number of signers: 1' ]]
+            [[ $(grep -c ' certificate SHA-256 digest:' <<<"$sign") == 1 ]]
+            [[ $(sed -En 's/^(Signer #1|V2 Signer:) certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' <<<"$sign") == "$expected" ]]
+          }
           sign=$(apksigner verify --verbose --print-certs "$apk")
-          [[ $(grep '^Number of signers:' <<<"$sign") == 'Number of signers: 1' ]]
-          grep -Eq '^Verified using v2 scheme( \(APK Signature Scheme v2\))?: true$' <<<"$sign"
-          [[ $(grep -c ' certificate SHA-256 digest:' <<<"$sign") == 1 ]]
-          [[ $(sed -En 's/^(Signer #1|V2 Signer:) certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' <<<"$sign") == "$expected" ]]
+          check_identity "$sign"
+          v2=$(apksigner verify --verbose --print-certs --min-sdk-version 24 --max-sdk-version 27 "$apk")
+          check_identity "$v2"
+          grep -Eq '^Verified using v2 scheme( \(APK Signature Scheme v2\))?: true$' <<<"$v2"
           report=$(aapt2 dump badging "$apk")
           [[ $(grep '^package:' <<<"$report") == "package: name='ai.opencode.standalone.production' versionCode='89' versionName='0.9.0' "* ]]
           [[ $(grep '^native-code:' <<<"$report") == "native-code: 'arm64-v8a'" ]]
@@ -229,6 +237,8 @@ jobs:
           zipalign -c -P 16 4 "$apk"
           unzip -tq "$apk"
           aapt2 dump xmltree "$apk" --file AndroidManifest.xml | cmp - "$RUNNER_TEMP/manifest"
+          [[ $(grep -cF 'android.intent.category.LAUNCHER' "$RUNNER_TEMP/manifest") == 1 ]]
+          python3 standalone/scripts/verify-apk-runtime.py "$apk"
           echo "Verified signature v2 certificate SHA256 $expected"
           sha256sum "$apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
