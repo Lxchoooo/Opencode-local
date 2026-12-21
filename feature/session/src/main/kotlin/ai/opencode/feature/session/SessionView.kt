@@ -66,10 +66,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.mutableLongStateOf
 import android.os.SystemClock
 import android.content.pm.PackageManager
+import ai.opencode.feature.composer.ChatActions
+import ai.opencode.feature.composer.ChatActionRow
+import ai.opencode.core.ui.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -170,7 +177,9 @@ fun SessionView(
     hostedCall: VoiceStoreOf? = null,
     /** Inert Catch Up preview behind the active card: renders visible chrome/transcript only, without sheet/picker prewarms. */
     isInertPreview: Boolean = false,
+    onNewChat: (() -> Unit)? = null,
 ) {
+    if (!isInertPreview) KeepBrowserForTask(store)
     val scrollEdgeBridge = rememberSaveable(saver = SessionScrollEdgeBridge.Saver) { SessionScrollEdgeBridge() }
     val backgroundWorkAnchor = rememberBackgroundWorkAnchor()
     val goalAnchor = rememberBackgroundWorkAnchor()
@@ -419,6 +428,7 @@ fun SessionView(
                     store = store,
                     listContext = listContext,
                     navigationIcon = navigationIcon,
+                    onNewChat = onNewChat,
                     onBack = onBack,
                     onCatchUpOpen = onCatchUpOpen,
                     onHeaderHeight = { headerHeight = it.roundToInt().toFloat() },
@@ -634,6 +644,15 @@ private fun SessionAttachmentMenu(
     menu: SessionAttachmentMenuState,
 ) {
     val isOpen = menu.plusMenuIsOpen
+    var folder by remember { mutableStateOf(false) }
+    val local = SessionTools.local?.takeIf { it.accepts(store.state.server) }
+    if (folder && local != null) ChatFolderSheet(store, local) { folder = false }
+    fun insert(text: String, caretDelta: Int) {
+        val before = store.state.draft
+        val next = (if (before.isBlank()) "" else before + "\n") + text
+        store.send(Action.Autocomplete(ComposerAutocompleteAction.TextEdited(next, ComposerAutocompleteAction.CaretUpdate.Moved(next.length - caretDelta))))
+        host.focusComposer()
+    }
     var showsCamera by remember { mutableStateOf(false) }
     val pasteboard = remember { dependency(ai.opencode.core.dependencies.PasteboardClient) }
     var opened by remember { mutableIntStateOf(0) }
@@ -653,6 +672,7 @@ private fun SessionAttachmentMenu(
     var shownIdentity by remember { mutableStateOf(taskIdentity) }
     LaunchedEffect(taskIdentity) {
         if (shownIdentity == taskIdentity) return@LaunchedEffect
+        folder = false
         shownIdentity = taskIdentity
         importer.cancelImageImport()
         menu.attachmentMenuRestoresFocus = false
@@ -747,7 +767,9 @@ private fun SessionAttachmentMenu(
     SideEffect {
         host.isAttachmentMenuOpen = isOpen
         host.onPlusTapped = ::toggle
-        host.attachmentDropdown = { SessionAttachmentDropdown(store, menu, onChoose = ::choose, onDismiss = ::dismiss) }
+        host.attachmentDropdown = { SessionAttachmentDropdown(store, menu, onChoose = ::choose, onDismiss = ::dismiss,
+            onFolder = if (local != null) ({ folder = true }) else null,
+            onInsert = ::insert) }
         host.closeAttachmentMenu = { menu.closeAttachmentMenu() }
     }
     // Not focusable, the menu gets neither Back nor a hardware Escape: both close it here.
@@ -765,6 +787,8 @@ private fun SessionAttachmentDropdown(
     menu: SessionAttachmentMenuState,
     onChoose: (AttachmentMenuItem) -> Unit,
     onDismiss: () -> Unit,
+    onFolder: (() -> Unit)?,
+    onInsert: (String, Int) -> Unit,
 ) {
     val expanded = menu.plusMenuIsOpen
     val supportsFileUploads by store.observe { it.supportsFileUploads }
@@ -778,15 +802,37 @@ private fun SessionAttachmentDropdown(
         keepingLocationRowWhileMenuCloses = menu.keepingLocationRow,
         clipboardHasImages = menu.clipboardHasImages,
     )
-    val hostView = LocalView.current
-    val firstRow = remember { AccessibilityFocusTarget() }
     MenuReturnsTalkBackFocus(expanded, menu.plusButton)
-    OpenCodeButtonMenu(expanded, onDismiss, Modifier.testTag("attachment-menu")) {
-        MenuTakesTalkBackFocus(hostView, expanded, firstRow)
-        for ((index, item) in items.withIndex()) {
-            var rowModifier = Modifier.testTag("attachment-menu-${item.name.lowercase()}")
-            if (index == 0) rowModifier = rowModifier.accessibilityFocusTarget(firstRow)
-            MenuItem(item.title, item.systemImage, rowModifier) { onChoose(item) }
+    if (!expanded) return
+    ChatActions(stringResource(R.string.session_plus_title), onDismiss, Modifier.testTag("attachment-menu")) {
+        val p = OpenCodeTheme.colors
+        val quick = listOf(AttachmentMenuItem.Camera, AttachmentMenuItem.Photos, AttachmentMenuItem.Files).filter { it in items }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (item in quick) {
+                val shape = RoundedCornerShape(12.dp)
+                Column(Modifier.weight(1f).clip(shape).background(p.text.copy(alpha = .04f)).openCodeHairline(shape)
+                    .testTag("attachment-menu-${item.name.lowercase()}").clickable { onChoose(item) }
+                    .heightIn(min = 84.dp).padding(vertical = 10.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.CenterVertically)) {
+                    OpenCodeIcon(item.systemImage, null, size = 24.dp, tint = p.text)
+                    androidx.compose.material3.Text(item.title, color = p.text, style = OpenCodeTextStyles.footnote)
+                }
+            }
+        }
+        androidx.compose.material3.Text(stringResource(R.string.session_plus_tools),
+            Modifier.padding(top = 20.dp, bottom = 5.dp), color = p.secondaryText, style = OpenCodeTextStyles.footnote)
+        for (item in items.filterNot { it in quick }) {
+            ChatActionRow(item.title, item.systemImage, Modifier.testTag("attachment-menu-${item.name.lowercase()}")) { onChoose(item) }
+        }
+        if (onFolder != null) ChatActionRow(stringResource(R.string.session_plus_folder), SFSymbol.Folder,
+            subtitle = (store.state.session?.directory ?: store.state.draftProject?.directory)?.substringAfterLast('/')) { onDismiss(); onFolder() }
+        LocalBrowserShortcut.current?.let { (label, open) ->
+            ChatActionRow(label, SFSymbol.Globe, Modifier.testTag("attachment-menu-browser")) { onDismiss(); open() }
+        }
+        ChatActionRow(stringResource(R.string.session_plus_shell), SFSymbol.Terminal) { onDismiss(); onInsert("```sh\n\n```", 4) }
+        ChatActionRow(stringResource(R.string.session_plus_snippet), SFSymbol.ChevronLeftForwardslashChevronRight) {
+            onDismiss(); onInsert("```\n\n```", 4)
         }
     }
 }
@@ -1181,3 +1227,5 @@ private fun LocationErrorAlert(store: StoreOf<State, Action>) {
         },
     )
 }
+
+val LocalBrowserShortcut = androidx.compose.runtime.staticCompositionLocalOf<Pair<String, () -> Unit>?> { null }

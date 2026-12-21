@@ -548,7 +548,7 @@ private class DockScope(
                 val leaves = if (fold == null) Modifier else Modifier.graphicsLayer { alpha = RequestCollapseFade.opacity(fold(), isBar = false, window = 0f..0.3f) }
                 Box(Modifier.heightIn(min = 48.dp).then(leaves), contentAlignment = Alignment.Center) {
                     RollingNumber(
-                        text = stringResource(R.string.composer_request_page_progress, page + 1, count),
+                        text = stringResource(R.string.composer_ask_stage, page + 1, count),
                         style = OpenCodeTextStyles.footnote.copy(fontFeatureSettings = "tnum"),
                         color = colors.secondaryText,
                         alignment = RollingNumberAlignment.End,
@@ -876,7 +876,7 @@ private class DockScope(
         ) {
             Text(
                 RequestDockAnswer.prompt(field, form),
-                style = OpenCodeTextStyles.body,
+                style = OpenCodeTextStyles.body.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.text,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -895,7 +895,7 @@ private class DockScope(
             ) {
                 Column(Modifier.padding(horizontal = RequestDockMetrics.edge)) {
                     options.forEachIndexed { index, option ->
-                        if (index > 0) RequestOptionRowDivider()
+
                         RequestOptionRow(
                             title = option.label,
                             description = option.description,

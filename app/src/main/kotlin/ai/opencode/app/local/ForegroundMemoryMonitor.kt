@@ -18,12 +18,26 @@ internal object ForegroundMemoryMonitor {
         val comparable get() = pss!=null && engine!=null && measured==observed && observed>1
     }
     data class History(val points:List<Reading> = emptyList(),val details:String="") {
+        // Keep the chart compact. Only scalar readings survive for the longer export window.
+        fun p95KiB(): Long? {
+            val ordered = points.filter { it.comparable }.mapNotNull { it.pss }.sorted()
+            if (ordered.size < 20) return null
+            return ordered[(ordered.size * 95 + 99) / 100 - 1]
+        }
+        fun csv(): String = buildString {
+            appendLine("timestamp_ms,visible_pss_kib,engine_pss_kib,measured,observed,comparable")
+            for (sample in points) {
+                append(sample.time).append(',').append(sample.pss ?: "").append(',')
+                append(sample.engine ?: "").append(',').append(sample.measured).append(',')
+                append(sample.observed).append(',').appendLine(sample.comparable)
+            }
+        }
         fun append(snapshot:JSONObject):History {
             val rows=snapshot.getJSONArray("processes")
             val engine=(0 until rows.length()).map { rows.getJSONObject(it) }.firstOrNull { it.optString("role")=="engine" }
             val sample=Reading(snapshot.getLong("timestampMs"),snapshot.optLong("partialPssKiB",-1).takeIf { it>0 },
                 engine?.optLong("pssKiB",-1)?.takeIf { it>0 },snapshot.getInt("measuredPssProcesses"),snapshot.getInt("observedProcesses"))
-            return History(points.takeLast(59)+sample,snapshot.toString(2))
+            return History(points.takeLast(180)+sample,snapshot.toString(2))
         }
     }
 
@@ -40,6 +54,10 @@ internal object ForegroundMemoryMonitor {
             LocalMemorySnapshot.capture(context.applicationContext,dependency(LocalEngineClient).pid())
         }
         samples.update { it.append(result) }
+        val reading = samples.value.points.lastOrNull()
+        withContext(Dispatchers.IO) {
+            runCatching { MemoryBudget.refresh(context.applicationContext, reading?.takeIf { it.comparable }?.pss) }
+        }
     }
 
     @androidx.annotation.MainThread

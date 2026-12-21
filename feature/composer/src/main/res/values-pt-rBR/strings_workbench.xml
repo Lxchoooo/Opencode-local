@@ -1,0 +1,10 @@
+<resources>
+    <string name="composer_mode_title">Modo do agente</string>
+    <string name="composer_mode_caption">Escolha como a IA vai trabalhar.</string>
+    <string name="composer_mode_build">Edita arquivos e executa comandos.</string>
+    <string name="composer_mode_plan">Analisa o projeto e propõe um plano.</string>
+    <string name="composer_mode_manage">Gerenciar agentes locais</string>
+    <string name="composer_mode_add">Criar agente</string>
+    <string name="composer_mode_custom">Agente personalizado</string>
+    <string name="composer_ask_stage">Pergunta %1$d de %2$d</string>
+</resources>

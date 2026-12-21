@@ -71,6 +71,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
@@ -192,6 +194,7 @@ internal fun SessionHeaderControls(
     store: StoreOf<State, Action>,
     listContext: SessionListContext,
     navigationIcon: @Composable () -> Unit,
+    onNewChat: (() -> Unit)?,
     onBack: (() -> Unit)?,
     onCatchUpOpen: (() -> Unit)?,
     onHeaderHeight: (Float) -> Unit,
@@ -204,11 +207,13 @@ internal fun SessionHeaderControls(
     // A draft keeps the session menu's place, so the menu fading in as its session arrives moves nothing.
     val holdsSessionMenuSlot = onCatchUpOpen == null && model.isDraft
 
-    // A Material top app bar: start-aligned title, plain icon buttons, 64 dp tall.
+    val edge = OpenCodeTheme.colors.border
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp)
+            .drawBehind {
+                drawLine(edge, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f), 1f)
+            }.padding(horizontal = 4.dp)
             // Measured with the card's top inset, so the scrolled bar and the transcript's top
             // clear the whole header.
             .onSizeChanged { onHeaderHeight(with(density) { it.height.toDp().value }) }
@@ -228,6 +233,13 @@ internal fun SessionHeaderControls(
             HeaderTitle(store, model, listContext, onCatchUpOpen, reducedMotion)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+            val bridge = SessionTools.local
+            if (bridge != null && model.sessionID != null && bridge.accepts(store.state.server) && bridge.visionActive.collectAsState().value) {
+                FloatingControl(SFSymbol.Eye, stringResource(R.string.session_screen_vision)) { model.sessionID?.let(bridge.vision) }
+            }
+            if (onNewChat != null && model.sessionID != null) {
+                FloatingControl(SFSymbol.SquareAndPencil, stringResource(R.string.session_new_session_title), onNewChat)
+            }
             model.backToRootID?.let { rootID ->
                 FloatingControl(SFSymbol.ArrowUturnBackward, stringResource(R.string.session_back_to_main_description)) { store.send(Action.FamilyPicked(rootID)) }
             }
@@ -247,7 +259,7 @@ internal fun SessionHeaderControls(
 private const val CATCH_UP_COMPOSER_INSET = 12f
 
 /** Material 3's small top app bar height. */
-private val TOP_APP_BAR_HEIGHT = 64.dp
+private val TOP_APP_BAR_HEIGHT = 56.dp
 
 /** A pushed subagent's way back to its parent, where the drawer button is on the root session: the same circle. */
 @Composable
@@ -352,6 +364,7 @@ private fun HeaderTitle(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OpenCodeIcon(SFSymbol.Folder, null, size = 20.dp, tint = OpenCodeTheme.colors.text)
                     SyncingSessionTitle(
                         title = title,
                         isSyncing = model.isSyncing,
@@ -360,9 +373,8 @@ private fun HeaderTitle(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (onCatchUpOpen != null) {
-                        OpenCodeIcon(SFSymbol.ChevronRight, contentDescription = null, size = 12.dp, tint = OpenCodeTheme.colors.tertiaryText)
-                    }
+                    OpenCodeIcon(if (onCatchUpOpen != null) SFSymbol.ChevronRight else SFSymbol.ChevronDown,
+                        contentDescription = null, size = 16.dp, tint = OpenCodeTheme.colors.text)
                 }
                 AnimatedVisibility(
                     visible = subtitle != null,
@@ -450,7 +462,12 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
                 modifier = Modifier.fillMaxSize().padding(6.dp),
             )
         }
+        val vision = SessionTools.local
         SessionMenu(
+            onVision = if (vision != null && model.sessionID != null && vision.accepts(store.state.server)) ({
+                expanded = false
+                vision.vision(model.sessionID)
+            }) else null,
             openWorkspace = { expanded = false; workspace = true },
             expanded = expanded,
             anchorBottom = { anchorBottom },
@@ -475,6 +492,7 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
 /** The session's own actions, its work, and deletion. */
 @Composable
 private fun SessionMenu(
+    onVision: (() -> Unit)?,
     openWorkspace: () -> Unit,
     expanded: Boolean,
     anchorBottom: () -> Int,
@@ -535,6 +553,7 @@ private fun SessionMenu(
             SFSymbol.Pencil,
             if (listContext.isPinned == null) Modifier.accessibilityFocusTarget(firstRow) else Modifier,
         ) { menu(SessionSheetFeature.Action.RenameTapped(currentTitle = renameTitle)) }
+        if (onVision != null) MenuItem(stringResource(R.string.session_screen_vision), SFSymbol.Eye) { onVision() }
         MenuItem(stringResource(R.string.lab_title), SFSymbol.SliderHorizontal3) { openWorkspace() }
         MenuItem(stringResource(R.string.session_copy_session_id), SFSymbol.SquareOnSquare) { menu(SessionSheetFeature.Action.CopySessionIDTapped) }
         if (listContext.isPinned != null) {

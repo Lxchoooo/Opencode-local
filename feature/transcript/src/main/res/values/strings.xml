@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="transcript_observation_started">Monitoring started</string>
     <!-- Shared -->
     <string name="transcript_open_named">Open %1$s</string>
 
@@ -179,4 +180,13 @@
         <item quantity="one">%1$s comment</item>
         <item quantity="other">%1$s comments</item>
     </plurals>
+    <string name="transcript_code_generic">Code</string>
+    <plurals name="transcript_code_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <string name="transcript_enlarge">Full screen</string>
+    <string name="transcript_restore">Exit full screen</string>
+    <string name="transcript_like">Helpful reply</string>
+    <string name="transcript_dislike">Unhelpful reply</string>
 </resources>

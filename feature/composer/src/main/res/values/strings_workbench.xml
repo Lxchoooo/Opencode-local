@@ -1,0 +1,10 @@
+<resources>
+    <string name="composer_mode_title">Agent mode</string>
+    <string name="composer_mode_caption">Choose how the agent works.</string>
+    <string name="composer_mode_build">Edits files and runs commands.</string>
+    <string name="composer_mode_plan">Reviews the project and suggests a plan.</string>
+    <string name="composer_mode_manage">Manage local agents</string>
+    <string name="composer_mode_add">Create agent</string>
+    <string name="composer_mode_custom">Custom agent</string>
+    <string name="composer_ask_stage">Question %1$d of %2$d</string>
+</resources>

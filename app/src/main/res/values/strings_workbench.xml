@@ -1,0 +1,6 @@
+<resources>
+    <string name="local_preview_external">Open in device browser</string>
+    <string name="local_preview_close">Close browser and free memory</string>
+    <string name="local_preview_failure">Unable to open preview</string>
+    <string name="local_preview_resume">Return to chat</string>
+</resources>

@@ -36,7 +36,7 @@ object TranscriptMetrics {
     val turn: Dp = 20.dp
 
     /** `transcript.bubble.cornerRadius` default. */
-    val bubbleCornerRadius: Dp = 10.dp
+    val bubbleCornerRadius: Dp = 8.dp
     /** Content surfaces: code, tables, cards, and images (`transcript.card.cornerRadius` default). */
     val cardCornerRadius: Dp = 8.dp
     /** Controls inside sheets and cards: choices and fields. */
@@ -196,8 +196,32 @@ class DecodedImageCache(
     }
 
     companion object Key : DependencyKey<DecodedImageCache> {
+        @Volatile private var activeCache: MemoryCache? = null
+        @Volatile private var budgetMiB = 4
+        private var visible = true
+
+        @Synchronized fun setVisible(value: Boolean) {
+            visible = value
+            trimLoaded(budgetMiB)
+        }
+
+        /** Do not initialize Coil just to respond to a memory signal. */
+        @Synchronized fun trimLoaded(mebibytes: Int) {
+            budgetMiB = mebibytes.coerceIn(0, 16)
+            activeCache?.let { cache ->
+                val bytes = if (visible) budgetMiB * 1024L * 1024 else 0L
+                cache.maxSize = bytes.coerceAtLeast(1L)
+                if (bytes == 0L) cache.clear() else if (cache.size > bytes) cache.trimToSize(bytes)
+            }
+        }
+
         override val liveValue: DecodedImageCache by lazy {
-            DecodedImageCache(checkNotNull(SingletonImageLoader.get(dependency(AppContext)).memoryCache))
+            val cache = checkNotNull(SingletonImageLoader.get(dependency(AppContext)).memoryCache)
+            synchronized(this) {
+                activeCache = cache
+                trimLoaded(budgetMiB)
+            }
+            DecodedImageCache(cache)
         }
         override val testValue: DecodedImageCache get() = DecodedImageCache()
 

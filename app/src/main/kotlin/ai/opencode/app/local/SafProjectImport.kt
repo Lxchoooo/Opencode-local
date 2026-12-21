@@ -9,7 +9,9 @@ import java.util.UUID
 class SafProjectImport(private val context: Context) {
     fun copy(tree: Uri): File {
         val roots = WorkspaceRoot(File(context.noBackupFilesDir, "standalone/projects"))
-        val destination = roots.project("import-" + UUID.randomUUID().toString())
+        val title = Documents.getTreeDocumentId(tree).substringAfterLast('/').substringAfterLast(':')
+            .replace(Regex("[^a-zA-Z0-9_-]+"), "-").trim('-').take(40).ifEmpty { "import" }
+        val destination = roots.project(title + "-" + UUID.randomUUID().toString().take(12))
         val seen = HashSet<String>()
         var count = 0
         var bytes = 0L

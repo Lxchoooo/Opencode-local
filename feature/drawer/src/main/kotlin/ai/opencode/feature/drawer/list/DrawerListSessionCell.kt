@@ -405,16 +405,11 @@ fun DrawerListSessionCell(
                         checkSize = 20.dp,
                     ) {
                         if (row.project != null) {
-                            DrawerListProjectTile(
-                                project = row.project,
-                                server = row.server,
-                                muted = row.muted,
-                                side = side,
-                                increasedContrast = row.increasedContrast,
-                                reducedMotion = row.reducedMotion,
-                            )
+                            OpenCodeIcon(if (row.isPinnedSection) SFSymbol.Pin else SFSymbol.TextBubble, null,
+                                size = side, tint = OpenCodeTheme.colors.secondaryText)
                         }
                     }
+                    androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                     DrawerListTitleView(
                         text = row.session.title,
                         style = titleStyle,
@@ -422,9 +417,17 @@ fun DrawerListSessionCell(
                         fade = DrawerTunables.titleFade,
                         time = row.time,
                         reducedMotion = row.reducedMotion,
-                        modifier = Modifier.weight(1f).padding(end = if (row.serverLabel == null) statusInset.coerceAtLeast(0.dp) else 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(end = if (row.serverLabel == null) statusInset.coerceAtLeast(0.dp) else 8.dp),
                         revealProgress = { reveal.progress },
                     )
+                        if (row.indicator == Indicator.running) {
+                            Text(androidx.compose.ui.res.stringResource(R.string.drawer_activity_label),
+                                style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText, maxLines = 1)
+                        }
+                    }
+                    if (row.indicator == Indicator.none && row.serverLabel == null && !row.selected && reveal.progress == 0f) {
+                        Text(row.time, style = OpenCodeTextStyles.caption1, color = OpenCodeTheme.colors.tertiaryText, maxLines = 1)
+                    }
                     row.serverLabel?.let { DrawerListServerLabel(it, Modifier.padding(end = statusInset.coerceAtLeast(0.dp))) }
                 }
                 // The status, at the trailing end of the title's line.

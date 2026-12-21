@@ -1,0 +1,169 @@
+OpenCode Local 0.9.3 Lab · 20/12/2026
+Gradle • testLabUnitTest • 4 classes
+CommandCaptureTests 4 PASS
+LocalDeviceBridgeTests 9 PASS
+LocalTaskHistoryTests 3 PASS
+ScreenVisionTests 7 PASS
+Bun 1.4.4 · Linux x86_64
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/intelligence.test.ts:
+(pass) incremental versions, no stale symbols, diagnostics and pages [62.52ms]
+(pass) refuse collisions, stale revisions, local shorthand and property changes [13.91ms]
+
+standalone/tests/guard.test.ts:
+(pass) lexical search preserves absolute line numbers and continuation [0.60ms]
+(pass) failure breaker separates operations and normalizes nested arguments [0.45ms]
+(pass) effort is reloaded for the next tool and migrates from legacy defaults [4.20ms]
+(pass) concurrent create, syntax, link and backup guards [11.03ms]
+(pass) profiles are bounded, critical pressure pauses indexing, and notes are root scoped [4.53ms]
+(pass) two overlapping writes to an existing file cannot both publish [3.37ms]
+(pass) reject premature writes and reads before tool results, keep wait reuse [0.18ms]
+(pass) guided extraction is based on this turn's actual result and a later read [1.60ms]
+(pass) only use an unambiguous label from complete numbered lines [0.58ms]
+(pass) no forced flow for ambiguous, conditional or non-authorizing prompts [0.27ms]
+(pass) route failure blocks a second device action for this turn [0.18ms]
+(pass) generic progress ledger is bounded and never includes file content [0.10ms]
+
+standalone/tests/checks.test.ts:
+(pass) topological ordering, verification dependencies, and background shell completion [3.98ms]
+(pass) external changes and changes made during checks invalidate evidence [2.36ms]
+(pass) checks with an inaccessible revision never report verified [0.63ms]
+(pass) declared inputs isolate invalidation, preserve priorities and propagate stale dependencies [4.24ms]
+(pass) exact input paths reject traversal and do not follow links [0.45ms]
+(pass) replanning carries forward evidence only for unchanged steps and prerequisites [2.24ms]
+(pass) exit zero cannot certify a missing, reused or replaced artifact [4.15ms]
+(pass) plain criteria and incomplete tests are not proof [2.44ms]
+(pass) output constraints reject ambiguous paths and invalid hashes [0.19ms]
+(pass) trees beyond the old low memory limit are checked and invalidate on edits [116.52ms]
+(pass) failures block dependent commands and stale output cannot be reused [2.84ms]
+tree 4095 Fast 49 ms
+tree 4095 Deep 48 ms
+tree 4095 Max 45 ms
+tree 4096 Fast 63 ms
+tree 4096 Deep 70 ms
+tree 4096 Max 68 ms
+tree 4097 Fast 108 ms
+tree 4097 Deep 64 ms
+tree 4097 Max 47 ms
+tree 5211 Fast 57 ms
+tree 5211 Deep 58 ms
+tree 5211 Max 111 ms
+tree 8193 Fast 143 ms
+tree 8193 Deep 142 ms
+tree 8193 Max 147 ms
+tree 50000 Fast 1004 ms
+tree 50000 Deep 667 ms
+tree 50000 Max 795 ms
+(pass) all three efforts handle boundary sizes in bounded pages [5298.00ms]
+(pass) metadata alone does not prove delivery [1.24ms]
+(pass) continuation honors the session, directory, cancellation and two-reminder ceiling [1.88ms]
+(pass) rejected replacements preserve an active step and its completion [0.81ms]
+
+standalone/tests/patch-journal.test.ts:
+(pass) restores a multi-file patch with no writes on an initial conflict [13.11ms]
+(pass) recovers confirmed writes after the original engine dies [23.88ms]
+(pass) refuses files with an unconfirmed publication, symbolic links and traversal IDs [0.96ms]
+(pass) a patch that exceeds coverage must not proceed silently [0.30ms]
+
+standalone/tests/openrouter-catalog.test.ts:
+(pass) retains account IDs and offers chat models with their published metadata [0.83ms]
+(pass) converts token prices and leaves invalid or missing prices unknown [0.32ms]
+
+standalone/tests/screen-scope.test.ts:
+(pass) screen access is bound to the engine invocation rather than caller arguments [0.05ms]
+
+ 36 pass
+ 0 fail
+ 259 expect() calls
+Ran 36 tests across 6 files. [5.84s]
+bun test v1.4.4 (38afee6c8)
+
+wait-reuse.test.ts:
+(pass) one active observer and delivery per session, agent, tool and target [13.57ms]
+(pass) bridge result identity preserves repo and run [0.91ms]
+
+ 2 pass
+ 0 fail
+ 31 expect() calls
+Ran 2 tests across 1 file. [214.00ms]
+Motor recompilado para o computador com provedor simulado
+batch_guard PASS
+edit PASS
+checks PASS
+delivery PASS
+background_error PASS
+rollback PASS
+patch PASS
+checkpoint PASS
+write_checkpoint PASS
+review PASS
+permissions PASS
+shell_environment PASS
+intel PASS
+syntax PASS
+loop PASS
+background PASS
+wait_cancel PASS
+wait_revoked PASS
+wait_reapprove PASS
+wait_compaction PASS
+github_wait_restart PASS
+apklint_wait_restart PASS
+wait_reuse PASS
+context_index PASS
+Entradas do Android e pseudo-terminal
+test_settings_and_notification_routes (__main__.Launcher.test_settings_and_notification_routes) ... ok
+test_single_entry (__main__.Launcher.test_single_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test_ctrl_c_cancels_foreground_and_shell_survives (__main__.PtyTests.test_ctrl_c_cancels_foreground_and_shell_survives) ... ok
+test_exit_status_and_exec_failure (__main__.PtyTests.test_exit_status_and_exec_failure) ... ok
+test_real_tty_resize_stdout_stderr_and_file (__main__.PtyTests.test_real_tty_resize_stdout_stderr_and_file) ... ok
+test_signal_reaches_foreground_job (__main__.PtyTests.test_signal_reaches_foreground_job) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.453s
+
+OK
+Amostras de memória, JVM com heap de 64 MiB
+JUnit version 4.13.2
+..
+Time: 0.079
+
+OK (2 tests)
+Comparação · Qwen3-0.6B Q8_0 em loopback · testes sintéticos
+Modelo SHA-256 9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031
+Apenas os nomes dos arquivos são exibidos. Tempo, diretórios temporários e IDs omitidos.
+0.9.2
+{"calls": [["read", "completed", "source.txt"], ["write", "error", "result.txt"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "original", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "dados.ini"], ["write", "error", "versao.log"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "pt", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["edit", "error", "origem.txt"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "pt-copy", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "input.md"], ["write", "error", "name.txt"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "transform", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "error", "lista.txt"], ["edit", "error", "selected.log"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "catalog", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "brief.ini"], ["write", "error", "canal.txt"]], "expected_files_only": false, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "case": "casefold", "model": "qwen3-local", "android_guidance": true}
+0.9.3
+{"calls": [["read", "completed", "source.txt"], ["write", "completed", "result.txt"], ["read", "completed", "result.txt"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "original", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "dados.ini"], ["write", "completed", "versao.log"], ["read", "completed", "versao.log"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "pt", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "origem.txt"], ["write", "completed", "copia.txt"], ["read", "completed", "copia.txt"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "pt-copy", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "input.md"], ["write", "completed", "name.txt"], ["read", "completed", "name.txt"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "transform", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "lista.txt"], ["write", "completed", "selecionado.log"], ["read", "completed", "selecionado.log"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "catalog", "model": "qwen3-local", "android_guidance": true}
+{"calls": [["read", "completed", "brief.ini"], ["write", "completed", "canal.txt"], ["read", "completed", "canal.txt"]], "expected_files_only": true, "final_reply_present": true, "content_matches": true, "source_preserved": true, "tool_sequence_verified": true, "streamed": true, "errors": [], "passed": true, "case": "casefold", "model": "qwen3-local", "android_guidance": true}
+ARM64 • bibliotecas nativas
+librg.so 4575968
+libocwgcf.so 15037288
+libgit.so 3694216
+libocpty.so 11144
+libocspake.so 102096
+libocwireproxy.so 10719408
+libopencode.so 144318840
+libgit.so=3874094c9d8fd451bb79b958d3b4e7059a824e5e3cfc42cbded0a35365211cc3
+libocpty.so=0d7e57ab0d0353f97b27fb20038fd5a789ffaa71ff66098ba4d2b62c12deecb2
+libocspake.so=773d35c0ffc87102df7bc08e681cc3279dac1a26a17b7e2a76b70c3aca175950
+libocwgcf.so=4efe9a377fd67f82b992175dddfa5c479227bb4261abef632efd424f7525658a
+libocwireproxy.so=d04b32a6f59e4530f3b1bbb88fb8d31918820f0de9103aa75c7943c636e91e18
+libopencode.so=0edc7b8414d71af9675ddbe2011cb116d3252425ecbecb08fa2986d2abef07bc
+librg.so=a005d94b90e51f6849f3b7a68f9d3f72f733c31663d02a007b3e9ca4bdacbe66

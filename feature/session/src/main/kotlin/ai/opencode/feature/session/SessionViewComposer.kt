@@ -466,6 +466,7 @@ internal data class ComposerSnapshot(
     val backgroundAgents: Int,
     val backgroundShells: Int,
     val backgroundScripts: Int,
+    val includesObservations: Boolean,
     val goal: OpenCodeGoal.Status?,
     val sideQuestions: SideQuestionSummary?,
     val queuedMessages: List<OpenCodeQueuedInput>,
@@ -522,6 +523,7 @@ internal data class ComposerSnapshot(
                 backgroundAgents = state.activeSubagents.size,
                 backgroundShells = state.backgroundShells.size,
                 backgroundScripts = state.backgroundScripts.size,
+                includesObservations = state.backgroundScripts.any { it.isObservation },
                 goal = state.goal?.status,
                 sideQuestions = state.sideQuestions.summary,
                 queuedMessages = state.queuedInputRows.filter { it.waitsInQueuedPill },
@@ -808,13 +810,8 @@ internal class SessionComposerEnv(
             val holding = s.dictationHold != null
             val held = view.heldComposerPresentation
             if (holding && held != null) return held
-            val dictationActive = (s.isDictating || s.isFinishingDictation) && !holding
-            // Answering a request, the field stays on the control row; a draft keeps its control
-            // row showing, so the model is at hand.
-            val expanded = !s.isAnsweringRequest && (
-                s.isDraft || messageFieldFocused || dictationActive || !s.draftShape.isEmpty ||
-                    hasComposerAttachments || s.dictationError != null || panelsHoldExpanded
-                )
+            // Keep the agent and model selectors available below the prompt even without the IME.
+            val expanded = !s.isAnsweringRequest
             var controls = ComposerControls.make(
                 isDictating = s.isDictating && !holding,
                 isFinishing = s.isFinishingDictation && !holding,
@@ -822,7 +819,7 @@ internal class SessionComposerEnv(
                 canSend = canSend,
                 expanded = expanded,
                 canCall = showsVoiceControl && !s.hasPromptContent,
-                keepsSendVisible = attachmentMenu != null,
+                keepsSendVisible = expanded || attachmentMenu != null,
                 isInCall = attachmentMenu != null && callOwnsAudio,
             )
             // Dictation is off, or a floating call holds the mic: the composer offers only typing.
@@ -854,10 +851,7 @@ internal class SessionComposerEnv(
         get() {
             val held = view.heldComposerPresentation
             if (s.dictationHold != null && held != null) return held.expanded
-            return !s.isAnsweringRequest && (
-                s.isDraft || !s.draftShape.isEmpty || hasComposerAttachments || s.isDictating ||
-                    s.isFinishingDictation || s.dictationError != null || panelsHoldExpanded
-                )
+            return !s.isAnsweringRequest
         }
 
     /** iOS `sendMessage(_:)`. */
@@ -1388,6 +1382,7 @@ private fun SessionComposerEnv.BackgroundActivity() {
         agents = s.backgroundAgents,
         shells = s.backgroundShells,
         scripts = s.backgroundScripts,
+        includesObservations = s.includesObservations,
         modifier = if (anchor != null) Modifier.backgroundActivityAnchor(anchor) else Modifier,
     )
 }

@@ -56,6 +56,8 @@ fun MarkdownBlocksView(
                     Column {
                     MarkdownBlockView(
                         block,
+                        suggestedName = if (block.kind is OpenCodeMarkdownBlock.Kind.Code)
+                            remember(blocks.getOrNull(index - 1)) { precedingFile(blocks.getOrNull(index - 1)?.kind) } else null,
                         gap = style.gap(if (index == 0) null else blocks[index - 1].kind, block.kind),
                         arrivals = arrivals[block.id].orEmpty(),
                         isGrowingTail = isGrowing && index == blocks.size - 1,
@@ -103,4 +105,18 @@ fun namedImages(blocks: List<OpenCodeMarkdownBlock>): List<AgentFileReference> =
         is OpenCodeMarkdownBlock.Kind.Image -> listOfNotNull(AgentFileReference.fromLink(kind.source))
         else -> emptyList()
     }
+}
+
+
+/** Only use a file explicitly named by the reply immediately above this fence. */
+private fun precedingFile(block: OpenCodeMarkdownBlock.Kind?): String? {
+    val runs = when (block) {
+        is OpenCodeMarkdownBlock.Kind.Paragraph -> block.text.runs.filter { it.code }
+        is OpenCodeMarkdownBlock.Kind.Heading -> block.text.runs
+        is OpenCodeMarkdownBlock.Kind.Files -> return block.files.singleOrNull()?.name
+        else -> return null
+    }
+    val name = runs.singleOrNull()?.text?.trim()?.trimEnd(':')?.substringAfterLast('/') ?: return null
+    return name.takeIf { it.length in 3..128 && '.' in it && it.none(Char::isWhitespace) &&
+        it.substringAfterLast('.').let { ext -> ext.length in 1..10 && ext.all(Char::isLetterOrDigit) } }
 }

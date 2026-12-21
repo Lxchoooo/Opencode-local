@@ -59,7 +59,7 @@ object OnePickerTunables {
     const val BOTTOM_RADIUS = 16.0
 
     /** "Row height" (44…62). */
-    const val ROW_HEIGHT = 50.0
+    const val ROW_HEIGHT = 54.0
 
     /** "Recent rows" (0…6). */
     const val RECENTS = 3

@@ -3,7 +3,7 @@ package ai.opencode.app.local
 import android.content.Context
 import java.io.File
 
-/** Disk policy only: never kills the engine, clears conversations or caps Java/native heaps. */
+/** Stores user preference. MemoryBudget combines it with current Android pressure. */
 class LocalPerformance(private val context: Context) {
     private val preferences = context.getSharedPreferences("standalone-performance", Context.MODE_PRIVATE)
     var lowMemory: Boolean
@@ -17,7 +17,7 @@ class LocalPerformance(private val context: Context) {
         val cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000
         var bytes = 0L
         context.cacheDir.listFiles().orEmpty().filter {
-            (it.name.startsWith("oc-command-") || it.name.startsWith("agent-browser-screen-") || it.name.startsWith("browser-upload-")) && it.isFile && it.lastModified() < cutoff
+            (it.name.startsWith("oc-artifact-") || it.name.startsWith("oc-command-") || it.name.startsWith("agent-browser-screen-") || it.name.startsWith("browser-upload-")) && it.isFile && it.lastModified() < cutoff
         }.forEach { val length = it.length(); if (it.delete()) bytes += length }
         return bytes
     }

@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.topjohnwu.magisk" />
@@ -21,10 +23,17 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_local_app_name"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.OpenCode">
+        <activity android:name=".local.ScreenVisionActivity" android:exported="false" android:configChanges="orientation|screenSize" />
+        <service android:name=".local.ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <service android:name=".local.ScreenAccessibilityService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/screen_accessibility" />
+        </service>
         <service android:name=".local.LocalBrowserService" android:exported="false" android:process=":browser" />
         <provider android:name=".local.LocalBrowserFilesProvider" android:authorities="${applicationId}.agent.files" android:exported="false" android:grantUriPermissions="true" android:process=":browser" />
         <activity android:name=".local.LocalBrowserActivity" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode" android:exported="false" android:process=":browser" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
@@ -34,12 +43,7 @@
         <provider android:name=".local.LocalDocumentsProvider" android:authorities="${applicationId}.local.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
             <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
         </provider>
-        <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="true" android:label="@string/app_local_tools">
-            <intent-filter android:priority="-1">
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+        <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="false" android:label="@string/app_local_tools" />
         <service android:name=".local.LocalDeviceService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated persistent local debugging connection for AI development tools" />
         </service>

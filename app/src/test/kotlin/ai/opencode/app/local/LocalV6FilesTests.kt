@@ -18,13 +18,25 @@ class LocalV6FilesTests {
     @Test fun memoryHistoryNeverTreatsPartialSamplesAsComplete() {
         val sample=org.json.JSONObject("""{"timestampMs":1,"processes":[{"role":"ui","pssKiB":100},{"role":"engine","pssKiB":220}],"partialPssKiB":320,"measuredPssProcesses":2,"observedProcesses":2}""")
         var history=ForegroundMemoryMonitor.History()
-        repeat(70) { history=history.append(sample.put("timestampMs",it)) }
-        assertEquals(60,history.points.size)
+        repeat(191) { history=history.append(sample.put("timestampMs",it)) }
+        assertEquals(181,history.points.size)
+        assertEquals(320L,history.p95KiB())
+        assertFalse(history.csv().contains("role"))
+        assertEquals(182,history.csv().trim().lines().size)
         assertEquals(10L,history.points.first().time)
         assertTrue(history.points.last().comparable)
         assertFalse(history.append(sample.put("observedProcesses",3)).points.last().comparable)
         sample.getJSONArray("processes").getJSONObject(1).put("role","app-or-engine-child")
         assertFalse(history.append(sample.put("observedProcesses",2)).points.last().comparable)
+    }
+
+    @Test fun memoryPercentileRequiresEnoughCompleteReadings() {
+        val readings=(1..20).map { ForegroundMemoryMonitor.Reading(it.toLong(),it*1024L,500L,2,2) }
+        val partial=ForegroundMemoryMonitor.Reading(100L,999999L,500L,2,3)
+        assertNull(ForegroundMemoryMonitor.History(readings.drop(1)+partial).p95KiB())
+        val full=ForegroundMemoryMonitor.History(readings.reversed()+partial)
+        assertEquals(19*1024L,full.p95KiB())
+        assertTrue(full.csv().contains("100,999999,500,2,3,false"))
     }
 
     @Test fun firstScheduleHandlesMidnightAndDst() {
@@ -52,11 +64,20 @@ class LocalV6FilesTests {
         val agent = store.save(LocalAgentFiles.Agent("", "Revisor Java", "Inspeciona Java", "opencode/test-model", "[{\"action\":\"bash\",\"resource\":\"*\",\"effect\":\"ask\"}]", "# Java\nPreserve o código original 🦊"))
         assertEquals(agent, store.read(agent.file))
         assertEquals("", store.listMetadata().single().instructions)
+        val runtimeAgents = org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents")
+        val reviewer = runtimeAgents.getJSONObject("android-review")
+        assertEquals("subagent", reviewer.getString("mode"))
+        val reviewerRules = reviewer.getJSONArray("permissions")
+        assertEquals("deny", reviewerRules.getJSONObject(0).getString("effect"))
+        assertFalse(reviewerRules.toString().contains("shell"))
         val duplicate = store.duplicate(agent)
         assertNotEquals(agent.file, duplicate.file)
         store.move(duplicate, -1)
         assertEquals(duplicate.name, store.list().first().name)
-        val edited = store.save(agent.copy(instructions = "Instruções editadas"))
+        val edited = store.save(agent.copy(instructions = "Instruções editadas", mode = LocalAgentFiles.Mode.Subagent))
+        assertEquals(LocalAgentFiles.Mode.Primary, duplicate.mode)
+        assertEquals(LocalAgentFiles.Mode.Subagent, store.listMetadata().last().mode)
+        assertEquals("subagent", org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents").getJSONObject(edited.name).getString("mode"))
         assertEquals("Instruções editadas", org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents").getJSONObject(edited.name).getString("system"))
         assertEquals("ask", org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents").getJSONObject(edited.name).getJSONArray("permissions").getJSONObject(0).getString("effect"))
         store.delete(duplicate)

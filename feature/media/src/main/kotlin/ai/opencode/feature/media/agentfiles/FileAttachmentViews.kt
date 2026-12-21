@@ -7,6 +7,7 @@ import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.drawerPanHorizontalScroller
 import ai.opencode.server.model.AgentFileReference
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -116,37 +119,43 @@ fun FileAttachmentDetail(text: String, modifier: Modifier = Modifier, color: Col
  */
 @Composable
 fun AgentFileCards(files: List<AgentFileReference>, onOpen: (AgentFileReference) -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(TranscriptMetrics.cardCornerRadius)
-    val listState = rememberLazyListState()
-    LazyRow(
-        modifier.fillMaxWidth().drawerPanHorizontalScroller({ listState.canScrollBackward }, { listState.canScrollForward }),
-        state = listState,
-        horizontalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered),
-    ) {
-        items(files, key = { it.path }) { file ->
+    val shape = RoundedCornerShape(10.dp)
+    val colors = OpenCodeTheme.colors
+    val mediaContext = LocalMediaDragContext.current
+    val sizes = LocalCardSizes.current
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (file in files.distinctBy { it.path }) key(file.path) {
             val openDescription = stringResource(R.string.media_file_card_open_description, file.name)
-            FileAttachmentCard(
-                name = file.name,
-                symbolName = file.symbolName,
-                width = if (files.size == 1) 260.dp else 220.dp,
-                trailingSymbolName = if (file.kind.isTimeBased) "play.fill" else "chevron.right",
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    // Holding drags the file out, served by the row's context; outside the clip and
-                    // fill so the lifted card is the card as drawn.
-                    .mediaDragSource(MediaDragPayload.AgentFile(file))
-                    .clip(shape)
-                    .background(OpenCodeTheme.colors.userBubble)
-                    .mediaZoomSource(file.zoomSourceID, TranscriptMetrics.cardCornerRadius)
-                    .clickable(role = Role.Button) { onOpen(file) }
+            val bytes = file.media?.byteCount ?: sizes[file.path]
+            val detail = listOfNotNull(file.typeLabel, bytes?.takeIf { it >= 0 }?.let {
+                android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, it)
+            }).joinToString(" · ")
+            Row(
+                Modifier.fillMaxWidth().mediaDragSource(MediaDragPayload.AgentFile(file))
+                    .clip(shape).background(colors.codeBand).border(0.7.dp, colors.border, shape)
+                    .mediaZoomSource(file.zoomSourceID, 10.dp).padding(end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(Modifier.weight(1f).clickable(role = Role.Button) { onOpen(file) }
                     .clearAndSetSemantics {
                         role = Role.Button
                         contentDescription = openDescription
-                        stateDescription = file.typeLabel
+                        stateDescription = detail
                         testTag = "agent-file-card"
                         onClick { onOpen(file); true }
-                    },
-            ) { FileAttachmentDetail(file.typeLabel) }
+                    }.heightIn(min = 60.dp).padding(start = 14.dp, top = 9.dp, bottom = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OpenCodeIcon(if (file.kind.isTimeBased) "play.fill" else file.symbolName, null, size = 24.dp, tint = colors.text)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(file.name, style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                        Text(detail, style = OpenCodeTextStyles.caption1, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                FileSaveButton(file, mediaContext)
+            }
         }
     }
 }
+
+internal val LocalCardSizes = compositionLocalOf<Map<String, Long>> { emptyMap() }

@@ -27,7 +27,9 @@ class LocalTerminal(private val output: (String) -> Unit) {
         val request = request(path).method(method, if (method in listOf("POST", "PUT")) (payload ?: "{}").toRequestBody("application/json".toMediaType()) else null).build()
         http.newCall(request).execute().use { response ->
             check(response.isSuccessful) { "Terminal request failed" }
-            response.body.string().take(262144)
+            val source = response.body.source()
+            check(!source.request(262145L)) { "Resposta de terminal excedeu 256 KiB" }
+            source.readUtf8()
         }
     }
     suspend fun open(endpoint: OpenCodeServer) {

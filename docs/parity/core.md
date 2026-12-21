@@ -93,3 +93,8 @@ Round 2 (ui helper): no `:core` production bugs found. `InternalBuild.detect(isD
 `isEnabled` (unchanged behaviour) so `InternalBuildTests` can check it. 152 `:core` tests in total, all passing
 (`./gradlew :core:testDebugUnitTest`). Robolectric (test-only) runs only `LiveHapticsFrameworkTests`; `LiveHaptics` is `internal` (was
 `private`) so it can.
+
+
+### Android Local Lab 0.9.7
+
+The Lab default for transcript verbosity is now Medium. Explicit saved choices remain effective.

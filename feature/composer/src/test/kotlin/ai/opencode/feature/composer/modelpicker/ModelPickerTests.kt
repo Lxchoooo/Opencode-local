@@ -1,6 +1,21 @@
 package ai.opencode.feature.composer.modelpicker
 
 import ai.opencode.feature.composer.ComposerSwipeOwnership
+import ai.opencode.core.ui.OpenCodeAppTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
+import ai.opencode.core.dependencies.withDependencies
+import ai.opencode.core.strings.StringsClient
+import androidx.activity.ComponentActivity
+import android.view.View
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import ai.opencode.server.model.ModelProviderGroup
 import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
@@ -33,6 +48,112 @@ import kotlin.time.Duration.Companion.milliseconds
 class ModelPickerTests {
     private fun model(modelID: String, providerID: String, name: String, variants: List<String> = emptyList()) =
         OpenCodeModel(modelID = modelID, providerID = providerID, name = name, variants = variants)
+
+    @Test @Config(sdk=[35], qualifiers="pt-rBR-w360dp-h720dp-xhdpi")
+    fun modelListComposesAndDrawsAtPhoneWidths() {
+        val samples = listOf(
+            model("aurora","openai","Aurora Mini").copy(inputs=setOf("image","pdf"),contextLimit=128000),
+            model("river","openai","River Pro",listOf("low","high")).copy(contextLimit=256000),
+            model("cedar","openrouter","Cedar Plus").copy(inputs=setOf("image"),contextLimit=64000),
+            model("luz","openrouter","Luz").copy(contextLimit=32000),
+        )
+        val state = ModelPickerState(models=samples,currentModel=samples[0].ref,
+            favoriteModelIDs=setOf(samples[0].id),recentModelIDs=listOf(samples[2].id))
+        val groups = OnePickerCatalog.sections(samples,state.favoriteModelIDs,state.recentModelIDs,samples[0].id,"")
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val resources = activity.get().resources
+        try {
+            withDependencies({
+                this[StringsClient] = StringsClient(
+                    string = { id, args -> resources.getString(id, *args) },
+                    plural = { id, count, args -> resources.getQuantityString(id, count, *args) },
+                )
+            }) {
+                val data = state.onePickerSnapshotSections(groups)
+                assertEquals("Favoritos",data.first().title)
+                for ((width,scale) in listOf(360 to 1f,320 to 1.6f)) {
+                    val holder = ComposeView(activity.get())
+                    activity.get().setContentView(holder)
+                    holder.setContent {
+                        OpenCodeAppTheme {
+                            CompositionLocalProvider(LocalDensity provides Density(2f,scale)) {
+                                Column(Modifier.fillMaxSize().background(OnePickerSurfaceDefaults.color)) {
+                                    PickerFilters(PickerFilter.All, samples.size) {}
+                                    OnePickerListView(data,0,false,false,null,OnePickerListActions())
+                                }
+                            }
+                        }
+                    }
+                    shadowOf(android.os.Looper.getMainLooper()).idle()
+                    holder.measure(View.MeasureSpec.makeMeasureSpec(width*2,View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(1120,View.MeasureSpec.EXACTLY))
+                    holder.layout(0,0,width*2,1120)
+                    val image = android.graphics.Bitmap.createBitmap(width*2,1120,android.graphics.Bitmap.Config.ARGB_8888)
+                    holder.draw(android.graphics.Canvas(image))
+                    assertEquals(width*2,holder.measuredWidth)
+                    val shades = mutableSetOf<Int>()
+                    for (y in 0 until image.height step 5) for (x in 0 until image.width step 5) shades += image.getPixel(x,y)
+                    assertTrue("Empty list rendering",shades.size > 5)
+                    System.getenv("OC_PICKER_CAPTURE_DIR")?.let { dir ->
+                        java.io.File(dir,"picker-$width.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+                    }
+                    image.recycle()
+                    holder.disposeComposition()
+                }
+            }
+        } finally { activity.pause().stop().destroy() }
+    }
+
+    @Test fun capabilityFiltersUseActualProviderAndWindow() {
+        val plain = model("x","one","X")
+        val rich = plain.copy(zeroTokenCost=true,providerID="two",contextLimit=128000,inputs=setOf("image","pdf"),variants=listOf("high"))
+        for (filter in PickerFilter.entries) {
+            assertTrue(filter.accepts(rich,setOf(rich.id),setOf(rich.id)))
+            assertEquals(filter == PickerFilter.All,filter.accepts(plain,setOf(rich.id),setOf(rich.id)))
+        }
+        assertFalse(PickerFilter.LongContext.accepts(rich.copy(contextLimit=127999),emptySet(),emptySet()))
+        assertFalse(PickerFilter.Levels.accepts(rich.copy(variants=listOf("default")),emptySet(),emptySet()))
+        assertNull(tokenLabel(0))
+        assertEquals("128k",tokenLabel(128000))
+        assertEquals("1M",tokenLabel(1000000))
+    }
+
+    @Test fun largeCatalogSnapshotsPreserveSelectionAndLevels() {
+        val catalog = (0 until 2000).map { model("m$it","provider","Model $it",listOf("low","high")) }
+        val state = ModelPickerState(models=catalog,currentModel=catalog.last().ref("high"))
+        val sections = OnePickerCatalog.sections(catalog,emptySet(),emptyList(),catalog.last().id,"")
+        val rows = state.onePickerSnapshotSections(sections).flatMap { it.rows }
+        assertEquals(1,rows.count { it.isCurrent })
+        assertEquals("high",rows.first { it.isCurrent }.shownLevel)
+        assertTrue(rows.size >= 2000)
+    }
+
+    @Test fun modelMarksUseFamilyBeforeGatewayAndUnknownProviderFallsBack() {
+        val ember = ModelMark.drawable("opencode", null, "muse-ember-1.1-free", null)
+        val pickle = ModelMark.drawable("opencode", null, "big-pickle", null)
+        assertNotEquals(null, ember)
+        assertNotEquals(ember, pickle)
+        assertEquals(
+            ModelMark.drawable("deepseek", null, null, null),
+            ModelMark.drawable("opencode", null, "deepseek/deepseek-v4.1-flash-free", null),
+        )
+        assertNull(ModelMark.drawable("unknown-provider", null, "new-model", null))
+    }
+
+    @Test fun localEffortNeverEntersTheProviderVariantList() {
+        val promptOnly = model("test-plain", "opencode", "Plain")
+        val variantModel = model("test-effort", "opencode", "Variants", listOf("low", "high"))
+        val state = ModelPickerState(
+            models = listOf(promptOnly, variantModel),
+            harnessEffort = ai.opencode.server.model.HarnessEffort.Thorough,
+        )
+        val rows = state.onePickerSnapshotSections(state.modelSections).flatMap { it.rows }
+        val fallback = rows.first { it.model == promptOnly }
+        assertEquals(state.harnessEffort, fallback.operationalEffort)
+        assertNull(fallback.shownLevel)
+        assertEquals(emptyList<String>(), fallback.model.variants)
+        assertNull(rows.first { it.model == variantModel }.operationalEffort)
+    }
 
     private val cirrusZen = model("cirrus-4", "opencode", "Cirrus 4", listOf("low", "high"))
     private val mini = model("cirrus-4-mini", "opencode", "Cirrus 4 Mini")

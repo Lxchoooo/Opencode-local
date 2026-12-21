@@ -187,3 +187,20 @@ call `skipReceivedActions()`/`settle()` before moving a clock or opening a gate 
 ## Android standalone · 0.7 recovery
 
 See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.
+
+`BackgroundWorkPanel.swift` and `SessionContextRing.swift` diverge for the standalone runtime. The Android panel also shows recovered GitHub Actions and APKLint observations. Session Info labels the reported token count, the estimated context occupancy and the absence of a reading.
+
+
+## Android Lab 0.9.6
+
+The attachment menu accepts an optional app-provided shortcut to the agent browser.
+
+
+### Android Local Lab 0.9.7
+
+The composer keeps model controls visible outside inline answers. The header can start a new chat and exposes screen vision in the session menu.
+
+
+### Android Lab 0.9.8
+
+SessionView uses ChatActions for attachments, optional SAF import and working folder selection. SessionSheetView groups existing actions into an adaptive grid.

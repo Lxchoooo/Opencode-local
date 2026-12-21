@@ -35,6 +35,13 @@ import java.util.UUID
 object SessionTools {
     data class Local(
         val accepts:(OpenCodeServer)->Boolean,
+        val vision:(String)->Unit = {},
+        val visionActive: kotlinx.coroutines.flow.StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
+        val harnessEffort: kotlinx.coroutines.flow.StateFlow<ai.opencode.server.model.HarnessEffort>,
+        val setHarnessEffort: suspend (ai.opencode.server.model.HarnessEffort) -> Unit,
+        val folders: () -> List<OpenCodeProject> = { emptyList() },
+        val importFolder: (android.net.Uri) -> OpenCodeProject = { error("Not available") },
+        val browserHeartbeat: () -> Unit = {},
         val grants:()->Map<String,Boolean>,
         val revoke:(String)->Unit,
         val archive:(String,String,String)->Unit
@@ -238,6 +245,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
         Column(Modifier.fillMaxWidth().fillMaxHeight(.91f).imePadding().padding(horizontal = 16.dp)) {
             if(chat in isolated) TextButton(onClick={confirmEnd=true}) { Text(stringResource(R.string.lab_end)) }
             Text(stringResource(R.string.lab_title), style = OpenCodeTextStyles.headline)
+            if (local != null) TextButton(onClick = { local.vision(session.id) }) { Text(stringResource(R.string.session_screen_vision)) }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(tabs.size) { index ->
                     TextButton(onClick = { page = index }) {
@@ -476,7 +484,10 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                                             OpenCodeToolCall.Status.Completed -> OpenCodeIcon(SFSymbol.CheckmarkCircle,null)
                                             OpenCodeToolCall.Status.Error -> OpenCodeIcon(SFSymbol.ExclamationmarkTriangle,null)
                                             OpenCodeToolCall.Status.Running -> CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp)
-                                            OpenCodeToolCall.Status.Streaming -> OpenCodeIcon(SFSymbol.Clock,null)
+                                            OpenCodeToolCall.Status.Streaming, OpenCodeToolCall.Status.Waiting ->
+                                                OpenCodeIcon(SFSymbol.Clock, null)
+                                            OpenCodeToolCall.Status.Interrupted, OpenCodeToolCall.Status.Unverified, OpenCodeToolCall.Status.Unknown ->
+                                                OpenCodeIcon(SFSymbol.ExclamationmarkTriangle, null)
                                         }
                                     }
                                     TextButton(onClick={details=!details}) {

@@ -12,6 +12,7 @@ import ai.opencode.core.diagnostics.HidesFromScreenshots
 import ai.opencode.core.experiments.key
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.rememberReduceMotion
+import kotlinx.coroutines.launch
 import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
@@ -188,10 +189,23 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
                 Box(covered) {
                     // The app's one media root: the fullscreen viewer covers the whole Home.
                     val localContext = androidx.compose.ui.platform.LocalContext.current
+                    val runMonitor = androidx.compose.runtime.remember {
+                        ai.opencode.core.dependencies.dependency(ai.opencode.app.local.LocalGithubRuns)
+                    }
+                    val previewScope = androidx.compose.runtime.rememberCoroutineScope()
                     androidx.compose.runtime.CompositionLocalProvider(
-                        ai.opencode.feature.transcript.rows.LocalRunReader provides androidx.compose.runtime.remember(localContext) {
-                            ai.opencode.app.local.GithubRunReader(ai.opencode.app.local.LocalDeviceSettings(localContext).files)::read
+                        ai.opencode.feature.transcript.markdown.ui.LocalWebPreview provides { lang, source, dir ->
+                            val client = ai.opencode.core.dependencies.dependency(ai.opencode.app.local.LocalBrowserClient)
+                            previewScope.launch { ai.opencode.app.local.ChatPreview(localContext, client).show(lang, source, dir) }
+                            Unit
                         },
+                        ai.opencode.feature.composer.LocalCreateAgentAction provides {
+                            localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalAgentsActivity::class.java).putExtra("create", true))
+                        },
+                        ai.opencode.feature.transcript.rows.LocalRunMonitor provides runMonitor,
+                        ai.opencode.feature.session.LocalBrowserShortcut provides (localContext.getString(ai.opencode.app.R.string.local_browser_title) to {
+                            localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalBrowserActivity::class.java))
+                        }),
                         ai.opencode.feature.composer.LocalAgentManagerAction provides {
                             localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalAgentsActivity::class.java))
                         },

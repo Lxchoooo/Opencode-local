@@ -56,6 +56,13 @@ jobs:
           mkdir -p .local
           keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Standalone,C=BR' -keyalg RSA -keysize 2048 -validity 10000
           ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+      - name: Verify the signed ARM64 artifact
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+          python3 standalone/scripts/verify-apk-runtime.py "$apk"
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-arm64-review

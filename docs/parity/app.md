@@ -117,3 +117,21 @@ Android standalone 0.6: separate lazy System WebView process with authenticated 
 ## Android standalone · 0.7 recovery
 
 See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.
+
+### Standalone 0.9.3 Lab (Android only)
+
+The Android bridge uses separate chat grants for paired ADB, ADB root and local su. A diagnostics-only switch limits these routes to six fixed probes. DeviceCommand checks the UID and return code in the executing shell. ScreenVision binds a proposed tap or scroll to a conversation, accessibility window, revision and target. ScreenAccessibilityService displays a one-action confirmation and checks the target again. No iOS behavior changes.
+
+### Standalone 0.9.4 Lab (Android only)
+
+LocalSettingsActivity groups settings by task, indexes the default model catalogue on entry and reuses the same root_status path as chat. RootStatus accepts only fixed, bounded identity checks. A verified local root, root over paired ADB and the unprivileged ADB connection are independent states. A short access query uses the local session event stream, the normal tool executor and a receipt-bound reply. The assistant does not generate the status. A secondary request such as title generation may still contact the provider.
+
+
+## Android Lab 0.9.6
+
+LocalBrowserActivity, BrowserWorkbench and BrowserInspector use the dedicated browser process for opt-in Android WebView inspection, site scripts and USB debugging. The agent gets origin-checked tools, independent of USB.
+
+
+### Android Lab 0.9.8
+
+LocalBrowserRuntime and ChatPreview retain a bounded set of live WebViews, expose an origin-authorized console, and serve the user-selected web block on loopback. Android-only.

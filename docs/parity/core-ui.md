@@ -415,3 +415,13 @@ and `ellipsis` (every overflow menu) is the vertical `more_vert`, as on other An
 | `xmark` | `close` | `ms_close` | `SFSymbol.Xmark` | AttachmentCameraView, BrowserView, DrawerSearchPill, OnboardingPlaygroundControls, RequestDockView, RequestReviewView, ServerTitleView, ShareView, ShellOutputView, SinceYouLeft, TranscriptImageViewer, TuningPanelView, VoiceView |
 | `xmark.circle` | `cancel` | `ms_cancel` | `SFSymbol.XmarkCircle` | LinkPreviewViews, TuningPanelView |
 | `xmark.circle.fill` | `cancel` (fill) | `ms_cancel_fill` | `SFSymbol.XmarkCircleFill` | ModelListContent, SessionView+Attachments, SharedLocation, ShellOutputView, TranscriptEntryView |
+
+
+## Android Lab 0.9.6
+
+OpenCode dark uses a black canvas. The initial appearance is dark. Stored choices remain available.
+
+
+### Android Lab 0.9.8
+
+BrandPalette uses richer syntax colors for the Android dark theme.

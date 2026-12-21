@@ -1,12 +1,33 @@
 <resources>
     <string name="local_low_memory">Modo de baixo consumo de memória</string>
-    <string name="local_low_memory_note">No modo econômico, a WebView inativa é liberada após 15 segundos. O motor desliga a compilação JIT, o que pode deixar algumas operações mais lentas. Reinicie o motor para aplicar. O consumo depende da conversa e das ferramentas.</string>
-    <string name="local_memory_cleanup">Remover temporários expirados do navegador</string>
+    <string name="oc_budget_title">Perfil ativo</string>
+    <string name="oc_budget_economy">Econômico</string>
+    <string name="oc_budget_balanced">Equilibrado</string>
+    <string name="oc_budget_wide">Amplo</string>
+    <string name="oc_budget_critical">Pressão crítica</string>
+    <string name="oc_budget_details">Imagens e análise</string>
+    <string name="oc_budget_bounds">%1$d MiB · %2$d KiB</string>
+    <string name="local_low_memory_note">O perfil se adapta à memória disponível. Ative para manter o modo econômico mesmo com folga. Em pressão crítica, novas análises pesadas aguardam. Reinicie o motor para atualizar o pré-carregamento. O terminal mantém o JIT.</string>
+    <string name="local_memory_cleanup">Remover arquivos temporários expirados</string>
     <string name="local_memory_cleaned">Temporários expirados removidos; projetos e conversas preservados.</string>
     <string name="local_memory_monitor">Medir PSS a cada 10 segundos com o app visível</string>
-    <string name="local_memory_window">Até 60 amostras em memória. O gráfico e o pico usam apenas leituras com motor ativo e todos os processos visíveis medidos. O Android pode ocultar processos. Laranja indica mais de 300 MiB.</string>
+    <string name="local_memory_window">Até 181 leituras com o app visível. O gráfico mostra as últimas 60. O pico e o P95 usam amostras com motor ativo e todos os processos observados medidos. O Android pode ocultar processos. Laranja indica mais de 300 MiB.</string>
     <string name="local_memory_total">PSS visível · %1$d/%2$d</string>
     <string name="local_memory_peak">Pico · %1$d amostras</string>
     <string name="local_memory_details">Detalhes dos processos</string>
     <string name="local_memory_clear">Limpar medições</string>
+    <string name="oc_project_brief">Editar memória do projeto</string>
+    <string name="oc_project_brief_note">Opcional. As notas podem ser enviadas ao modelo escolhido neste projeto. Não inclua segredos. Apague o texto e salve para remover.</string>
+    <string name="oc_brief_size">As notas do projeto aceitam até 8 KiB.</string>
+    <string name="oc_run_url">Link da execução do GitHub Actions</string>
+    <string name="oc_lookup">Buscar arquivos com hash</string>
+    <string name="oc_artifacts_found">%1$d arquivos elegíveis</string>
+    <string name="oc_artifact_note">Toque no arquivo para baixar e conferir o SHA-256. A assinatura do APK precisa de verificação separada.</string>
+    <string name="oc_artifact_saved">ZIP salvo · SHA-256 %1$s</string>
+    <string name="oc_previous">Anterior</string>
+    <string name="oc_next">Próximo</string>
+    <string name="oc_memory_p95">PSS visível · P95</string>
+    <string name="oc_memory_collecting">Aguardando 20 amostras válidas</string>
+    <string name="oc_memory_export">Exportar medições em CSV</string>
+    <string name="oc_memory_saved">%1$d medições salvas</string>
 </resources>

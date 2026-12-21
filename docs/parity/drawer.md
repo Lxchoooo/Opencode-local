@@ -160,3 +160,13 @@ and `TestStore` follows TCA (drops cancelled effects' sends, `skipInFlightEffect
 `finish`, effects inherit the sender's context).
 
 Total: 554 drawer tests (Gradle), all passing.
+
+
+### Android Local Lab 0.9.7
+
+HomeView passes a project-aware new chat action to the root SessionView.
+
+
+### Android Lab 0.9.8
+
+HomeViewDrawer and DrawerListModel provide local folder filtering, date headers and a persistent search affordance in the standard session list.

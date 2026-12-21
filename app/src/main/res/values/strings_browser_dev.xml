@@ -1,0 +1,34 @@
+<resources>
+    <string name="local_dev_dev">DevTools</string>
+    <string name="local_dev_console">Console</string>
+    <string name="local_dev_dom">Elements</string>
+    <string name="local_dev_network">Network</string>
+    <string name="local_dev_scripts">Extensions</string>
+    <string name="local_dev_connect">Connect</string>
+    <string name="local_dev_agent">AI</string>
+    <string name="local_dev_manual">Manual</string>
+    <string name="local_dev_run">Run</string>
+    <string name="local_dev_clear">Clear</string>
+    <string name="local_dev_import">Import .js / .zip</string>
+    <string name="local_dev_save">Save script</string>
+    <string name="local_dev_name">Extension name</string>
+    <string name="local_dev_remove">Remove</string>
+    <string name="local_dev_review">Review</string>
+    <string name="local_dev_share">Allow AI on this page</string>
+    <string name="local_dev_invalid">Use UTF-8 JS up to 24,000 characters or a compatible MV3 ZIP for this site.</string>
+    <string name="local_dev_limit">Up to 12 scripts per site. Enter the name and JavaScript.</string>
+    <string name="local_dev_hint">Review trusted JavaScript before running it. Saved scripts are manual and limited to this site. Simple MV3 ZIP import reads content scripts only, without Chrome APIs.</string>
+    <string name="local_dev_no_site">Open an HTTPS page or localhost to inspect it.</string>
+    <string name="local_dev_reload">Refresh</string>
+    <string name="local_dev_inspect">Inspect</string>
+    <string name="local_dev_selector">CSS selector</string>
+    <string name="local_dev_remote">Inspect via USB</string>
+    <string name="local_dev_usb">An authorized computer can read and change this WebView. Enable USB debugging on Android, connect a trusted computer and open chrome://inspect/#devices in Chrome. Access ends when you leave the browser.</string>
+    <string name="local_dev_resources">Last 60 resources. Timings in ms. Some sites hide transfer sizes.</string>
+    <string name="local_dev_ai_help">Allow JavaScript only for trusted sites. To let the agent use tools, return control to AI in the browser toolbar.</string>
+    <string name="local_dev_empty">Page messages will appear here.</string>
+    <string name="local_dev_error">Could not run. Check the page and try again.</string>
+    <string name="local_dev_log">Page messages</string>
+    <string name="local_dev_start">Address or search</string>
+    <string name="local_dev_stop_usb">Stop USB debugging</string>
+</resources>

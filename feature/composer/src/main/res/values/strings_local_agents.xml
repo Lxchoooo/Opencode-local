@@ -1,1 +1,9 @@
-<resources><string name="composer_manage_local_agents">Create and manage local agents</string></resources>
+<resources><string name="composer_manage_local_agents">Create and manage local agents</string>    <string name="picker_all">All</string>
+    <string name="picker_image">Vision</string>
+    <string name="picker_pdf">PDF</string>
+    <string name="picker_context">128k+</string>
+    <string name="picker_levels">Reasoning levels</string>
+    <string name="picker_reset">No matching models. Show all filters</string>
+    <string name="picker_media">Image</string>
+    <string name="picker_unavailable">Not available</string>
+</resources>

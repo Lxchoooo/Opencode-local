@@ -1,0 +1,14 @@
+<resources>
+    <string name="session_plus_title">Adicionar ao chat</string>
+    <string name="session_plus_tools">Ferramentas</string>
+    <string name="session_plus_snippet">Trecho de código</string>
+    <string name="session_plus_folder">Pasta de trabalho</string>
+    <string name="session_plus_import">Importar pasta do celular</string>
+    <string name="session_plus_hint">Projetos locais são editados diretamente. Pastas do celular são importadas como cópias privadas. A troca muda onde o agente trabalha.</string>
+    <string name="session_plus_projects">Projetos</string>
+    <string name="session_plus_error">Não foi possível abrir a pasta. Confira as permissões e o espaço livre.</string>
+    <string name="session_plus_busy">Aguarde a tarefa atual terminar.</string>
+    <string name="session_plus_session">Sessão</string>
+    <string name="session_plus_shell">Shell</string>
+    <string name="session_plus_unavailable">O servidor não conseguiu trocar de pasta. Tente em uma nova conversa.</string>
+</resources>

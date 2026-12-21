@@ -93,13 +93,19 @@ class LocalTransfersActivity : ComponentActivity() {
                             if (item.stage in listOf("preparing", "uploading", "processing", "downloading", "extracting")) SettingsButtonRow(title = getString(R.string.local_apklint_cancel), onClick = { jobs.cancel(item.id) })
                         } }
                         items(history, key = { it.id }) { task ->
-                            val stateLabel = getString(if(task.cancelled) R.string.flow_cancel else when (task.completed) { true -> R.string.task_returned; false -> R.string.local_apklint_failed; null -> R.string.local_settings_busy })
+                            val stateLabel = getString(when {
+                                task.interrupted -> R.string.local_task_interrupted
+                                task.cancelled -> R.string.flow_cancel
+                                task.completed == true -> R.string.task_returned
+                                task.completed == false -> R.string.local_apklint_failed
+                                else -> R.string.local_settings_busy
+                            })
                             val time = java.text.DateFormat.getTimeInstance().format(java.util.Date(task.at))
                             val duration = task.duration?.let { " · $it ms" }.orEmpty()
                             SettingsSection {
                                 SettingsRow(title = task.name, symbol = if (task.name.startsWith("browser_")) "globe" else "terminal",
                                     tint = SettingsTint.Indigo, value = "$time · $stateLabel$duration", showsChevron = false)
-                                if (task.completed==null && task.name in setOf("adb_shell","adb_root_shell","root_shell","workflow"))
+                                if (task.completed==null && task.name in setOf("root_status","adb_root_status","adb_shell","adb_root_shell","root_shell","workflow","device_probe","screen_action"))
                                     SettingsButtonRow(title=getString(R.string.local_settings_cancel),onClick={LocalTaskHistory.cancel(task.id)})
                             }
                         }

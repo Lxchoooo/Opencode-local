@@ -115,6 +115,7 @@ fun DrawerListHeaderCell(kind: DrawerSectionHeaderKind, pinDrag: DrawerPinDrag, 
         DrawerSectionHeaderKind.Open -> stringResource(R.string.drawer_section_open)
         DrawerSectionHeaderKind.Today -> stringResource(R.string.drawer_section_today)
         DrawerSectionHeaderKind.Yesterday -> stringResource(R.string.drawer_date_yesterday)
+        DrawerSectionHeaderKind.LastWeek -> stringResource(R.string.drawer_past_week)
         DrawerSectionHeaderKind.Older -> stringResource(R.string.drawer_section_older)
     }
     val key = if (kind == DrawerSectionHeaderKind.Pinned) DrawerPinDrag.ItemKey.PinnedHeader else DrawerPinDrag.ItemKey.RecentsHeader

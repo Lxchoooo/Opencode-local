@@ -115,3 +115,13 @@ Production bugs the ported tests found: none.
 server.md's table.
 
 Total: 184 media tests, all passing (`./gradlew :feature:media:testDebugUnitTest`: 184 run, 0 failed).
+
+
+## Android Lab 0.9.6
+
+Agent file cards use bordered code-band surfaces and an extension label when the type does not already include it.
+
+
+### Android Local Lab 0.9.7
+
+AgentFileChecks retains available probe lengths. AgentFileCards offers a separate Android document picker and uses the same file loader as preview.

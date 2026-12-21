@@ -20,6 +20,21 @@ import org.junit.Test
 class MarkdownStreamTests {
     @get:Rule val isolation = TestIsolationRule()
 
+    @Test fun largeUnicodeTailSettlesAfterInterruptionAndReplacement() {
+        val a = MarkdownStream(inlineCache = null)
+        val b = MarkdownStream(inlineCache = null)
+        val first = "Ação 😃 e\u0301 ".repeat(250)
+        val other = "Outra sessão **B**"
+        a.update(first, streaming = true)
+        b.update(other, streaming = true)
+        assertEquals(OpenCodeMarkdownBlock.blocks(first, inlineCache = null), a.update(first, streaming = false))
+        val retry = first.take(1000).substringBeforeLast(" ") + " revisão 🧪"
+        a.update(retry, streaming = true)
+        assertEquals(OpenCodeMarkdownBlock.blocks(other, inlineCache = null), b.update(other, streaming = false))
+        val final = retry + " concluído."
+        assertEquals(OpenCodeMarkdownBlock.blocks(final, inlineCache = null), a.update(final, streaming = false))
+    }
+
     // Equivalence with a full parse
 
     @Test fun streamingEqualsAFullParseAtEveryBoundary() {

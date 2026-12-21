@@ -33,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -59,10 +63,14 @@ fun RequestOptionRow(
     Row(
         modifier
             .fillMaxWidth()
+            .padding(vertical = 3.dp)
+            .clip(RoundedCornerShape(11.dp))
+            .background(colors.text.copy(alpha = if (selected) .075f else .025f))
+            .border(1.dp, if (selected && colors.isDark) Color(0xFF80DDB6) else if (selected) colors.text else colors.border, RoundedCornerShape(11.dp))
             .heightIn(min = 48.dp)
             .clickable(enabled = enabled, role = if (multiple) Role.Checkbox else Role.RadioButton, onClick = onClick)
             .semantics(mergeDescendants = true) { this.selected = selected }
-            .padding(vertical = 11.dp),
+            .padding(horizontal = 12.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {

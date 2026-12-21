@@ -577,7 +577,7 @@ class AgentFileCheckTests {
 
     @Test
     fun fileAtTheRootOrAnErrorKeepsTheCard() = runTest {
-        assertEquals(AgentFileChecks.Result.Found(file("clip.mp4")), check("clip.mp4", 200))
+        assertEquals(AgentFileChecks.Result.Found(file("clip.mp4"), 0L), check("clip.mp4", 200))
         assertEquals(AgentFileChecks.Result.Found(file("clip.mp4")), check("clip.mp4", 500))
     }
 

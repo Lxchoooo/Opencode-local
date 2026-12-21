@@ -13,5 +13,6 @@ dependencies {
     api(libs.okhttp)
     implementation(libs.okhttp.sse)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.activity.compose)
     testFixturesApi(testFixtures(project(":core")))
 }

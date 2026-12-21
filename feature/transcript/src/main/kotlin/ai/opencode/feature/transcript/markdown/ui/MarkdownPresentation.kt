@@ -329,13 +329,38 @@ object MarkdownPresentation {
 
     private fun isJoiner(char: Char): Boolean = char == '\u200C' || char == '\u200D'
 
+    private val declarationKeywords = setOf("function", "def", "fun", "func")
+
     /** Highlighted code: the source with its tokens' theme colours. */
+    private val webParts = Regex("""</?!?[a-zA-Z][a-zA-Z0-9:-]*|#[a-fA-F0-9]{3,8}\b|--[a-zA-Z0-9_-]+|\b[a-zA-Z_][a-zA-Z_0-9-]{0,70}(?=\s*[:=(])""")
     fun code(code: OpenCodeMarkdownBlock.HighlightedCode, colors: OpenCodeColors): AnnotatedString = buildAnnotatedString {
         append(breakJoinerRuns(code.source))
+        val web = code.language.orEmpty().substringBefore(' ').substringAfterLast('.').lowercase()
+        if (code.source.length <= 100_000 && (web in setOf("html","htm","xml","css","svg","jsx","tsx","javascript","js","ts","typescript","mjs") || code.source.trimStart().startsWith("<"))) {
+            val dark = colors.isDark
+            for (match in webParts.findAll(code.source)) {
+                val value = match.value
+                val color = when {
+                    value.startsWith('<') -> if (dark) Color(0xFF68C8FF) else colors.syntaxType
+                    value.startsWith('#') || value.startsWith("--") -> if (dark) Color(0xFFFF98BD) else colors.syntaxKeyword
+                    code.source.getOrNull(match.range.last + 1) == '(' -> if (dark) Color(0xFF80E6DC) else colors.syntaxType
+                    else -> if (dark) Color(0xFFFFCE85) else colors.syntaxNumber
+                }
+                addStyle(SpanStyle(color = color), match.range.first, match.range.last + 1)
+            }
+        }
         for (token in code.tokens) {
             val start = token.start.coerceIn(0, code.source.length)
             val end = token.end.coerceIn(start, code.source.length)
             if (end > start) addStyle(SpanStyle(color = tokenColor(token.kind, colors)), start, end)
+            if (token.kind == SyntaxTokenKind.Keyword && end - start in 3..8 &&
+                code.source.substring(start, end) in declarationKeywords) {
+                var name = end
+                while (code.source.getOrNull(name) == ' ' || code.source.getOrNull(name) == '\t') name++
+                var stop = name
+                while (stop < code.source.length && Character.isJavaIdentifierPart(code.source[stop])) stop++
+                if (stop > name && code.source.getOrNull(stop) == '(') addStyle(SpanStyle(color = colors.syntaxType), name, stop)
+            }
         }
     }
 

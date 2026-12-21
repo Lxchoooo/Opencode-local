@@ -26,6 +26,10 @@ import ai.opencode.feature.drawer.HomeFeatureTestSupport.receiveDetail
 import ai.opencode.feature.drawer.HomeFeatureTestSupport.settle
 import ai.opencode.feature.drawer.HomeFeatureTestSupport.snapshot
 import ai.opencode.feature.drawer.list.DrawerPinDrag
+import ai.opencode.feature.drawer.list.DrawerListModel
+import ai.opencode.feature.drawer.list.DrawerListInputs
+import ai.opencode.feature.drawer.list.DrawerListItem
+import ai.opencode.feature.drawer.style.DrawerSectionHeaderKind
 import ai.opencode.feature.drawer.list.DrawerPinDragHost
 import ai.opencode.feature.drawer.list.DrawerPinDragItem
 import ai.opencode.feature.session.SessionFeature
@@ -69,6 +73,22 @@ class HomeFeatureTestsDrawer {
 
     private fun session(id: String, title: String, updatedAt: Instant, projectID: String = "p", directory: String = "/project", idle: Long? = null, viewed: Long? = null) =
         OpenCodeSession(id = id, serverTitle = title, projectID = projectID, directory = directory, updatedAt = updatedAt, idleMilliseconds = idle, viewedMilliseconds = viewed)
+
+    @Test
+    fun chatDatesAndFolderFilter() = homeTest { h ->
+        val now = java.time.LocalDate.of(2026,12,20).atTime(12,0).atZone(java.time.ZoneId.systemDefault()).toInstant()
+        val entries = listOf(
+            session("a","A",now), session("b","B",now.minusSeconds(86400)),
+            session("c","C",now.minusSeconds(259200)),session("d","D",now.minusSeconds(864000),directory = "/second")
+        )
+        val state = h.state { HomeFeature.State(server, snapshot(entries)) }
+        fun model(path: String?) = DrawerListModel.build(state,
+            DrawerListInputs(null,false,false,dated=true,filterFolder=path),null,now,{ _, _ -> "" }, { _, _ -> null })
+        val headers = model(null).items.filterIsInstance<DrawerListItem.Header>().map { it.kind }
+        assertEquals(listOf(DrawerSectionHeaderKind.Today,DrawerSectionHeaderKind.Yesterday,
+            DrawerSectionHeaderKind.LastWeek,DrawerSectionHeaderKind.Older), headers)
+        assertEquals(setOf("d"),model("/second").rows.keys)
+    }
 
     private fun key(id: String) = "${server.persistenceID}|$id"
 

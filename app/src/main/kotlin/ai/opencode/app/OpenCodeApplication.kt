@@ -56,6 +56,13 @@ class OpenCodeApplication : Application(), Configuration.Provider {
 
     private var started = false
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            ai.opencode.feature.media.DecodedImageCache.setVisible(false)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         // A WebView renderer can run this class in its isolated process, which has no storage.
@@ -144,11 +151,17 @@ class OpenCodeApplication : Application(), Configuration.Provider {
         // thread. Resolved after AppDependencies so the recorder gets the installed uploader.
         val voiceCallLog = dependency(VoiceCallLogClient)
         launchScope.launch(Dispatchers.IO) { voiceCallLog.recoverInterrupted() }
+        launchScope.launch(Dispatchers.IO) { ai.opencode.app.local.LocalTaskHistory.recover(applicationContext) }
         // Remembered image shapes are read off the main thread.
         AgentImageSizeCache.live.warm()
         launchScope.launch {
             AppPhases.phases().collect { phase ->
-                if (phase == AppPhase.Background) launch(Dispatchers.IO) { voiceCallLog.persistOpenCalls() }
+                if (phase == AppPhase.Background) {
+                    ai.opencode.feature.media.DecodedImageCache.setVisible(false)
+                    launch(Dispatchers.IO) { voiceCallLog.persistOpenCalls() }
+                } else {
+                    ai.opencode.feature.media.DecodedImageCache.setVisible(true)
+                }
             }
         }
     }

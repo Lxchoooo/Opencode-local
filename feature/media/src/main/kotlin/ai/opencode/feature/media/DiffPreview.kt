@@ -29,7 +29,7 @@ fun DiffPreview(lines: List<DiffPreviewLines.Line>, modifier: Modifier = Modifie
                 DiffPreviewLines.Kind.Context -> colors.text to Color.Transparent
                 DiffPreviewLines.Kind.Hunk -> colors.secondaryText to Color.Transparent
             }
-            val body = line.text.drop(1)
+            val body = line.spokenBody
             val spoken = when (line.kind) {
                 DiffPreviewLines.Kind.Added -> stringResource(R.string.media_diff_added_description, body)
                 DiffPreviewLines.Kind.Removed -> stringResource(R.string.media_diff_removed_description, body)
@@ -54,21 +54,50 @@ fun DiffPreview(lines: List<DiffPreviewLines.Line>, modifier: Modifier = Modifie
 object DiffPreviewLines {
     enum class Kind { Added, Removed, Context, Hunk }
 
-    data class Line(val kind: Kind, val text: String)
+    data class Line(val kind: Kind, val text: String, val continuation: Boolean = false) {
+        val spokenBody: String get() = if (continuation) text else text.drop(1)
+    }
 
-    fun lines(patch: String, limit: Int = 60): List<Line> {
+    private fun kindAt(patch: String, start: Int): Kind? = when {
+        patch.startsWith("Index:", start) || patch.startsWith("===", start) ||
+            patch.startsWith("---", start) || patch.startsWith("+++", start) || patch.startsWith("\\", start) -> null
+        patch.startsWith("@@", start) -> Kind.Hunk
+        patch.startsWith("+", start) -> Kind.Added
+        patch.startsWith("-", start) -> Kind.Removed
+        else -> Kind.Context
+    }
+
+    fun lines(patch: String, limit: Int = 60): List<Line> = parse(patch, 0, patch.length, limit)
+
+    // Reserve one UTF-16 unit for a surrogate pair carried from the previous page.
+    const val STRIDE = 4095
+
+    fun page(patch: String, index: Int): List<Line> {
+        require(index in 0..(patch.length - 1).coerceAtLeast(0) / STRIDE)
+        fun boundary(offset: Long): Int {
+            val i = minOf(offset, patch.length.toLong()).toInt()
+            return if (i in 1 until patch.length && patch[i].isLowSurrogate() && patch[i - 1].isHighSurrogate()) i - 1 else i
+        }
+        val start = index.toLong() * STRIDE
+        return parse(patch, boundary(start), boundary(start + STRIDE), Int.MAX_VALUE)
+    }
+
+    private fun parse(patch: String, start: Int, end: Int, limit: Int): List<Line> {
         val result = mutableListOf<Line>()
-        for (line in patch.split("\n")) {
-            if (line.startsWith("Index:") || line.startsWith("===") || line.startsWith("---") || line.startsWith("+++") || line.startsWith("\\")) continue
-            val kind = when {
-                line.startsWith("@@") -> Kind.Hunk
-                line.startsWith("+") -> Kind.Added
-                line.startsWith("-") -> Kind.Removed
-                else -> Kind.Context
+        var cursor = start
+        // Inspect the original prefix, never reparse a continuation as a file header.
+        var origin = patch.lastIndexOf('\n', start - 1) + 1
+        while (cursor < end) {
+            var stop = cursor
+            while (stop < end && patch[stop] != '\n') stop++
+            val kind = kindAt(patch, origin)
+            if (kind != null && (stop > cursor || result.isNotEmpty())) {
+                result += Line(kind, patch.substring(cursor, stop), cursor != origin)
+                if (result.size == limit) break
             }
-            if (kind == Kind.Context && line.isEmpty() && result.isEmpty()) continue
-            result += Line(kind, line)
-            if (result.size == limit) break
+            if (stop == end) break
+            cursor = stop + 1
+            origin = cursor
         }
         while (result.lastOrNull()?.let { it.kind == Kind.Context && it.text.isEmpty() } == true) result.removeAt(result.lastIndex)
         return result

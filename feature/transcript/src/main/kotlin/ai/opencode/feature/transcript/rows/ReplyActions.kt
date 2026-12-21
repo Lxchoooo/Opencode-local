@@ -14,6 +14,9 @@ import ai.opencode.feature.transcript.user.transcriptDragSource
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
@@ -29,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -97,10 +102,11 @@ fun ReplyActions(texts: List<String>, modifier: Modifier = Modifier, onCopy: (St
     val dragPayload = remember(texts) { TranscriptDragPayload.MarkdownBlocks(texts.flatMap { OpenCodeMarkdownBlock.blocks(it) }) }
     val label = if (copied) stringResource(CoreR.string.common_copied) else stringResource(R.string.transcript_reply_copy_description)
     // Its slot already starts 15 dp out from the text, 1 dp from the screen's edge; the target goes no further.
+    var rating by androidx.compose.runtime.saveable.rememberSaveable(texts) { androidx.compose.runtime.mutableIntStateOf(0) }
+    Row(modifier.offset(x = ReplyCopyGlyph.leading), verticalAlignment = Alignment.CenterVertically) {
     ReplyCopyGlyph.Glyph(
         copied = copied,
-        modifier = modifier
-            .offset(x = ReplyCopyGlyph.leading)
+        modifier = Modifier
             .rowHitTarget(
                 top = TranscriptMetrics.flowHalf,
                 bottom = ReplyCopyGlyph.targetBottom,
@@ -115,6 +121,22 @@ fun ReplyActions(texts: List<String>, modifier: Modifier = Modifier, onCopy: (St
                     },
             ),
     )
+    for (vote in listOf(1, -1)) {
+        val labelText = stringResource(if (vote == 1) R.string.transcript_like else R.string.transcript_dislike)
+        val selected = rating == vote
+        Box(Modifier.width(ReplyCopyGlyph.slot).rowHitTarget(
+            top = TranscriptMetrics.flowHalf, bottom = ReplyCopyGlyph.targetBottom, leading = 0.dp,
+            target = Modifier.rowClickable(role = Role.Button, onClick = { rating = if (selected) 0 else vote })
+                .semantics { this.selected = selected }),
+            contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.transcript_thumb), labelText,
+                Modifier.size(18.dp).rotate(if (vote == 1) 0f else 180f),
+                tint = if (selected) {
+                    if (vote == 1) OpenCodeTheme.colors.diffAddedText else OpenCodeTheme.colors.danger
+                } else OpenCodeTheme.colors.text)
+        }
+    }
+    }
 }
 
 /** A centred time, the day a step heavier, like Messages (iOS `TranscriptTimeStamp`). */

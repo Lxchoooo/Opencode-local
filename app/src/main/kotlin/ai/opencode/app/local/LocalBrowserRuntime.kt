@@ -29,11 +29,105 @@ class LocalBrowserRuntime(private val context: Context) {
     data class Approval(val id: String, val name: String, val bytes: Long, val origin: String, val sha256: String)
     data class Transfer(val id: String, val stage: String, val bytes: Long = 0, val total: Long = -1, val file: String = "", val error: String = "")
     data class State(val tabs: List<Tab> = emptyList(), val active: String = "", val url: String = "", val title: String = "", val progress: Int = 100, val manual: Boolean = false, val notice: String = "", val scriptAllowed: Boolean = false, val approval: Approval? = null, val permissionOrigin: String = "", val permissionResources: List<String> = emptyList(), val transfers: List<Transfer> = emptyList())
+    internal val workbench = BrowserWorkbench(context)
+    private val messages = MutableStateFlow<List<String>>(emptyList())
+    val console = messages.asStateFlow()
+    private var navigation = 0L
+    private var debug = false
+    fun clearConsole() { messages.value = emptyList() }
+    fun debugging(enabled: Boolean) {
+        check(!enabled || (visible && activity != null && view != null))
+        if (enabled == debug) return
+        WebView.setWebContentsDebuggingEnabled(enabled)
+        debug = enabled
+    }
+
+    internal suspend fun inspect(site: String, panel: String, input: String = "", agent: Boolean = false): String {
+        val token = navigation
+        val page = mutable.value
+        require(site.isNotBlank() && site == origin(page.url) && site == origin(view?.url.orEmpty()))
+        if (agent) check(!page.manual && scriptAllowed(page.url)) { "Autorize o JavaScript da IA para este site em DevTools." }
+        else manual(true)
+        val result = evaluate(BrowserWorkbench.guarded(site, panel, input))
+        check(token == navigation && origin(view?.url.orEmpty()) == site && (!agent || (!mutable.value.manual && scriptAllowed(mutable.value.url))))
+        val response = JSONObject(result)
+        check(!response.has("error")) { response.getString("error") }
+        return response.getString("result").take(24001)
+    }
+
     private val preferences = context.getSharedPreferences("agent-browser-v1", Context.MODE_PRIVATE)
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var view: WebView? = null
+    private var preview: PreviewServer? = null
+    private var previewAllowed = false
+    private var currentRequest: String? = null
+    private data class Parked(val view: WebView, val log: List<String>)
+    private val parked = linkedMapOf<String,Parked>()
+
+    private fun deactivate(keep: Boolean) {
+        val old = view ?: return
+        view = null
+        navigation++
+        workbench.resetAccess()
+        pendingPermission?.deny(); pendingPermission = null
+        pendingChooser?.onReceiveValue(null); pendingChooser = null
+        pendingGrant?.let { grants.remove(it)?.delete() }; pendingGrant = null
+        (old.parent as? ViewGroup)?.removeView(old)
+        if (keep && mutable.value.active.isNotEmpty()) {
+            old.onPause()
+            (old.context as? android.content.MutableContextWrapper)?.baseContext = context
+            parked[mutable.value.active] = Parked(old, messages.value)
+        } else old.destroy()
+        currentRequest = null
+        clearConsole()
+        ready = CompletableDeferred()
+    }
+
+    private fun activate(tab: Tab, keep: Boolean = true) {
+        if (tab.id == mutable.value.active && view != null) return
+        val cached = parked.remove(tab.id)
+        deactivate(keep)
+        while (parked.size > (if (lowMemory) 1 else 3)) parked.remove(parked.keys.first())?.view?.destroy()
+        mutable.value = mutable.value.copy(active = tab.id, url = tab.url, title = tab.title,
+            progress = if (cached == null) 0 else cached.view.progress, notice = "", approval = null,
+            permissionOrigin = "", permissionResources = emptyList(), scriptAllowed = scriptAllowed(tab.url))
+        if (cached != null) {
+            view = cached.view
+            (cached.view.context as? android.content.MutableContextWrapper)?.baseContext = activity ?: context
+            cached.view.onResume()
+            messages.value = cached.log
+            ready.complete(cached.view)
+        } else ensureBrowser(activity)
+        onViewChanged?.invoke(view)
+        saveTabs()
+    }
+
+    fun closeByUser() {
+        check(downloads == 0) { "Aguarde o fim das transferências." }
+        release()
+    }
+
+    private suspend fun openPreview(args: JSONObject) {
+        val page = withContext(Dispatchers.IO) { PreviewPage.read(context, args) }
+        val previous = preview
+        if (previous != null && previous.page == page) {
+            val existing = mutable.value.tabs.firstOrNull { it.url == previous.url }
+            if (existing != null) { activate(existing); return }
+        }
+        val prior = mutable.value.tabs.firstOrNull { it.url == previous?.url }
+        require(prior != null || mutable.value.tabs.size < 32)
+        val server = withContext(Dispatchers.IO) { PreviewServer(page) }
+        previewAllowed = false
+        preview = server
+        val tab = Tab(UUID.randomUUID().toString(), server.url, "OpenCode")
+        val old = mutable.value
+        mutable.value = old.copy(tabs = old.tabs.filterNot { it.id == prior?.id || (it.id == old.active && it.url == "about:blank") } + tab)
+        parked.remove(prior?.id)?.view?.destroy()
+        activate(tab, keep = old.active != prior?.id && old.url != "about:blank")
+        previous?.close()
+    }
     private var activity: Activity? = null
     private var ready = CompletableDeferred<WebView>()
     private var idle: Job? = null
@@ -89,27 +183,31 @@ class LocalBrowserRuntime(private val context: Context) {
         browser.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean = runCatching { checkedUrl(request.url.toString()); false }.getOrElse { mutable.value = mutable.value.copy(notice = "Somente páginas HTTPS e HTTP local são permitidas"); true }
             override fun onPageStarted(v: WebView, url: String?, favicon: Bitmap?) {
+                if (v !== view) return
+                currentRequest = url
+                navigation++
+                workbench.resetAccess()
+                clearConsole()
                 pendingChooser?.onReceiveValue(null); pendingChooser = null
                 pendingGrant?.let { grants.remove(it)?.delete() }; pendingGrant = null
-                mutable.value = mutable.value.copy(url = url.orEmpty(), progress = 0, approval = null, scriptAllowed = scriptAllowed(url.orEmpty()))
+                mutable.value = mutable.value.copy(url = url.orEmpty(), notice = "", progress = 0, approval = null, scriptAllowed = scriptAllowed(url.orEmpty()))
             }
             override fun onPageFinished(v: WebView, url: String?) {
+                if (v !== view || url != v.url) return
+                currentRequest = null
                 val value = url.orEmpty(); updateTab(value, v.title.orEmpty().take(512)); history(value, v.title.orEmpty().take(512)); CookieManager.getInstance().flush()
-                mutable.value = mutable.value.copy(progress = 100)
+                mutable.value = mutable.value.copy(progress = 100, scriptAllowed = scriptAllowed(value))
             }
-            override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) { if (request.isForMainFrame) mutable.value = mutable.value.copy(notice = error.description.toString(), progress = 100) }
+            override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) { if (v === view) {
+                messages.value = (messages.value + "ERROR · " + error.description.toString().take(256)).takeLast(60)
+                if (request.isForMainFrame) { currentRequest = null; mutable.value = mutable.value.copy(notice = error.description.toString(), progress = 100) }
+            } }
             override fun onReceivedSslError(v: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) { handler.cancel(); mutable.value = mutable.value.copy(notice = "Certificado HTTPS inválido; conexão cancelada") }
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (v !== view) { parked.entries.removeAll { it.value.view === v }; v.destroy(); return true }
                 (v.parent as? ViewGroup)?.removeView(v); v.destroy(); view = null; ready = CompletableDeferred(); onViewChanged?.invoke(null)
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastRendererFailure > 300000) rendererFailures = 0
-                lastRendererFailure = now; rendererFailures++
-                mutable.value = mutable.value.copy(notice = "O renderizador foi encerrado; recuperando a aba salva.")
-                if (rendererFailures <= 2) scope.launch {
-                    delay(1000L * rendererFailures)
-                    val host = activity
-                    if (host != null && !host.isFinishing && !releasing) runCatching { attach(host) }.onSuccess { onViewChanged?.invoke(it) }.onFailure { mutable.value = mutable.value.copy(notice = it.message.orEmpty()) }
-                } else mutable.value = mutable.value.copy(notice = "A WebView do sistema falhou repetidamente. Atualize Android System WebView e use Recarregar para tentar novamente; suas abas foram preservadas.")
+                currentRequest = null
+                mutable.value = mutable.value.copy(notice = "O Android encerrou o renderizador. Toque em Recarregar para restaurar a página.")
                 return true
             }
 
@@ -119,8 +217,15 @@ class LocalBrowserRuntime(private val context: Context) {
             }
         }
         browser.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(v: WebView, progress: Int) { mutable.value = mutable.value.copy(progress = progress) }
-            override fun onReceivedTitle(v: WebView, title: String?) { mutable.value = mutable.value.copy(title = title.orEmpty().take(512)) }
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                if (view === browser && (visible || preview?.url == mutable.value.url || scriptAllowed(mutable.value.url))) {
+                    val line = "${message.messageLevel()} · ${message.lineNumber()}  ${message.message().take(640)}"
+                    messages.value = (messages.value + line).takeLast(60)
+                }
+                return true
+            }
+            override fun onProgressChanged(v: WebView, progress: Int) { if (v !== view) return; mutable.value = mutable.value.copy(progress = progress) }
+            override fun onReceivedTitle(v: WebView, title: String?) { if (v !== view) return; mutable.value = mutable.value.copy(title = title.orEmpty().take(512)) }
             override fun onShowFileChooser(v: WebView, callback: android.webkit.ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 pendingChooser?.onReceiveValue(null)
                 pendingGrant?.let { grants.remove(it)?.delete(); grantNames.remove(it) }; pendingGrant = null
@@ -142,48 +247,95 @@ class LocalBrowserRuntime(private val context: Context) {
             scope.launch { runCatching { download(url, project.path) }.onFailure { mutable.value = mutable.value.copy(notice = it.message.orEmpty()) } }
         }
         ready.complete(browser)
-        if (mutable.value.tabs.isEmpty()) newTab("about:blank") else browser.loadUrl(mutable.value.url.ifEmpty { "about:blank" })
+        if (mutable.value.tabs.isEmpty()) {
+            val tab = Tab(UUID.randomUUID().toString(), "about:blank", "")
+            mutable.value = mutable.value.copy(tabs = listOf(tab), active = tab.id, url = tab.url)
+        }
+        currentRequest = mutable.value.url.ifEmpty { "about:blank" }
+        browser.loadUrl(currentRequest!!)
         return browser
     }
-    fun visibility(value: Boolean) { visible = value; touch() }
+    fun visibility(value: Boolean) {
+        if (!value) debugging(false)
+        visible = value
+        touch()
+    }
     private fun touch() {
         lastAction = SystemClock.elapsedRealtime()
         if (idle?.isActive == true) return
         idle = scope.launch {
             while (isActive) {
                 delay(5000)
-                val timeout = if (lowMemory) 15000L else 120000L
-                val wait = if (pendingChooser != null || pendingPermission != null) 120000L else timeout
-                if (!visible && downloads == 0 && operations == 0 && SystemClock.elapsedRealtime() - lastAction >= wait) { release(); break }
+                if (visible || downloads > 0 || operations > 0 || pendingChooser != null || pendingPermission != null || mutable.value.approval != null) continue
+                val elapsed = SystemClock.elapsedRealtime() - lastAction
+                if (elapsed < IDLE_LIMIT) continue
+                val heartbeat = withContext(Dispatchers.IO) {
+                    runCatching { File(context.cacheDir, "active-chat-stamp").readText().toLong() }.getOrNull()
+                }
+                if (heartbeat != null && SystemClock.elapsedRealtime() - heartbeat in 0L..120000L) { touch(); continue }
+                if (!visible && downloads == 0 && operations == 0 && SystemClock.elapsedRealtime() - lastAction >= IDLE_LIMIT) { release(); break }
             }
         }
     }
     fun manual(value: Boolean) { touch(); mutable.value = mutable.value.copy(manual = value) }
-    fun allowScripts(value: Boolean) { val key = origin(mutable.value.url); preferences.edit().putBoolean("js:$key", value).apply(); mutable.value = mutable.value.copy(scriptAllowed = value) }
-    private fun scriptAllowed(url: String) = preferences.getBoolean("js:${origin(url)}", false)
-    private fun origin(url: String): String = runCatching { val u = java.net.URI(url); "${u.scheme}://${u.rawAuthority}" }.getOrDefault("")
-    fun navigate(value: String) { val url = checkedUrl(value, true); view?.loadUrl(url) }
+    fun allowScripts(value: Boolean) {
+        val key = origin(mutable.value.url)
+        if (key.isBlank() || key != origin(view?.url.orEmpty())) return
+        if (key == preview?.url?.let(::origin)) previewAllowed = value
+        else preferences.edit().putBoolean("js:$key", value).apply()
+        if (!value) workbench.resetAccess()
+        mutable.value = mutable.value.copy(scriptAllowed = value)
+    }
+    private fun scriptAllowed(url: String) = origin(url).let {
+        if (it == preview?.url?.let(::origin)) previewAllowed else it.isNotBlank() && preferences.getBoolean("js:$it", false)
+    }
+    private fun origin(url: String) = BrowserWorkbench.site(url)
+    fun navigate(value: String) {
+        val url = checkedUrl(value, true)
+        val target = view ?: return
+        if (url == currentRequest || currentRequest == null && url == target.url) return
+        currentRequest = url
+        target.loadUrl(url)
+    }
     fun goBack() { view?.let { if (it.canGoBack()) it.goBack() } }
     fun goForward() { view?.let { if (it.canGoForward()) it.goForward() } }
     fun reload(host: Activity) { if (view == null) attach(host) else view?.reload() }
     fun newTab(url: String = "about:blank"): String {
         require(mutable.value.tabs.size < 32) { "Feche uma aba antes de abrir outra" }
         val id = UUID.randomUUID().toString(); val tab = Tab(id, checkedUrl(url, true), "")
-        mutable.value = mutable.value.copy(tabs = mutable.value.tabs + tab, active = id, url = tab.url, title = "")
-        saveTabs(); view?.loadUrl(tab.url); return id
+        mutable.value = mutable.value.copy(tabs = mutable.value.tabs + tab)
+        activate(tab)
+        return id
     }
-    fun select(id: String) { val tab = mutable.value.tabs.first { it.id == id }; mutable.value = mutable.value.copy(active = id, url = tab.url, title = tab.title); saveTabs(); view?.loadUrl(tab.url) }
-    fun closeTab(id: String) { val current = mutable.value; val tabs = current.tabs.filterNot { it.id == id }; mutable.value = current.copy(tabs = tabs); if (tabs.isEmpty()) newTab() else if (id == current.active) select(tabs.first().id); saveTabs() }
+    fun select(id: String) { activate(mutable.value.tabs.first { it.id == id }) }
+    fun closeTab(id: String) {
+        val current = mutable.value
+        val closed = current.tabs.firstOrNull { it.id == id } ?: return
+        parked.remove(id)?.view?.destroy()
+        val tabs = current.tabs.filterNot { it.id == id }.ifEmpty { listOf(Tab(UUID.randomUUID().toString(), "about:blank", "")) }
+        mutable.value = current.copy(tabs = tabs)
+        if (id == current.active) activate(tabs.first(), keep = false)
+        if (closed.url == preview?.url && tabs.none { it.url == closed.url }) { preview?.close(); preview = null; previewAllowed = false }
+        saveTabs()
+    }
     private fun updateTab(url: String, title: String) { mutable.value = mutable.value.copy(tabs = mutable.value.tabs.map { if (it.id == mutable.value.active) it.copy(url = url, title = title) else it }, url = url, title = title); saveTabs() }
-    private fun saveTabs() { preferences.edit().putString("tabs", JSONArray(mutable.value.tabs.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) }).toString()).apply() }
+    private fun saveTabs() { preferences.edit().putString("tabs", JSONArray(mutable.value.tabs.filterNot { it.url == preview?.url }.sortedByDescending { it.id == mutable.value.active }.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) }).toString()).apply() }
     private fun history(url: String, title: String) {
-        if (url == "about:blank") return
+        if (url == "about:blank" || url == preview?.url) return
         val old = JSONArray(preferences.getString("history", "[]")); val list = (0 until old.length()).map { old.getJSONObject(it) }.filterNot { it.optString("url") == url }.takeLast(127)
         preferences.edit().putString("history", JSONArray(list + JSONObject().put("url", url).put("title", title).put("time", System.currentTimeMillis())).toString()).apply()
     }
     fun history(): JSONArray = JSONArray(preferences.getString("history", "[]"))
     fun clearHistory() { preferences.edit().remove("history").apply() }
-    fun clearSiteData() { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); WebStorage.getInstance().deleteAllData(); mutable.value = mutable.value.copy(notice = "Cookies e armazenamento das sessões do navegador foram apagados") }
+    fun clearSiteData() {
+        workbench.resetAccess()
+        clearConsole()
+        previewAllowed = false
+        val edit = preferences.edit()
+        preferences.all.keys.filter { it.startsWith("js:") }.forEach { edit.remove(it) }
+        edit.apply()
+        mutable.value = mutable.value.copy(scriptAllowed = false)
+        CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); WebStorage.getInstance().deleteAllData(); mutable.value = mutable.value.copy(notice = "Cookies e armazenamento das sessões do navegador foram apagados") }
     fun permission(granted: Boolean) {
         val request = pendingPermission; pendingPermission = null
         if (granted && request != null && origin(request.origin.toString()) == origin(mutable.value.url)) request.grant(request.resources) else request?.deny()
@@ -212,6 +364,7 @@ class LocalBrowserRuntime(private val context: Context) {
         operations++
         try {
         touch()
+        if (method == "local_preview") { openPreview(args); return JSONObject().put("ok", true) }
         if (method == "browser_close") { check(!mutable.value.manual) { "Controle manual ativo; somente o usuário pode fechar o navegador" }; check(downloads == 0) { "Aguarde as transferências antes de fechar o navegador" }; release(); return JSONObject().put("closed", true) }
         if (method == "browser_status" || method == "browser_tabs") return status()
         if (method == "browser_history") return JSONObject().put("history", history())
@@ -224,17 +377,41 @@ class LocalBrowserRuntime(private val context: Context) {
                 val selector = JSONObject.quote(args.optString("selector", "body"))
                 val offset = args.optInt("text_offset", 0).coerceIn(0, 10000000)
                 val elementOffset = args.optInt("element_offset", 0).coerceIn(0, 100000)
-                val raw = evaluate("""(()=>{const root=document.querySelector($selector);if(!root)throw Error('Elemento não encontrado');const text=root.innerText||'';const elements=root.querySelectorAll('a,button,input,textarea,select,[role=button]');return JSON.stringify({url:location.href,title:document.title,text:text.slice($offset,$offset+24000),text_offset:$offset,total_text_length:text.length,next_text_offset:$offset+24000<text.length?$offset+24000:null,total_elements:elements.length,element_offset:$elementOffset,elements:Array.from(elements).slice($elementOffset,$elementOffset+120).map((e,i)=>({index:i+$elementOffset,tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||'').slice(0,160),id:e.id,name:e.getAttribute('name'),type:e.getAttribute('type'),href:e.href||null,selector:e.id?'#'+CSS.escape(e.id):'body '+Array.from((function*(n){while(n&&n!==document.body){yield n;n=n.parentElement}})(e)).reverse().map(n=>n.tagName.toLowerCase()+':nth-of-type('+(Array.from(n.parentElement.children).filter(c=>c.tagName===n.tagName).indexOf(n)+1)+')').join(' > ')}))});})()""")
+                val raw = evaluate("""(()=>{const root=document.querySelector($selector);if(!root)throw Error('Elemento não encontrado');const text=root.innerText||'';const elements=root.querySelectorAll('a,button,input,textarea,select,[role=button]');return JSON.stringify({url:location.href,title:document.title,text:text.slice($offset,$offset+24000),text_offset:$offset,total_text_length:text.length,next_text_offset:$offset+24000<text.length?$offset+24000:null,total_elements:elements.length,element_offset:$elementOffset,elements:Array.prototype.slice.call(elements,$elementOffset,$elementOffset+120).map((e,i)=>({index:i+$elementOffset,tag:e.tagName,text:(e.innerText||e.getAttribute('aria-label')||'').slice(0,160),id:e.id,name:e.getAttribute('name'),type:e.getAttribute('type'),href:e.href||null,selector:e.id?'#'+CSS.escape(e.id):'body '+Array.from((function*(n){while(n&&n!==document.body){yield n;n=n.parentElement}})(e)).reverse().map(n=>n.tagName.toLowerCase()+':nth-of-type('+(Array.from(n.parentElement.children).filter(c=>c.tagName===n.tagName).indexOf(n)+1)+')').join(' > ')}))});})()""")
                 val text = org.json.JSONTokener(raw).nextValue() as? String ?: error("A página ainda não disponibilizou o DOM")
                 return JSONObject(text)
             }
             "browser_click" -> click(args.getString("selector"))
             "browser_fill" -> { val raw = evaluate("""(()=>{const e=document.querySelector(${JSONObject.quote(args.getString("selector"))});if(!e)return 'Elemento não encontrado';if(e.type==='file')return 'Use browser_upload';if(e.disabled||e.readOnly||(!['INPUT','TEXTAREA','SELECT'].includes(e.tagName)&&!e.isContentEditable))return 'Elemento não editável';const value=${JSONObject.quote(args.getString("text"))};const p=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;const setter=Object.getOwnPropertyDescriptor(p,'value')?.set;if(e.isContentEditable)e.textContent=value;else if(setter)setter.call(e,value);else return 'Elemento não editável';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'preenchido';})()"""); check(org.json.JSONTokener(raw).nextValue() == "preenchido") { "Elemento não encontrado ou inválido; use browser_upload para arquivos" }; return JSONObject().put("result", "preenchido") }
             "browser_scroll" -> { val x = args.optInt("x", 0).coerceIn(-20000, 20000); val y = args.optInt("y", 600).coerceIn(-20000, 20000); evaluate("window.scrollBy($x,$y); 'scrolled'") }
-            "browser_javascript" -> { check(scriptAllowed(mutable.value.url)) { "Autorize JavaScript do agente nas permissões deste site no navegador" }; val script = args.getString("script"); require(script.length <= 24000); return JSONObject().put("result", evaluate(script).take(60000)) }
+            "browser_javascript" -> return JSONObject().put("result", inspect(origin(mutable.value.url), "js", args.getString("script"), true))
+            "browser_devtools" -> {
+                val panel = args.getString("panel")
+                if (panel == "console") {
+                    val site = origin(mutable.value.url)
+                    check(site.isNotEmpty() && site == origin(view?.url.orEmpty()) && scriptAllowed(mutable.value.url)) { "Autorize o JavaScript da IA para este site em DevTools." }
+                    return JSONObject().put("result", JSONArray(messages.value.takeLast(30)))
+                }
+                require(panel in setOf("page", "dom", "network"))
+                return JSONObject().put("result", inspect(origin(mutable.value.url), panel, args.optString("selector"), true))
+            }
+            "browser_extension" -> {
+                val site = origin(mutable.value.url)
+                check(scriptAllowed(mutable.value.url))
+                val scripts = workbench.scripts(site).filter { workbench.allowed(it.id) }
+                when (args.getString("action")) {
+                    "list" -> return JSONObject().put("scripts", JSONArray(scripts.map { JSONObject().put("id", it.id).put("name", it.name) }))
+                    "run" -> {
+                        val script = scripts.first { it.id == args.getString("id") }
+                        return JSONObject().put("result", inspect(site, "js", script.source, true))
+                    }
+                    else -> error("Use list ou run")
+                }
+            }
             "browser_screenshot" -> {
                 val v = view!!; require(v.width > 0 && v.height > 0)
-                val scale = minOf(1f, 768f / v.width, 1200f / v.height)
+                val scale = if (lowMemory) minOf(1f, 540f / v.width, 900f / v.height)
+                    else minOf(1f, 768f / v.width, 1200f / v.height)
                 val bitmap = Bitmap.createBitmap((v.width * scale).toInt().coerceAtLeast(1), (v.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
                 try {
                     val canvas = android.graphics.Canvas(bitmap); canvas.scale(scale, scale); v.draw(canvas)
@@ -262,7 +439,7 @@ class LocalBrowserRuntime(private val context: Context) {
         return status()
         } finally { operations--; touch() }
     }
-    fun status(): JSONObject = JSONObject().put("url", mutable.value.url).put("title", mutable.value.title).put("active_tab", mutable.value.active).put("manual_control", mutable.value.manual).put("loading_progress", mutable.value.progress).put("pid", android.os.Process.myPid()).put("tabs", JSONArray(mutable.value.tabs.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) })).put("upload_authorization_pending", mutable.value.approval != null).put("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }))
+    fun status(): JSONObject = JSONObject().put("javascript_allowed", mutable.value.scriptAllowed).put("attached", visible && view != null).put("url", mutable.value.url).put("title", mutable.value.title).put("active_tab", mutable.value.active).put("manual_control", mutable.value.manual).put("loading_progress", mutable.value.progress).put("pid", android.os.Process.myPid()).put("tabs", JSONArray(mutable.value.tabs.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) })).put("upload_authorization_pending", mutable.value.approval != null).put("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }))
     suspend fun manualUpload(uri: Uri?) {
         if (uri == null) { pendingChooser?.onReceiveValue(null); pendingChooser = null; return }
         var name = "document"; var size = -1L
@@ -340,6 +517,7 @@ class LocalBrowserRuntime(private val context: Context) {
     private fun saveTransfers() { preferences.edit().putString("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }).toString()).apply() }
     fun detach(owner: Activity) {
         if (activity !== owner) return
+        debugging(false)
         activity = null
         onPicker = null
         onViewChanged = null
@@ -356,8 +534,9 @@ class LocalBrowserRuntime(private val context: Context) {
         activity?.finish(); activity = null
         Handler(Looper.getMainLooper()).postDelayed({ if (releasing) onRelease?.invoke() }, 150)
     }
-    fun destroy() { runCatching { context.unregisterReceiver(policyReceiver) }; idle?.cancel(); pendingPermission?.deny(); pendingPermission = null; pendingChooser?.onReceiveValue(null); pendingChooser = null; view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }; view = null; grants.values.forEach { it.delete() }; grants.clear(); grantNames.clear(); scope.cancel() }
+    fun destroy() { preview?.close(); parked.values.forEach { it.view.destroy() }; parked.clear(); debugging(false); clearConsole(); runCatching { context.unregisterReceiver(policyReceiver) }; idle?.cancel(); pendingPermission?.deny(); pendingPermission = null; pendingChooser?.onReceiveValue(null); pendingChooser = null; view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }; view = null; grants.values.forEach { it.delete() }; grants.clear(); grantNames.clear(); scope.cancel() }
     companion object Key : DependencyKey<LocalBrowserRuntime> {
+        const val IDLE_LIMIT = 30L * 60 * 1000
         override val liveValue get() = LocalBrowserRuntime(dependency(AppContext))
         override val testValue get(): LocalBrowserRuntime = error("WebView runtime is disabled under JVM tests")
         fun checkedUrl(value: String, blank: Boolean = false): String {

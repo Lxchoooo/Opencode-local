@@ -412,6 +412,11 @@ private fun HomeSessionStack(
             SessionView(
                 root,
                 navigationIcon = { HomeDrawerButton(store, view, usesSidebar) },
+                onNewChat = if (catchingUp || listContext.connection != null) null else ({
+                    val directory = root.state.session?.directory
+                    if (directory.isNullOrBlank()) view.startNewSessionFromDrawer()
+                    else view.startNewSessionInProject(directory)
+                }),
                 listContext = listContext,
                 onCatchUpOpen = if (catchingUp) onCatchUpOpen else null,
                 onConnectionAction = { action -> store.send(serverConnectionAction(action, store.state.server)) },

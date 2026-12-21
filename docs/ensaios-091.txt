@@ -1,0 +1,144 @@
+OpenCode Local Lab 0.9.1 | Linux x86_64 | 20/12/2026
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/intelligence.test.ts:
+(pass) incremental versions, no stale symbols, diagnostics and pages [58.00ms]
+(pass) refuse collisions, stale revisions, local shorthand and property changes [14.22ms]
+
+standalone/tests/guard.test.ts:
+(pass) lexical search preserves absolute line numbers and continuation [0.63ms]
+(pass) failure breaker separates operations and normalizes nested arguments [0.55ms]
+(pass) effort is reloaded for the next tool and migrates from legacy defaults [1.18ms]
+(pass) concurrent create, syntax, link and backup guards [11.86ms]
+(pass) profiles are bounded, critical pressure pauses indexing, and notes are root scoped [4.31ms]
+
+standalone/tests/checks.test.ts:
+(pass) topological ordering, verification dependencies, and background shell completion [4.41ms]
+(pass) external changes and changes made during checks invalidate evidence [2.57ms]
+(pass) checks with an inaccessible revision never report verified [0.41ms]
+(pass) declared inputs isolate invalidation, preserve priorities and propagate stale dependencies [5.82ms]
+(pass) exact input paths reject traversal and do not follow links [0.58ms]
+(pass) replanning carries forward evidence only for unchanged steps and prerequisites [1.88ms]
+(pass) exit zero cannot certify a missing, reused or replaced artifact [2.87ms]
+(pass) plain criteria and incomplete tests are not proof [2.23ms]
+(pass) output constraints reject ambiguous paths and invalid hashes [0.19ms]
+(pass) trees beyond the old low memory limit are checked and invalidate on edits [121.28ms]
+(pass) failures block dependent commands and stale output cannot be reused [4.69ms]
+tree 4095 Fast 61 ms
+tree 4095 Deep 38 ms
+tree 4095 Max 39 ms
+tree 4096 Fast 35 ms
+tree 4096 Deep 44 ms
+tree 4096 Max 42 ms
+tree 4097 Fast 44 ms
+tree 4097 Deep 39 ms
+tree 4097 Max 36 ms
+tree 5211 Fast 48 ms
+tree 5211 Deep 68 ms
+tree 5211 Max 54 ms
+tree 8193 Fast 85 ms
+tree 8193 Deep 90 ms
+tree 8193 Max 108 ms
+tree 50000 Fast 1011 ms
+tree 50000 Deep 563 ms
+tree 50000 Max 888 ms
+(pass) all three efforts handle boundary sizes in bounded pages [4430.74ms]
+(pass) metadata alone does not prove delivery [1.38ms]
+(pass) continuation honors the session, directory, cancellation and two-reminder ceiling [1.93ms]
+(pass) rejected replacements preserve an active step and its completion [0.77ms]
+
+standalone/tests/patch-journal.test.ts:
+(pass) restores a multi-file patch with no writes on an initial conflict [9.01ms]
+(pass) recovers confirmed writes after the original engine dies [16.28ms]
+(pass) refuses files with an unconfirmed publication, symbolic links and traversal IDs [0.75ms]
+(pass) a patch that exceeds coverage must not proceed silently [0.33ms]
+
+standalone/tests/openrouter-catalog.test.ts:
+(pass) retains account IDs and offers chat models with their published metadata [0.76ms]
+(pass) converts token prices and leaves invalid or missing prices unknown [0.20ms]
+
+standalone/tests/screen-scope.test.ts:
+(pass) screen access is bound to the engine invocation rather than caller arguments [0.04ms]
+
+ 29 pass
+ 0 fail
+ 185 expect() calls
+Ran 29 tests across 6 files. [4.98s]
+bun test v1.4.4 (38afee6c8)
+
+wait-reuse.test.ts:
+(pass) one active observer and delivery per session, agent, tool and target [9.22ms]
+(pass) bridge result identity preserves repo and run [1.05ms]
+
+ 2 pass
+ 0 fail
+ 31 expect() calls
+Ran 2 tests across 1 file. [178.00ms]
+Motor Linux, provedor simulado
+background_error PASS
+background PASS
+checks PASS
+delivery PASS
+context_index PASS
+edit PASS
+loop PASS
+patch PASS
+rollback PASS
+intel PASS
+syntax PASS
+review PASS
+permissions PASS
+checkpoint PASS
+write_checkpoint PASS
+shell_environment PASS
+github_wait_restart PASS
+apklint_wait_restart PASS
+wait_cancel PASS
+wait_revoked PASS
+wait_reapprove PASS
+wait_compaction PASS
+wait_reuse PASS
+Both free GLMs resolved and GLM Latest was selected by its exact ID.
+New release appeared and the withdrawn model disappeared without restarting the engine.
+Kotlin isolado, JVM -Xmx64m
+JUnit version 4.13.2
+......
+Time: 0.651
+
+OK (6 tests)
+
+JUnit version 4.13.2
+....
+Time: 0.148
+
+OK (4 tests)
+
+Fast | entradas, versão, resultado, mediana ms, mediana de pico RSS MiB
+4096 base {'passed'} 57.6 54.0
+4096 lab {'passed'} 51.6 54.6
+5211 base {'unverified'} 36.8 50.9
+5211 lab {'passed'} 69.5 55.8
+50000 base {'unverified'} 64.0 60.5
+50000 lab {'passed'} 619.0 72.9
+Modelo real, projeto sintético, última tentativa
+tiny.gguf: OK
+{"status":"ok"}{"calls": [["read", "completed", "source.txt"], ["write", "completed", "result.txt"]], "expected_files_only": true, "final_reply_present": true, "content_matches": false, "source_preserved": true, "tool_sequence_verified": false, "streamed": true, "errors": [], "passed": false, "model": "qwen3-local", "android_guidance": true, "elapsed_seconds": 28.41}
+ARM64 | nome e bytes
+libgit.so 3694216
+libocwireproxy.so 10719408
+libopencode.so 144318840
+libocspake.so 102096
+libocwgcf.so 15037288
+librg.so 4575968
+libocpty.so 11144
+libgit.so=3874094c9d8fd451bb79b958d3b4e7059a824e5e3cfc42cbded0a35365211cc3
+libocpty.so=0d7e57ab0d0353f97b27fb20038fd5a789ffaa71ff66098ba4d2b62c12deecb2
+libocspake.so=773d35c0ffc87102df7bc08e681cc3279dac1a26a17b7e2a76b70c3aca175950
+libocwgcf.so=4efe9a377fd67f82b992175dddfa5c479227bb4261abef632efd424f7525658a
+libocwireproxy.so=d04b32a6f59e4530f3b1bbb88fb8d31918820f0de9103aa75c7943c636e91e18
+libopencode.so=6f182b00ef84fe58211573a8747c3010097978f1d2f4f6b827cc14bc51ed7908
+librg.so=a005d94b90e51f6849f3b7a68f9d3f72f733c31663d02a007b3e9ca4bdacbe66
+Gradle
+assembleLab - Assembles main output for variant lab
+> Failed to install the following Android SDK packages as some licences have not been accepted.
+     platforms;android-37.1 Android SDK Platform 37.1

@@ -2,6 +2,7 @@
 // Never use ts.sys, automatic type acquisition, project plugins or project-owned tsconfig.
 import { createHash } from "node:crypto"
 import path from "node:path"
+import { resourceBudget } from "./effort"
 
 export const versionOf = (text: string) => createHash("sha256").update(text).digest("hex")
 type Source = {file: string, text: string}
@@ -152,9 +153,10 @@ export async function analyze(sources: Source[], query: Query, ts:any): Promise<
       next:count>skip+rows.length?skip+rows.length:undefined}),replacement}
   } finally {
     clearTimeout(cached.timer)
-    if(sources.reduce((n,s)=>n+s.text.length,0)>256*1024 || query.action==="rename_local") release()
+    const budget=resourceBudget()
+    if(sources.reduce((n,s)=>n+s.text.length,0)>budget.cacheChars || query.action==="rename_local") release()
     else {
-      cached.timer=setTimeout(release,15000)
+      cached.timer=setTimeout(release,budget.ttl)
       cached.timer.unref()
     }
   }

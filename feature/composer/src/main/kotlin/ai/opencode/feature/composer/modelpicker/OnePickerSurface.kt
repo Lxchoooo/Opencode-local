@@ -1,5 +1,6 @@
 package ai.opencode.feature.composer.modelpicker
 
+import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.openCodeFieldContainer
 import ai.opencode.core.ui.OpenCodeTextFieldDefaults
 import ai.opencode.core.ui.OpenCodeShape
@@ -17,6 +18,7 @@ import ai.opencode.core.ui.excludedFromDrawerPan
 import ai.opencode.core.ui.openCodeTapTarget
 import ai.opencode.feature.composer.R
 import ai.opencode.server.model.ModelProviderGroup
+import ai.opencode.server.model.savedLevel
 import ai.opencode.server.model.ModelSearch
 import ai.opencode.server.model.OpenCodeModel
 import androidx.compose.foundation.background
@@ -64,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
@@ -408,6 +411,7 @@ class OnePickerCatalogCache {
         val recentLimit: Int,
         val showsAllModels: Boolean,
         val frozen: List<ModelPickerSection>?,
+        val harnessEffort: ai.opencode.server.model.HarnessEffort? = null,
     ) {
         /**
          * The catalog's inputs as they are now, listing [recents] as the picker's recent rows and
@@ -422,6 +426,7 @@ class OnePickerCatalogCache {
             currentModelID = state.currentModelInfo?.id,
             currentLevel = state.currentLevel,
             modelVariants = state.modelVariants,
+            harnessEffort = state.harnessEffort,
             filter = state.modelFilter,
             recentLimit = OnePickerTunables.RECENTS,
             showsAllModels = OnePickerTunables.SHOWS_ALL_MODELS,
@@ -498,43 +503,58 @@ internal fun ModelPickerState.onePickerSnapshotSections(sections: List<ModelPick
     val currentID = currentModelInfo?.id
     val favorites = favoriteModelIDs
     val query = modelFilter
+    val requestedLevel = if (query.isBlank()) null else ModelSearch.parseLevelQuery(query).level
+    val scales = HashMap<List<String>,ModelLevelScale>()
+    val titles = HashMap<String,String>()
+    val names = HashMap<String,String>()
     var highlightedCurrentYet = false
-    return sections.map { section ->
+    // Keep the first copy in Favorites or Recent and skip the duplicate in the provider list.
+    val displayed = HashSet<String>()
+    return sections.mapNotNull { section ->
         val mixesProviders = section.kind !is ModelPickerSection.Kind.Provider
         val prefix = when (section.kind) {
             ModelPickerSection.Kind.Favorites -> "model-favorite"
             ModelPickerSection.Kind.Recent -> "model-recent"
             else -> "model-row"
         }
-        val duplicateShortNames = section.models.groupingBy { it.shortName }.eachCount().filterValues { it > 1 }.keys
-        val rows = section.models.map { model ->
-            val scale = ModelLevelScale(model.variants)
-            val parsed = OnePickerCatalog.parsedSearchLevel(query, model)
-            val shown = if (parsed.matched) parsed.level else rememberedLevel(model)
-            val providerTitle = ModelProviderGroup.title(model.providerID)
-            val needsSubtitle = mixesProviders || model.shortName in duplicateShortNames
+        val duplicateShortNames = section.models.groupingBy { names.getOrPut(it.id) { it.shortName } }.eachCount().filterValues { it > 1 }.keys
+        val rows = section.models.mapNotNull row@{ model ->
+            if (!displayed.add(model.id)) return@row null
+            val scale = scales.getOrPut(model.variants) { ModelLevelScale(model.variants) }
+            val matched = scale.isAdjustable && requestedLevel != null
+            val shown = when {
+                !scale.isAdjustable -> null
+                requestedLevel != null -> ModelSearch.resolveVariant(requestedLevel, model)
+                currentID == model.id -> currentLevel?.takeIf { it in model.variants }
+                else -> model.savedLevel(modelVariants)
+            }
+            val operational = if (scale.isAdjustable) null else harnessEffort
+            val providerTitle = titles.getOrPut(model.providerID) { ModelProviderGroup.title(model.providerID) }
+            val short = names.getValue(model.id)
+            val needsSubtitle = mixesProviders || short in duplicateShortNames
             val isPrimaryCurrent = model.id == currentID && !highlightedCurrentYet
             if (isPrimaryCurrent) highlightedCurrentYet = true
             OnePickerRowItem(
                 sectionID = section.id,
                 idPrefix = prefix,
                 model = model,
-                shortName = model.shortName,
+                shortName = short,
                 providerTitle = providerTitle,
                 providerSubtitle = if (needsSubtitle) (if (mixesProviders) providerTitle else model.modelID) else null,
                 isCurrent = isPrimaryCurrent,
                 isFavorite = model.id in favorites,
                 inFavoritesSection = section.kind == ModelPickerSection.Kind.Favorites,
-                isAdjustable = scale.isAdjustable,
+                isAdjustable = scale.isAdjustable || operational != null,
                 shownLevel = shown,
-                levelLabel = ModelLevelScale.label(shown),
-                hasParsedSearchLevel = parsed.matched,
+                levelLabel = operational?.let { localized(it.labelResource()) } ?: ModelLevelScale.label(shown),
+                operationalEffort = operational,
+                hasParsedSearchLevel = matched,
                 showsArc = OnePickerTunables.ROW_SHOWS_ARC,
                 rowHeight = OnePickerTunables.ROW_HEIGHT,
                 levelAlpha = OnePickerTunables.LEVEL_ALPHA,
             )
         }
-        OnePickerSectionSnapshot(section.id, section.title, rows)
+        if (rows.isNotEmpty()) OnePickerSectionSnapshot(section.id, section.title, rows) else null
     }
 }
 
@@ -560,10 +580,31 @@ private fun OnePickerPanelContent(
 
     // The catalog and its row snapshots, rebuilt only when one of their inputs changes.
     val frozen = if (!controller.isOpen && !isSheetFallback) controller.frozenSections else null
-    val key = OnePickerCatalogCache.Key(state, controller.recentsAtOpen, frozen)
-    val catalog = controller.catalogCache.catalog(key) { OnePickerCatalogCache.build(key, state) }
+    var filter by remember(controller.openGeneration) { mutableStateOf(PickerFilter.All) }
+    val recents = controller.recentsAtOpen
+    val visible = remember(state.models, state.modelVisibility, state.showsAllModels, state.currentModel) { state.pickerModels }
+    val filtered = remember(visible, filter, state.favoriteModelIDs, recents) {
+        val ids = recents.toSet()
+        if (filter == PickerFilter.All) visible else visible.filter { filter.accepts(it, state.favoriteModelIDs, ids) }
+    }
+    val key = OnePickerCatalogCache.Key(state, recents, frozen)
+    val catalog = if (filter == PickerFilter.All || frozen != null)
+        controller.catalogCache.catalog(key) { OnePickerCatalogCache.build(key, state) }
+    else remember(key, filter) {
+        val selected = if (key.filter.isNotBlank()) {
+            OnePickerCatalog.sections(filtered, key.favorites, recents, key.currentModelID, key.filter)
+        } else {
+            val models = if (filter == PickerFilter.Recent) {
+                val byID = filtered.associateBy { it.id }
+                recents.distinct().mapNotNull(byID::get)
+            } else filtered
+            if (models.isEmpty()) emptyList() else listOf(ModelPickerSection(ModelPickerSection.Kind.SearchResults, models))
+        }
+        OnePickerCatalogCache.Catalog(selected, state.onePickerSnapshotSections(selected))
+    }
     val isSearching = state.modelFilter.trim().isNotEmpty()
-    val hiddenModelCount = state.hiddenModelCount
+    val resultCount = if (isSearching) catalog.snapshots.firstOrNull()?.rows?.size ?: 0 else filtered.size
+    val hiddenModelCount = if (filter == PickerFilter.All) state.models.size - visible.size else 0
     val footer = if (hiddenModelCount > 0) OnePickerFooterSnapshot(hiddenModelCount, state.showsAllModels) else null
     val showsSpinner = state.isLoadingModels && state.models.isEmpty()
     val showsEmptyState = catalog.sections.isEmpty() && !state.isLoadingModels && hiddenModelCount == 0
@@ -602,19 +643,22 @@ private fun OnePickerPanelContent(
         val morph = morph()
         val currentHeight = maxHeight.value.toDouble()
         val bottomReserved = max(60.0, morph.composerControlsClearance)
-        val windowListHeight = max(0.0, currentHeight - 24 - bottomReserved)
+        val filterHeight = if (currentHeight - bottomReserved >= 165) 48.0 else 0.0
+        val handleHeight = if (isSheetFallback) 0 else 24
+        val windowListHeight = max(0.0, currentHeight - handleHeight - bottomReserved - filterHeight)
         val layoutListHeight = morph.fixedListLayoutHeight ?: max(windowListHeight, 120.0)
         val curtain = morph.fixedListLayoutHeight != null && windowListHeight + 2 < layoutListHeight
         val fade = min(OnePickerTunables.EDGE_FADE, windowListHeight / 2)
 
         Column(Modifier.fillMaxSize()) {
-            OnePickerGrabber(controller, isSheetFallback, finishInteractiveDrag)
+            if (!isSheetFallback) OnePickerGrabber(controller, false, finishInteractiveDrag)
+            if (filterHeight > 0) PickerFilters(filter, resultCount) { filter = it }
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(windowListHeight.dp)
                     .clipToBounds()
-                    .onePickerEdgeFade(top = scrollEdges.topOverflow, bottom = scrollEdges.bottomOverflow || curtain, fade = fade),
+                    .onePickerEdgeFade(scrollEdges.topOverflow, scrollEdges.bottomOverflow || curtain, fade, OnePickerSurfaceDefaults.color),
             ) {
                 if (showsSpinner) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp))
@@ -622,7 +666,8 @@ private fun OnePickerPanelContent(
                     OnePickerListView(
                         sections = catalog.snapshots,
                         openGeneration = controller.openGeneration,
-                        isSearching = isSearching,
+                        isSearching = isSearching || filter != PickerFilter.All,
+                        resetKey = filter.name + ":" + state.modelFilter,
                         scrollDisabled = false,
                         bottomFooterRow = footer,
                         actions = listActions,
@@ -630,7 +675,11 @@ private fun OnePickerPanelContent(
                     )
                     if (showsEmptyState) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ModelListEmptyState(state, includesLoadError = true, onTryAgain = { onEvent(ModelPickerEvent.ModelListOpened) })
+                            if (filter != PickerFilter.All) {
+                                Text(stringResource(R.string.picker_reset), color = OpenCodeTheme.colors.link,
+                                    style = OpenCodeTextStyles.footnote,
+                                    modifier = Modifier.clickable { filter = PickerFilter.All }.padding(16.dp))
+                            } else ModelListEmptyState(state, includesLoadError = true, onTryAgain = { onEvent(ModelPickerEvent.ModelListOpened) })
                         }
                     }
                 }
@@ -660,7 +709,7 @@ private fun OnePickerPanelContent(
                         onHideKeyboard()
                     },
                     onSubmit = {
-                        val pick = ModelSearch.resolvePick(state.pickerModels, state.modelFilter, state.favoriteModelIDs, controller.recentsAtOpen)
+                        val pick = ModelSearch.resolvePick(filtered, state.modelFilter, state.favoriteModelIDs, controller.recentsAtOpen)
                         if (pick != null) {
                             val level = if (pick.hasExplicitLevel) pick.variant else state.rememberedLevel(pick.model)
                             controller.frozenSections = catalog.sections
@@ -675,28 +724,19 @@ private fun OnePickerPanelContent(
 }
 
 /** Fades rows into the top/bottom edges when they overflow there. */
-private fun Modifier.onePickerEdgeFade(top: Boolean, bottom: Boolean, fade: Double): Modifier {
+private fun Modifier.onePickerEdgeFade(top: Boolean, bottom: Boolean, fade: Double, panel: Color): Modifier {
     if ((!top && !bottom) || fade <= 0) return this
-    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
+    return drawWithCache {
+        val height = minOf(fade.dp.toPx(), size.height / 2)
+        val clear = panel.copy(alpha = 0f)
+        val upper = Brush.verticalGradient(listOf(panel,clear), 0f, height)
+        val lower = Brush.verticalGradient(listOf(clear,panel), size.height - height, size.height)
+        onDrawWithContent {
             drawContent()
-            val fadePx = fade.dp.toPx()
-            if (top) {
-                drawRect(
-                    Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fadePx),
-                    size = size.copy(height = fadePx),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-            if (bottom) {
-                drawRect(
-                    Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fadePx, endY = size.height),
-                    topLeft = Offset(0f, size.height - fadePx),
-                    size = size.copy(height = fadePx),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
+            if (top) drawRect(upper, size = size.copy(height = height))
+            if (bottom) drawRect(lower, topLeft = Offset(0f,size.height-height), size = size.copy(height = height))
         }
+    }
 }
 
 /**

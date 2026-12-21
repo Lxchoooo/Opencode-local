@@ -64,6 +64,14 @@ data class OpenCodeModelRef(
     fun sameModel(other: OpenCodeModelRef): Boolean = id == other.id && providerID == other.providerID
 }
 
+enum class HarnessEffort(val id: String) {
+    Light("light"), Standard("standard"), Thorough("thorough");
+
+    companion object {
+        fun fromID(id: String?) = entries.firstOrNull { it.id == id }
+    }
+}
+
 data class OpenCodeModel(
     val modelID: String,
     val providerID: String,
@@ -80,6 +88,8 @@ data class OpenCodeModel(
     val canonicalProviderID: String? = null,
     val catalogStatus: String = "active",
     val catalogEnabled: Boolean = true,
+    /** All reported token price tiers are zero. Unknown and missing prices never qualify. */
+    val zeroTokenCost: Boolean = false,
 ) {
     /** The catalog key: unique per provider, unlike [modelID]. */
     val key: String get() = catalogID ?: modelID
@@ -181,6 +191,10 @@ object ModelVariant {
     private val order = listOf("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 
     fun label(id: String): String = when (id) {
+        "minimal" -> localized(R.string.server_model_variant_minimal)
+        "low" -> localized(R.string.server_model_variant_low)
+        "medium" -> localized(R.string.server_model_variant_medium)
+        "high" -> localized(R.string.server_model_variant_high)
         "none" -> localized(R.string.server_model_variant_off)
         "xhigh" -> localized(R.string.server_model_variant_extra_high)
         "max" -> localized(R.string.server_model_variant_max)
@@ -287,9 +301,10 @@ data class OpenCodeJob(
     val isRunning: Boolean,
     val childSessionID: String? = null,
     val startedAt: Instant? = null,
+    val title: String? = null,
 ) {
     enum class Kind(val rawValue: String) {
-        Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), Unknown("");
+        Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), AndroidWait("android_wait"), Unknown("");
 
         companion object {
             fun of(raw: String): Kind = entries.firstOrNull { it.rawValue == raw } ?: Unknown

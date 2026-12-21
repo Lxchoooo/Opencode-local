@@ -283,7 +283,12 @@ fun HomeDrawer(
         }
         listed
     }
+    var filter by remember(serverID) { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var choosing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val folders by store.observe { state -> state.sessions.filter { !it.isArchived && it.parentID == null }.map { it.directory }.distinct() }
     val inputs = DrawerListInputs(
+        filterFolder = if (sessionListOn) null else filter,
+        dated = !sessionListOn,
         sessionList = if (sessionListOn) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
@@ -389,19 +394,47 @@ fun HomeDrawer(
                         DrawerSelectionBar(count = shownCount, onClose = selection::clear, actions = main, overflow = overflow)
                     },
                 ) {
-                    val titleModifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = DrawerMetrics.textInset, end = DrawerSearchPillDefaults.size + DrawerTunables.searchGap)
-                        .drawerSearchTitleFade(viewState.search)
-                    ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = titleModifier)
-                    DrawerSearchPill(
-                        state = viewState.search,
-                        text = search,
-                        onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
-                        reducedMotion = reducedMotion,
-                        onEnd = viewState::endSearch,
-                        keyboardHold = viewState.keyboardHold,
-                    )
+                    val p = OpenCodeTheme.colors
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 7.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = Modifier.weight(1f))
+                            androidx.compose.material3.IconButton(onClick = viewState::startNewSessionFromDrawer, enabled = !disconnected) {
+                                OpenCodeIcon(SFSymbol.SquareAndPencil, stringResource(R.string.drawer_create_conversation), size = 21.dp)
+                            }
+                        }
+                        if (!viewState.search.isSearching) {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                                .background(p.text.copy(alpha = .055f), RoundedCornerShape(11.dp))
+                                .clickable { viewState.search.isSearching = true }
+                                .heightIn(min = 48.dp).padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                OpenCodeIcon(SFSymbol.Magnifyingglass, null, size = 18.dp, tint = p.secondaryText)
+                                Text(stringResource(R.string.drawer_search_conversations), style = OpenCodeTextStyles.subheadline, color = p.secondaryText)
+                            }
+                        } else {
+                            DrawerSearchPill(state = viewState.search, text = search,
+                                onTextChange = { store.send(HomeFeature.Action.SearchChanged(it)) },
+                                reducedMotion = reducedMotion, onEnd = viewState::endSearch,
+                                keyboardHold = viewState.keyboardHold)
+                        }
+                        if (!inboxSidebarOn && !sessionListOn) Box {
+                            Row(Modifier.fillMaxWidth().clickable { choosing = true }.heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                                OpenCodeIcon(SFSymbol.Folder, null, size = 19.dp)
+                                Text(filter?.substringAfterLast('/') ?: stringResource(R.string.drawer_project_filter),
+                                    Modifier.weight(1f), style = OpenCodeTextStyles.subheadline, color = p.text, maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                OpenCodeIcon(SFSymbol.ChevronDown, null, size = 15.dp)
+                            }
+                            androidx.compose.material3.DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.drawer_project_filter)) },
+                                    onClick = { filter = null; choosing = false })
+                                for (folder in folders) androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(folder.substringAfterLast('/').ifBlank { folder }) },
+                                    onClick = { filter = folder; choosing = false })
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -472,8 +505,7 @@ fun HomeDrawer(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawerNewSessionButton(enabled = !disconnected, onClick = viewState::startNewSessionFromDrawer)
-                Spacer(Modifier.weight(1f))
+                Box(Modifier.weight(1f)) { DrawerNewSessionButton(enabled = !disconnected, onClick = viewState::startNewSessionFromDrawer) }
                 DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
             }
             }
@@ -536,17 +568,17 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
     val height = DrawerTunables.footerHeight.value
     val bearing = DrawerTunables.footerGlyphBearing.value * glyph / 17f
     val rise = DrawerTunables.footerGlyphRise.value * glyph / 17f
-    val tint = if (enabled) colors.text else colors.tertiaryText
-    val newSession = stringResource(R.string.drawer_new_session)
+    val tint = if (enabled) colors.canvas else colors.tertiaryText
+    val newSession = stringResource(R.string.drawer_create_conversation)
     Surface(
         // The desktop's floating control: the popover fill, hairline ring and a soft shadow, at the
         // floating panels' radius so the tall footer buttons don't read as keys.
         shape = RoundedCornerShape(OpenCodeRadius.panel),
-        color = OpenCodeSurfaces.color,
+        color = colors.text,
         border = OpenCodeSurfaces.border,
         shadowElevation = OpenCodeSurfaces.raisedShadow,
         contentColor = tint,
-        modifier = Modifier
+        modifier = Modifier.fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .openCodeTapTarget()
             .testTag("drawer-new-session")
@@ -558,14 +590,14 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
             },
     ) {
         Row(
-            Modifier
+            Modifier.fillMaxWidth()
                 .heightIn(min = DrawerTunables.footerHeight)
                 .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
             OpenCodeIcon(
-                SFSymbol.SquareAndPencil,
+                SFSymbol.Plus,
                 contentDescription = null,
                 size = glyph.dp,
                 tint = tint,

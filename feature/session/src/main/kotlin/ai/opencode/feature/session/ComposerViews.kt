@@ -122,7 +122,7 @@ enum class ComposerTextStyle(val rawValue: String) {
 object ComposerTunables {
     const val barHeight = 56f
     /** The desktop dock's 12. */
-    const val cornerRadius = 12f
+    const val cornerRadius = 16f
     val textStyle = ComposerTextStyle.body
 
     const val horizontalMargin = 20f
@@ -465,7 +465,7 @@ sealed interface ComposerTrailingControl {
     @Composable
     fun foreground(): Color = when (this) {
         Mic -> OpenCodeTheme.colors.secondaryText
-        is Send -> if (enabled) OpenCodeTheme.colors.sendButtonForeground else OpenCodeTheme.colors.secondaryText
+        is Send -> OpenCodeTheme.colors.sendButtonForeground
         Stop, Call -> OpenCodeTheme.colors.canvas
     }
 
@@ -671,7 +671,7 @@ fun ComposerTrailingLabel(
     val blend = Motion.swap.animation<Color>(MotionPhase.Enter, reduceMotion)
     val foreground by animateColorAsState(control.foreground(), blend, label = "trailingForeground")
     val background by animateColorAsState(
-        if (dimmedSend) OpenCodeSurfaces.neutralFill else control.background(),
+        if (dimmedSend) colors.sendButtonBackground.copy(alpha = 0.82f) else control.background(),
         blend,
         label = "trailingBackground",
     )

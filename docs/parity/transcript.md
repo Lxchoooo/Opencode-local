@@ -164,3 +164,20 @@ German stamps writing “08:24” for iOS's “8:24” (`followsTheLocale`).
 ## Android standalone · 0.7 recovery
 
 See [reconstruction status](../CHAT_FEATURES_STATUS.md) for Android-only changes and tests.
+
+Android standalone shows an acknowledged GitHub Actions or APKLint observation as monitoring started and keeps its run link when available. The eventual status comes from the engine's separate observation result.
+
+
+## Android Lab 0.9.6
+
+Code blocks have a separate folding header with language, line count and copy action. Group labels show a summary of tool types.
+
+
+### Android Local Lab 0.9.7
+
+ToolRows displays compact command summaries and a disclosure for full output. MarkdownBlockView adds line numbers, language badges, and a full-screen reader. ReplyActions tracks a local vote only.
+
+
+### Android Lab 0.9.8
+
+MarkdownBlockView adds a single web preview action via the host and MarkdownPresentation adds web syntax colors.

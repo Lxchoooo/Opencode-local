@@ -1,0 +1,14 @@
+<resources>
+    <string name="session_plus_title">Add to chat</string>
+    <string name="session_plus_tools">Tools</string>
+    <string name="session_plus_snippet">Code snippet</string>
+    <string name="session_plus_folder">Working folder</string>
+    <string name="session_plus_import">Import a folder from this device</string>
+    <string name="session_plus_hint">Local projects are edited directly. Device folders are imported as private copies. Switching folders changes where the agent works.</string>
+    <string name="session_plus_projects">Projects</string>
+    <string name="session_plus_error">Could not open the folder. Check permissions and available space.</string>
+    <string name="session_plus_busy">Wait for the current task to finish.</string>
+    <string name="session_plus_session">Session</string>
+    <string name="session_plus_shell">Shell</string>
+    <string name="session_plus_unavailable">This server could not switch folders. Try in a new chat.</string>
+</resources>

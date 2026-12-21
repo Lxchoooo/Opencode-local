@@ -36,6 +36,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import java.util.Base64
@@ -101,6 +104,7 @@ internal data class JobInfo(
     val status: String,
     val childSessionID: String? = null,
     val time: Time? = null,
+    val title: String? = null,
 ) {
     @Serializable
     data class Time(val started: Double? = null)
@@ -112,6 +116,7 @@ internal data class JobInfo(
         isRunning = status == "running",
         childSessionID = childSessionID,
         startedAt = time?.started?.let(::instantFromMillis),
+        title = title,
     )
 }
 
@@ -220,6 +225,19 @@ internal data class SessionPayload(
 @Serializable
 internal data class RevertPayload(val messageID: String)
 
+// Keep the optional cost wire field tolerant of older and third-party servers.
+internal fun JsonElement?.isZeroTokenPrice(): Boolean {
+    val tiers = this as? JsonArray ?: return false
+    fun zero(value: JsonElement?): Boolean =
+        value is JsonPrimitive && !value.isString && value.doubleOrNull == 0.0
+    return tiers.isNotEmpty() && tiers.all { element ->
+        val tier = element as? JsonObject ?: return@all false
+        val cache = tier["cache"]
+        zero(tier["input"]) && zero(tier["output"]) &&
+            (cache == null || (cache is JsonObject && cache.values.all(::zero)))
+    }
+}
+
 @Serializable
 internal data class ModelInfoPayload(
     val id: String? = null,
@@ -233,6 +251,7 @@ internal data class ModelInfoPayload(
     val capabilities: Capabilities? = null,
     val limit: Limit? = null,
     val variants: List<Variant>? = null,
+    val cost: JsonElement? = null,
 ) {
     @Serializable data class Capabilities(val input: List<String>? = null)
     @Serializable data class Limit(val context: Int? = null)
@@ -266,6 +285,7 @@ internal data class ModelInfoPayload(
 
     fun model(version: String?): OpenCodeModel =
         OpenCodeModel(
+            zeroTokenCost = enabled && cost.isZeroTokenPrice(),
             catalogStatus = status,
             catalogEnabled = enabled,
             modelID = modelID,

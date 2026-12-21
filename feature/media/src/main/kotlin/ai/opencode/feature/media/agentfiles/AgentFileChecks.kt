@@ -48,13 +48,13 @@ class AgentFileChecks(
 ) {
     sealed interface Result {
         /** There, at [reference] (a bare name found in a subfolder resolves to its path). */
-        data class Found(val reference: AgentFileReference) : Result
+        data class Found(val reference: AgentFileReference, val bytes: Long? = null) : Result
         data object Missing : Result
     }
 
     sealed interface Status {
         /** Its card and link show and open [reference]: checked and there, or a file that isn't checked. */
-        data class Found(val reference: AgentFileReference) : Status
+        data class Found(val reference: AgentFileReference, val bytes: Long? = null) : Status
         data object Missing : Status
         /** Not checked yet, so whether it's there isn't known. */
         data object Pending : Status
@@ -84,7 +84,7 @@ class AgentFileChecks(
         if (target != null && AgentImageKey(server.persistenceID, target.absolutePath) in missingTargets) return Status.Missing
         if (directory == null || !checks(reference, directory)) return Status.Found(reference)
         return when (val result = results[key(server, directory, reference, folders)]?.result) {
-            is Result.Found -> Status.Found(result.reference)
+            is Result.Found -> Status.Found(result.reference, result.bytes)
             Result.Missing -> Status.Missing
             null -> Status.Pending
         }
@@ -172,7 +172,8 @@ class AgentFileChecks(
     /** Not checked yet, or missing when the folder has changed since. */
     private fun isStale(key: FileKey, server: OpenCodeServer, directory: String): Boolean {
         val checked = results[key] ?: return true
-        return checked.result == Result.Missing && checked.generation < generation(server, directory)
+        return (checked.result == Result.Missing || (checked.result as? Result.Found)?.bytes != null) &&
+            checked.generation < generation(server, directory)
     }
 
     /** The agent may have changed files in [directory]. Safe from any thread. */
@@ -227,8 +228,8 @@ class AgentFileChecks(
             }
             val request = server.fileReadRequest(target) ?: return Result.Found(reference)
             try {
-                AgentFileLoader.probe(request, server, client = client)
-                return Result.Found(reference)
+                val probe = AgentFileLoader.probe(request, server, client = client)
+                return Result.Found(reference, probe.size)
             } catch (error: AgentFileError.NotFound) {
                 if (!isBareName(reference.path)) return Result.Missing
             } catch (error: AgentFileError) {
@@ -305,7 +306,13 @@ fun CheckedAgentFiles(
     val folders = LocalAgentFileFolders.current
     val shown = checks.shown(server, directory, files, folders)
     Box(Modifier.fillMaxWidth()) {
-        if (shown.isNotEmpty()) content(shown)
+        if (shown.isNotEmpty()) {
+            val sizes = files.mapNotNull { file ->
+                val found = checks.status(server, directory, file, folders) as? AgentFileChecks.Status.Found
+                found?.bytes?.let { found.reference.path to it }
+            }.toMap()
+            androidx.compose.runtime.CompositionLocalProvider(LocalCardSizes provides sizes) { content(shown) }
+        }
         if (server == null || directory == null) return@Box
         val needed = remember(files, directory) {
             val needed = mutableListOf<AgentFileReference>()

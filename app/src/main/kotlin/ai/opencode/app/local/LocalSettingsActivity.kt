@@ -5,14 +5,18 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.ui.OpenCodeAppTheme
 import ai.opencode.core.ui.*
 import ai.opencode.feature.settings.*
+import ai.opencode.server.OpenCodeClient
+import ai.opencode.server.OpenCodeClientError
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import android.Manifest
+import kotlinx.coroutines.ensureActive
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -57,7 +61,6 @@ class LocalSettingsActivity : ComponentActivity() {
     private var draft by mutableStateOf("")
     private var discard by mutableStateOf(false)
     private var editorReload by mutableStateOf<String?>(null)
-    private var strategy by mutableStateOf("Deep")
     private var responseLanguage by mutableStateOf("")
     private var project by mutableStateOf("default")
     private var projects by mutableStateOf<List<String>>(emptyList())
@@ -65,6 +68,42 @@ class LocalSettingsActivity : ComponentActivity() {
     private var confirmProjectConfig by mutableStateOf(false)
     private var sessions by mutableStateOf<List<LocalSessionFiles.Session>>(emptyList())
     private var pendingExport: File? = null
+    private val sampleExporter = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) operation(manual = true) {
+            val history = ForegroundMemoryMonitor.history.value
+            withContext(Dispatchers.IO) {
+                checkNotNull(contentResolver.openOutputStream(uri,"wt")).bufferedWriter().use { it.write(history.csv()) }
+            }
+            output = getString(R.string.oc_memory_saved, history.points.size)
+        }
+    }
+    private var runUrl by mutableStateOf("")
+    private var artifacts by mutableStateOf<List<GithubArtifact>>(emptyList())
+    private var selectedArtifact: GithubArtifact? = null
+    private val artifactExporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val selected = selectedArtifact
+        selectedArtifact = null
+        if (uri != null && selected != null) operation(manual = true) {
+            withContext(Dispatchers.IO) {
+                val temp = selected.download(GithubRunReader(device.files),cacheDir)
+                try {
+                    val job = kotlinx.coroutines.currentCoroutineContext()
+                    checkNotNull(contentResolver.openOutputStream(uri,"wt")).use { stream ->
+                        temp.inputStream().use { input ->
+                            val buffer = ByteArray(65536)
+                            while (true) {
+                                job.ensureActive()
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                stream.write(buffer,0,n)
+                            }
+                        }
+                    }
+                } finally { temp.delete() }
+            }
+            output = getString(R.string.oc_artifact_saved, selected.digest)
+        }
+    }
     private val adb by lazy { dependency(WirelessAdb) }
     private val warp by lazy { dependency(LocalWarpManager) }
     private var warpReady by mutableStateOf(false)
@@ -84,7 +123,8 @@ class LocalSettingsActivity : ComponentActivity() {
     }
     private var connected by mutableStateOf(false)
     private val bridge by lazy { dependency(LocalDeviceBridge) }
-    private var adbChat by mutableStateOf(true)
+    private var diagnosticsOnly by mutableStateOf(true)
+    private var adbChat by mutableStateOf(false)
     private var rootChat by mutableStateOf(false)
     private var defaultModel by mutableStateOf("")
     private var defaultAgent by mutableStateOf("")
@@ -136,13 +176,53 @@ class LocalSettingsActivity : ComponentActivity() {
             }
         }
     }
+    private val jsonSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importConversation(uri, markdown = false)
+    }
+    private val markdownSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importConversation(uri, markdown = true)
+    }
+
+    private fun importConversation(uri: Uri, markdown: Boolean) = operation {
+        val selectedProject = project
+        val payload = try {
+            withContext(Dispatchers.IO) {
+                val text = contentResolver.openInputStream(uri)?.use(LocalSessionImport::read)
+                    ?: throw LocalSessionImport.Invalid()
+                val directory = WorkspaceRoot(device.files.resolve("projects")).project(selectedProject).path
+                if (markdown) {
+                    val title = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0)?.substringBeforeLast('.') else null }
+                    LocalSessionImport.markdown(
+                        text, title.orEmpty().ifBlank { getString(R.string.local_settings_import_markdown) },
+                        directory, System.currentTimeMillis(),
+                    )
+                } else {
+                    LocalSessionImport.json(text, directory)
+                }
+            }
+        } catch (_: LocalSessionImport.Invalid) {
+            throw IllegalArgumentException(getString(R.string.local_settings_import_invalid))
+        } catch (_: LocalSessionImport.TooLarge) {
+            throw IllegalArgumentException(getString(R.string.local_settings_import_size))
+        }
+        val engine = dependency(LocalEngineClient).start()
+        val imported = try {
+            dependency(OpenCodeClient).importSession(engine, payload)
+        } catch (error: OpenCodeClientError) {
+            if (error.statusCode == 409) throw IllegalStateException(getString(R.string.local_settings_import_duplicate))
+            if (error.statusCode == 400) throw IllegalArgumentException(getString(R.string.local_settings_import_invalid))
+            throw error
+        }
+        sessions = listOf(LocalSessionFiles.Session(imported.id, imported.title)) + sessions.filter { it.id != imported.id }
+        output = getString(R.string.local_settings_import_done, imported.title, selectedProject)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         connectPort = intent.getStringExtra("connectPort").orEmpty()
         lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { warp } }.onSuccess { warpReady = true }.onFailure { status = getString(R.string.local_settings_error) } }
-        strategy = device.strategy
         responseLanguage = device.responseLanguage
         lowMemory = LocalPerformance(this).lowMemory
         project = device.project; projectConfig = device.projectConfiguration
@@ -152,7 +232,7 @@ class LocalSettingsActivity : ComponentActivity() {
         intent.getStringExtra("editPath")?.let { path -> openEditor(path) }
         setContent { OpenCodeAppTheme { SettingsContent() } }
     }
-    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
+    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; diagnosticsOnly = bridge.diagnosticsOnly; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
     private fun refreshAccess() {
         storageGranted = Environment.isExternalStorageManager()
         grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
@@ -213,6 +293,7 @@ class LocalSettingsActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun SettingsContent() {
         var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..13 } ?: -1) }
+        var rootReceipt by remember(page, rootChat, diagnosticsOnly) { mutableStateOf("") }
         val research = remember { Research(this) }
         var researchEnabled by remember { mutableStateOf(research.enabled) }
         var english by remember { mutableStateOf(research.language == "en") }
@@ -221,9 +302,20 @@ class LocalSettingsActivity : ComponentActivity() {
         var code by remember { mutableStateOf("") }
         var command by remember { mutableStateOf("") }
         var proxy by remember { mutableStateOf("") }
-        var warpAuto by remember { mutableStateOf(LocalNetworkSettings.warpAuto()) }
         val warpState by if (warpReady) warp.state.collectAsState() else remember { mutableStateOf(LocalWarpManager.State()) }
-        val listState = rememberLazyListState()
+        val listState = key(page) { rememberLazyListState() }
+        val catalog = if (page == 7) models else emptyList()
+        val query = if (page == 7) filterModels.trim().lowercase() else ""
+        val indexed = remember(catalog) {
+            catalog.map { model -> model to listOf(model.name, model.id, model.modelID, model.contextLimit,
+                model.inputs.joinToString(" ")).joinToString(" ").lowercase() }
+        }
+        val matches = remember(indexed, query) {
+            if (query.isBlank()) catalog else {
+                val words = query.take(256).split(Regex("\\s+")).filter { it.isNotEmpty() }
+                indexed.asSequence().filter { (_, label) -> words.all { it in label } }.map { it.first }.toList()
+            }
+        }
         val scroll = rememberOpenCodeLargeTopBarScrollBehavior(listState)
         LaunchedEffect(page) {
             listState.scrollToItem(0)
@@ -254,7 +346,7 @@ class LocalSettingsActivity : ComponentActivity() {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val editing = document
                     DisposableEffect(page, editing != null) {
-                        if (page in listOf(8,10,13) || editing != null) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        if (page in listOf(7,8,10,13) || editing != null) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
                     }
                     if (page == 12 && editing == null) {
@@ -282,6 +374,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                     runCatching { JSONObject(text) }.getOrElse { throw IllegalArgumentException("JSON inválido. Corrija a sintaxe antes de salvar.") }
                                 }
                                 if (editing.relative == "home/.config/opencode/android-settings.json") require(text.toByteArray().size <= 65536) { "Configuração Android excede 64 KiB" }
+                                if (editing.relative.startsWith("home/.config/opencode/project-briefs/")) {
+                                    require(text.toByteArray().size <= 8192) { getString(R.string.oc_brief_size) }
+                                }
                                 withContext(Dispatchers.IO) { device.files.save(editing, text) }
                                 closeEditor(); loadFolder(location); output = getString(R.string.local_settings_saved)
                             } }
@@ -292,14 +387,35 @@ class LocalSettingsActivity : ComponentActivity() {
                     } else {
                         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
                             if (page == -1) {
-                                item {
-                                    SettingsSection(header = getString(R.string.local_settings_title)) {
-                                        labels.forEachIndexed { index, label ->
-                                            if (index > 0) SettingsDivider(inset = true)
-                                            val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill", "clock", "photo", "folder.fill", "terminal", "key.fill")
-                                            SettingsRow(title = getString(label), symbol = icons[index], tint = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange, SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo, SettingsTint.Teal, SettingsTint.Purple, SettingsTint.Blue, SettingsTint.Teal, SettingsTint.Indigo)[index], onClick = { page = index; output = ""; status = "" })
+                                val groups = listOf(
+                                    R.string.oc_group_agent to listOf(7, 8, 2),
+                                    R.string.oc_group_phone to listOf(3, 4, 5, 6),
+                                    R.string.oc_group_projects to listOf(1, 0, 11),
+                                    R.string.oc_group_services to listOf(9, 12, 13, 10),
+                                )
+                                val icons = listOf("folder.fill", "doc.fill", "person.fill", "key.fill", "cpu", "chart.bar.fill", "globe", "sparkles", "key.fill", "clock", "photo", "folder.fill", "terminal", "key.fill")
+                                val tints = listOf(SettingsTint.Teal, SettingsTint.Blue, SettingsTint.Purple, SettingsTint.Orange,
+                                    SettingsTint.Gray, SettingsTint.Green, SettingsTint.Blue, SettingsTint.Indigo, SettingsTint.Indigo,
+                                    SettingsTint.Teal, SettingsTint.Purple, SettingsTint.Blue, SettingsTint.Teal, SettingsTint.Indigo)
+                                groups.forEach { (header, indices) ->
+                                    item(key = header, contentType = "group") {
+                                        SettingsSection(header = getString(header)) {
+                                            indices.forEachIndexed { offset, index ->
+                                                if (offset > 0) SettingsDivider(inset = true)
+                                                val summary = when (index) {
+                                                    7 -> defaultModel.ifBlank { null }
+                                                    2 -> project
+                                                    3 -> getString(if (diagnosticsOnly) R.string.oc_diagnostic else R.string.oc_commands)
+                                                    5 -> MemoryBudget.level.value.name
+                                                    else -> null
+                                                }
+                                                SettingsRow(title = getString(labels[index]), symbol = icons[index], tint = tints[index],
+                                                    value = summary, onClick = { page = index; output = ""; status = "" })
+                                            }
                                         }
                                     }
+                                }
+                                item {
                                     SettingsSection {
                                         Action(R.string.local_browser_title) { startActivity(Intent(this@LocalSettingsActivity, LocalBrowserActivity::class.java)) }
                                         Action(R.string.task_center) { startActivity(Intent(this@LocalSettingsActivity, LocalTransfersActivity::class.java)) }
@@ -311,21 +427,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                 SettingsSection {
                                     when (page) {
                                         7 -> {
-                                            SettingsToggleRow(title=getString(R.string.archive_web),checked=researchEnabled,onCheckedChange={researchEnabled=it;research.enabled=it})
-                                            if (researchEnabled) SettingsToggleRow(title="Wikipedia · English",checked=english,onCheckedChange={english=it;research.language=if(it)"en" else "pt"})
-                                            Note(R.string.archive_web_note)
-                                            Note(R.string.research_terms)
-                                            var brave by remember { mutableStateOf("") }
-                                            var configured by remember { mutableStateOf(research.configured()) }
-                                            if(configured) Action(R.string.research_clear) { research.saveKey("");configured=false }
-                                            else {
-                                                OpenCodeTextField(brave,{ brave=it.take(256).filter { ch -> ch.code in 33..126 } },
-                                                    label="Brave Search API key",singleLine=true,
-                                                    keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Password),
-                                                    visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                                                    modifier=Modifier.fillMaxWidth().padding(16.dp))
-                                                if(brave.isNotBlank()) Action(R.string.research_save) { research.saveKey(brave);brave="";configured=research.configured() }
-                                            }
                                             Note(R.string.local_config_note)
                                             OpenCodeTextField(defaultModel, { defaultModel = it }, label = getString(R.string.local_config_default_model), modifier = Modifier.fillMaxWidth().padding(16.dp))
                                             OpenCodeTextField(defaultAgent, { defaultAgent = it }, label = getString(R.string.local_config_default_agent), modifier = Modifier.fillMaxWidth().padding(16.dp))
@@ -333,13 +434,36 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_config_catalog) { operation { val engine = dependency(LocalEngineClient).start()
                                                 val path = device.files.resolve("projects/$project").canonicalPath
                                                 val result = ai.opencode.server.live.reloadModelCatalog(engine, path)
-                                                models = result.models.distinctBy { it.id }
+                                                models = withContext(Dispatchers.Default) { result.models.distinctBy { it.id } }
                                                 loadedAt = java.text.DateFormat.getDateTimeInstance().format(java.util.Date()) } }
-                                            Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
-                                            Action(R.string.local_config_advanced) { openEditor("home/.config/opencode/android-settings.json") }
-                                            Action(R.string.local_settings_global_agents) { openEditor("home/.config/opencode/AGENTS.md") }
-                                            Action(R.string.local_settings_project_agents) { openEditor("projects/$project/AGENTS.md") }
-                                            Note(R.string.local_config_catalog_note)
+                                            var advanced by rememberSaveable { mutableStateOf(false) }
+                                            SettingsRow(title = getString(R.string.oc_more_model_options), symbol = null,
+                                                value = getString(if (advanced) R.string.oc_less else R.string.oc_more),
+                                                onClick = { advanced = !advanced })
+                                            if (advanced) {
+                                                Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
+                                                Action(R.string.local_config_advanced) { openEditor("home/.config/opencode/android-settings.json") }
+                                                Action(R.string.oc_project_brief) { openEditor(device.briefPath()) }
+                                                Note(R.string.oc_project_brief_note)
+                                                Action(R.string.local_settings_global_agents) { openEditor("home/.config/opencode/AGENTS.md") }
+                                                Action(R.string.local_settings_project_agents) { openEditor("projects/$project/AGENTS.md") }
+                                                Note(R.string.local_config_catalog_note)
+                                                SettingsToggleRow(title=getString(R.string.archive_web),checked=researchEnabled,onCheckedChange={researchEnabled=it;research.enabled=it})
+                                                if (researchEnabled) SettingsToggleRow(title="Wikipedia · English",checked=english,onCheckedChange={english=it;research.language=if(it)"en" else "pt"})
+                                                Note(R.string.archive_web_note)
+                                                Note(R.string.research_terms)
+                                                var brave by remember { mutableStateOf("") }
+                                                var configured by remember { mutableStateOf(research.configured()) }
+                                                if(configured) Action(R.string.research_clear) { research.saveKey("");configured=false }
+                                                else {
+                                                    OpenCodeTextField(brave,{ brave=it.take(256).filter { ch -> ch.code in 33..126 } },
+                                                        label=getString(R.string.oc_brave_label),singleLine=true,
+                                                        keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Password),
+                                                        visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                                                        modifier=Modifier.fillMaxWidth().padding(16.dp))
+                                                    if(brave.isNotBlank()) Action(R.string.research_save) { research.saveKey(brave);brave="";configured=research.configured() }
+                                                }
+                                            }
                                         }
                                         0 -> {
                                             SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
@@ -368,6 +492,33 @@ class LocalSettingsActivity : ComponentActivity() {
                                         }
                                         1 -> {
                                             Note(R.string.local_settings_files_note)
+                                            OpenCodeTextField(runUrl, {
+                                                runUrl = it.trim().take(256)
+                                                artifacts = emptyList()
+                                            }, label = getString(R.string.oc_run_url), modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                            Action(R.string.oc_lookup, !busy && runUrl.isNotEmpty()) { operation {
+                                                val target = runUrl
+                                                val list = GithubArtifact.list(target, GithubRunReader(device.files)::read)
+                                                if (runUrl == target) {
+                                                    artifacts = list
+                                                    output = getString(R.string.oc_artifacts_found, list.size)
+                                                }
+                                            } }
+                                            if (artifacts.isNotEmpty()) {
+                                                Note(R.string.oc_artifact_note)
+                                                var pageIndex by remember(artifacts) { mutableIntStateOf(0) }
+                                                artifacts.drop(pageIndex*5).take(5).forEach { record ->
+                                                    SettingsRow(title = record.name, symbol = null,
+                                                        value = "#${record.id} · ${record.commit.take(8)}", onClick = {
+                                                            if (!busy && selectedArtifact == null) {
+                                                                selectedArtifact = record
+                                                                artifactExporter.launch("artifact-${record.id}.zip")
+                                                            }
+                                                        })
+                                                }
+                                                if (pageIndex > 0) Action(R.string.oc_previous) { pageIndex-- }
+                                                if ((pageIndex+1)*5 < artifacts.size) Action(R.string.oc_next) { pageIndex++ }
+                                            }
                                             SelectionContainer { Text(device.files.resolve(location).path, style = MaterialTheme.typography.bodySmall) }
                                             Action(R.string.local_settings_android_files) { openDocuments() }
                                             Column {
@@ -383,8 +534,15 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 } }
                                                 Action(R.string.local_settings_new_folder) { operation { withContext(Dispatchers.IO) { device.files.createFolder(location, name) }; name = ""; loadFolder(location) } }
                                             }
+                                            Action(R.string.vision_title) { startActivity(Intent(this@LocalSettingsActivity, ScreenVisionActivity::class.java)) }
                                             Note(R.string.local_settings_export_note)
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
+                                            Action(R.string.local_settings_import_json) {
+                                                jsonSessionImporter.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                                            }
+                                            Action(R.string.local_settings_import_markdown) {
+                                                markdownSessionImporter.launch(arrayOf("text/markdown", "text/plain", "application/octet-stream"))
+                                            }
                                         }
                                         2 -> {
                                             Action(R.string.local_agents_title) { startActivity(Intent(this@LocalSettingsActivity, LocalAgentsActivity::class.java)) }
@@ -395,15 +553,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                                             } }
                                             Note(R.string.local_settings_agents_note)
-                                            SettingsRow(title = "Execução", symbol = "gearshape", value = strategy, onClick = {
-                                                strategy = device.strategies[(device.strategies.indexOf(strategy)+1)%device.strategies.size]
-                                                device.strategy = strategy
-                                            })
-                                            Text(when(strategy) {
-                                                "Fast" -> "Gravação protegida e verificação direta."
-                                                "Max" -> "Verifica antes e depois de gravar, mantém uma cópia anterior de cada arquivo de projeto e valida JSON."
-                                                else -> "Confere a integridade do arquivo temporário antes de gravar."
-                                            }, style = SettingsText.summary, modifier = Modifier.padding(horizontal=16.dp, vertical=8.dp))
                                             SettingsRow(title = "Idioma das respostas", symbol = "globe", value = responseLanguage, onClick = {
                                                 responseLanguage = device.languages[(device.languages.indexOf(responseLanguage)+1)%device.languages.size]
                                                 device.responseLanguage = responseLanguage
@@ -413,6 +562,8 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_settings_create_project) { operation {
                                                 withContext(Dispatchers.IO) { device.project = newProject.trim() }; project = device.project; projects = withContext(Dispatchers.IO) { device.projects() }; newProject = ""
                                             } }
+                                            Action(R.string.oc_project_brief) { openEditor(device.briefPath()) }
+                                            Note(R.string.oc_project_brief_note)
                                             Action(R.string.local_settings_global_agents) { openEditor("home/.config/opencode/AGENTS.md") }
                                             Action(R.string.local_settings_project_agents) { openEditor("projects/$project/AGENTS.md") }
                                             Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
@@ -422,6 +573,31 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_settings_restart) { operation { restart() } }
                                         }
                                         3 -> {
+                                            SettingsToggleRow(title = getString(R.string.vision_diagnostics),
+                                                checked = diagnosticsOnly, onCheckedChange = {
+                                                    bridge.diagnosticsOnly = it
+                                                    diagnosticsOnly = it
+                                                })
+                                            Note(R.string.vision_diagnostics_note)
+                                            Action(R.string.vision_overview, !busy) {
+                                                val report = DeviceCommand.overview(this@LocalSettingsActivity)
+                                                output = getString(R.string.vision_resources, report.optLong("ramAvailableMiB"),
+                                                    report.optLong("ramTotalMiB"),report.optLong("storageFreeMiB"),
+                                                    report.optString("budget"),report.optString("batteryPercent","–"))
+                                            }
+                                            Action(R.string.vision_revoke) {
+                                                diagnosticsOnly = true
+                                                bridge.diagnosticsOnly = true
+                                                bridge.allowAdb = false
+                                                bridge.allowRoot = false
+                                                adbChat = false
+                                                adbRootChat = false
+                                                rootChat = false
+                                                rootVerified = false
+                                                adbProof = -1
+                                                dependency(ScreenVision).stop()
+                                                status = getString(R.string.vision_revoked)
+                                            }
                                             Note(R.string.local_settings_adb_note)
                                             Action(R.string.local_settings_nearby) {
                                                 if (android.os.Build.VERSION.SDK_INT >= 37) nearby.launch(ai.opencode.server.LocalNetworkPermission.PERMISSION)
@@ -429,7 +605,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                             }
                                             Action(R.string.local_settings_wireless) { launchSettings(Intent("android.settings.WIRELESS_DEBUGGING_SETTINGS"), Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
                                             SettingsRow(title = getString(if (connected) R.string.local_settings_adb_connected else R.string.local_settings_adb_disconnected), symbol = null)
-                                            SettingsToggleRow(title = getString(R.string.local_device_adb_chat), checked = adbChat, onCheckedChange = { adbChat = it; bridge.allowAdb = it })
+                                            SettingsToggleRow(title = getString(R.string.local_device_adb_chat), checked = adbChat, onCheckedChange = { adbChat = it; bridge.allowAdb = it; if (!it) { adbRootChat = false; adbProof = -1 } })
                                             Action(R.string.local_device_battery) { launchSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                                             Note(R.string.local_device_persistence)
                                             Action(R.string.app_local_discover) { operation { discovery.start(); lifecycleScope.launch { delay(10000); discovery.stop() } } }
@@ -470,10 +646,34 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 check(result.exit == 0 && Regex("\\buid=0\\b").containsMatchIn(result.text)) { "su não autorizou uid=0" }; rootVerified = true
                                             } }
                                             SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
+                                            Action(R.string.oc_test_root, !busy) {
+                                                rootReceipt = ""
+                                                operation {
+                                                    val response = bridge.dispatch(JSONObject().put("id", java.util.UUID.randomUUID().toString())
+                                                        .put("method", "tools/call").put("params", JSONObject().put("name", "root_status")
+                                                            .put("arguments", JSONObject()))).getJSONObject("result")
+                                                    val receipt = if (response.optBoolean("isError")) JSONObject() else
+                                                        JSONObject(response.getJSONArray("content").getJSONObject(0).getString("text"))
+                                                    rootReceipt = getString(when {
+                                                        !bridge.allowRoot || receipt.optString("status") == "disabled" -> R.string.oc_root_off
+                                                        !receipt.optBoolean("rootVerified") -> R.string.oc_root_unknown
+                                                        receipt.optBoolean("diagnosticsOnly") -> R.string.oc_root_limited
+                                                        else -> R.string.oc_root_on
+                                                    })
+                                                }
+                                            }
+                                            if (rootReceipt.isNotEmpty()) {
+                                                Text(rootReceipt, style = SettingsText.summary,
+                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                                            }
                                             Action(R.string.local_settings_root_command, !busy && rootVerified) { val submitted = command; operation(manual=true) { val result = ManualShell.run(submitted, root = true); output = result.text + "\nexit=${result.exit}" } }
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }
+                                            Action(R.string.local_engine_diagnostics) {
+                                                output = EngineDiagnostics(this@LocalSettingsActivity).read()
+                                                    .ifBlank { getString(R.string.local_engine_diagnostics_empty) }
+                                            }
                                             Action(R.string.local_warp_title) { page = 6 }
                                             Note(R.string.local_warp_priority)
                                             Note(R.string.app_local_proxy_note)
@@ -487,8 +687,20 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.app_local_engine_stop) { operation { dependency(LocalEngineClient).stop(); stopService(Intent(this@LocalSettingsActivity, LocalEngineService::class.java)) } }
                                         }
                                         5 -> {
-                                            SettingsToggleRow(title = getString(R.string.local_low_memory), checked = lowMemory, onCheckedChange = { lowMemory = it; LocalPerformance(this@LocalSettingsActivity).lowMemory = it })
+                                            SettingsToggleRow(title = getString(R.string.local_low_memory), checked = lowMemory, onCheckedChange = { lowMemory = it; LocalPerformance(this@LocalSettingsActivity).lowMemory = it; operation { withContext(Dispatchers.IO) { MemoryBudget.refresh(applicationContext) } } })
                                             Note(R.string.local_low_memory_note)
+                                            val resourceLevel by MemoryBudget.level.collectAsState()
+                                            val label = when (resourceLevel) {
+                                                ResourceLevel.Economy -> R.string.oc_budget_economy
+                                                ResourceLevel.Balanced -> R.string.oc_budget_balanced
+                                                ResourceLevel.Wide -> R.string.oc_budget_wide
+                                                ResourceLevel.Critical -> R.string.oc_budget_critical
+                                            }
+                                            SettingsRow(title = getString(R.string.oc_budget_title), symbol = null,
+                                                value = getString(label), showsChevron = false)
+                                            SettingsRow(title = getString(R.string.oc_budget_details), symbol = null,
+                                                value = getString(R.string.oc_budget_bounds, resourceLevel.cacheMiB, resourceLevel.codeKiB),
+                                                showsChevron = false)
                                             Action(R.string.local_settings_restart) { operation { restart() } }
                                             val monitor=ForegroundMemoryMonitor
                                             val tracking by monitor.running.collectAsState()
@@ -504,8 +716,12 @@ class LocalSettingsActivity : ComponentActivity() {
                                                     value=memorySize(point.pss),showsChevron=false)
                                                 SettingsRow(title=getString(R.string.local_settings_engine),symbol=null,value=memorySize(point.engine),showsChevron=false)
                                                 SettingsRow(title=getString(R.string.local_memory_peak,comparable.size),symbol=null,value=memorySize(peak),showsChevron=false)
+                                                val p95 = history.p95KiB()
+                                                SettingsRow(title=getString(R.string.oc_memory_p95),symbol=null,
+                                                    value=if (p95 == null) getString(R.string.oc_memory_collecting) else memorySize(p95),
+                                                    showsChevron=false)
                                                 androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(88.dp).padding(12.dp)) {
-                                                    val points=history.points
+                                                    val points=history.points.takeLast(60)
                                                     val top=maxOf(300L*1024L,peak ?: 0L)
                                                     val step=size.width/60f
                                                     points.forEachIndexed { i,reading ->
@@ -522,6 +738,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 var details by remember { mutableStateOf(false) }
                                                 SettingsButtonRow(title=getString(R.string.local_memory_details),onClick={details=!details})
                                                 if(details) SelectionContainer { Text(history.details,style=SettingsText.summary,modifier=Modifier.padding(12.dp)) }
+                                                SettingsButtonRow(title=getString(R.string.oc_memory_export), onClick={
+                                                    sampleExporter.launch("OpenCode-PSS-" + System.currentTimeMillis() + ".csv")
+                                                })
                                                 SettingsButtonRow(title=getString(R.string.local_memory_clear),onClick={monitor.clear()})
                                             }
                                             Action(R.string.local_memory_cleanup) { operation { withContext(Dispatchers.IO) { LocalPerformance(this@LocalSettingsActivity).cleanup() }; output = getString(R.string.local_memory_cleaned) } }
@@ -538,11 +757,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 LocalWarpManager.Phase.Connecting -> R.string.local_warp_connecting
                                                 LocalWarpManager.Phase.Connected -> R.string.local_warp_connected
                                                 LocalWarpManager.Phase.Rotating -> R.string.local_warp_rotating
-                                                LocalWarpManager.Phase.Waiting -> R.string.local_warp_waiting
                                                 LocalWarpManager.Phase.Failed -> R.string.local_warp_failed
                                             }
-                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = listOf(warpState.ip, warpState.detail.takeIf { warpState.phase == LocalWarpManager.Phase.Waiting }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))
-                                            SettingsToggleRow(title = getString(R.string.local_warp_auto), checked = warpAuto, onCheckedChange = { value -> LocalNetworkSettings.setWarpAuto(value); warpAuto = value }, enabled = !busy && warpReady)
+                                            SettingsRow(title = getString(phaseLabel), symbol = null, value = warpState.ip)
                                             Action(R.string.local_warp_connect, !busy && warpReady) {
                                                 if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
                                                 else operation { warp.enable(); restart() }
@@ -550,7 +767,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_warp_import, !busy && warpReady) { warpImporter.launch(arrayOf("*/*")) }
                                             Action(R.string.local_warp_rotate, !busy && warpReady && LocalNetworkSettings.warpEnabled()) { operation { warp.rotate() } }
                                             Action(R.string.local_warp_disable, !busy && warpReady) { operation { warp.disable(); restart() } }
-                                            Note(R.string.local_warp_auto_note)
                                             Note(R.string.local_warp_description)
                                             Action(R.string.local_warp_terms_link) { launchSettings(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.cloudflare.com/application/terms/"))) }
                                             Note(R.string.local_settings_restart_note)
@@ -562,14 +778,24 @@ class LocalSettingsActivity : ComponentActivity() {
                             if (page == 7) {
                                 item {
                                     OpenCodeTextField(filterModels, { filterModels = it }, singleLine = true,
-                                        label = getString(R.string.local_config_models), supportingText = if (loadedAt.isEmpty()) null else "${models.size} · $loadedAt",
+                                        label = getString(R.string.local_config_models), supportingText = if (loadedAt.isEmpty()) null else "${matches.size} / ${models.size} · $loadedAt",
                                         modifier = Modifier.fillMaxWidth().padding(16.dp))
                                 }
-                                items(models.filter { it.name.contains(filterModels, true) || it.id.contains(filterModels, true) || it.modelID.contains(filterModels, true) }, key = { "model:${it.id}" }) { model ->
+                                if (matches.isEmpty() && catalog.isNotEmpty()) item { Note(R.string.oc_no_model) }
+                                items(matches, key = { "model:${it.id}" }, contentType = { "model" }) { model ->
+                                    val selected = model.id == defaultModel
                                     SettingsSection {
-                                        SettingsRow(title = model.name, symbol = null,
-                                            value = "${model.id} · ${model.catalogStatus}" + (model.contextLimit?.let { " · $it tokens" } ?: "") + if (!model.catalogEnabled) " · off" else "",
-                                            onClick = { defaultModel = model.id })
+                                        SettingsRow(title = model.name, symbol = if (selected) "checkmark" else null,
+                                            tint = SettingsTint.Green,
+                                            value = listOfNotNull(model.id, model.catalogStatus.takeUnless { it == "active" },
+                                                getString(R.string.oc_inactive).takeUnless { model.catalogEnabled },
+                                                model.inputs.takeIf { it.isNotEmpty() }?.joinToString(" / ")).joinToString(" · "),
+                                            badge = model.contextLimit?.let { if (it >= 1000) "${it / 1000}k" else it.toString() },
+                                            onClick = if (busy) null else { {
+                                                defaultModel = model.id
+                                                status = getString(R.string.oc_model_picked, model.name)
+                                                lifecycleScope.launch { listState.scrollToItem(0) }
+                                            } })
                                     }
                                 }
                             }

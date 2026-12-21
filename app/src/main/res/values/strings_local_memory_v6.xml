@@ -1,12 +1,33 @@
 <resources>
     <string name="local_low_memory">Low memory mode</string>
-    <string name="local_low_memory_note">Low memory releases the idle browser after 15 seconds. The engine disables JIT compilation, which can slow down some operations. Restart the engine to apply. Usage depends on the conversation and tools.</string>
-    <string name="local_memory_cleanup">Remove expired browser temporary files</string>
+    <string name="oc_budget_title">Active profile</string>
+    <string name="oc_budget_economy">Economy</string>
+    <string name="oc_budget_balanced">Balanced</string>
+    <string name="oc_budget_wide">Wide</string>
+    <string name="oc_budget_critical">Critical pressure</string>
+    <string name="oc_budget_details">Images and analysis</string>
+    <string name="oc_budget_bounds">%1$d MiB · %2$d KiB</string>
+    <string name="local_low_memory_note">The profile adapts to available memory. Enable to keep economy mode even with available headroom. Heavy analysis pauses under critical pressure. Restart the engine to update preloading. The terminal keeps JIT enabled.</string>
+    <string name="local_memory_cleanup">Remove expired temporary files</string>
     <string name="local_memory_cleaned">Expired temporary files removed; projects and conversations preserved.</string>
     <string name="local_memory_monitor">Sample PSS every 10 seconds while the app is visible</string>
-    <string name="local_memory_window">Up to 60 samples, kept in memory. The chart and peak include only readings with the engine running and all visible processes measured. Android may hide processes. Orange indicates more than 300 MiB.</string>
+    <string name="local_memory_window">Keep up to 181 readings while visible. The graph shows the last 60. Peak and P95 use samples with the engine and all observed processes measured. Android can hide processes. Orange marks over 300 MiB.</string>
     <string name="local_memory_total">Visible PSS · %1$d/%2$d</string>
     <string name="local_memory_peak">Peak · %1$d samples</string>
     <string name="local_memory_details">Process details</string>
     <string name="local_memory_clear">Clear measurements</string>
+    <string name="oc_project_brief">Edit project memory</string>
+    <string name="oc_project_brief_note">Optional. Notes can be shared with the selected model in this project. Do not include secrets. Clear and save to remove.</string>
+    <string name="oc_brief_size">Project notes are limited to 8 KiB.</string>
+    <string name="oc_run_url">GitHub Actions run URL</string>
+    <string name="oc_lookup">Find verified ZIP metadata</string>
+    <string name="oc_artifacts_found">%1$d eligible archives</string>
+    <string name="oc_artifact_note">Tap an archive to download and verify its SHA-256. This does not verify APK signatures.</string>
+    <string name="oc_artifact_saved">ZIP saved · SHA-256 %1$s</string>
+    <string name="oc_previous">Previous</string>
+    <string name="oc_next">Next</string>
+    <string name="oc_memory_p95">Visible PSS · P95</string>
+    <string name="oc_memory_collecting">Need 20 valid samples</string>
+    <string name="oc_memory_export">Export measurements as CSV</string>
+    <string name="oc_memory_saved">Saved %1$d measurements</string>
 </resources>

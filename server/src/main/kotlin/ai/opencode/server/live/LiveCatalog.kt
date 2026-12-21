@@ -28,6 +28,7 @@ import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -138,6 +139,18 @@ suspend fun reloadModelCatalog(server: OpenCodeServer, directory: String?): Open
     return requestModelCatalog(server, directory)
 }
 
+// On a cold managed boot the API can answer before provider registration finishes.
+internal suspend fun <T> readReadyModels(managed: Boolean, read: suspend () -> List<T>): List<T> {
+    val first = read()
+    if (!managed || first.isNotEmpty()) return first
+    for (pause in longArrayOf(250, 500, 1000)) {
+        delay(pause)
+        val items = read()
+        if (items.isNotEmpty()) return items
+    }
+    return emptyList()
+}
+
 internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: String?): OpenCodeModelCatalog {
     // Catalogs are directory-sensitive and large: share decoded results between features.
     val key = "${server.persistenceID}|${directory ?: ""}"
@@ -151,8 +164,9 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
                 request<DataPayload<ModelInfoPayload?>>("/api/model/default", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
             } catch (_: OpenCodeClientError) { null }
         }
-        val payload = request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
-        val active = payload.data
+        val active = readReadyModels(server.persistenceID == "opencode-standalone-local-v1") {
+            request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server).data
+        }
         var version = OpenCodeReadCache.shared.serverVersion(server.persistenceID)
         if (version == null && active.any { it.capabilities?.input?.contains("audio") == true }) {
             try {

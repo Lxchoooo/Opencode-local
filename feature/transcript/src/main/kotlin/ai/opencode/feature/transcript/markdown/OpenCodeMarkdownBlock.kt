@@ -45,7 +45,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
     class HighlightedCode(val source: String, val language: String?, reusing: HighlightedCode? = null) {
         private val result: SyntaxHighlighter.Result = SyntaxHighlighter.highlightIncremental(
             source,
-            language,
+            language?.substringBefore(' ')?.substringAfterLast('.'),
             previous = reusing?.takeIf { it.language == language }?.let {
                 SyntaxHighlighter.Previous(it.source, it.result.safePrefixUTF8Count, it.result.safePrefixTokens)
             },

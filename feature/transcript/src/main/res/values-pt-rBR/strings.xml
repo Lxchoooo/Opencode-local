@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="transcript_observation_started">Acompanhamento iniciado</string>
     <!-- Shared -->
     <string name="transcript_open_named">Abrir %1$s</string>
 
@@ -143,9 +144,9 @@
         <item quantity="other">%1$d pensamentos</item>
     </plurals>
     <plurals name="transcript_tool_group_used">
-        <item quantity="one">Usou %1$d ferramenta</item>
-        <item quantity="many">Usou %1$d ferramentas</item>
-        <item quantity="other">Usou %1$d ferramentas</item>
+        <item quantity="one">%1$d ferramenta usada</item>
+        <item quantity="many">%1$d ferramentas usadas</item>
+        <item quantity="other">%1$d ferramentas usadas</item>
     </plurals>
 
     <!-- Question rows -->
@@ -186,4 +187,13 @@
         <item quantity="many">%1$s comentários</item>
         <item quantity="other">%1$s comentários</item>
     </plurals>
+    <string name="transcript_code_generic">Código</string>
+    <plurals name="transcript_code_lines">
+        <item quantity="one">%1$d linha</item>
+        <item quantity="other">%1$d linhas</item>
+    </plurals>
+    <string name="transcript_enlarge">Tela cheia</string>
+    <string name="transcript_restore">Sair da tela cheia</string>
+    <string name="transcript_like">Resposta útil</string>
+    <string name="transcript_dislike">Resposta pouco útil</string>
 </resources>

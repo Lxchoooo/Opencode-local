@@ -1,0 +1,574 @@
+## APK
+
+Verified 14 aligned ARM64 libraries and 7 runtime checksums
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=OpenCode Local Lab
+Signer #1 certificate SHA-256 digest: bff2c672adf31bad1a285d2ec09ba35a2c9d691cbc566b19740fc427849939e5
+Signer #1 certificate SHA-1 digest: a5bcb97f06a6546da1c6d4274c723d535f46422d
+Signer #1 certificate MD5 digest: f8848c64273f6445e1dfcb1499adbc1b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: dd455a303ebc65ec000d04cffd6f2c61adae7b2f49968e097c21947d2d981c86
+Signer #1 public key SHA-1 digest: eefc3c4714590a19f7c922522a3d45b8b344352a
+Signer #1 public key MD5 digest: c5e00099984f570355ee7d7567ea0773
+85702ba403322598ac1e333e0cd1ee42c3b589d8781053d76dbddd5e3e6e9553  app/build/outputs/apk/lab/app-lab.apk
+package: name='ai.opencode.standalone.lab' versionCode='93' versionName='0.9.4-lab' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+application-label:'OpenCode Local Lab'
+launchable-activity: name='ai.opencode.app.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a'
+Verified APK integrity, one launcher and 11 distinct scoped content providers
+
+## app 25
+
+CommandCaptureTests.processesHundredMiBWithoutKeepingItInMemory PASS
+CommandCaptureTests.preservesFailureAtEndOfLongLog PASS
+CommandCaptureTests.pressureDropsImmediatelyAndRecoversOneStepAtATime PASS
+CommandCaptureTests.spillsCompleteBytesOnlyAfterPreview PASS
+LocalDeviceBridgeTests.noExtraDiagnosticArgumentsOrFallback PASS
+LocalDeviceBridgeTests.mcpRequiresTokenAndRejectsBrowserOrigins PASS
+LocalDeviceBridgeTests.transportProofRequiresTheSpecificRequestAndUid PASS
+LocalDeviceBridgeTests.artifactIdentityAndAttempts PASS
+LocalDeviceBridgeTests.checkedZipRejectsTamperingAndTraversal PASS
+LocalDeviceBridgeTests.nativeConfigurationPreservesAdvancedFieldsAndOriginalConfig PASS
+LocalDeviceBridgeTests.checkedShellQuotingExitAndUidGuard PASS
+LocalDeviceBridgeTests.toolsReportActualDisconnectedStateAndEnforceChatGates PASS
+LocalDeviceBridgeTests.rootChecksRequireTheCorrectGrantAndRejectCommandInput PASS
+LocalDeviceBridgeTests.adbRootPermissionIsIndependentOfLocalRoot PASS
+LocalDeviceBridgeTests.rootStatusNeverEscalatesOrEchoesOutput PASS
+LocalTaskHistoryTests.recoveryLoadsThePrivateSnapshotAndLaterResultsReplaceTheirRunningRows PASS
+LocalTaskHistoryTests.snapshotsAreBoundedAndMalformedRecordsAreIgnored PASS
+LocalTaskHistoryTests.persistedRunningTaskReturnsInterruptedAndPrivateFieldsStayOut PASS
+ScreenVisionTests.actionRequiresFreshSessionAndConsumesRevision PASS
+ScreenVisionTests.hierarchyChangesReportActualDeltasAndSwitchingSessionsDropsImagesPermission PASS
+ScreenVisionTests.selectedRegionExcludesOutsideHierarchyText PASS
+ScreenVisionTests.identicalFramesKeepTheRevisionAndChangedPixelsInvalidateIt PASS
+ScreenVisionTests.readingsRequireExplicitSessionAndStopRevokesIt PASS
+ScreenVisionTests.imageRequiresIndependentConsentAndHighlightRejectsWrongRevision PASS
+ScreenVisionTests.sameElementsInDifferentWindowInvalidateApproval PASS
+
+## feature/composer 41
+
+ModelPickerTests.theGrabberAdjustsTheRest PASS
+ModelPickerTests.scrubbingStepsOneLevelPerThirtyPointsFromWhereTheHoldBegan PASS
+ModelPickerTests.largeCatalogSnapshotsPreserveSelectionAndLevels PASS
+ModelPickerTests.wordsMatchInAnyOrderAcrossNameAndProvider PASS
+ModelPickerTests.localEffortNeverEntersTheProviderVariantList PASS
+ModelPickerTests.searchDropsFavoritesAndMatchesNamesAndProviders PASS
+ModelPickerTests.aModelSeveralProvidersOfferIsListedUnderEach PASS
+ModelPickerTests.theArcFillsToTheLevelAtAnyCount PASS
+ModelPickerTests.aDragKeepsTheOwnerItStartedWith PASS
+ModelPickerTests.emptyAndPunctuationQueriesKeepTheList PASS
+ModelPickerTests.modelMarksUseFamilyBeforeGatewayAndUnknownProviderFallsBack PASS
+ModelPickerTests.theListRestsLikeASheetsDetents PASS
+ModelPickerTests.aProvidersNameListsItsModels PASS
+ModelPickerTests.theSheetsRecentSitsAfterFavoritesWithoutThemUpToItsLimit PASS
+ModelPickerTests.betterMatchesComeFirstThenFavorites PASS
+ModelPickerTests.aCancelledDragSettlesFromWhereTheFingerLeftIt PASS
+ModelPickerTests.shortNamesStripRedundantVendorWordsAndDisambiguateSharedShortNames PASS
+ModelPickerTests.searchParsesTrailingLevelAndReturnPicksBestMatchAtThatLevel PASS
+ModelPickerTests.aFocusRestoreRunsOnceUnlessCancelled PASS
+ModelPickerTests.levelsRunFromTheDefaultUpThroughTheSortedVariants PASS
+ModelPickerTests.capabilityFiltersUseActualProviderAndWindow PASS
+ModelPickerTests.aDragCatchesTheGlassWhereItIsAndACancelledOneSettles PASS
+ModelPickerTests.modelListComposesAndDrawsAtPhoneWidths PASS
+ModelPickerTests.bothPickersShareTheSearch PASS
+ModelPickerTests.favoritesThenOneSectionPerProviderInTheServersOrder PASS
+OnePickerSettlingTests.cancelledPullDownSettlesThroughTheLatestCallbacks PASS
+OnePickerSettlingTests.keyboardChangingMidCloseRetargetsTheFoldOntoTheComposer PASS
+OnePickerSettlingTests.reopeningMidCloseDropsTheLastClosesState PASS
+OnePickerSettlingTests.lateKeyboardDuringTheCloseSyncWaitStillRidesToTheKeyboardComposer PASS
+OnePickerSettlingTests.keyboardRisingAfterTheComposerRestedFollowsTheLiveComposer PASS
+OnePickerSettlingTests.cancelledDragSettlesAtItsDetentAndStopsTheDisplayLink PASS
+OnePickerSettlingTests.externallySettledDragIgnoresItsGestureUntilRelease PASS
+OnePickerSettlingTests.closePinnedToComposerRestingOffTargetLandsBothEdgesOnIt PASS
+OnePickerTests.interactiveDragCarriesReleaseVelocityAndReduceMotionEliminatesTravel PASS
+OnePickerTests.midFlightReversalAndSearchKeyboardRidePreserveVelocityWithZeroJumps PASS
+OnePickerTests.keyboardDropOnOpenAndReturnOnCloseMoveInLockstepWithZeroGap PASS
+OnePickerTests.idleSectionsPlaceFavoritesThenFrozenRecentsWithCurrentModelThenProviders PASS
+OnePickerTests.curatedModeHidesProviderSectionsOnlyWhenFavoritesAndRecentHaveEnoughPicks PASS
+OnePickerTests.providerMarksUseRealAssetsAndFilledFallbackForUnknownProviders PASS
+OnePickerTests.morphTrajectoryAt120HzHasZeroJumpsWidthLeadsAndStationaryBottomNeverJiggles PASS
+OnePickerTests.searchDropsSectionsMatchesWordsInAnyOrderAndParsesLevelWords PASS
+
+## Bun 39
+
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/intelligence.test.ts:
+(pass) incremental versions, no stale symbols, diagnostics and pages [51.52ms]
+(pass) refuse collisions, stale revisions, local shorthand and property changes [13.29ms]
+
+standalone/tests/guard.test.ts:
+(pass) lexical search preserves absolute line numbers and continuation [0.60ms]
+(pass) failure breaker separates operations and normalizes nested arguments [0.78ms]
+(pass) effort is reloaded for the next tool and migrates from legacy defaults [2.98ms]
+(pass) concurrent create, syntax, link and backup guards [123.09ms]
+(pass) profiles are bounded, critical pressure pauses indexing, and notes are root scoped [69.49ms]
+(pass) two overlapping writes to an existing file cannot both publish [35.12ms]
+(pass) reject premature writes and reads before tool results, keep wait reuse [3.14ms]
+(pass) guided extraction is based on this turn's actual result and a later read [9.79ms]
+(pass) only use an unambiguous label from complete numbered lines [1.89ms]
+(pass) no forced flow for ambiguous, conditional or non-authorizing prompts [1.05ms]
+(pass) route failure blocks a second device action for this turn [0.61ms]
+(pass) generic progress ledger is bounded and never includes file content [0.61ms]
+(pass) only short user questions route to one fixed check [5.49ms]
+(pass) gate tracks the advertised step, call identity and exclusive tools [1.17ms]
+(pass) render only matching receipts and never re-use a previous answer [4.14ms]
+
+standalone/tests/checks.test.ts:
+(pass) topological ordering, verification dependencies, and background shell completion [197.14ms]
+(pass) external changes and changes made during checks invalidate evidence [157.03ms]
+(pass) checks with an inaccessible revision never report verified [7.88ms]
+(pass) declared inputs isolate invalidation, preserve priorities and propagate stale dependencies [23.60ms]
+(pass) exact input paths reject traversal and do not follow links [4.07ms]
+(pass) replanning carries forward evidence only for unchanged steps and prerequisites [12.14ms]
+(pass) exit zero cannot certify a missing, reused or replaced artifact [20.30ms]
+(pass) plain criteria and incomplete tests are not proof [22.95ms]
+(pass) output constraints reject ambiguous paths and invalid hashes [0.58ms]
+(pass) trees beyond the old low memory limit are checked and invalidate on edits [221.10ms]
+(pass) failures block dependent commands and stale output cannot be reused [17.68ms]
+tree 4095 Fast 66 ms
+tree 4095 Deep 56 ms
+tree 4095 Max 56 ms
+tree 4096 Fast 58 ms
+tree 4096 Deep 58 ms
+tree 4096 Max 52 ms
+tree 4097 Fast 53 ms
+tree 4097 Deep 53 ms
+tree 4097 Max 54 ms
+tree 5211 Fast 83 ms
+tree 5211 Deep 64 ms
+tree 5211 Max 64 ms
+tree 8193 Fast 112 ms
+tree 8193 Deep 106 ms
+tree 8193 Max 113 ms
+tree 50000 Fast 718 ms
+tree 50000 Deep 1082 ms
+tree 50000 Max 704 ms
+(pass) all three efforts handle boundary sizes in bounded pages [6070.33ms]
+(pass) metadata alone does not prove delivery [13.90ms]
+(pass) continuation honors the session, directory, cancellation and two-reminder ceiling [17.72ms]
+(pass) rejected replacements preserve an active step and its completion [7.85ms]
+
+standalone/tests/patch-journal.test.ts:
+(pass) restores a multi-file patch with no writes on an initial conflict [42.89ms]
+(pass) recovers confirmed writes after the original engine dies [44.59ms]
+(pass) refuses files with an unconfirmed publication, symbolic links and traversal IDs [12.33ms]
+(pass) a patch that exceeds coverage must not proceed silently [0.98ms]
+
+standalone/tests/openrouter-catalog.test.ts:
+(pass) retains account IDs and offers chat models with their published metadata [1.05ms]
+(pass) converts token prices and leaves invalid or missing prices unknown [0.26ms]
+
+standalone/tests/screen-scope.test.ts:
+(pass) screen access is bound to the engine invocation rather than caller arguments [0.05ms]
+
+ 39 pass
+ 0 fail
+ 329 expect() calls
+Ran 39 tests across 6 files. [7.59s]
+
+## Bun 2
+
+bun test v1.4.4 (38afee6c8)
+
+wait-reuse.test.ts:
+(pass) one active observer and delivery per session, agent, tool and target [8.43ms]
+(pass) bridge result identity preserves repo and run [0.90ms]
+
+ 2 pass
+ 0 fail
+ 31 expect() calls
+Ran 2 tests across 1 file. [130.00ms]
+
+## Python 2
+
+test_settings_and_notification_routes (__main__.Launcher.test_settings_and_notification_routes) ... ok
+test_single_entry (__main__.Launcher.test_single_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+
+## Python 4
+
+test_ctrl_c_cancels_foreground_and_shell_survives (__main__.PtyTests.test_ctrl_c_cancels_foreground_and_shell_survives) ... ok
+test_exit_status_and_exec_failure (__main__.PtyTests.test_exit_status_and_exec_failure) ... ok
+test_real_tty_resize_stdout_stderr_and_file (__main__.PtyTests.test_real_tty_resize_stdout_stderr_and_file) ... ok
+test_signal_reaches_foreground_job (__main__.PtyTests.test_signal_reaches_foreground_job) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.480s
+
+OK
+
+## Motor x86_64 e respostas de ferramentas simuladas
+
+root_status PASS
+adb_root_status PASS
+adb_status PASS
+context_index PASS
+batch_guard PASS
+edit PASS
+delivery PASS
+checks PASS
+background_error PASS
+rollback PASS
+patch PASS
+checkpoint PASS
+write_checkpoint PASS
+review PASS
+permissions PASS
+shell_environment PASS
+intel PASS
+syntax PASS
+loop PASS
+background PASS
+wait_cancel PASS
+wait_revoked PASS
+wait_compaction PASS
+wait_reapprove PASS
+github_wait_restart PASS
+apklint_wait_restart PASS
+wait_reuse PASS
+
+## Provedor de IA fora do ar e ponte simulada
+
+[
+  {
+    "case": "root_status",
+    "receipt": {
+      "route": "root",
+      "status": "disabled",
+      "chatAllowed": false,
+      "rootVerified": false,
+      "uid": null,
+      "exit": null,
+      "diagnosticsOnly": true,
+      "shellAvailable": false,
+      "retryAutomatically": false
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_root_status",
+        "completed"
+      ]
+    ],
+    "reply": "Root local desativado no chat. Nenhum comando executado. Confira Configurações locais → ADB e root.",
+    "err": null
+  },
+  {
+    "case": "adb_root_status",
+    "receipt": {
+      "route": "adb_root",
+      "status": "disabled",
+      "chatAllowed": false,
+      "rootVerified": false,
+      "uid": null,
+      "exit": null,
+      "diagnosticsOnly": true,
+      "shellAvailable": false,
+      "retryAutomatically": false
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_adb_root_status",
+        "completed"
+      ]
+    ],
+    "reply": "Root via ADB desativado no chat. Nenhum comando executado. Confira Configurações locais → ADB e root.",
+    "err": null
+  },
+  {
+    "case": "adb_status",
+    "receipt": {
+      "connected": false,
+      "adbChatAllowed": false,
+      "adbRootChatAllowed": false,
+      "rootChatAllowed": false,
+      "diagnosticsOnly": true,
+      "uidCheck": "perCommand"
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_adb_status",
+        "completed"
+      ]
+    ],
+    "reply": "ADB desconectado. Uso no chat desativado. Root não foi testado.",
+    "err": null
+  },
+  {
+    "case": "root_status",
+    "receipt": {
+      "route": "root",
+      "status": "verified",
+      "chatAllowed": true,
+      "rootVerified": true,
+      "uid": 0,
+      "exit": 0,
+      "diagnosticsOnly": true,
+      "shellAvailable": false,
+      "retryAutomatically": false
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_root_status",
+        "completed"
+      ]
+    ],
+    "reply": "Root local confirmado agora (UID 0). Apenas diagnósticos.",
+    "err": null
+  },
+  {
+    "case": "adb_root_status",
+    "receipt": {
+      "route": "adb_root",
+      "status": "verified",
+      "chatAllowed": true,
+      "rootVerified": true,
+      "uid": 0,
+      "exit": 0,
+      "diagnosticsOnly": true,
+      "shellAvailable": false,
+      "retryAutomatically": false
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_adb_root_status",
+        "completed"
+      ]
+    ],
+    "reply": "Root via ADB confirmado agora (UID 0). Apenas diagnósticos.",
+    "err": null
+  },
+  {
+    "case": "adb_status",
+    "receipt": {
+      "connected": true,
+      "adbChatAllowed": false,
+      "adbRootChatAllowed": false,
+      "rootChatAllowed": false,
+      "diagnosticsOnly": true,
+      "uidCheck": "perCommand"
+    },
+    "actual_calls": 1,
+    "calls": [
+      [
+        "android_device_adb_status",
+        "completed"
+      ]
+    ],
+    "reply": "ADB conectado. Uso no chat desativado. Root não foi testado.",
+    "err": null
+  }
+]
+
+## Qwen3-0.6B Q8_0 em Linux x86_64
+
+[
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "source.txt"
+      ],
+      [
+        "write",
+        "completed",
+        "result.txt"
+      ],
+      [
+        "read",
+        "completed",
+        "result.txt"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "original",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 23.93
+  },
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "dados.ini"
+      ],
+      [
+        "write",
+        "completed",
+        "versao.log"
+      ],
+      [
+        "read",
+        "completed",
+        "versao.log"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "pt",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 19.66
+  },
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "origem.txt"
+      ],
+      [
+        "write",
+        "completed",
+        "copia.txt"
+      ],
+      [
+        "read",
+        "completed",
+        "copia.txt"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "pt-copy",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 17.76
+  },
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "input.md"
+      ],
+      [
+        "write",
+        "completed",
+        "name.txt"
+      ],
+      [
+        "read",
+        "completed",
+        "name.txt"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "transform",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 17.66
+  },
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "lista.txt"
+      ],
+      [
+        "write",
+        "completed",
+        "selecionado.log"
+      ],
+      [
+        "read",
+        "completed",
+        "selecionado.log"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "catalog",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 17.68
+  },
+  {
+    "calls": [
+      [
+        "read",
+        "completed",
+        "brief.ini"
+      ],
+      [
+        "write",
+        "completed",
+        "canal.txt"
+      ],
+      [
+        "read",
+        "completed",
+        "canal.txt"
+      ]
+    ],
+    "expected_files_only": true,
+    "final_reply_present": true,
+    "content_matches": true,
+    "source_preserved": true,
+    "tool_sequence_verified": true,
+    "streamed": true,
+    "errors": [],
+    "passed": true,
+    "case": "casefold",
+    "model": "qwen3-local",
+    "android_guidance": true,
+    "elapsed_seconds": 15.45
+  }
+]
+
+## Utilitário de medição
+
+measure-picker.py PASS (synthetic counters, no phone attached)

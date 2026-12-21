@@ -245,7 +245,7 @@ fun SessionSheetView(
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
     }
     OpenCodeBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
-        SessionSheetContent(sheet, context, details, onModelTapped, { openMedia() }, statusOrb, providerIcon)
+        SessionSheetContent(sheet, context, details, onModelTapped, { openMedia() }, statusOrb, providerIcon, onDismissRequest)
         SessionActionPresentations(sheet, title = details.session?.title)
     }
 }
@@ -259,6 +259,7 @@ private fun SessionSheetContent(
     onMediaTapped: () -> Unit,
     statusOrb: @Composable (SessionSheetStatus, Dp) -> Unit,
     providerIcon: (@Composable (String, String?, Dp) -> Unit)?,
+    dismiss: () -> Unit,
 ) {
     val state by sheet.collectState()
     val isListRow = context.isPinned != null
@@ -271,8 +272,9 @@ private fun SessionSheetContent(
             .testTag("session-sheet"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Hero(state, details, context, statusOrb, onRename = { sheet.send(SessionSheetFeature.Action.RenameTapped(details.session?.let { if (it.isUntitled) "" else it.title }.orEmpty())) })
+        Hero(state, details, context, statusOrb, dismiss = dismiss, onRename = { sheet.send(SessionSheetFeature.Action.RenameTapped(details.session?.let { if (it.isUntitled) "" else it.title }.orEmpty())) })
         Tiles(state, isListRow, context, details.session?.title, sheet::send)
+        Text(stringResource(R.string.session_plus_session), style = OpenCodeTextStyles.headline, color = OpenCodeTheme.colors.text)
         DetailsCard(details, onModelTapped, providerIcon)
         MediaCard(onMediaTapped)
         if (isListRow) {
@@ -384,6 +386,7 @@ private fun Hero(
     context: SessionListContext,
     statusOrb: @Composable (SessionSheetStatus, Dp) -> Unit,
     onRename: () -> Unit,
+    dismiss: (() -> Unit)? = null,
 ) {
     val session = details.session
     val isBusy = state.operation != null
@@ -461,6 +464,7 @@ private fun Hero(
                                     modifier = Modifier.titleBreathing(isAutoRenaming),
                                 )
                             }
+                            OpenCodeIcon(SFSymbol.SquareAndPencil, null, size = 16.dp, tint = OpenCodeTheme.colors.secondaryText)
                             if (state.operation == SessionSheetFeature.Operation.Renaming) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             }
@@ -470,6 +474,11 @@ private fun Hero(
                 if (session != null) {
                     LocationLine(session, context.project, state.autoRenameFailed)
                 }
+            }
+        }
+        dismiss?.let {
+            androidx.compose.material3.IconButton(onClick = it) {
+                OpenCodeIcon(SFSymbol.Xmark, stringResource(ai.opencode.core.R.string.common_close), size = 19.dp)
             }
         }
     }
@@ -486,16 +495,16 @@ private fun LocationLine(session: OpenCodeSession, project: OpenCodeProject?, au
         if (autoRenameFailed) {
             Text(stringResource(R.string.session_sheet_rename_failed), style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(name, style = OpenCodeTextStyles.subheadline, color = OpenCodeTheme.colors.secondaryText, maxLines = 1, modifier = Modifier.alignByBaseline())
-            Text(
-                SessionSheetFormat.displayPath(session.directory),
-                style = OpenCodeTextStyles.footnote,
-                color = OpenCodeTheme.colors.tertiaryText,
-                maxLines = 1,
-                overflow = TextOverflow.StartEllipsis,
-                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
-            )
+        var showPath by remember { mutableStateOf(false) }
+        Row(Modifier.clickable { showPath = !showPath }.heightIn(min = 40.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            OpenCodeIcon(SFSymbol.Folder, null, size = 17.dp, tint = OpenCodeTheme.colors.secondaryText)
+            val folder = session.directory.trimEnd('/').substringAfterLast('/').ifEmpty { name }
+            Text(if (showPath) session.directory else stringResource(R.string.session_plus_projects) + " / " + folder,
+                style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText,
+                maxLines = if (showPath) 5 else 1, overflow = TextOverflow.MiddleEllipsis,
+                modifier = Modifier.weight(1f, fill = false))
+            OpenCodeIcon(if (showPath) SFSymbol.ChevronDown else SFSymbol.ChevronRight, null, size = 12.dp)
         }
     }
 }
@@ -542,13 +551,15 @@ private fun Tiles(
         }
         add { ExportTile(state.operation is SessionSheetFeature.Operation.Exporting, isBusy) { send(SessionSheetFeature.Action.ExportTapped(it, title ?: untitledSession)) } }
     }
-    // Six across; at accessibility sizes they wrap into rows of three, then two.
-    val fontScale = LocalDensity.current.fontScale
-    val across = minOf(tiles.size, if (fontScale >= 2f) 2 else if (isAccessibilityFontScale(fontScale)) 3 else tiles.size)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (row in tiles.chunked(across)) {
-            Row(Modifier.fillMaxWidth()) {
-                for (tile in row) Box(Modifier.weight(1f)) { tile() }
+    val across = if (LocalDensity.current.fontScale > 1.28f) 2 else 3
+    Column(Modifier.fillMaxWidth().clip(cardShape).background(cardFill()).openCodeHairline(cardShape)) {
+        for ((index, row) in tiles.chunked(across).withIndex()) {
+            if (index > 0) HorizontalDivider(color = OpenCodeTheme.colors.border)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                for ((pos, tile) in row.withIndex()) {
+                    if (pos > 0) Box(Modifier.width(1.dp).height(48.dp).background(OpenCodeTheme.colors.border))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { tile() }
+                }
                 repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -628,17 +639,11 @@ private fun ExportTile(inFlight: Boolean, isBusy: Boolean, onExport: (OpenCodeEx
  */
 @Composable
 private fun SessionSheetTile(title: String, symbol: SFSymbol, isOn: Boolean = false, inFlight: Boolean = false, dimmed: Boolean = false, symbolChanges: Boolean = true) {
-    val iconSize = with(LocalDensity.current) { (22 * fontScale).dp }
+    val iconSize = 17.dp
     val reduceMotion = rememberReduceMotion()
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .padding(top = 8.dp, bottom = 6.dp)
-            .alpha(if (dimmed) 0.35f else 1f),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 5.dp)
+        .alpha(if (dimmed) 0.35f else 1f), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         Box(Modifier.height(iconSize + 4.dp), contentAlignment = Alignment.Center) {
             if (inFlight) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -695,14 +700,14 @@ private fun cardFill(): Color {
     val colors = OpenCodeTheme.colors
     return when {
         colors.isDark && colors.highContrast -> colors.text.copy(alpha = 0.11f)
-        colors.isDark -> colors.text.copy(alpha = 0.08f)
+        colors.isDark -> Color(0xFF131315)
         colors.highContrast -> colors.text.copy(alpha = 0.1f)
         else -> colors.text.copy(alpha = 0.05f)
     }
 }
 
 /** The desktop card: small radius, a hairline ring around its quiet fill. */
-private val cardShape = RoundedCornerShape(OpenCodeRadius.card)
+private val cardShape = RoundedCornerShape(13.dp)
 
 @Composable
 private fun DetailsCard(details: SessionSheetDetails, onModelTapped: () -> Unit, providerIcon: (@Composable (String, String?, Dp) -> Unit)?) {
@@ -733,7 +738,14 @@ private fun DetailRow(key: String, modifier: Modifier = Modifier, value: @Compos
         }
     } else {
         Row(rowModifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(key, style = OpenCodeTextStyles.callout, color = OpenCodeTheme.colors.secondaryText)
+            val icon = when (key) {
+                stringResource(R.string.session_sheet_model) -> SFSymbol.Square
+                stringResource(R.string.session_sheet_context) -> SFSymbol.SquareStack
+                stringResource(R.string.session_sheet_media) -> SFSymbol.PhotoOnRectangle
+                else -> SFSymbol.Circle
+            }
+            OpenCodeIcon(icon, null, size = 18.dp)
+            Text(key, style = OpenCodeTextStyles.callout, color = OpenCodeTheme.colors.text)
             Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
             value()
         }
@@ -778,22 +790,30 @@ private fun ContextRow(details: SessionSheetDetails) {
     val alignment = if (isAccessibilitySize) RollingNumberAlignment.Start else RollingNumberAlignment.End
     val ringSize = with(LocalDensity.current) { (16 * fontScale).dp }
     val contextLabel = stringResource(R.string.session_sheet_context)
-    val unknownValue = stringResource(R.string.session_sheet_unknown_description)
+    val unknownValue = stringResource(R.string.session_context_no_report)
+    val count = usage?.let { NumberFormat.getIntegerInstance(appFormattingLocale()).format(it.tokens) }
+    val reported = count?.let { stringResource(R.string.session_context_reported_tokens, it) } ?: unknownValue
+    val estimate = details.contextFraction?.let { stringResource(R.string.session_context_estimate_percent, SessionContextRing.percent(it)) }
+    val spoken = if (usage != null && estimate != null) {
+        stringResource(R.string.session_context_usage_detail, reported, SessionContextText.accessibilityValue(usage.tokens, details.contextLimit))
+    } else reported
     DetailRow(
         contextLabel,
         Modifier.testTag("session-sheet-context").clearAndSetSemantics {
             contentDescription = contextLabel
-            stateDescription = usage?.let { SessionContextText.accessibilityValue(it.tokens, details.contextLimit) } ?: unknownValue
+            stateDescription = spoken
         },
     ) {
         val fraction = details.contextFraction
         when {
-            fraction != null -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                SessionContextRing(fraction, Modifier.size(ringSize), lineWidth = 2.2.dp)
-                RollingNumber("${SessionContextRing.percent(fraction)}%", style = OpenCodeTextStyles.callout, alignment = alignment)
+            fraction != null && estimate != null -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(88.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(OpenCodeTheme.colors.border)) {
+                    Box(Modifier.fillMaxWidth(fraction.toFloat().coerceIn(0f, 1f)).height(4.dp).background(if (OpenCodeTheme.colors.isDark) Color(0xFF7FE4BB) else Color(0xFF167348)))
+                }
+                RollingNumber(estimate, style = OpenCodeTextStyles.callout, alignment = alignment)
             }
-            usage != null -> RollingNumber(stringResource(R.string.session_sheet_context_tokens, NumberFormat.getIntegerInstance(appFormattingLocale()).format(usage.tokens)), style = OpenCodeTextStyles.callout, alignment = alignment)
-            else -> Text("—", style = OpenCodeTextStyles.callout, color = OpenCodeTheme.colors.secondaryText)
+            usage != null -> RollingNumber(reported, style = OpenCodeTextStyles.callout, alignment = alignment)
+            else -> Text(unknownValue, style = OpenCodeTextStyles.callout, color = OpenCodeTheme.colors.secondaryText)
         }
     }
 }
@@ -855,17 +875,19 @@ private fun DeleteRow(enabled: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .testTag("session-sheet-delete")
-            .background(cardFill(), cardShape)
             .clip(cardShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = if (isAccessibilitySize) 10.dp else 0.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OpenCodeIcon(SFSymbol.Trash, null, size = 18.dp, tint = OpenCodeTheme.colors.destructive)
         Text(
             stringResource(R.string.session_delete_session),
             style = OpenCodeTextStyles.callout,
             color = OpenCodeTheme.colors.destructive.copy(alpha = if (enabled) 1f else 0.4f),
         )
+        }
     }
 }
 

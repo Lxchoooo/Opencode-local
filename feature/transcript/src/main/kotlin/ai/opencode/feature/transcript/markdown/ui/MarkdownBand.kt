@@ -135,6 +135,7 @@ fun MarkdownBand(
     bandModifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
     fillsWidth: Boolean = true,
+    framed: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val width = if (fillsWidth) Modifier.fillMaxWidth() else Modifier
@@ -147,9 +148,8 @@ fun MarkdownBand(
         val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
         Box(
             width
-                .clip(shape)
-                .background(TranscriptBandStyle.fill(colors))
-                .border(hairline, colors.border, shape)
+                .then(if (framed) Modifier.clip(shape).background(TranscriptBandStyle.fill(colors))
+                    .border(hairline, colors.border, shape) else Modifier)
                 .drawerPanHorizontalScroller(scroll)
                 .scrollable(
                     scroll,

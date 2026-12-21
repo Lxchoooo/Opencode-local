@@ -151,6 +151,8 @@ data class DrawerListInputs(
     val checkedIDs: Set<String> = emptySet(),
     /** Session List Options, while the experiment is on. */
     val sessionList: DrawerSessionListOptions? = null,
+    val dated: Boolean = false,
+    val filterFolder: String? = null,
 )
 
 data class DrawerSessionListOptions(
@@ -249,8 +251,8 @@ data class DrawerListModel(
 
             // One pass for both lists.
             val sessions = state.drawerSessions
-            val pinned = sessions.pinned
-            val recents = sessions.recents
+            val pinned = sessions.pinned.filter { inputs.filterFolder == null || it.directory == inputs.filterFolder }
+            val recents = sessions.recents.filter { inputs.filterFolder == null || it.directory == inputs.filterFolder }
             val rows = LinkedHashMap<String, DrawerListRow>()
             val headerFollows = HashMap<DrawerSectionHeaderKind, Boolean>()
             val hiddenIDs = state.hiddenSessionIDs
@@ -335,6 +337,7 @@ data class DrawerListModel(
             val unsentRows = mutableListOf<DrawerListRow>()
             for (draft in state.unsentDrafts) {
                 val session = draft.placeholderSession
+                if (inputs.filterFolder != null && inputs.filterFolder != session.directory) continue
                 if (session.id in rows || state.sessions.any { it.id == session.id }) continue
                 if (state.search.isNotEmpty() && !session.title.contains(state.search.trim(), ignoreCase = true)) continue
                 unsentRows += DrawerListRow(
@@ -448,13 +451,29 @@ data class DrawerListModel(
                 val isEmpty = if (scope != null) history.isEmpty() else rows.isEmpty()
                 if (isEmpty && state.hasConnected && state.drawerListFooter == null) recentItems += DrawerListItem.Empty
             } else if (recents.isNotEmpty() || unsentRows.isNotEmpty()) {
-                recentItems += header(DrawerSectionHeaderKind.Recents, follows = pinned.isNotEmpty() || showsShortcuts)
+                val dated = inputs.dated && state.search.isBlank()
+                val zone = ZoneId.systemDefault()
+                val today = now.atZone(zone).toLocalDate()
+                val seenHeaders = mutableSetOf<DrawerSectionHeaderKind>()
+                fun dateHeader(date: Instant) {
+                    val day = date.atZone(zone).toLocalDate()
+                    val kind = when {
+                        !day.isBefore(today) -> DrawerSectionHeaderKind.Today
+                        day == today.minusDays(1) -> DrawerSectionHeaderKind.Yesterday
+                        day.isAfter(today.minusDays(7)) -> DrawerSectionHeaderKind.LastWeek
+                        else -> DrawerSectionHeaderKind.Older
+                    }
+                    if (seenHeaders.add(kind)) recentItems += header(kind, follows = true)
+                }
+                if (!dated) recentItems += header(DrawerSectionHeaderKind.Recents, follows = pinned.isNotEmpty() || showsShortcuts)
+                else if (unsentRows.isNotEmpty()) dateHeader(now)
                 for (unsent in unsentRows) {
                     rows[unsent.session.id] = unsent
                     recentItems += DrawerListItem.Session(unsent.session.id)
                 }
-                for (session in recents) {
+                for (session in if (dated) recents.sortedByDescending { it.updatedAt } else recents) {
                     if (session.id in rows) continue
+                    if (dated) dateHeader(session.updatedAt)
                     rows[session.id] = row(session, pinned = false)
                     recentItems += DrawerListItem.Session(session.id)
                 }

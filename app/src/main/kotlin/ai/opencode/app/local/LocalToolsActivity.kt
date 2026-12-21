@@ -62,7 +62,7 @@ class LocalToolsActivity : ComponentActivity() {
             for (signal in outputSignal) {
                 kotlinx.coroutines.delay(80)
                 val chunk = synchronized(pendingOutput) { pendingOutput.toString().also { pendingOutput.setLength(0) } }
-                if (chunk.isNotEmpty()) state.update { it.copy(output = (it.output + chunk).takeLast(65536)) }
+                if (chunk.isNotEmpty()) state.update { it.copy(output = (it.output + chunk).takeLast(MemoryBudget.level.value.previewBytes / 2)) }
             }
         }
         setContent {
@@ -75,10 +75,11 @@ class LocalToolsActivity : ComponentActivity() {
     private val escapeCodes = Regex("\\u001B\\[[0-?]*[ -/]*[@-~]")
     private val controlCodes = Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]")
     private fun append(text: String) {
-        val cleaned = text.takeLast(65536).replace(escapeCodes, "").replace(controlCodes, "").replace("\r", "")
+        val cleaned = text.takeLast(MemoryBudget.level.value.previewBytes / 2).replace(escapeCodes, "").replace(controlCodes, "").replace("\r", "")
         synchronized(pendingOutput) {
             pendingOutput.append(cleaned)
-            if (pendingOutput.length > 65536) pendingOutput.delete(0, pendingOutput.length - 65536)
+            val limit = MemoryBudget.level.value.previewBytes / 2
+            if (pendingOutput.length > limit) pendingOutput.delete(0, pendingOutput.length - limit)
         }
         outputSignal.trySend(Unit)
     }

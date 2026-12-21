@@ -200,4 +200,7 @@
     <string name="media_mcp_app_title">%1$s app</string>
     <string name="media_mcp_app_loading">Loading app</string>
     <string name="media_mcp_app_failed">Couldn’t show the %1$s app</string>
+    <string name="media_export_file">Save %1$s</string>
+    <string name="media_export_done">File saved</string>
+    <string name="media_export_error">Could not save file</string>
 </resources>

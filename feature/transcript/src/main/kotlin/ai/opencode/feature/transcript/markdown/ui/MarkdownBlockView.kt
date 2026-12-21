@@ -1,6 +1,7 @@
 package ai.opencode.feature.transcript.markdown.ui
 
 import ai.opencode.core.dependencies.dependency
+import androidx.compose.runtime.staticCompositionLocalOf
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeMinTapTarget
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -30,9 +31,20 @@ import ai.opencode.feature.transcript.user.TranscriptDragSurfaceStyle
 import ai.opencode.feature.transcript.user.transcriptDragSource
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,7 +57,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -91,6 +102,7 @@ fun MarkdownBlockView(
     arrivals: List<TranscriptTextReveal.Arrival> = emptyList(),
     isGrowingTail: Boolean = false,
     selectionItemID: String? = null,
+    suggestedName: String? = null,
 ) {
     val reveal = LocalTranscriptTextReveal.current ?: remember { TranscriptTextReveal() }
     val whole = arrivals.firstOrNull { it.offset == 0 }
@@ -100,12 +112,12 @@ fun MarkdownBlockView(
     // File cards carry their own gap: none shows for a file that isn't there.
     val spaced = if (block.kind is Kind.Files) modifier else modifier.padding(top = gap)
     Column(spaced.fillMaxWidth().arrivalFade(whole, reveal)) {
-        BlockContent(block.kind, grown, isGrowingTail, selection, gap)
+        BlockContent(block.kind, grown, isGrowingTail, selection, gap, suggestedName)
     }
 }
 
 @Composable
-private fun BlockContent(kind: Kind, grown: List<TranscriptTextReveal.Arrival>, isGrowingTail: Boolean, selection: TranscriptSelectionLeafKey?, gap: Dp) {
+private fun BlockContent(kind: Kind, grown: List<TranscriptTextReveal.Arrival>, isGrowingTail: Boolean, selection: TranscriptSelectionLeafKey?, gap: Dp, suggestedName: String?) {
     val style = currentMarkdownStyle()
     val colors = style.colors
     val context = LocalTranscriptRowContext.current
@@ -162,29 +174,89 @@ private fun BlockContent(kind: Kind, grown: List<TranscriptTextReveal.Arrival>, 
                     }
                 }
             }
-            // The copy button covers the first line, which scrolls out from under it.
-            val firstLineEnd = remember { mutableIntStateOf(0) }
-            val firstLineBottom = remember { mutableFloatStateOf(Float.MAX_VALUE) }
-            val copyButtonRoom = OpenCodeMinTapTarget - TranscriptBandStyle.horizontalPadding
-            MarkdownBand(
-                bandModifier = drag,
-                action = { CodeCopyButton(source, { firstLineBottom.floatValue }) { send(TranscriptAction.CopyTextTapped(it)) } },
-            ) {
-                QuoteSelectionContainer(kind, inReply = selection != null) {
-                    ArrivingText(
-                        text, grown, MarkdownStyle.codeTextStyle(style.tuning.codeLeading), colors.text,
-                        modifier = Modifier.layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            val width = maxOf(placeable.width, firstLineEnd.intValue + copyButtonRoom.roundToPx())
-                            layout(width, placeable.height) { placeable.place(0, 0) }
-                        },
-                        softWrap = false, selectionKey = selection,
-                        onTextLayout = {
-                            firstLineEnd.intValue = it.getLineRight(0).roundToInt()
-                            // The only line sits centred in the block, so the whole corner is covered.
-                            firstLineBottom.floatValue = if (it.lineCount > 1) it.getLineBottom(0) else Float.MAX_VALUE
-                        },
-                    )
+            val lineCount = remember(source) { source.count { it == '\n' } + if (source.endsWith('\n')) 0 else 1 }
+            val folded = androidx.compose.runtime.saveable.rememberSaveable(selection, kind.code.language) {
+                androidx.compose.runtime.mutableStateOf(false)
+            }
+            val full = androidx.compose.runtime.saveable.rememberSaveable(selection, kind.code.language) { androidx.compose.runtime.mutableStateOf(false) }
+            val hint = kind.code.language.orEmpty().trim().take(180)
+            val language = hint.substringBefore(' ').substringAfterLast('.').lowercase()
+            val title = remember(hint, suggestedName) {
+                val label = hint.substringAfter(' ', hint).trim().removePrefix("filename=").removePrefix("title=").trim('"', '\'')
+                if ('.' in label && !label.contains(' ')) label.substringAfterLast('/').substringAfterLast('\\') else suggestedName ?: hint.substringBefore(' ')
+            }.ifBlank { stringResource(R.string.transcript_code_generic) }
+            val codeStyle = MarkdownStyle.codeTextStyle(style.tuning.codeLeading)
+            val numbers = remember(lineCount) { (1..lineCount).joinToString("\n") }
+            val copy: (String) -> Unit = { send(TranscriptAction.CopyTextTapped(it)) }
+            val shape = RoundedCornerShape(11.dp)
+            Column(drag.fillMaxWidth().clip(shape).background(colors.codeBand).border(0.7.dp, colors.border, shape)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).clickable { folded.value = !folded.value }
+                        .heightIn(min = OpenCodeMinTapTarget).padding(start = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (language in listOf("javascript", "js", "jsx", "mjs", "typescript", "ts", "tsx")) {
+                            val js = !language.startsWith("t")
+                            Box(Modifier.size(21.dp).background(if (js) Color(0xFFF7DF49) else Color(0xFF85BFFF),
+                                RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+                                Text(if (js) "JS" else "TS", fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                            }
+                        } else OpenCodeIcon(SFSymbol.ChevronLeftForwardslashChevronRight, null, size = 18.dp, tint = colors.secondaryText)
+                        Text(title, Modifier.weight(1f, fill = false), style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
+                            maxLines = 1, overflow = TextOverflow.MiddleEllipsis, color = colors.text)
+                        OpenCodeIcon(if (folded.value) SFSymbol.ChevronDown else SFSymbol.ChevronUp,
+                            stringResource(if (folded.value) R.string.transcript_collapsed else R.string.transcript_expanded),
+                            size = 16.dp, tint = colors.text)
+                    }
+                    IconButton(onClick = { full.value = true }) {
+                        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.transcript_expand),
+                            stringResource(R.string.transcript_enlarge), Modifier.size(18.dp), tint = colors.text)
+                    }
+                    val preview = LocalWebPreview.current
+                    val lang = webLanguage(language, title, source)
+                    if (preview != null && lang != null && !isGrowingTail && source.isNotBlank()) {
+                        IconButton(onClick = { preview(lang, source, context.directory) }) {
+                            OpenCodeIcon(SFSymbol.PlayFill, stringResource(R.string.transcript_run_web),
+                                size = 17.dp, tint = if (colors.isDark) Color(0xFF8CEBC1) else colors.syntaxString)
+                        }
+                    }
+                    CodeCopyButton(source, copy)
+                }
+                if (!folded.value) {
+                    HairlineRule()
+                    MarkdownBand(framed = false) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Text(numbers, Modifier.clearAndSetSemantics {}, style = codeStyle, color = colors.tertiaryText,
+                                softWrap = false, textAlign = TextAlign.End)
+                            QuoteSelectionContainer(kind, inReply = selection != null) {
+                                ArrivingText(text, grown, codeStyle, colors.text, softWrap = false, selectionKey = selection)
+                            }
+                        }
+                    }
+                }
+            }
+            if (full.value) Dialog(onDismissRequest = { full.value = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                Column(Modifier.fillMaxSize().background(colors.canvas).safeDrawingPadding()) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { full.value = false }) {
+                            OpenCodeIcon(SFSymbol.Xmark, stringResource(R.string.transcript_restore), size = 21.dp, tint = colors.text)
+                        }
+                        Text(title, Modifier.weight(1f), color = colors.text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                        CodeCopyButton(source, copy)
+                    }
+                    HairlineRule()
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        MarkdownBand(framed = false) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Text(numbers, Modifier.clearAndSetSemantics {}, style = codeStyle, color = colors.tertiaryText,
+                                    softWrap = false, textAlign = TextAlign.End)
+                                SelectionContainer {
+                                    Text(remember(kind.code, colors) { MarkdownPresentation.code(kind.code, colors) },
+                                        style = codeStyle, color = colors.text, softWrap = false)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -433,5 +505,17 @@ private fun FileCardsContent(
         )
     } else {
         AgentFileCards(files, onOpenFile)
+    }
+}
+
+val LocalWebPreview = staticCompositionLocalOf<((String, String, String?) -> Unit)?> { null }
+
+internal fun webLanguage(language: String, title: String, source: String): String? {
+    val lang = language.ifBlank { title.substringAfterLast('.', "") }.lowercase()
+    return when (lang) {
+        "html", "htm", "html5" -> "html"
+        "javascript", "js", "mjs" -> "js"
+        "css" -> "css"
+        else -> if (lang.isEmpty() && source.trimStart().startsWith("<!doctype html", true)) "html" else null
     }
 }

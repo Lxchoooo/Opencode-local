@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 // Agent Selection (`SharedKeys.agentSelection`): choose the primary agent (Build, Plan,
 // or a custom one) from the composer.
 
+val LocalCreateAgentAction = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 val LocalAgentManagerAction = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
 object AgentPickerSharedKeys {
@@ -157,6 +158,7 @@ fun AgentChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium)
+            if (name.equals("build", ignoreCase = true)) OpenCodeIcon(SFSymbol.HammerFill, null, size = 16.dp, tint = OpenCodeTheme.colors.text)
             OnePickerChipRoll(name, animates = true, reduceMotion, label = "agentName") { rolled ->
                 Text(rolled, style = style, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
             }
@@ -198,25 +200,26 @@ private fun AgentMenu(
         if (manager == null) agents else LocalAgentOrdering.ordered(agents, custom, preferred)
     }
     var arranging by remember(open) { mutableStateOf(false) }
-    val currentIndex = rows.indexOfFirst { it.id == currentID }
-    OpenCodeButtonMenu(
-        expanded = open,
-        onDismissRequest = onDismiss,
-        initialScroll = { viewportPx ->
-            val rowPx = with(density) { OpenCodeMinTapTarget.roundToPx() }
-            var initial = (currentIndex + 1) * rowPx - viewportPx + rowPx / 2
-            initial = initial.coerceAtMost(currentIndex * rowPx)
-            maxOf(0, initial)
-        },
-    ) {
-        if (agents.isEmpty()) {
-            AgentMenuRow(stringResource(R.string.composer_agent_loading), isOn = false, enabled = false) {}
-        }
-        if (manager != null && rows.size > 1) {
-            AgentMenuRow(stringResource(if (arranging) ai.opencode.core.R.string.common_done else R.string.order_modes), false, true) { arranging = !arranging }
-        }
+    if (!open) return
+    val create = LocalCreateAgentAction.current
+    ChatActions(stringResource(R.string.composer_mode_title), onDismiss,
+        caption = stringResource(R.string.composer_mode_caption)) {
+        if (agents.isEmpty()) Text(stringResource(R.string.composer_agent_loading))
         for (agent in rows) key(agent.id) {
-            if (!arranging) AgentMenuRow(agent.displayName, isOn = agent.id == currentID, enabled = true) { onPick(agent.id) }
+            if (!arranging) {
+                val build = agent.id.equals("build", true)
+                val plan = agent.id.equals("plan", true)
+                ChatActionRow(agent.displayName, when {
+                    build -> SFSymbol.HammerFill
+                    plan -> SFSymbol.DocOnClipboard
+                    else -> SFSymbol.PersonCropCircle
+                }, chosen = agent.id == (currentID ?: rows.firstOrNull()?.id),
+                    subtitle = when {
+                        build -> stringResource(R.string.composer_mode_build)
+                        plan -> stringResource(R.string.composer_mode_plan)
+                        else -> agent.description.orEmpty().ifBlank { stringResource(R.string.composer_mode_custom) }
+                    }) { onPick(agent.id) }
+            }
             else {
                 val move by rememberUpdatedState<(Int) -> Boolean> { delta ->
                     val ids = rows.map { it.id }.toMutableList()
@@ -256,25 +259,22 @@ private fun AgentMenu(
                 }
             }
         }
-        if (manager != null) AgentMenuRow(stringResource(R.string.composer_manage_local_agents), isOn = false, enabled = true) { onDismiss(); manager() }
+        if (manager != null) {
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 10.dp), color = OpenCodeTheme.colors.border)
+            if (rows.size > 1) ChatActionRow(stringResource(if (arranging) ai.opencode.core.R.string.common_done else R.string.order_modes),
+                SFSymbol.ListBullet) { arranging = !arranging }
+            ChatActionRow(stringResource(R.string.composer_mode_manage), SFSymbol.SliderHorizontal3) { onDismiss(); manager() }
+        }
+        if (create != null) {
+            androidx.compose.material3.Button(onClick = { onDismiss(); create() },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = OpenCodeTheme.colors.text, contentColor = OpenCodeTheme.colors.canvas),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 50.dp)) {
+                OpenCodeIcon(SFSymbol.Plus, null, size = 19.dp, tint = OpenCodeTheme.colors.canvas)
+                Text(stringResource(R.string.composer_mode_add), Modifier.padding(start = 8.dp))
+            }
+        }
     }
-}
-
-@Composable
-private fun AgentMenuRow(
-    title: String,
-    isOn: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingIcon = { Box(Modifier.size(OpenCodeIconSize.small)) { if (isOn) OpenCodeIcon(SFSymbol.Checkmark, null, size = OpenCodeIconSize.small) } },
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.semantics { selected = isOn },
-        contentPadding = MenuDefaults.DropdownMenuItemContentPadding,
-    )
 }
 
 // The menu's popup doesn't take focus, so back goes to the activity; overlay priority runs it before the keyboard's.

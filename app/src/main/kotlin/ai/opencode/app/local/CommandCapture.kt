@@ -10,7 +10,10 @@ import java.io.OutputStream
 /** Only spill when the inline preview is full. Always drain the pipe, including after ENOSPC. */
 internal object CommandCapture {
     fun read(input: InputStream, directory: () -> File = { dependency(AppContext).cacheDir }): String {
+        val limit = MemoryBudget.level.value.previewBytes
         val preview = ByteArrayOutputStream()
+        val tail = ByteArray(limit / 4)
+        var cursor = 0
         var log: File? = null
         var sink: OutputStream? = null
         var failure = false
@@ -21,7 +24,14 @@ internal object CommandCapture {
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                val keep = minOf(count, 65536 - preview.size())
+                var offset = (count - tail.size).coerceAtLeast(0)
+                while (offset < count) {
+                    val copy = minOf(tail.size - cursor, count - offset)
+                    buffer.copyInto(tail, cursor, offset, offset + copy)
+                    cursor = (cursor + copy) % tail.size
+                    offset += copy
+                }
+                val keep = minOf(count, limit - preview.size())
                 if (count > keep && !failure) {
                     try {
                         if (sink == null) {
@@ -42,7 +52,12 @@ internal object CommandCapture {
             try { sink?.close() } catch (_: Exception) { failure = true }
             if (failure) log?.delete()
         }
-        return preview.toString("UTF-8") + when {
+        val excerpt = if (total <= limit) preview.toString("UTF-8") else {
+            val start = String(preview.toByteArray(), 0, limit - tail.size, Charsets.UTF_8)
+            val end = (tail.copyOfRange(cursor, tail.size) + tail.copyOfRange(0, cursor)).toString(Charsets.UTF_8)
+            "$start\n[…]\n$end"
+        }
+        return excerpt + when {
             failure -> "\n[Saída parcial · $total bytes recebidos · falha ao salvar o log]"
             log != null -> "\n[Prévia · $total bytes · log temporário completo em ${log.absolutePath}]"
             else -> ""
