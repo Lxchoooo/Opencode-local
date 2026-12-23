@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      OC_VERSION_NAME: 1.3.0
-      OC_VERSION_CODE: 103
+      OC_VERSION_NAME: 1.4.0
+      OC_VERSION_CODE: 104
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -38,7 +38,7 @@ jobs:
           apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" > badging
           grep -E '^(package:|minSdkVersion:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)' badging
-          grep -F "package: name='ai.opencode.standalone.compat10' versionCode='103' versionName='1.3.0-android10'" badging
+          grep -F "package: name='ai.opencode.standalone.compat10' versionCode='104' versionName='1.4.0-android10'" badging
           min_sdk=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$apk")
           echo "Android minSdk=$min_sdk"
           test "$min_sdk" = "29"

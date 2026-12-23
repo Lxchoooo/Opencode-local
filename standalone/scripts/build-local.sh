@@ -17,5 +17,5 @@ for name,expected in manifest.items():
             raise ValueError('Biblioteca alterada: '+name)
 print('8 bibliotecas ARM64 verificadas')
 PY
-export OC_VERSION_NAME=1.3.0 OC_VERSION_CODE=103
+export OC_VERSION_NAME=1.4.0 OC_VERSION_CODE=104
 gradle --no-configuration-cache -Pandroid.builder.sdkDownload=false --max-workers=4 -PstandaloneProduction=true "$@" :app:assembleOptimized
