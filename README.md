@@ -2,13 +2,17 @@
 
 **Programe no Android com um terminal, um editor e um agente de IA no mesmo aplicativo.** Abra uma pasta, escolha o modelo e acompanhe as alterações no chat.
 
-## 2.0 beta 1 · pacote de teste
+## 2.0 beta 2 · OpenCode Local
 
-[Baixar os dois APKs ARM64 assinados e os hashes pelo GitHub Actions](https://github.com/taldoshawn/Opencode-local/actions/runs/51402856529/artifacts/17693941524) · [Guia da beta](docs/BETA-2.md)
+[Baixar os dois APKs ARM64 e hashes pelo GitHub Actions](https://github.com/taldoshawn/Opencode-local/actions/runs/51413269274/artifacts/17698646712) · [Guia da beta 2](docs/releases/2.0.0-beta.2.md) · [Recursos da série 2.0](docs/BETA-2.md)
 
-O ZIP tem 482 MB e fica disponível até 22 de janeiro de 2027. Entre no GitHub para baixar. No Android 10 a 12 use `Android10plus-ARM64.apk`. A partir do Android 13 prefira `-arm64.apk`. Os dois instalam ao lado da versão anterior. Mantenha o aplicativo antigo para preservar seus dados. A beta só pode exportar o que o motor registrou e não recupera informações apagadas de uma transcrição anterior.
+Entre no GitHub para baixar o ZIP de 482 MB até 22 de janeiro de 2027. No Android 10 a 12 instale `OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk`. No Android 13 ou superior prefira `OpenCode-2.0.0-beta.2-arm64.apk`. Ambos aparecem como **OpenCode Local** no aparelho. A beta 2 instala em paralelo com os dados separados. Mantenha a beta 1 até exportar as conversas e copiar os projetos.
 
-[Compilação e assinatura](https://github.com/taldoshawn/Opencode-local/actions/runs/51402856529) · [Testes de integração](https://github.com/taldoshawn/Opencode-local/actions/runs/51401181326)
+- O aviso de root abre a página ADB e root. O app verifica o UID do acesso local ao voltar para a tela. Autorize somente se quiser permitir que o agente execute comandos de administrador.
+- A pesquisa começa ligada. O navegador integrado pode usar o DuckDuckGo sem chave de API.
+- O WARP pede aceite para cadastrar um perfil na primeira configuração.
+
+[Compilação e assinatura](https://github.com/taldoshawn/Opencode-local/actions/runs/51413269274) · [17 testes de integração e unidade](https://github.com/taldoshawn/Opencode-local/actions/runs/51413269313)
 
 ## Versão estável 1.4.0
 
