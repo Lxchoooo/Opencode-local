@@ -78,8 +78,9 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          key=$(mktemp -p "$RUNNER_TEMP" --suffix=.p12)
-          trap 'rm -f "$key"' EXIT
+          keydir=$(mktemp -d -p "$RUNNER_TEMP" opencode-key-XXXXXX)
+          key="$keydir/keystore.p12"
+          trap 'rm -rf "$keydir"' EXIT
           export OC_STORE_PASSWORD
           OC_STORE_PASSWORD=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
           export OC_KEY_PASSWORD="$OC_STORE_PASSWORD"
@@ -103,7 +104,7 @@ jobs:
               --v1-signing-enabled false --v2-signing-enabled true --out "$out" "$src"
             test -s "$out"
           done
-          rm -f "$key"
+          rm -rf "$keydir"
           trap - EXIT
       - name: Verificar assinatura, manifesto, runtime e alinhamento
         run: |
