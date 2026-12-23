@@ -1,5 +1,8 @@
 package ai.opencode.feature.session.agentactivity
 
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 
@@ -14,7 +17,7 @@ import android.graphics.RuntimeShader
  * cells in the same row-major order and skips any farther than a pitch, which composites the same
  * cells in the same order.
  *
- * minSdk is 33, so `RuntimeShader` (API 33) is always available and no Canvas fallback is needed.
+ * API 33+ only. Earlier releases draw the packed grid with Canvas circles.
  *
  * Uniforms:
  * - `header0`: originX, originY, pitch, scale
@@ -22,7 +25,21 @@ import android.graphics.RuntimeShader
  * - `glowRGB`, `neutral`, `neutralCore`, `accent`, `accentCore`
  * - `cells[49]`: (light, fresh, accent, dotSize); dotSize 0 marks a cell outside the disc mask.
  */
+@androidx.annotation.RequiresApi(33)
 object AgentActivityShaders {
+    fun DrawScope.drawPackedOrb(packed: AgentActivityOrb.Packed, side: Float) {
+        val shader = orbShader
+        shader.setFloatUniform("header0", packed.header0)
+        shader.setFloatUniform("header1", packed.header1)
+        shader.setFloatUniform("glowRGB", packed.glowRGB)
+        shader.setFloatUniform("neutral", packed.neutral)
+        shader.setFloatUniform("neutralCore", packed.neutralCore)
+        shader.setFloatUniform("accent", packed.accent)
+        shader.setFloatUniform("accentCore", packed.accentCore)
+        shader.setFloatUniform("cells", packed.cells)
+        drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, side, side, orbPaint) }
+    }
+
     const val ACTIVITY_ORB_FIELD = """
 uniform float4 header0;
 uniform float4 header1;

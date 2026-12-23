@@ -2,16 +2,16 @@ name: Android · Testes de integração
 on:
   workflow_dispatch:
   push:
-    branches: [codex/opencode-2]
+    branches: [codex/fix-chat-api29-32]
     paths: ['.github/workflows/verify-session.yml']
 permissions:
   contents: read
 concurrency:
-  group: session-tests
+  group: compat-orb-tests
   cancel-in-progress: true
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/opencode-2'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/fix-chat-api29-32'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
@@ -41,9 +41,8 @@ jobs:
           sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/"); content { includeModule("org.robolectric", "android-all-instrumented") } }' settings.gradle.kts
           bash gradlew --no-configuration-cache --max-workers=3 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true \
-            :feature:session:testDebugUnitTest --tests 'ai.opencode.feature.session.ExportPrivacyTest' --tests 'ai.opencode.feature.session.LocalModelRouterTest' \
-            :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalIntegrationsTests' --tests 'ai.opencode.app.local.LocalSessionImportTests' --tests 'ai.opencode.app.local.StartupAccessTests'
+            -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true -Pandroid10Compat=true \
+            :feature:session:testDebugUnitTest --tests '*LegacyOrbTest' --tests 'ai.opencode.feature.session.ExportPrivacyTest' --tests 'ai.opencode.feature.session.LocalModelRouterTest'
       - name: Registrar resultados dos testes
         if: always()
         run: |

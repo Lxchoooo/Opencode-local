@@ -157,6 +157,7 @@ half4 main(float2 position) {
 @Composable
 fun AgentMessageRevealLight(light: Double, corners: UserSurfaceCorners = UserSurfaceCorners.round, modifier: Modifier = Modifier) {
     val dark = OpenCodeTheme.colors.isDark
+    if (android.os.Build.VERSION.SDK_INT < 33) return
     val glow = remember { AgentRevealGlow() }
     Box(
         modifier

@@ -2,8 +2,8 @@ package ai.opencode.feature.session.agentactivity
 
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -201,17 +201,32 @@ object AgentActivityOrb {
         val m = margin(sizeDp) * density
         val side = box + 2 * m
         val packed = pack(field, cells, area = side, size = sizeDp, density = density, dark = dark, out = scratch)
-        val shader = AgentActivityShaders.orbShader
-        shader.setFloatUniform("header0", packed.header0)
-        shader.setFloatUniform("header1", packed.header1)
-        shader.setFloatUniform("glowRGB", packed.glowRGB)
-        shader.setFloatUniform("neutral", packed.neutral)
-        shader.setFloatUniform("neutralCore", packed.neutralCore)
-        shader.setFloatUniform("accent", packed.accent)
-        shader.setFloatUniform("accentCore", packed.accentCore)
-        shader.setFloatUniform("cells", packed.cells)
         translate((size.width - box) / 2 - m, (size.height - box) / 2 - m) {
-            drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, side, side, AgentActivityShaders.orbPaint) }
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                with(AgentActivityShaders) { drawPackedOrb(packed, side) }
+            } else {
+                drawLegacyOrb(packed)
+            }
+        }
+    }
+
+    // Use the same animated grid without loading RuntimeShader on Android 10–12.
+    private fun DrawScope.drawLegacyOrb(packed: Packed) {
+        val pitch = packed.header0[2]
+        for (index in 0 until 49) {
+            val base = index * 4
+            val scale = packed.cells[base + 3]
+            if (scale <= 0f) continue
+            val light = packed.cells[base].coerceIn(0f, 1f)
+            val rgb = if (packed.cells[base + 2] > 0.5f) packed.accent else packed.neutral
+            drawCircle(
+                color = Color(rgb[0], rgb[1], rgb[2], 0.18f + 0.82f * light),
+                radius = pitch * 0.38f * scale.coerceAtMost(1.2f),
+                center = Offset(
+                    packed.header0[0] + (index % 7 + 0.5f) * pitch,
+                    packed.header0[1] + (index / 7 + 0.5f) * pitch,
+                ),
+            )
         }
     }
 }
