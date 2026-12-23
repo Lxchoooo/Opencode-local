@@ -1,0 +1,29 @@
+name: Corrigir chunk e aplicar patch 1.4.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply-140-source-fix.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.repository == 'taldoshawn/Opencode-local'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: true
+      - name: Corrigir byte e aplicar patch
+        run: |
+          set -euo pipefail
+          sed -i 's/xp2unk/xp1unk/' .oc140-patch.0
+          wc -c .oc140-patch.*
+          cat .oc140-patch.0 .oc140-patch.1 .oc140-patch.2 .oc140-patch.3 .oc140-patch.4 | base64 -d | gunzip > /tmp/oc140.patch
+          echo "127ad16995635c5b1892d0774e8796a7fa396cde5624765a32754cd0d11581c3  /tmp/oc140.patch" | sha256sum -c -
+          git apply --index /tmp/oc140.patch
+          git rm -q .oc140-patch.0 .oc140-patch.1 .oc140-patch.2 .oc140-patch.3 .oc140-patch.4 .github/workflows/apply-140-source.yml .github/workflows/apply-140-source-fix.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Adiciona agente Jailbreak, permissões no início e remove limite de diagnósticos'
+          git push
