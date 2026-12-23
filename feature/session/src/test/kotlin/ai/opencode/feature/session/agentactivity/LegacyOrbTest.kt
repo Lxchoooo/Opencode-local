@@ -2,7 +2,6 @@ package ai.opencode.feature.session.agentactivity
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -17,7 +16,7 @@ class LegacyOrbTest {
     @Test fun workingIndicatorDrawsWithoutRuntimeShader() {
         val field = GyroField.empty()
         repeat(GyroCell.seven.size) { field.dots.add(GyroField.Dot(1.0, 0.0, 0.0, 1.0)) }
-        val canvas = Canvas(ImageBitmap(54, 54))
+        val canvas = Canvas(android.graphics.Canvas())
         CanvasDrawScope().draw(Density(3f), LayoutDirection.Ltr, canvas, Size(54f, 54f)) {
             drawAgentActivityOrb(field, dark = true)
             drawAgentActivityOrb(field, dark = false)
