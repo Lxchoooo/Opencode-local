@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/main'
+    if: github.repository == 'taldoshawn/Opencode-local' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/production-090-dist')
     runs-on: ubuntu-24.04
     environment: production-090-signing
     timeout-minutes: 95
@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
@@ -156,7 +157,8 @@ jobs:
             gh release upload v1.4.0 "$dist"/* --clobber
             gh release edit v1.4.0 --title "$title" --notes-file docs/releases/1.4.0.md --latest
           else
-            gh release create v1.4.0 --target "$GITHUB_SHA" --title "$title" --notes-file docs/releases/1.4.0.md --latest "$dist"/*
+            target_sha=$(git rev-parse HEAD)
+            gh release create v1.4.0 --target "$target_sha" --title "$title" --notes-file docs/releases/1.4.0.md --latest "$dist"/*
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
