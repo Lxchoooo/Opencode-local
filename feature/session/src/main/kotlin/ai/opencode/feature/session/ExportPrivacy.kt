@@ -6,7 +6,23 @@ import kotlinx.serialization.json.*
 object ExportPrivacy {
     private fun JsonObject.plain(key: String): String? =
         (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
-    private fun clean(text: String?) = SecretFilter.clean(text.orEmpty())
+    private fun clean(text: String?): String {
+        val value = text.orEmpty()
+        if (value.contains("\"mcp\"") || value.contains("\"plugins\"") || value.contains("\"headers\"") ||
+            value.contains("\"env\"") || value.contains("\"credentials\"")) {
+            val parsed = runCatching { Json.parseToJsonElement(value) }.getOrNull()
+            if (parsed is JsonObject || parsed is JsonArray) return SecretFilter.clean(maskConfig(parsed).toString())
+        }
+        return SecretFilter.clean(value)
+    }
+    private fun maskConfig(value: JsonElement): JsonElement = when (value) {
+        is JsonArray -> JsonArray(value.map(::maskConfig))
+        is JsonObject -> JsonObject(value.mapValues { (key, item) ->
+            if (key.lowercase() in setOf("mcp","plugins","headers","env","environment","credentials","auth","cookies")) JsonPrimitive("[oculto]")
+            else maskConfig(item)
+        })
+        else -> value
+    }
     private fun JsonObjectBuilder.identity(item: JsonObject) {
         item.plain("id")?.takeIf { it.matches(Regex("(?:ses|msg)_[a-zA-Z0-9_-]{1,128}")) }?.let { put("id",clean(it)) }
         val time = item["time"] as? JsonObject ?: return
@@ -24,26 +40,47 @@ object ExportPrivacy {
         val status = when (state?.plain("status")) {
             "completed", "success" -> "concluída"
             "failed", "error" -> "falhou"
-            "running" -> "em execução"
-            "pending" -> "pendente"
-            "cancelled", "canceled" -> "cancelada"
+            "streaming", "running" -> "em execução"
+            "waiting", "queued", "pending" -> "pendente"
+            "interrupted", "aborted", "cancelled", "canceled" -> "cancelada"
             else -> "estado indisponível"
         }
         val summary = "Ferramenta `" + clean(name) + "` · " + status
         if (!detailed || state == null) return summary
         val lines = (state["content"] as? JsonArray).orEmpty().mapNotNull {
-            (it as? JsonObject)?.takeIf { p -> p.plain("type") == "text" }?.plain("text")
+            (it as? JsonObject)?.takeIf { p -> p.plain("type") == "text" }?.plain("text")?.let { text -> clean(text) }
         }
         val output = lines.joinToString("\n").ifBlank { state.plain("output").orEmpty() }
         val error = (state["error"] as? JsonObject)?.plain("message") ?: state.plain("error")
         val input = state["input"] as? JsonObject ?: part["input"] as? JsonObject
         val args = listOf("command","path","filePath","file_path","filename","owner","repo","branch",
-            "sha","base","head","run_id","job_id","pull_number","action","description","subagent_type")
+            "sha","base","head","run_id","job_id","pull_number","action","description","subagent_type","repository","id","page")
             .mapNotNull { key ->
                 val value = input?.get(key) as? JsonPrimitive ?: return@mapNotNull null
                 "$key = " + value.content
             }
-        val body = clean((args + listOfNotNull(output, error)).joinToString("\n"))
+        val metadata = state["metadata"] as? JsonObject
+        val facts = buildList<String> {
+            (metadata?.get("exit") as? JsonPrimitive)?.intOrNull?.let { add("exit = $it") }
+            if (name in setOf("subagent","task")) {
+                metadata?.plain("sessionID")?.takeIf { it.matches(Regex("ses_[a-zA-Z0-9_-]+")) }?.let { add("Subagente · $it") }
+            }
+            for (value in (metadata?.get("files") as? JsonArray).orEmpty()) {
+                val file = value as? JsonObject ?: continue
+                val path = file.plain("file") ?: continue
+                val patch = file.plain("patch").orEmpty()
+                val action = when {
+                    patch.contains("--- /dev/null") || patch.contains("*** Add File:") -> "Criado"
+                    patch.contains("+++ /dev/null") || patch.contains("*** Delete File:") -> "Excluído"
+                    else -> "Alterado"
+                }
+                add("$action · $path")
+            }
+            val patch = input?.plain("patchText") ?: input?.plain("patch")
+            patch?.lineSequence()?.filter { it.startsWith("*** Add File: ") || it.startsWith("*** Update File: ") ||
+                it.startsWith("*** Delete File: ") || it.startsWith("*** Move to: ") }?.forEach { add(it) }
+        }
+        val body = clean((args + facts + listOfNotNull(clean(output), error)).joinToString("\n"))
         return if (body.isBlank()) summary else summary + "\n\n" + body.prependIndent("    ")
     }
 
@@ -55,12 +92,30 @@ object ExportPrivacy {
         val visibleParts = parts.orEmpty().filterIsInstance<JsonObject>().filter {
             it["synthetic"] != JsonPrimitive(true) && it["ignored"] != JsonPrimitive(true)
         }
-        if (kind !in setOf("assistant","user","shell")) return null
+        if (kind !in setOf("assistant","user","shell")) {
+            val event = when (kind) {
+                "idle" -> listOfNotNull(item.plain("outcome"),(item["error"] as? JsonObject)?.plain("message")).joinToString(" · ")
+                "model-switched" -> (item["model"] as? JsonObject)?.plain("id") ?: return null
+                "skill" -> item.plain("name") ?: return null
+                "compaction" -> item.plain("status") ?: return null
+                else -> return null
+            }
+            if (event.isBlank()) return null
+            return buildJsonObject {
+                identity(item)
+                put("type","assistant")
+                putJsonArray("content") { add(buildJsonObject { put("type","text"); put("text",clean("[$kind] $event")) }) }
+            }
+        }
         return buildJsonObject {
             put("type",kind)
             identity(info ?: item)
             when (kind) {
-                "user" -> put("text",clean(direct?.takeIf { it.isNotBlank() } ?: visibleParts.filter { it.plain("type") == "text" }.mapNotNull { it.plain("text") }.joinToString("\n")))
+                "user" -> {
+                    val text = direct?.takeIf { it.isNotBlank() } ?: visibleParts.filter { it.plain("type") == "text" }.mapNotNull { it.plain("text") }.joinToString("\n")
+                    val files = (item["files"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.plain("name") }
+                    put("text",clean((listOf(text) + files.map { "Anexo · $it" }).joinToString("\n")))
+                }
                 "shell" -> {
                     put("command", if (detailed) clean(item.plain("command")) else "[oculto]")
                     val result = item["output"] as? JsonObject
@@ -89,6 +144,11 @@ object ExportPrivacy {
                         }
                     }
                     if (!hasText && !direct.isNullOrBlank()) addText(clean(direct))
+                    ((info ?: item)["retry"] as? JsonObject)?.let { retry ->
+                        val attempt = (retry["attempt"] as? JsonPrimitive)?.intOrNull
+                        val reason = (retry["error"] as? JsonObject)?.plain("message")
+                        addText(clean(listOfNotNull("Nova tentativa",attempt?.toString(),reason).joinToString(" · ")))
+                    }
                     ((info ?: item)["error"] as? JsonObject)?.let { err ->
                         (err.plain("message") ?: (err["data"] as? JsonObject)?.plain("message"))?.let { addText(clean("Erro · " + it)) }
                     }

@@ -7,6 +7,35 @@ import org.junit.Test
 import org.junit.Assert.*
 
 class ExportPrivacyTest {
+    @Test fun verifiedChildrenAndEvents() = kotlinx.coroutines.runBlocking {
+        val server = ai.opencode.server.OpenCodeServer("http://localhost:9","","")
+        val client = ai.opencode.server.OpenCodeClient.testValue.copy(
+            getSession = { _, child -> ai.opencode.server.model.OpenCodeSession(
+                child,"Sub","project","/work",java.time.Instant.EPOCH,
+                parentID=if (child=="ses_child") "ses_main" else "ses_other") },
+            exportSession = { _, child ->
+                check(child=="ses_child")
+                """{"data":{"info":{"id":"ses_child"},"messages":[{"type":"assistant","content":[{"type":"text","text":"resultado-filho"}]}]}}""".encodeToByteArray()
+            })
+        val input = """{"data":{"info":{"id":"ses_main"},"messages":[
+            {"type":"assistant","retry":{"attempt":2},"content":[
+              {"type":"tool","name":"task","state":{"metadata":{"sessionID":"ses_child"}}},
+              {"type":"tool","name":"task","state":{"metadata":{"sessionID":"ses_fora"}}},
+              {"type":"tool","name":"patch","state":{"metadata":{"files":[{"file":"a.kt","patch":"+++ /dev/null"}]}}}
+            ]}]}}""".encodeToByteArray()
+        val tree = SessionTreeExport.collect(client,server,"ses_main",input)
+        val output = SessionExport.content(tree,OpenCodeExportFormat.Markdown).decodeToString()
+        assertTrue(output.contains("resultado-filho") && output.contains("indisponível"))
+        assertTrue(output.contains("Nova tentativa") && output.contains("Excluído · a.kt"))
+    }
+
+    @Test fun filtersConfigPrintedByShell() {
+        val payload = """{"data":{"info":{"id":"ses_ab"},"messages":[{"type":"shell","command":"example","output":{"output":"{\"mcp\":{\"server\":\"never-share-this\"},\"ok\":true}"}}]}}"""
+        val text = ExportPrivacy.encoded(payload.encodeToByteArray()).decodeToString()
+        assertFalse(text.contains("never-share-this"))
+        assertTrue(text.contains("ok"))
+    }
+
     @Test fun exportsActivityAndOptionalOutput() {
         val body = """{"data":{"info":{"title":"Demo"},"messages":[
           {"info":{"role":"user"},"parts":[{"type":"text","text":"teste"}]},

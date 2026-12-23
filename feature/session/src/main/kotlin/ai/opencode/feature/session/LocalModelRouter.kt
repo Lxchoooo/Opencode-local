@@ -7,6 +7,17 @@ object LocalModelRouter {
     @Volatile var enabled = false
     @Volatile var economy = false
 
+    @Volatile var fallbackProvider = ""
+    private val retried = LinkedHashSet<String>()
+    @Synchronized fun fallback(message: String, models: List<OpenCodeModel>, original: OpenCodeModelRef?, text: String, media: Set<String>): OpenCodeModelRef? {
+        val target = fallbackProvider
+        if (!enabled || original == null || target.isBlank() || target == original.providerID || message in retried) return null
+        val selection = choose(models, original.copy(providerID=target, variant=null), text, media, false) ?: return null
+        if (retried.size >= 256) retried.remove(retried.first())
+        retried.add(message)
+        return selection
+    }
+
     fun choose(models: List<OpenCodeModel>, selected: OpenCodeModelRef?, text: String, media: Set<String>, retry: Boolean): OpenCodeModelRef? {
         if (!enabled || selected == null || selected.variant != null) return null
         val query = text.take(6000).lowercase()

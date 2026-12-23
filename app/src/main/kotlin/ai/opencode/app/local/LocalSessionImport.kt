@@ -15,7 +15,7 @@ import kotlinx.serialization.json.putJsonObject
 
 internal object LocalSessionImport {
     private val maxBytes get() = (Runtime.getRuntime().maxMemory() / 12).coerceAtMost(Int.MAX_VALUE.toLong() - 1).toInt()
-    private val jsonSessionID = Regex("ses_[A-Za-z0-9]{1,128}")
+    private val jsonSessionID = Regex("ses_[A-Za-z0-9_-]{1,128}")
     private val roles = Regex("^## (User|Assistant|Shell|Usuário|Assistente)[ \\t]*$")
     private val fences = Regex("^ {0,3}(`{3,}|~{3,})(.*)$")
 
@@ -43,7 +43,7 @@ internal object LocalSessionImport {
         val sourceMessages = transfer["messages"] as? JsonArray ?: throw Invalid()
         if ((transfer["transcriptVersion"] as? JsonPrimitive)?.content == "2") {
             val stamp = ((sourceInfo["time"] as? JsonObject)?.get("created") as? JsonPrimitive)?.content?.toLongOrNull() ?: System.currentTimeMillis()
-            val seed = MessageDigest.getInstance("SHA-256").digest((directory + "\n" + transfer.toString()).encodeToByteArray())
+            val seed = MessageDigest.getInstance("SHA-256").digest((directory + "\n" + id).encodeToByteArray())
                 .take(16).joinToString("") { "%02x".format(it) }
             val base = markdown("Histórico", sourceInfo.string("title") ?: "Chat", directory, stamp)
             val info = JsonObject((base["info"] as JsonObject) + ("id" to JsonPrimitive("ses_$seed")))

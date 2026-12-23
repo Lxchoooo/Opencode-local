@@ -28,6 +28,7 @@ internal class LocalIntegrations(private val files: LocalFiles) {
     }
     fun remote(name: String, url: String, token: String) {
         require(name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{0,63}")) && name!="android_device")
+        if (name.equals("github",true)) require(name == "github" && url.trimEnd('/') in setOf("https://api.githubcopilot.com/mcp/x/all", "https://api.githubcopilot.com/mcp"))
         val uri=URI(url)
         require(uri.scheme=="https" && !uri.host.isNullOrBlank() && uri.userInfo==null && uri.fragment==null)
         require(token.none { it=='\r' || it=='\n' })
@@ -42,6 +43,7 @@ internal class LocalIntegrations(private val files: LocalFiles) {
             if (github && existing != null && existing.optString("type") == "remote" &&
                 existing.optString("url").trimEnd('/') in setOf("https://api.githubcopilot.com/mcp/x/all", "https://api.githubcopilot.com/mcp")) {
                 val headers = existing.optJSONObject("headers") ?: JSONObject()
+                if (!headers.has("X-MCP-Toolsets")) headers.put("X-MCP-Toolsets","context,repos,issues,pull_requests,actions")
                 existing.put("url", url).put("enabled", true).put("oauth", false)
                     .put("headers", headers.put("Authorization", "Bearer " + token))
                 return@update
@@ -49,6 +51,7 @@ internal class LocalIntegrations(private val files: LocalFiles) {
             require(!servers.has(name)) { "Já existe um servidor com esse nome. Edite o JSON para alterar." }
             val server=JSONObject().put("type","remote").put("url",url)
             if(token.isNotBlank()) server.put("oauth",false).put("headers",JSONObject().put("Authorization","Bearer "+token))
+            if (github) server.getJSONObject("headers").put("X-MCP-Toolsets","context,repos,issues,pull_requests,actions")
             servers.put(name,server); config.put("mcp",mcp.put("servers",servers))
         }
     }
@@ -91,6 +94,8 @@ internal class LocalIntegrations(private val files: LocalFiles) {
     var token by remember { mutableStateOf("") }
     val routingPrefs = remember { context.getSharedPreferences("local-routing", android.content.Context.MODE_PRIVATE) }
     var routing by remember { mutableStateOf(routingPrefs.getBoolean("enabled", false)) }
+    var backupProvider by remember { mutableStateOf(routingPrefs.getString("fallback","").orEmpty()) }
+    var backupSaved by remember { mutableStateOf(true) }
     var repository by remember { mutableStateOf("") }
     var plugin by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -131,6 +136,13 @@ internal class LocalIntegrations(private val files: LocalFiles) {
                 routing = !routing
                 routingPrefs.edit().putBoolean("enabled", routing).apply()
                 ai.opencode.feature.session.LocalModelRouter.enabled = routing
+            })
+            SettingsRow(title="Opcional · após recusa HTTP 429 no envio, uma tentativa pode enviar conversa e anexos ao provedor reserva. Use apenas um provedor confiável. Salve em branco para desligar.",symbol=null,showsChevron=false)
+            OpenCodeTextField(backupProvider,{backupProvider=it;backupSaved=false},label="ID do provedor reserva",modifier=Modifier.fillMaxWidth().padding(16.dp))
+            SettingsButtonRow(title=if(backupSaved) "Provedor salvo" else "Salvar provedor reserva",enabled=!busy && !backupSaved && backupProvider.trim().matches(Regex("[A-Za-z0-9_.-]{0,100}")),onClick={
+                routingPrefs.edit().putString("fallback", backupProvider.trim()).apply()
+                ai.opencode.feature.session.LocalModelRouter.fallbackProvider = backupProvider.trim()
+                backupSaved = true
             })
         } }
         item { SettingsSection(header="GitHub",description="Para renovar a conexão, selecione GitHub e salve o novo token. Teste o acesso de leitura com a conexão salva.") {

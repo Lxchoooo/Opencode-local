@@ -236,7 +236,7 @@ class SessionSheetFeature : Reducer<SessionSheetFeature.State, SessionSheetFeatu
                     state.copy(operation = Operation.Exporting(format)),
                     Effect.run { send ->
                         val result = clientResult {
-                            val body = client.exportSession(server, sessionID)
+                            val body = SessionTreeExport.collect(client, server, sessionID, client.exportSession(server, sessionID))
                             try {
                                 withContext(Dispatchers.IO) { sessionExport.write(body, format, title, exportID) }
                             } catch (cancellation: CancellationException) {

@@ -10,6 +10,7 @@ class LocalModelRouterTest {
         val coder = OpenCodeModel("coder","local","Coder",zeroTokenCost=true)
         val visual = OpenCodeModel("vision","local","Vision",inputs=setOf("image"),zeroTokenCost=true)
         val models = listOf(selected, coder.copy(providerID="other"), coder, visual)
+        val originalProvider = LocalModelRouter.fallbackProvider
         val before = LocalModelRouter.enabled
         try {
             LocalModelRouter.enabled = false
@@ -18,6 +19,13 @@ class LocalModelRouterTest {
             assertEquals(coder.ref,LocalModelRouter.choose(models,selected.ref,"code",emptySet(),false))
             assertEquals(visual.ref,LocalModelRouter.choose(models,selected.ref,"code",setOf("image"),false))
             assertNull(LocalModelRouter.choose(models,selected.ref,"code",setOf("video"),false))
-        } finally { LocalModelRouter.enabled = before }
+            LocalModelRouter.fallbackProvider = "other"
+            val key = java.util.UUID.randomUUID().toString()
+            assertEquals("other",LocalModelRouter.fallback(key,models,selected.ref,"code",emptySet())?.providerID)
+            assertNull(LocalModelRouter.fallback(key,models,selected.ref,"code",emptySet()))
+        } finally {
+            LocalModelRouter.enabled = before
+            LocalModelRouter.fallbackProvider = originalProvider
+        }
     }
 }

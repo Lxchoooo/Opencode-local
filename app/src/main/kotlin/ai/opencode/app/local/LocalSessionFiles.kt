@@ -29,13 +29,15 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         } finally { c.disconnect() }
     }
     suspend fun export(id: String, directory: File): File = withContext(Dispatchers.IO) {
-        require(id.matches(Regex("ses_[a-zA-Z0-9]+")))
+        require(id.matches(Regex("ses_[a-zA-Z0-9_-]{1,128}")))
         val target = File.createTempFile("session-", ".json", directory)
         val c = connection("/api/experimental/session/$id/export")
         try {
             check(c.responseCode == 200)
             val bytes = c.inputStream.use { it.readBytes() }
-            target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(bytes))
+            val client = ai.opencode.core.dependencies.dependency(ai.opencode.server.OpenCodeClient)
+            val tree = ai.opencode.feature.session.SessionTreeExport.collect(client,server,id,bytes)
+            target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(tree))
             target
         } catch (e: Exception) { target.delete(); throw e }
         finally { c.disconnect() }

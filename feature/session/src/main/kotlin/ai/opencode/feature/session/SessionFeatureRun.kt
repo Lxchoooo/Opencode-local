@@ -170,6 +170,15 @@ private fun SessionFeature.promptFailed(
         return Reduced(s, publishCache(s))
     }
     s = markFailed(pending, reason = action.error.message, state = s)
+    // Only a definite pre-admission rejection may change providers. Retain the original outbox ID.
+    if (action.error.statusCode == 429 && !action.error.earlierAttemptMayHaveArrived &&
+        action.error.unconfirmedPromptID == null && !s.isRunning && pending.page == null &&
+        s.movingFailedSendID == null && SessionTools.local?.accepts?.invoke(s.server) == true &&
+        (s.session != null || s.draftProject != null) && pending.model == s.currentModel) {
+        val fallback = LocalModelRouter.fallback(pending.messageID,s.models,pending.model,pending.text,
+            pending.attachments.map { it.mime.substringBefore('/') }.toSet())
+        if (fallback != null) return retry(FailedSend(pending,action.error.message),pick(fallback,s))
+    }
     // Sends behind it wait for Retry or Delete, so nothing is working.
     if (!s.hasMovingLocalPrompt) s = s.copy(isAwaitingReply = false)
     haptics.play(Haptic.error)

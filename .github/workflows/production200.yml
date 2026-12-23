@@ -7,7 +7,7 @@ permissions:
   contents: write
 concurrency:
   group: production-200-dist
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   distribution:
     if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/opencode-2'
@@ -41,6 +41,17 @@ jobs:
             -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true \
             :feature:session:testDebugUnitTest --tests 'ai.opencode.feature.session.ExportPrivacyTest' --tests 'ai.opencode.feature.session.LocalModelRouterTest' \
             :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalSessionImportTests'
+      - name: Registrar resultados dos testes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob,xml.etree.ElementTree as ET
+          for path in glob.glob("*/build/test-results/testDebugUnitTest/*.xml") + glob.glob("feature/session/build/test-results/testDebugUnitTest/*.xml"):
+              suite = ET.parse(path).getroot()
+              print(suite.attrib.get("name"),"tests",suite.attrib.get("tests"),"failures",suite.attrib.get("failures"))
+              for failure in suite.iter("failure"):
+                  print(failure.attrib.get("message","")[:400])
+          PY
       - name: Compilar Android 10 a 12 (compat10, minSdk 29)
         run: |
           set -euo pipefail

@@ -104,17 +104,17 @@ private class EngineOwner(private val context: Context) {
 
     private fun refreshSecrets(settings: LocalDeviceSettings) {
         val secrets = mutableSetOf<String>()
-        fun visit(value: Any?, depth: Int) {
+        fun visit(value: Any?, depth: Int, secretScope: Boolean = false) {
             if (depth > 32) return
             when (value) {
                 is JSONObject -> value.keys().forEach { key ->
                     val item = value.opt(key)
-                    if (item is String && Regex("(?i)authorization|token|secret|passw|api[-_]?key|cookie|credential|private[-_]?key|access[-_]?key|session[-_]?id").containsMatchIn(key)) {
+                    if (item is String && (secretScope || Regex("(?i)authorization|token|secret|passw|api[-_]?key|cookie|credential|private[-_]?key|access[-_]?key|session[-_]?id").containsMatchIn(key))) {
                         secrets.add(item)
                         secrets.add(item.substringAfter(' '))
-                    } else visit(item,depth+1)
+                    } else visit(item,depth+1,secretScope || key.lowercase() in setOf("headers","env","environment","credentials","auth"))
                 }
-                is org.json.JSONArray -> for (i in 0 until value.length()) visit(value.opt(i),depth+1)
+                is org.json.JSONArray -> for (i in 0 until value.length()) visit(value.opt(i),depth+1,secretScope)
             }
         }
         runCatching { visit(LocalIntegrations(settings.files).read(),0) }
@@ -192,6 +192,7 @@ private class EngineOwner(private val context: Context) {
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
             runCatching { MemoryBudget.refresh(context) }
             ai.opencode.feature.session.LocalModelRouter.enabled = context.getSharedPreferences("local-routing", Context.MODE_PRIVATE).getBoolean("enabled", false)
+            ai.opencode.feature.session.LocalModelRouter.fallbackProvider = context.getSharedPreferences("local-routing", Context.MODE_PRIVATE).getString("fallback","").orEmpty()
             ai.opencode.feature.session.LocalModelRouter.economy = MemoryBudget.level.value <= ResourceLevel.Economy
             val instructionConfig = settings.prepareInstructions(workspace)
             val agentFiles = LocalAgentFiles(settings.files)
