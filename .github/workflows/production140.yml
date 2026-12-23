@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/main'
+    if: github.repository == 'taldoshawn/Opencode-local' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/production-090-dist' || github.ref == 'refs/heads/codex/production-140-dist')
     runs-on: ubuntu-24.04
     environment: production-090-signing
     timeout-minutes: 95
