@@ -1,0 +1,105 @@
+name: OpenCode Local · Downloads públicos da beta 2
+on:
+  push:
+    branches: [codex/downloads-beta2]
+    paths: ['.github/workflows/downloads-beta2.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: downloads-opencode-beta-2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/downloads-beta2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Conferir o pacote e os APKs assinados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17698646712/zip" > original.zip
+          echo '90e7f7dbccb8f401b24b977c57134f84710f05b225154caa0822da33bc76311b  original.zip' | sha256sum -c -
+          mkdir original pacote
+          unzip -q original.zip 'OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk' 'OpenCode-2.0.0-beta.2-arm64.apk' -d original
+          cd original
+          echo '8660da135c64346f59c546a03d4ab96c121049c2ef51c6f5082b63c062601708  OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk' | sha256sum -c -
+          echo '37526b39c74dee0aad059ae1f537f5a3010aa942107b70615e2c6750b3bd4a59  OpenCode-2.0.0-beta.2-arm64.apk' | sha256sum -c -
+          mv 'OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk' '../pacote/OpenCode-Local-2.0-Beta-2-Android-10-11-12-ARM64.apk'
+          mv 'OpenCode-2.0.0-beta.2-arm64.apk' '../pacote/OpenCode-Local-2.0-Beta-2-Android-13-ou-superior-ARM64.apk'
+      - name: Organizar versões, instruções e hashes
+        run: |
+          set -euo pipefail
+          cat > notas.md <<'NOTES'
+          ## Qual arquivo baixar?
+          
+          Confira a versão em **Configurações → Sobre o telefone → Versão do Android**. Escolha apenas um APK para seu celular ARM64.
+          
+          | Versão do Android | Download sem login |
+          | --- | --- |
+          | **Android 10, 11 ou 12** | [Baixar APK de compatibilidade](https://github.com/taldoshawn/Opencode-local/releases/download/v2.0.0-beta.2/OpenCode-Local-2.0-Beta-2-Android-10-11-12-ARM64.apk) |
+          | **Android 13 ou superior** | [Baixar APK para Android 13+](https://github.com/taldoshawn/Opencode-local/releases/download/v2.0.0-beta.2/OpenCode-Local-2.0-Beta-2-Android-13-ou-superior-ARM64.apk) |
+          | Para guardar ou compartilhar as duas edições | [Baixar o ZIP com os dois APKs e instruções](https://github.com/taldoshawn/Opencode-local/releases/download/v2.0.0-beta.2/OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip) |
+          
+          No Android 13, prefira o APK **13 ou superior**. Se baixar o ZIP, extraia antes de instalar. O nome exibido no aparelho é **OpenCode Local** nas duas edições.
+          
+          Os APKs têm a mesma assinatura da compilação original da beta 2. Quem já instalou essa beta não precisa reinstalar. As edições têm dados separados. Preserve os chats e projetos antes de remover uma instalação antiga.
+          NOTES
+          cd pacote
+          cat > 00-LEIA-ME-QUAL-APK-INSTALAR.txt <<'GUIDE'
+          OPENCODE LOCAL 2.0 BETA 2  |  ANDROID ARM64
+          
+          COMO ESCOLHER
+          
+          1. Abra Configurações > Sobre o telefone > Versão do Android.
+          2. Extraia o ZIP e instale só UM dos arquivos abaixo.
+          
+          ANDROID 10, 11 OU 12
+          OpenCode-Local-2.0-Beta-2-Android-10-11-12-ARM64.apk
+          
+          ANDROID 13 OU SUPERIOR (13, 14, 15, 16, 17 e próximas versões)
+          OpenCode-Local-2.0-Beta-2-Android-13-ou-superior-ARM64.apk
+          
+          No Android 13 escolha a segunda opção.
+          Os dois APKs já estão assinados. O nome no celular é OpenCode Local.
+          Se a beta 2 já está instalada, não é necessário instalar de novo.
+          A versão anterior e a beta 2 guardam os dados separadamente.
+          Exporte os chats e faça uma cópia dos projetos antes de remover o app anterior.
+          
+          O arquivo SHA256SUMS.txt contém os hashes dos dois APKs.
+          Projeto em https://github.com/taldoshawn/Opencode-local/tree/codex/opencode-2
+          GUIDE
+          sha256sum *.apk > SHA256SUMS.txt
+          zip -0 -X "../OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip" 00-LEIA-ME-QUAL-APK-INSTALAR.txt *.apk SHA256SUMS.txt
+          cd ..
+          unzip -tq 'OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip'
+          sha256sum pacote/*.apk 'OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip' | sed 's@  pacote/@  @' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Guardar uma cópia organizada no Actions
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-Local-2.0-Beta-2-ARM64
+          path: pacote/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Publicar beta sem mudar a versão estável
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create 'v2.0.0-beta.2' --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title 'OpenCode Local 2.0 Beta 2 · Android 10+ e 13+' --notes-file notas.md pacote/*.apk 'OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip' SHA256SUMS.txt
+      - name: Testar os três downloads sem login
+        run: |
+          set -euo pipefail
+          mkdir verifica
+          cd verifica
+          while read -r hash file; do
+            curl -qfsSL --retry 4 --retry-all-errors --max-time 240 --proto '=https' -o "$file" "https://github.com/taldoshawn/Opencode-local/releases/download/v2.0.0-beta.2/$file"
+            echo "$hash  $file" | sha256sum -c -
+          done < ../SHA256SUMS.txt
+          unzip -q 'OpenCode-Local-2.0-Beta-2-Ambas-as-versoes-ARM64.zip' -d extraido
+          cd extraido
+          sha256sum -c SHA256SUMS.txt
