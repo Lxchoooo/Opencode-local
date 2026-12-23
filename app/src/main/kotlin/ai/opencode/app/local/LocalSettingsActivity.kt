@@ -119,6 +119,7 @@ class LocalSettingsActivity : ComponentActivity() {
                 }
             }
             warp.importProfile(text)
+            if (LocalNetworkSettings.warpSetupPending()) warp.enable()
             if (LocalNetworkSettings.warpEnabled()) restart()
             output = getString(R.string.local_warp_imported)
         }
@@ -234,7 +235,22 @@ class LocalSettingsActivity : ComponentActivity() {
         intent.getStringExtra("editPath")?.let { path -> openEditor(path) }
         setContent { OpenCodeAppTheme { SettingsContent() } }
     }
-    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
+    private var rootRefresh: kotlinx.coroutines.Job? = null
+
+    override fun onResume() {
+        super.onResume()
+        refreshAccess()
+        connected = adb.connected
+        adbChat = bridge.allowAdb
+        adbRootChat = bridge.allowAdbRoot
+        rootChat = bridge.allowRoot
+        if (rootRefresh?.isActive != true && !busy) {
+            rootRefresh = lifecycleScope.launch {
+                rootVerified = bridge.refreshRoot()
+                rootChat = bridge.allowRoot
+            }
+        }
+    }
     private fun refreshAccess() {
         storageGranted = (android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager())
         grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
@@ -623,7 +639,13 @@ class LocalSettingsActivity : ComponentActivity() {
                                             HorizontalDivider()
                                             Note(R.string.providers_adb_note)
                                             Action(R.string.providers_adb_root, connected && !busy) {
-                                                operation { adbProof = -1; adbProof = adb.verifyRoot(); output = "ADB · UID 0" }
+                                                operation {
+                                                    adbProof = -1
+                                                    adbProof = adb.verifyRoot()
+                                                    bridge.grantVerifiedAdbRoot(adbProof)
+                                                    adbRootChat = bridge.allowAdbRoot
+                                                    output = "ADB · UID 0"
+                                                }
                                             }
                                             SettingsToggleRow(title = getString(R.string.providers_adb_grant), checked = adbRootChat,
                                                 enabled = adbRootChat || (connected && adbChat && adbProof == adb.generation),
@@ -643,8 +665,12 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 if (intent == null) status = "Magisk não encontrado. Se estiver oculto, abra o gerenciador manualmente." else launchSettings(intent)
                                             }
                                             Action(R.string.local_settings_request_root) { operation {
-                                                rootVerified = false; val result = ManualShell.run("id", root = true); output = result.text
-                                                check(result.exit == 0 && Regex("\\buid=0\\b").containsMatchIn(result.text)) { "su não autorizou uid=0" }; rootVerified = true
+                                                rootRefresh?.cancel()
+                                                rootVerified = bridge.refreshRoot(manual = true)
+                                                check(rootVerified) { "su não autorizou uid=0" }
+                                                bridge.allowRoot = true
+                                                rootChat = bridge.allowRoot
+                                                output = "Root · UID 0"
                                             } }
                                             SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
                                             Action(R.string.oc_test_root, !busy) {

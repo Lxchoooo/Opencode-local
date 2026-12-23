@@ -1,6 +1,10 @@
 package ai.opencode.app
 
 import ai.opencode.app.local.LocalAccessSettings
+import ai.opencode.app.local.LocalDeviceBridge
+import ai.opencode.app.local.LocalEngineClient
+import ai.opencode.app.local.LocalNetworkSettings
+import ai.opencode.app.local.LocalWarpManager
 import ai.opencode.app.local.isManagedLocalEngine
 import ai.opencode.feature.system.LeftToRight
 import ai.opencode.feature.system.NotificationDestination
@@ -143,10 +147,7 @@ class MainActivity : ComponentActivity() {
                         SceneWindows.resumed(root)
                         store.send(AppFeature.Action.PendingSharesRequested)
                         registerPermissionRequesters()
-                        if (pendingStartupAccessPrompt) {
-                            pendingStartupAccessPrompt = false
-                            showStartupAccessPrompt()
-                        }
+                        refreshLocalAccess()
                     }
                     Lifecycle.Event.ON_PAUSE -> {
                         removeRequesters.forEach { it() }
@@ -178,31 +179,100 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
     }
 
-    private fun showStartupAccessPrompt() {
-        if (isFinishing || isDestroyed) return
-        val versionCode = BuildConfig.VERSION_CODE
-        val allFiles = LocalAccessSettings.needsAllFilesPrompt()
-        val root = LocalAccessSettings.needsRootNotice(this, versionCode)
-        if (!allFiles && !root) return
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        if (allFiles) {
-            val message = buildString {
-                append(getString(R.string.startup_all_files_message))
-                if (root) append("\n\n").append(getString(R.string.startup_root_message))
+    private var rootRefresh: kotlinx.coroutines.Job? = null
+    private var accessDialog: AlertDialog? = null
+    private var warpDialog: AlertDialog? = null
+    private var connectingWarp = false
+    private var lastRootEnabled = false
+
+    private fun refreshLocalAccess() {
+        if (ai.opencode.core.dependencies.DependencyValues.isProcessTesting || rootRefresh?.isActive == true) return
+        rootRefresh = lifecycleScope.launch {
+            val bridge = dependency(LocalDeviceBridge)
+            bridge.refreshRoot()
+            val allowed = bridge.allowRoot
+            if (isFinishing || isDestroyed || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
+            val notify = pendingStartupAccessPrompt || (lastRootEnabled && !allowed)
+            lastRootEnabled = allowed
+            pendingStartupAccessPrompt = false
+            if (allowed && accessDialog?.isShowing == true) accessDialog?.dismiss()
+            if (notify && accessDialog?.isShowing != true) {
+                val files = LocalAccessSettings.needsAllFilesPrompt()
+                if (files || !allowed) {
+                    showStartupAccessPrompt(files,!allowed)
+                    return@launch
+                }
             }
-            dialog.setTitle(R.string.startup_all_files_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.startup_all_files_open) { _, _ -> LocalAccessSettings.openAllFilesSettings(this) }
-                .setNegativeButton(R.string.startup_later, null)
-            if (root) dialog.setNeutralButton(R.string.startup_root_button) { _, _ -> LocalAccessSettings.openRootAccess(this) }
-        } else {
-            dialog.setTitle(R.string.startup_root_title)
-                .setMessage(R.string.startup_root_message)
-                .setPositiveButton(R.string.startup_root_open) { _, _ -> LocalAccessSettings.openRootAccess(this) }
-                .setNegativeButton(R.string.startup_later, null)
+            offerWarp()
         }
-        if (root) LocalAccessSettings.markRootNotice(this, versionCode)
-        dialog.show()
+    }
+
+    private fun showStartupAccessPrompt(files: Boolean, rootOff: Boolean) {
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        val message = buildList {
+            if (rootOff) add(getString(R.string.startup_root_message))
+            if (files) add(getString(R.string.startup_all_files_message))
+        }.joinToString("\n\n")
+        var navigating = false
+        dialog.setTitle(if (rootOff) R.string.startup_root_title else R.string.startup_all_files_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.startup_later,null)
+        if (rootOff) {
+            dialog.setPositiveButton(R.string.startup_root_open) { _, _ ->
+                navigating = true
+                LocalAccessSettings.openRootAccess(this)
+            }
+            if (files) dialog.setNeutralButton(R.string.startup_all_files_open) { _, _ ->
+                navigating = true
+                LocalAccessSettings.openAllFilesSettings(this)
+            }
+        } else dialog.setPositiveButton(R.string.startup_all_files_open) { _, _ ->
+            navigating = true
+            LocalAccessSettings.openAllFilesSettings(this)
+        }
+        accessDialog = dialog.setOnDismissListener {
+            accessDialog = null
+            if (!navigating) offerWarp()
+        }.show()
+    }
+
+    private fun offerWarp() {
+        if (isFinishing || isDestroyed || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+            connectingWarp || accessDialog?.isShowing == true || warpDialog?.isShowing == true ||
+            !LocalNetworkSettings.warpSetupPending()) return
+        if (LocalNetworkSettings.warpTermsAccepted()) {
+            connectDefaultWarp()
+            return
+        }
+        warpDialog = AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(R.string.local_warp_terms_title)
+            .setMessage(R.string.local_warp_terms_note)
+            .setPositiveButton(R.string.local_warp_terms_accept) { _, _ ->
+                LocalNetworkSettings.acceptWarpTerms()
+                connectDefaultWarp()
+            }
+            .setNeutralButton(R.string.local_warp_terms_link) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.cloudflare.com/application/terms/"))) }
+            }
+            .setNegativeButton(R.string.local_settings_cancel) { _, _ -> LocalNetworkSettings.setWarpEnabled(false) }
+            .setOnCancelListener { LocalNetworkSettings.setWarpEnabled(false) }
+            .show()
+    }
+
+    private fun connectDefaultWarp() {
+        connectingWarp = true
+        lifecycleScope.launch {
+            try {
+                dependency(LocalWarpManager).enable()
+                dependency(LocalEngineClient).restartNetwork()
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                android.widget.Toast.makeText(this@MainActivity,R.string.warp_startup_error,android.widget.Toast.LENGTH_LONG).show()
+            } finally {
+                connectingWarp = false
+            }
+        }
     }
 
     /**

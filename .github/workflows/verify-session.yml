@@ -1,6 +1,9 @@
 name: Android · Testes de integração
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/opencode-2]
+    paths: ['.github/workflows/verify-session.yml']
 permissions:
   contents: read
 concurrency:
@@ -8,12 +11,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/main'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/opencode-2'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
-      OC_VERSION_NAME: 2.0.0-beta.1
-      OC_VERSION_CODE: '200'
+      OC_VERSION_NAME: 2.0.0-beta.2
+      OC_VERSION_CODE: '201'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,7 +35,7 @@ jobs:
           python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
           rm -f OpenCode-1.3.0-Pastas-source.zip
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
-      - name: Validar GitHub e isolamento das notas
+      - name: Validar acesso local, pesquisa, conversas e GitHub
         run: |
           # Use Google's Central mirror for Robolectric SDKs. Fall back to Central for missing artifacts.
           sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/"); content { includeModule("org.robolectric", "android-all-instrumented") } }' settings.gradle.kts
@@ -40,7 +43,7 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true \
             :feature:session:testDebugUnitTest --tests 'ai.opencode.feature.session.ExportPrivacyTest' --tests 'ai.opencode.feature.session.LocalModelRouterTest' \
-            :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalIntegrationsTests' --tests 'ai.opencode.app.local.LocalSessionImportTests'
+            :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalIntegrationsTests' --tests 'ai.opencode.app.local.LocalSessionImportTests' --tests 'ai.opencode.app.local.StartupAccessTests'
       - name: Registrar resultados dos testes
         if: always()
         run: |

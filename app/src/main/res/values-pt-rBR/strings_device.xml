@@ -50,7 +50,7 @@
     <string name="local_settings_connect_port">Porta de conexão</string>
     <string name="local_settings_adb_connected">ADB conectado</string>
     <string name="local_settings_adb_disconnected">ADB desconectado</string>
-    <string name="local_settings_root">Root / Magisk opcional</string>
+    <string name="local_settings_root">Root local</string>
     <string name="local_settings_root_note">Root exige su já instalado e autorização explícita no gerenciador root. Este app não instala Magisk nem desbloqueia o aparelho. Este painel não executa o motor como root. A autorização Magisk vale para todo o UID do app; ferramentas nesse UID podem chamar su. Revogue no gerenciador quando não precisar mais.</string>
     <string name="local_settings_request_root">Solicitar root e verificar UID</string>
     <string name="local_settings_magisk">Abrir Magisk (se instalado)</string>
@@ -74,11 +74,12 @@
     <string name="local_settings_nearby">Solicitar acesso à rede local (Android 17+)</string>
     <string name="local_settings_root_open">Abrir configurações do gerenciador de root</string>
     <string name="startup_all_files_title">Permitir acesso a todos os arquivos?</string>
-    <string name="startup_all_files_message">O OpenCode Local usa o acesso a todos os arquivos para ler e editar o armazenamento compartilhado: Downloads, documentos, imagens e pastas de projetos escolhidas por você.\n\nAviso: é um acesso amplo a arquivos pessoais. O agente pode lê-los ou alterá-los quando você pedir, e comandos podem modificar ou apagar dados. O Android ainda bloqueia os dados de outros apps e Android/data. Conceda só se entender o risco; você pode revogar o acesso nas configurações do Android a qualquer momento.\n\nComandos root também exigem sua autorização no gerenciador de root e em Configurações locais → ADB e root.</string>
+    <string name="startup_all_files_message">O OpenCode Local usa o acesso a todos os arquivos para ler e editar o armazenamento compartilhado: Downloads, documentos, imagens e pastas de projetos escolhidas por você.\n\nAviso: é um acesso amplo a arquivos pessoais. O agente pode lê-los ou alterá-los quando você pedir, e comandos podem modificar ou apagar dados. O Android ainda bloqueia os dados de outros apps e Android/data. Conceda só se entender o risco; você pode revogar o acesso nas configurações do Android a qualquer momento.\n\nComandos root exigem autorização no gerenciador de root.</string>
     <string name="startup_all_files_open">Abrir configurações do Android</string>
     <string name="startup_later">Agora não</string>
-    <string name="startup_root_button">Acesso root</string>
-    <string name="startup_root_title">Acesso root detectado</string>
-    <string name="startup_root_message">Foi detectado acesso root neste aparelho. Comandos root podem modificar todo o sistema e apagar dados. Autorize cada pedido no seu gerenciador de root (Magisk, KernelSU ou APatch) e ative as ferramentas de root no chat somente em Configurações locais → ADB e root.\n\nEste botão abre as configurações do gerenciador de root quando instalado, ou a página de root deste aplicativo.</string>
-    <string name="startup_root_open">Abrir ajustes de root</string>
+    <string name="startup_root_button">ADB e root</string>
+    <string name="startup_root_title">Root desativado</string>
+    <string name="startup_root_message">O root no chat está desativado ou não foi confirmado. Para usar, autorize o OpenCode Local no KernelSU, KernelSU Next, Magisk ou APatch e volte ao app. Com UID 0, o chat pode executar comandos de administrador e apagar dados. Você pode desligar essa opção em ADB e root.</string>
+    <string name="startup_root_open">Abrir ADB e root</string>
+    <string name="warp_startup_error">Não foi possível conectar o WARP. Tente novamente em Motor e rede.</string>
 </resources>

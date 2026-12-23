@@ -12,6 +12,7 @@ import java.io.File
 /** Entry points to the Android screens and root managers used by local device features. */
 internal object LocalAccessSettings {
     private val rootManagers = listOf(
+        "com.rifsxd.ksunext",
         "com.topjohnwu.magisk",
         "me.weishu.kernelsu",
         "me.bmax.apatch",
@@ -27,9 +28,6 @@ internal object LocalAccessSettings {
         "/data/adb/ksu/bin/su",
         "/data/adb/ap/bin/su",
     )
-    private const val PROMPT_PREFERENCES = "standalone-access-prompts"
-    private const val ROOT_PROMPT_VERSION = "root-prompt-version"
-
     fun allFilesGranted(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
 
@@ -67,22 +65,8 @@ internal object LocalAccessSettings {
         launch(activity, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}")))
     }
 
-    /** Used from the startup root warning: manager when installed, otherwise the local root page. */
     fun openRootAccess(activity: Activity) {
-        val manager = rootManagerIntent(activity)
-        if (manager != null && launch(activity, manager)) return
         launch(activity, Intent(activity, LocalSettingsActivity::class.java).putExtra("localPage", 3))
-    }
-
-    fun needsRootNotice(context: Context, versionCode: Int): Boolean {
-        if (!rootDetected(context)) return false
-        return context.getSharedPreferences(PROMPT_PREFERENCES, Context.MODE_PRIVATE)
-            .getInt(ROOT_PROMPT_VERSION, 0) < versionCode
-    }
-
-    fun markRootNotice(context: Context, versionCode: Int) {
-        context.getSharedPreferences(PROMPT_PREFERENCES, Context.MODE_PRIVATE).edit()
-            .putInt(ROOT_PROMPT_VERSION, versionCode).apply()
     }
 
     private fun launch(activity: Activity, intent: Intent): Boolean =

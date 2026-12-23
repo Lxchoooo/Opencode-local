@@ -19,7 +19,7 @@ import java.net.URL
 internal class Research(context: Context) {
     private val prefs = context.getSharedPreferences("standalone-research", Context.MODE_PRIVATE)
     var enabled: Boolean
-        get() = prefs.getBoolean("allowed", false)
+        get() = prefs.getBoolean("allowed", true)
         set(value) { prefs.edit().putBoolean("allowed",value).apply() }
     var language: String
         get() = if (prefs.getString("lang","pt") == "en") "en" else "pt"
@@ -51,14 +51,22 @@ internal class Research(context: Context) {
             return JSONObject().put("results",results)
         }
     }
+    fun searchUrl(query: String): String {
+        check(enabled) { "Pesquisa desativada nas configurações" }
+        require(query.length in 1..240 && query.isNotBlank() && query.none { it.isISOControl() })
+        require(ai.opencode.feature.session.SecretFilter.clean(query) == query) { "Não envie credenciais na pesquisa" }
+        return "https://duckduckgo.com/?q=" + Uri.encode(query)
+    }
     fun configured()=shared(braveKey).value.isNotEmpty()
     fun saveKey(value:String) {
         require(value.length<=256 && value.all { it.code in 33..126 })
         shared(braveKey).set(value)
     }
     suspend fun web(query:String): JSONObject = withContext(Dispatchers.IO) {
+        val address = searchUrl(query)
         val secret=shared(braveKey).value
-        check(secret.isNotBlank()) { "Brave Search API desativada" }
+        if (secret.isBlank()) return@withContext JSONObject().put("next_tool","browser_search")
+            .put("url",address).put("instruction","Call browser_search with the same public query, then browser_inspect. No results retrieved yet.")
         require(query.length in 1..240 && query.isNotBlank() && query.none { it.isISOControl() })
         val url="https://api.search.brave.com/res/v1/web/search?count=6&q="+Uri.encode(query)
         val c=URL(url).openConnection(Proxy.NO_PROXY) as HttpURLConnection
@@ -73,7 +81,7 @@ internal class Research(context: Context) {
             check(status==200) { "Brave Search HTTP $status" }
             val bytes=c.inputStream.use { it.readUpToCompat(524289) }
             ensureActive()
-            require(bytes.size<=524288 && shared(braveKey).value==secret)
+            require(enabled && bytes.size<=524288 && shared(braveKey).value==secret)
             sources(bytes.decodeToString())
         } catch (e:java.io.IOException) { error("Brave Search · falha de conexão") }
         finally { c.disconnect() }
@@ -110,7 +118,7 @@ internal class Research(context: Context) {
     }
 
     suspend fun search(query: String): JSONObject = withContext(Dispatchers.IO) {
-        check(enabled) { "Pesquisa opcional desativada nas configurações" }
+        searchUrl(query)
         require(query.length in 1..240 && query.isNotBlank() && query.none { it.isISOControl() })
         val lang = language
         val base = "https://$lang.wikipedia.org"

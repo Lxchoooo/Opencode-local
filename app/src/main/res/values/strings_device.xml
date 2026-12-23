@@ -50,7 +50,7 @@
     <string name="local_settings_connect_port">Connection port</string>
     <string name="local_settings_adb_connected">ADB connected</string>
     <string name="local_settings_adb_disconnected">ADB disconnected</string>
-    <string name="local_settings_root">Optional root / Magisk</string>
+    <string name="local_settings_root">Local root</string>
     <string name="local_settings_root_note">Root requires su already installed and an explicit authorization from your root manager. This app does not install Magisk or unlock the device. This panel does not run the engine as root. Magisk authorization applies to the whole app UID; tools in that UID can invoke su. Revoke it in your root manager when no longer needed.</string>
     <string name="local_settings_request_root">Request root and verify UID</string>
     <string name="local_settings_magisk">Open Magisk (if installed)</string>
@@ -74,11 +74,12 @@
     <string name="local_settings_nearby">Request local network access (Android 17+)</string>
     <string name="local_settings_root_open">Open root manager settings</string>
     <string name="startup_all_files_title">Allow all files access?</string>
-    <string name="startup_all_files_message">OpenCode Local uses All files access to read and edit shared storage: Downloads, documents, pictures and project folders you choose.\n\nWarning: this is broad access to personal files. The agent can read or change them when you ask, and commands can modify or delete data. Android still blocks other apps’ data and Android/data. Grant only if you understand the risk; you can revoke access in Android settings at any time.\n\nRoot commands also require your authorization in the root manager and in Local settings → ADB and root.</string>
+    <string name="startup_all_files_message">OpenCode Local uses All files access to read and edit shared storage: Downloads, documents, pictures and project folders you choose.\n\nWarning: this is broad access to personal files. The agent can read or change them when you ask, and commands can modify or delete data. Android still blocks other apps’ data and Android/data. Grant only if you understand the risk; you can revoke access in Android settings at any time.\n\nRoot commands require authorization in your root manager.</string>
     <string name="startup_all_files_open">Open Android settings</string>
     <string name="startup_later">Not now</string>
-    <string name="startup_root_button">Root access</string>
-    <string name="startup_root_title">Root access detected</string>
-    <string name="startup_root_message">Root access was detected on this device. Root commands can modify the whole system and erase data. Authorize each request in your root manager (Magisk, KernelSU or APatch) and enable root tools in chat only in Local settings → ADB and root.\n\nThis button opens your root manager settings when installed, or this app’s root settings page.</string>
-    <string name="startup_root_open">Open root settings</string>
+    <string name="startup_root_button">ADB and root</string>
+    <string name="startup_root_title">Root disabled</string>
+    <string name="startup_root_message">Root for chat is off or unverified. Grant access in your root manager and return to the app. With UID 0, chat commands can change the system and delete data. You can turn this off in ADB and root.</string>
+    <string name="startup_root_open">Open ADB and root</string>
+    <string name="warp_startup_error">WARP could not connect. Try again in Engine and network.</string>
 </resources>
