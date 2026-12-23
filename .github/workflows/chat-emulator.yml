@@ -52,6 +52,7 @@ jobs:
       - name: Launch chat
         run: |
           set -eu
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           trap 'timeout 10 adb logcat -d -s AndroidRuntime:E ChatProbe:I libc:F | tail -105' EXIT
           adb shell input keyevent 82
           timeout 80 adb install -r -t *.apk
