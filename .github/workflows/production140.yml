@@ -10,12 +10,10 @@ jobs:
   distribution:
     if: github.repository == 'taldoshawn/Opencode-local' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/production-090-dist')
     runs-on: ubuntu-24.04
-    environment: production-090-signing
     timeout-minutes: 95
     env:
       OC_VERSION_NAME: 1.4.0
       OC_VERSION_CODE: '104'
-      EXPECTED_CERT: 313e9a6ab6545b3fd9106b5d260e4f338268c60aca1d89b7ccb73ce7bf7e0a3a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,38 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Validar credenciais de produção antes do build
-        env:
-          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
-          OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
-          OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
-          OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
-        run: |
-          set -euo pipefail
-          umask 077
-          missing=()
-          [[ -n "$STORE" ]] || missing+=("OC_SIGNING_KEYSTORE_BASE64")
-          [[ -n "$OC_STORE_PASSWORD" ]] || missing+=("OC_STORE_PASSWORD")
-          [[ -n "$OC_KEY_PASSWORD" ]] || missing+=("OC_KEY_PASSWORD")
-          if ((${#missing[@]})); then
-            printf '::error::Segredos ausentes no environment production-090-signing: %s\n' "${missing[*]}"
-            exit 1
-          fi
-          key=$(mktemp -p "$RUNNER_TEMP")
-          trap 'rm -f "$key"' EXIT
-          printf %s "$STORE" | base64 -d > "$key"
-          unset STORE
-          alias_name="${OC_PRODUCTION_ALIAS:-}"
-          if [[ -z "$alias_name" ]]; then
-            alias_name=$(keytool -J-Duser.language=en -list -keystore "$key" -storepass:env OC_STORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)
-          fi
-          [[ -n "$alias_name" ]] || { echo "::error::Keystore sem alias de produção"; exit 1; }
-          actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          if [[ "$actual" != "$EXPECTED_CERT" ]]; then
-            echo "::error::Certificado do keystore ($actual) não é o certificado de produção esperado"
-            exit 1
-          fi
-          echo "Credenciais presentes; alias=${OC_PRODUCTION_ALIAS:+configurado}${OC_PRODUCTION_ALIAS:-inferido}; certificado de produção confere"
       - name: Preparar SDK e bibliotecas ARM64 verificadas
         env:
           GH_TOKEN: ${{ github.token }}
@@ -108,27 +74,27 @@ jobs:
           }
           verify_unsigned "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10 1.4.0-android10 29
           verify_unsigned "$RUNNER_TEMP/OpenCode-1.4.0-arm64-unsigned.apk" ai.opencode.standalone.shared 1.4.0 33
-      - name: Assinar os dois APKs com a chave de produção
-        env:
-          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
-          OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
-          OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
-          OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
+      - name: Gerar keystore nova e assinar os dois APKs
         run: |
           set -euo pipefail
           umask 077
-          [[ -n "$OC_STORE_PASSWORD" && -n "$OC_KEY_PASSWORD" && -n "$STORE" ]]
-          key=$(mktemp -p "$RUNNER_TEMP")
+          key=$(mktemp -p "$RUNNER_TEMP" --suffix=.p12)
           trap 'rm -f "$key"' EXIT
-          printf %s "$STORE" | base64 -d > "$key"
-          unset STORE
-          alias_name="${OC_PRODUCTION_ALIAS:-}"
-          if [[ -z "$alias_name" ]]; then
-            alias_name=$(keytool -J-Duser.language=en -list -keystore "$key" -storepass:env OC_STORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)
-          fi
-          [[ -n "$alias_name" ]]
-          actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          [[ "$actual" == "$EXPECTED_CERT" ]] || { echo "::error::Keystore não corresponde ao certificado de produção"; exit 1; }
+          export OC_STORE_PASSWORD
+          OC_STORE_PASSWORD=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
+          export OC_KEY_PASSWORD="$OC_STORE_PASSWORD"
+          alias_name=opencode140
+          keytool -J-Duser.language=en -genkeypair -keystore "$key" -storetype PKCS12 \
+            -alias "$alias_name" -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10000 \
+            -dname "CN=OpenCode Local 1.4.0, OU=Android, O=OpenCode Local, C=BR" \
+            -storepass:env OC_STORE_PASSWORD -keypass:env OC_KEY_PASSWORD -noprompt
+          keytool -J-Duser.language=en -exportcert -alias "$alias_name" -keystore "$key" \
+            -storepass:env OC_STORE_PASSWORD -rfc -file "$RUNNER_TEMP/cert.pem"
+          cert=$(keytool -J-Duser.language=en -exportcert -alias "$alias_name" -keystore "$key" \
+            -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ "$cert" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s\n' "$cert" > "$RUNNER_TEMP/cert.sha256"
+          echo "Certificado novo gerado nesta execução (SHA-256): $cert"
           for pair in "Android10plus-ARM64:OpenCode-1.4.0-Android10plus-ARM64.apk" "arm64:OpenCode-1.4.0-arm64.apk"; do
             src="$RUNNER_TEMP/OpenCode-1.4.0-${pair%%:*}-unsigned.apk"
             out="$RUNNER_TEMP/${pair#*:}"
@@ -143,8 +109,11 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          cert=$(cat "$RUNNER_TEMP/cert.sha256")
+          [[ "$cert" =~ ^[0-9a-f]{64}$ ]]
+          echo "Certificado novo SHA-256: $cert"
           for apk in "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64.apk" "$RUNNER_TEMP/OpenCode-1.4.0-arm64.apk"; do
-            bash standalone/scripts/check-140.sh "$apk" "$EXPECTED_CERT"
+            bash standalone/scripts/check-140.sh "$apk" "$cert"
             sha256sum "$apk"
           done
       - name: Gerar checksums e reunir documentação
@@ -154,11 +123,26 @@ jobs:
           mkdir -p "$dist"
           install -m 600 "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64.apk" "$dist/OpenCode-1.4.0-Android10plus-ARM64.apk"
           install -m 600 "$RUNNER_TEMP/OpenCode-1.4.0-arm64.apk" "$dist/OpenCode-1.4.0-arm64.apk"
+          cert=$(cat "$RUNNER_TEMP/cert.sha256")
+          install -m 644 "$RUNNER_TEMP/cert.pem" "$dist/OpenCode-1.4.0-certificado.pem"
+          {
+            echo "OpenCode Local 1.4.0 - certificado publico de assinatura"
+            echo "SHA-256: $cert"
+            echo "Keystore novo gerado apenas nesta execucao do GitHub Actions; chave privada destruida ao final."
+            keytool -J-Duser.language=en -printcert -file "$RUNNER_TEMP/cert.pem"
+          } > "$dist/OpenCode-1.4.0-certificado.txt"
           cp docs/releases/1.4.0.md "$dist/OpenCode-1.4.0-notas.md"
           cp GUIA.md "$dist/OpenCode-1.4.0-GUIA.md"
           cp docs/ANDROID-10.md "$dist/OpenCode-1.4.0-ANDROID-10.md"
           cp docs/CONFIGURACOES_LOCAIS.md "$dist/OpenCode-1.4.0-CONFIGURACOES-LOCAIS.md"
           cp PENDENCIAS.md "$dist/OpenCode-1.4.0-PENDENCIAS.md"
+          {
+            printf '\n## Certificado desta versão\n\n'
+            printf -- '- **SHA-256 do certificado:** `%s`\n' "$cert"
+            printf -- '- A chave de assinatura 1.4.0 (RSA 4096, SHA256withRSA) foi gerada exclusivamente nesta execução do GitHub Actions e destruída ao final; não há keystore secreto no repositório.\n'
+            printf -- '- Por usar uma chave nova, nem o APK 13+ nem o 10+ atualizam por cima de versões 1.3.0 com o mesmo identificador. Exporte os projetos, desinstale a versão antiga e instale o 1.4.0.\n'
+            printf -- '- Certificado público completo: `OpenCode-1.4.0-certificado.txt` e `OpenCode-1.4.0-certificado.pem`.\n'
+          } >> "$dist/OpenCode-1.4.0-notas.md"
           (
             cd "$dist"
             sha256sum OpenCode-1.4.0-Android10plus-ARM64.apk OpenCode-1.4.0-arm64.apk > SHA256SUMS
@@ -178,10 +162,10 @@ jobs:
           title="OpenCode Local 1.4.0 · Jailbreak, permissões e acesso root"
           if gh release view v1.4.0 >/dev/null 2>&1; then
             gh release upload v1.4.0 "$dist"/* --clobber
-            gh release edit v1.4.0 --title "$title" --notes-file docs/releases/1.4.0.md --latest
+            gh release edit v1.4.0 --title "$title" --notes-file "$dist/OpenCode-1.4.0-notas.md" --latest
           else
             target_sha=$(git rev-parse HEAD)
-            gh release create v1.4.0 --target "$target_sha" --title "$title" --notes-file docs/releases/1.4.0.md --latest "$dist"/*
+            gh release create v1.4.0 --target "$target_sha" --title "$title" --notes-file "$dist/OpenCode-1.4.0-notas.md" --latest "$dist"/*
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
