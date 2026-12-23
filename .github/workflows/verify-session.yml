@@ -38,7 +38,7 @@ jobs:
       - name: Validar desenho do indicador de atividade nas APIs 29 a 32 e regressões
         run: |
           # Use Google's Central mirror for Robolectric SDKs. Fall back to Central for missing artifacts.
-          sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/"); content { includeModule("org.robolectric", "android-all-instrumented") } }' settings.gradle.kts
+          sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/"); content { includeGroup("org.robolectric") } }' settings.gradle.kts
           bash gradlew --no-configuration-cache --max-workers=3 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true -Pandroid10Compat=true \
