@@ -15,6 +15,7 @@ jobs:
     env:
       OC_VERSION_NAME: 1.4.0
       OC_VERSION_CODE: '104'
+      EXPECTED_CERT: 313e9a6ab6545b3fd9106b5d260e4f338268c60aca1d89b7ccb73ce7bf7e0a3a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,16 +25,38 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Exigir identidade de produção antes de assinar
+      - name: Validar credenciais de produção antes do build
         env:
-          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
+          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
+          OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
+          OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
+          OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
         run: |
           set -euo pipefail
-          [[ "$CERT" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Certificado de produção ausente ou inválido"; exit 1; }
-          [[ "$CERT" == 313e9a6a* ]] || { echo "::error::Certificado de produção diferente do esperado 313e9a6a..."; exit 1; }
-          [[ "$CERT" != 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b ]]
-          [[ "$CERT" != 3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f ]]
-          [[ "$CERT" != 0a7b48fd4a3992594d25a4ba1e62e39d24a0d2f3ce4775f0464f400fcb5c3d2a ]]
+          umask 077
+          missing=()
+          [[ -n "$STORE" ]] || missing+=("OC_SIGNING_KEYSTORE_BASE64")
+          [[ -n "$OC_STORE_PASSWORD" ]] || missing+=("OC_STORE_PASSWORD")
+          [[ -n "$OC_KEY_PASSWORD" ]] || missing+=("OC_KEY_PASSWORD")
+          if ((${#missing[@]})); then
+            printf '::error::Segredos ausentes no environment production-090-signing: %s\n' "${missing[*]}"
+            exit 1
+          fi
+          key=$(mktemp -p "$RUNNER_TEMP")
+          trap 'rm -f "$key"' EXIT
+          printf %s "$STORE" | base64 -d > "$key"
+          unset STORE
+          alias_name="${OC_PRODUCTION_ALIAS:-}"
+          if [[ -z "$alias_name" ]]; then
+            alias_name=$(keytool -J-Duser.language=en -list -keystore "$key" -storepass:env OC_STORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)
+          fi
+          [[ -n "$alias_name" ]] || { echo "::error::Keystore sem alias de produção"; exit 1; }
+          actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          if [[ "$actual" != "$EXPECTED_CERT" ]]; then
+            echo "::error::Certificado do keystore ($actual) não é o certificado de produção esperado"
+            exit 1
+          fi
+          echo "Credenciais presentes; alias=${OC_PRODUCTION_ALIAS:+configurado}${OC_PRODUCTION_ALIAS:-inferido}; certificado de produção confere"
       - name: Preparar SDK e bibliotecas ARM64 verificadas
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,19 +114,21 @@ jobs:
           OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
           OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
           OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
-          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
-          alias_name="${OC_PRODUCTION_ALIAS:?Missing production alias}"
-          [[ -n "$OC_STORE_PASSWORD" && -n "$OC_KEY_PASSWORD" ]]
-          [[ "$CERT" =~ ^[0-9a-f]{64}$ && -n "$STORE" ]]
+          [[ -n "$OC_STORE_PASSWORD" && -n "$OC_KEY_PASSWORD" && -n "$STORE" ]]
           key=$(mktemp -p "$RUNNER_TEMP")
           trap 'rm -f "$key"' EXIT
           printf %s "$STORE" | base64 -d > "$key"
           unset STORE
+          alias_name="${OC_PRODUCTION_ALIAS:-}"
+          if [[ -z "$alias_name" ]]; then
+            alias_name=$(keytool -J-Duser.language=en -list -keystore "$key" -storepass:env OC_STORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)
+          fi
+          [[ -n "$alias_name" ]]
           actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          [[ "$actual" == "$CERT" ]] || { echo "::error::Keystore não corresponde ao certificado de produção"; exit 1; }
+          [[ "$actual" == "$EXPECTED_CERT" ]] || { echo "::error::Keystore não corresponde ao certificado de produção"; exit 1; }
           for pair in "Android10plus-ARM64:OpenCode-1.4.0-Android10plus-ARM64.apk" "arm64:OpenCode-1.4.0-arm64.apk"; do
             src="$RUNNER_TEMP/OpenCode-1.4.0-${pair%%:*}-unsigned.apk"
             out="$RUNNER_TEMP/${pair#*:}"
@@ -115,13 +140,11 @@ jobs:
           rm -f "$key"
           trap - EXIT
       - name: Verificar assinatura, manifesto, runtime e alinhamento
-        env:
-          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           for apk in "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64.apk" "$RUNNER_TEMP/OpenCode-1.4.0-arm64.apk"; do
-            bash standalone/scripts/check-140.sh "$apk" "$CERT"
+            bash standalone/scripts/check-140.sh "$apk" "$EXPECTED_CERT"
             sha256sum "$apk"
           done
       - name: Gerar checksums e reunir documentação
