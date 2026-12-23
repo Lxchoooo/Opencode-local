@@ -203,6 +203,7 @@ object DrawerCorner {
 
     /** The window's bottom corner radius in px (0 on a square display). */
     fun displayRadiusPx(view: android.view.View): Int {
+        if (android.os.Build.VERSION.SDK_INT < 31) return 0
         val insets = view.rootWindowInsets ?: return 0
         val left = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
         val right = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0

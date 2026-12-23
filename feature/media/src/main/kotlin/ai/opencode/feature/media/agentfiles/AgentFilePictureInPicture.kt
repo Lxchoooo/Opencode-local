@@ -87,7 +87,7 @@ internal class AgentFilePictureInPicture(private val activity: ComponentActivity
     fun attach() {
         player.addListener(listener)
         activity.addOnPictureInPictureModeChangedListener(modeListener)
-        activity.registerReceiver(receiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
+        androidx.core.content.ContextCompat.registerReceiver(activity, receiver, IntentFilter(action), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         update()
     }
 
@@ -98,7 +98,7 @@ internal class AgentFilePictureInPicture(private val activity: ComponentActivity
         // The activity's params outlive the page: nothing starts PiP once the video is gone.
         if (isSupported) {
             runCatching {
-                activity.setPictureInPictureParams(PictureInPictureParams.Builder().setAutoEnterEnabled(false).setActions(emptyList()).build())
+                activity.setPictureInPictureParams(PictureInPictureParams.Builder().apply { if (android.os.Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(false) }.setActions(emptyList()).build())
             }
         }
     }
@@ -119,8 +119,12 @@ internal class AgentFilePictureInPicture(private val activity: ComponentActivity
     private fun params(): PictureInPictureParams {
         val builder = PictureInPictureParams.Builder()
             // Like AVKit's, the window follows the playing video home.
-            .setAutoEnterEnabled(player.isPlaying)
-            .setSeamlessResizeEnabled(true)
+            .apply {
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    setAutoEnterEnabled(player.isPlaying)
+                    setSeamlessResizeEnabled(true)
+                }
+            }
             .setActions(listOf(playPauseAction()))
         aspectRatio()?.let(builder::setAspectRatio)
         videoFrame?.let { frame ->

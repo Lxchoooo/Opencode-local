@@ -476,11 +476,11 @@ class LocalSettingsActivity : ComponentActivity() {
                                         }
                                         0 -> {
                                             if (android.os.Build.VERSION.SDK_INT >= 30) {
-                                            SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
-                                            Note(R.string.local_settings_all_files_note)
-                                            Action(R.string.local_settings_grant_storage) {
-                                                launchSettings(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                                            }
+                                                SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
+                                                Note(R.string.local_settings_all_files_note)
+                                                Action(R.string.local_settings_grant_storage) {
+                                                    launchSettings(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                                                }
                                             }
                                             Action(R.string.local_settings_app_permissions) { launchSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                                             if (android.os.Build.VERSION.SDK_INT >= 33) Action(R.string.local_settings_notifications) { notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
