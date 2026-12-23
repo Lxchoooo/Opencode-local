@@ -34,11 +34,11 @@ private fun Project.configureKotlin() {
     }
 }
 
-private fun CommonExtension.configureCommon() {
+private fun CommonExtension.configureCommon(compat10: Boolean) {
     compileSdk {
         version = release(OpenCodeBuild.COMPILE_SDK) { minorApiLevel = OpenCodeBuild.COMPILE_SDK_MINOR }
     }
-    defaultConfig.minSdk = OpenCodeBuild.MIN_SDK
+    defaultConfig.minSdk = if (compat10) 29 else OpenCodeBuild.MIN_SDK
     compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     compileOptions.targetCompatibility = JavaVersion.VERSION_17
     buildFeatures.compose = true
@@ -72,7 +72,7 @@ class OpenCodeLibraryPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
         extensions.configure<LibraryExtension> {
-            configureCommon()
+            configureCommon(target.providers.gradleProperty("android10Compat").orNull == "true")
             namespace = "ai.opencode." + path.removePrefix(":").replace(":", ".").replace("-", "")
         }
         configureKotlin()
@@ -107,7 +107,7 @@ class OpenCodeApplicationPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
         extensions.configure<ApplicationExtension> {
-            configureCommon()
+            configureCommon(target.providers.gradleProperty("android10Compat").orNull == "true")
             defaultConfig.targetSdk = OpenCodeBuild.TARGET_SDK
         }
         configureKotlin()

@@ -93,6 +93,7 @@ android {
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
             applicationIdSuffix = when {
+                providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10"
                 production -> if (version130) ".shared" else ".production"
                 localPreview -> ".harness"
                 else -> ".recovery"
