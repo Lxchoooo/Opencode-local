@@ -1,75 +1,73 @@
-# OpenCode Local para Android · 1.3.0 ARM64
+# OpenCode Local para Android · 1.4.0 ARM64
 
 [Para Android 10, 11 ou 12, veja a edição de compatibilidade](docs/ANDROID-10.md).
 
-Código da versão 103 para Android 13 ou superior em ARM64. O identificador é `ai.opencode.standalone.shared`. O ZIP contém o aplicativo Kotlin, as adaptações TypeScript, o JavaScript base distribuído, oito componentes ARM64, os testes e os scripts de compilação local.
+Versão **1.4.0**, código interno **104**, para Android 13 ou superior em ARM64. O identificador é `ai.opencode.standalone.shared`. A edição 10+ usa `ai.opencode.standalone.compat10` e API mínima 29. O projeto contém o aplicativo Kotlin, as adaptações TypeScript, o JavaScript base distribuído, oito componentes ARM64 e os scripts de compilação e verificação.
 
-- [O que funciona nos testes e o que falta implementar](PENDENCIAS.md)
-- [Saída dos testes executados](docs/TESTES-130.txt)
-- [Compilação e verificação do APK](docs/BUILD-130.txt)
+- [O que funciona nos testes e o que falta](PENDENCIAS.md)
+- [Configurações locais, armazenamento, ADB e root](docs/CONFIGURACOES_LOCAIS.md)
+- [Compilação e verificação do APK](docs/BUILD.md)
+- [Notas da versão 1.4.0](docs/releases/1.4.0.md)
 - [Validação de privacidade, rede e outros recursos da base 1.0](docs/VALIDACAO-100.md)
 
 ## Primeira execução
 
-1. Abra **Configurações → Motor e rede → Testar Codex neste aparelho**. O teste confere o binário e executa a consulta de versão local em uma pasta descartável. A confirmação não garante uma inferência completa.
-2. No seletor **Build** do chat, escolha **Codex**. Se já existia um agente personalizado com esse nome, use o nome alternativo informado pelo teste, normalmente **Codex-cli**.
-3. Se houver erro ao iniciar o CLI, mantenha o Build selecionado. Os arquivos do projeto continuam acessíveis no app. Não há mudança silenciosa de modelo ou agente.
+1. Ao abrir, leia o aviso de **acesso a todos os arquivos** (Android 11+). Ele explica que o acesso é amplo, que comandos podem alterar ou apagar dados e que o Android ainda protege dados de outros aplicativos e `Android/data`. Use **Abrir configurações do Android** somente se quiser conceder; **Depois** permite continuar. No Android 10, use a pasta privada e a importação pelo seletor de documentos.
+2. Se um gerenciador de root conhecido for detectado, o app mostra um aviso uma vez por versão com o botão para abrir o gerenciador. Ele também está em **Configurações locais → Motor e rede → Abrir configurações do gerenciador de root**. O app não instala nem ativa root por conta própria.
+3. Abra **Configurações → Motor e rede → Testar Codex neste aparelho** se quiser usar Codex. O teste confere o binário e executa a consulta de versão local. A confirmação não garante uma inferência completa.
+4. Em **Projetos → Novo projeto**, crie um projeto de teste, escolha o provedor e o modelo. No seletor de agente do chat ficam **Build**, **Plan**, **Codex** e o novo **Jailbreak**.
+5. Escolha **Jailbreak** para usar o agente integrado. Ele recebe automaticamente as instruções anexadas desta versão como prompt de sistema; não é preciso criar arquivo em `.config/opencode`. Se existir um agente personalizado antigo chamado Jailbreak, ele continua válido na configuração.
+6. Para ADB ou root, autorize explicitamente em **Configurações locais → Motor e rede**. O fluxo de pareamento Wi-Fi e o teste de UID 0 continuam separados; depois de autorizada, a rota executa comandos sem o antigo limite de diagnósticos.
 
 ## Nesta versão
 
-- O chat pode mostrar os trechos de texto à medida que o provedor os envia. O processamento de ferramentas e a revisão de respostas provisórias continuam protegidos.
-- O modo Build tolera várias leituras adiadas no mesmo lote. O agente ainda para após tentativas repetidas sem progresso.
-- A busca por relevância prioriza palavras inteiras e próximas e aceita expressões entre aspas duplas. Uma alteração no arquivo invalida as posições salvas temporariamente.
-- O editor recupera até seis abas com alterações locais na mesma conversa. Se o conteúdo original mudou, compare as versões antes de salvar. Reabrir o editor não altera o arquivo.
-- Rascunhos são gravados após 300 ms sem edição e ao deixar a tela. Uma interrupção brusca antes da gravação pode perder as últimas teclas. O botão Salvar continua necessário para atualizar o arquivo utilizado pelo agente.
-
-## Modo Codex
-
-No chat local, toque no seletor de agente, normalmente **Build**, e escolha **Codex**. Escolha um modelo com suporte a ferramentas. O seletor de modelo, a conta, os custos e as permissões continuam os do provedor selecionado. Não há créditos ou login do ChatGPT incluídos. Build e Plan seguem disponíveis.
-
-Abra uma conversa de teste com um arquivo de exemplo e peça para ler, alterar uma linha e reler o resultado. Confira as solicitações de permissão no chat. O modo Codex cria um processo local por turno e recebe o histórico pelo OpenCode. Ele acrescenta instruções e pode consumir mais contexto e memória. Consulte [Integração e limites](docs/CODEX-130.md).
-
-A opção Ferramentas da conversa foi retirada dos três pontos. Anexos, pasta de trabalho, navegador, Shell e Visão de tela mantêm os outros acessos.
-
-Para comparar Build e Codex com o mesmo modelo, veja o [exercício local de 12 critérios](standalone/eval/README.md). O mecanismo de recuperação e a rodada de revisão podem gerar chamadas adicionais ao provedor. O chat mantém os custos e limites da sua conta.
+- **Agente Jailbreak integrado**, ao lado de Build, Plan e Codex, com o prompt anexado aplicado automaticamente.
+- **Aviso inicial de armazenamento**: riscos claros, caminho em Configurações do Android e botão para abrir a permissão; o Android 10 não mostra esse aviso porque a permissão especial não se aplica do mesmo modo.
+- **Root visível**: aviso no início quando um gerenciador conhecido está presente e atalho nas configurações locais. A detecção é apenas um aviso; a autorização real continua no gerenciador de root.
+- **Sem limite de diagnóstico**: a opção que restringia ADB e root a diagnósticos foi removida do app. As rotas autorizadas executam comandos arbitrários; as permissões e os botões explícitos continuam obrigatórios.
+- **Assinatura de produção**: as duas edições 1.4.0 usam a chave de produção. O 13+ atualiza por cima do 1.3.0; o 10+ 1.4.0 precisa de exportação, desinstalação do 1.3.0 e instalação limpa porque a chave anterior era descartável.
 
 ## Como usar os projetos
 
 1. Abra **Projetos** na lateral e toque em **Novo projeto**.
 2. Em **Instruções**, escreva as regras do projeto e registre decisões em **Memória**. Em **Skills**, salve rotinas em Markdown e marque quais ficam ativas. Todo texto ativo pode ser enviado ao provedor escolhido. Mantenha credenciais fora desses campos.
 3. Em **Arquivos**, escolha a pasta de trabalho dos próximos chats. Com autorização de armazenamento, uma opção é `/storage/emulated/0/Opencode/`. Cada conversa usa sua própria subpasta. Sem uma seleção, o app usa o armazenamento privado.
-4. Adicione os arquivos comuns. Um novo chat recebe cópias em `project-files/`. Para conversas que já existem, abra a pasta no chat e toque em **Sincronizar arquivos do projeto**. O comando inclui os nomes ausentes e preserva as edições locais.
-5. Na aba **Chats**, crie uma conversa ou filtre a lateral por projeto. Use o X ao lado do nome para voltar à lista completa.
+4. Adicione os arquivos comuns. Um novo chat recebe cópias em `project-files/`. Para conversas existentes, abra a pasta no chat e toque em **Sincronizar arquivos do projeto**.
+5. Na aba **Chats**, crie uma conversa ou filtre a lateral por projeto.
 
 O aplicativo de produção e o Lab têm identificadores diferentes. Mantenha a instalação antiga até conferir seus dados. Uma exportação filtrada omite informações que podem ser necessárias para restaurar a conversa inteira.
 
 ## Verificação local
 
-A suíte independente usa Java com o módulo jdk.compiler, Node 24 e Python 3.11 ou superior. Ela roda sem SDK Android. O último comando abaixo requer Chromium e Playwright e é opcional.
+A suíte independente usa Java com o módulo jdk.compiler, Node 24 e Python 3.11 ou superior. Ela roda sem SDK Android. Para os testes Kotlin e a compilação do APK, use o GitHub Actions ou um ambiente com Android SDK 37.1, Build Tools 36.0.0 e JDK 21.
 
 ```bash
-bash standalone/scripts/test130.sh
-python3 standalone/tests/layout-inspector.py
+bash standalone/scripts/test140.sh
 ```
+
+O fluxo **Testes do OpenCode Local** executa `test140.sh`. Os testes Kotlin específicos de agentes e dispositivos rodam com `./gradlew :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalV6FilesTests' --tests 'ai.opencode.app.local.LocalDeviceBridgeTests'`.
 
 ## Compilação Android local
 
-Use Linux x86-64, Gradle 9.8.2 no PATH, JDK 21 para o Gradle e toolchain JDK 17, Python 3.11 ou posterior, Android SDK Platform 37.1 e Build Tools 36.0.0. Configure ANDROID_HOME. Se necessário, indique as pastas dos dois JDKs em org.gradle.java.installations.paths.
+Use Linux x86-64, Gradle 9.8.2, JDK 21 para o Gradle e toolchain JDK 17, Python 3.11 ou posterior, Android SDK Platform 37.1 e Build Tools 36.0.0. Configure `ANDROID_HOME`. Restaure primeiro as bibliotecas:
 
 ```bash
+curl -fL -o OpenCode-1.3.0-Pastas-source.zip https://github.com/taldoshawn/Opencode-local/releases/download/v1.3.0-pastas/OpenCode-1.3.0-Pastas-source.zip
+grep 'source.zip$' docs/releases/SHA256SUMS | sha256sum -c -
+python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
 bash standalone/scripts/build-local.sh
 ```
 
-O script valida as bibliotecas incluídas na source e gera `app/build/outputs/apk/optimized/app-optimized-unsigned.apk`. Ele usa os repositórios Maven configurados no projeto. Com todas as dependências já em cache, acrescente `--offline`. Para recompilar também o motor a partir da base distribuída, consulte [Motor local](standalone/local-engine/README.md).
+O script valida as oito bibliotecas e gera `app/build/outputs/apk/optimized/app-optimized-unsigned.apk` para Android 13+. Para Android 10 a 12, acrescente `-Pandroid10Compat=true`. No GitHub Actions, o fluxo **OpenCode 1.4.0 ARM64 · Produção assinada** compila as duas edições, assina com a chave de produção, confere os manifestos, o runtime e o alinhamento e publica a versão `v1.4.0` com APKs, checksums e documentação.
 
-O Android exige assinatura para instalar. Use a sua própria chave e mantenha a mesma para todas as suas atualizações. A chave privada usada na compilação local não faz parte deste pacote. Se a assinatura for diferente da versão já instalada com o mesmo identificador, o Android recusará a atualização. Preserve os dados antes de qualquer troca de instalação.
+O Android exige assinatura para instalar. Para sua chave local, mantenha a mesma em todas as atualizações. Se a assinatura for diferente da versão já instalada com o mesmo identificador, o Android recusará a atualização; preserve os dados antes de qualquer troca. O 10+ 1.3.0 não é atualizável para o 1.4.0 pela mudança de chave.
 
-Para verificar o APK que você assinou, configure o PATH com os Build Tools e informe o SHA-256 do certificado esperado, em minúsculas, sem separadores.
+Para verificar um APK 1.4.0 assinado com a chave de produção, configure o PATH com Build Tools 36.0.0 e cmdline-tools e informe o SHA-256 do certificado esperado, em minúsculas, sem separadores:
 
 ```bash
-bash standalone/scripts/check-130.sh "$APK" "$CERT_SHA256"
+bash standalone/scripts/check-140.sh "$APK" "$CERT_SHA256"
 ```
 
 ## Escopo
 
-O ZIP traz a integração e o binário compilado do CLI. As fontes Rust externas do Codex não estão incluídas. A versão incluída usa a base JavaScript do motor OpenCode 2.5.1 distribuído com a 0.9.8. Os scripts históricos de compilação a partir dos repositórios originais continuam disponíveis separadamente. Para reproduzir esta compilação, use o roteiro local acima.
+O projeto inclui a integração e o binário compilado do CLI. As fontes Rust externas do Codex não estão incluídas. A versão incluída usa a base JavaScript do motor OpenCode 2.5.1 distribuído com a 0.9.8. Os scripts históricos de compilação a partir dos repositórios originais continuam disponíveis separadamente. Para o código de produção desta versão, use o roteiro acima.
