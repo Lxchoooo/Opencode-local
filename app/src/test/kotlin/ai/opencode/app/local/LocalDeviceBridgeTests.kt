@@ -70,14 +70,16 @@ class LocalDeviceBridgeTests {
         host.getSharedPreferences("agent-browser-v1", 0).edit().clear().commit()
         val runtime = LocalBrowserRuntime(host.applicationContext)
         try {
+            val owner = "/tmp/opencode-browser-test"
             runtime.visibility(true)
-            val web = runtime.attach(host)
+            runtime.attach(host)
             val url = "https://example.test/app"
-            runtime.navigate(url)
+            runBlocking { runtime.execute("browser_open", JSONObject().put("project_directory", owner).put("url", url)) }
+            val web = runtime.attach(host)
             web.webViewClient.onPageStarted(web,url,null)
             web.webViewClient.onPageFinished(web,url)
             web.webChromeClient!!.onConsoleMessage(android.webkit.ConsoleMessage("error-demo",url,9,android.webkit.ConsoleMessage.MessageLevel.ERROR))
-            val args = JSONObject().put("panel", "console")
+            val args = JSONObject().put("panel", "console").put("project_directory", owner)
             assertThrows(IllegalStateException::class.java) { runBlocking { runtime.execute("browser_devtools", args) } }
             runtime.allowScripts(true)
             runtime.visibility(false)
@@ -333,8 +335,9 @@ class LocalDeviceBridgeTests {
         assertFalse(query(exit=1).getBoolean("rootVerified"))
         assertFalse(query(output="secret").toString().contains("secret"))
         assertEquals("verified",query(output="0\n").getString("status"))
-        assertFalse(query("adb_root").has("diagnosticsOnly"))
-        assertFalse(query("adb_root").has("shellAvailable"))
+        val adbRoot = query("adb_root")
+        assertFalse(adbRoot.has("diagnosticsOnly"))
+        assertFalse(adbRoot.has("shellAvailable"))
         assertEquals(5,hits)
         val overdue = RootStatus(10).check("root",{true},{true}) { kotlinx.coroutines.delay(2000); JSONObject() }
         assertEquals("timeout",overdue.getString("status"))
