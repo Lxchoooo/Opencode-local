@@ -594,6 +594,10 @@ private class UserBubbleSelectionToolbar(private val platform: TextToolbar, priv
 private fun SelectionBackHandler(onBack: () -> Unit) {
     val activity = LocalContext.current.findActivity() ?: return
     val current by rememberUpdatedState(onBack)
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.activity.compose.BackHandler(enabled = true) { current() }
+        return
+    }
     DisposableEffect(activity) {
         val callback = OnBackInvokedCallback { current() }
         // Above the app's own handlers (default priority), below a full-screen viewer (overlay).

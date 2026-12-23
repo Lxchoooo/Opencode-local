@@ -23,7 +23,7 @@ internal class ChatDirectories(context: Context) {
     }
     private fun parentFor(tree: Uri): File {
         require(tree.authority == "com.android.externalstorage.documents") { "Selecione o armazenamento interno." }
-        check(Environment.isExternalStorageManager()) { "Ative o acesso a arquivos em Armazenamento ou use Importar cópia." }
+        check((android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager())) { "Ative o acesso a arquivos em Armazenamento ou use Importar cópia." }
         val id = DocumentsContract.getTreeDocumentId(tree)
         val parts = id.substringAfter(':').split('/')
         require(id.startsWith("primary:") && parts.none { it.isBlank() || it=="." || it==".." || marker.matches(it) })
@@ -45,7 +45,7 @@ internal class ChatDirectories(context: Context) {
     fun approved(directory: File): Boolean {
         val dir=directory.canonicalFile
         return (dir!=privateRoot && dir.toPath().startsWith(privateRoot.toPath())) ||
-            (marker.matches(dir.name) && prefs.getBoolean(dir.path,false) && Environment.isExternalStorageManager())
+            (marker.matches(dir.name) && prefs.getBoolean(dir.path,false) && (android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()))
     }
     fun approvedFile(file: File): Boolean = generateSequence(file.canonicalFile.parentFile) { it.parentFile }.any { approved(it) }
     fun prepare(directory: String, id: String?): String {
@@ -58,7 +58,7 @@ internal class ChatDirectories(context: Context) {
             val location=if(output.isBlank()) privateRoot else {
                 val storage=Environment.getExternalStorageDirectory().canonicalFile
                 val target=File(output)
-                check(Environment.isExternalStorageManager() && target.canonicalFile==target &&
+                check((android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) && target.canonicalFile==target &&
                     target.toPath().startsWith(storage.toPath()) && storage!=target && target.isDirectory)
                 target
             }

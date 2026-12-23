@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.server.OpenCodeServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +22,7 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         val c = connection("/api/session?limit=50")
         try {
             check(c.responseCode == 200)
-            val bytes = c.inputStream.use { it.readNBytes(2 * 1048576 + 1) }
+            val bytes = c.inputStream.use { it.readUpToCompat(2 * 1048576 + 1) }
             require(bytes.size <= 2 * 1048576)
             val data = JSONObject(String(bytes, Charsets.UTF_8)).getJSONArray("data")
             (0 until data.length()).map { val value = data.getJSONObject(it); Session(value.getString("id"), value.optString("title").ifBlank { value.getString("id") }) }
@@ -32,7 +34,7 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         val c = connection("/api/experimental/session/$id/export")
         try {
             check(c.responseCode == 200)
-            val bytes = c.inputStream.use { it.readNBytes(8 * 1048576 + 1) }
+            val bytes = c.inputStream.use { it.readUpToCompat(8 * 1048576 + 1) }
             require(bytes.size <= 8 * 1048576) { "Limite de 8 MiB para exportar com proteção de dados" }
             target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(bytes))
             target

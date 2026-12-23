@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
@@ -404,7 +406,7 @@ private class EngineOwner(private val context: Context) {
                 connection.connectTimeout = 5000; connection.readTimeout = if (emulatedTest) 90000 else 15000
                 connection.setRequestProperty("Authorization", authorization)
                 check(connection.responseCode == 200) { "Agent plugin inventory unavailable" }
-                val bytes = connection.inputStream.use { it.readNBytes(2 * 1024 * 1024 + 1) }
+                val bytes = connection.inputStream.use { it.readUpToCompat(2 * 1024 * 1024 + 1) }
                 require(bytes.size <= 2 * 1024 * 1024)
                 JSONObject(bytes.toString(Charsets.UTF_8)).getJSONArray("data")
             } catch (_: java.net.SocketTimeoutException) {

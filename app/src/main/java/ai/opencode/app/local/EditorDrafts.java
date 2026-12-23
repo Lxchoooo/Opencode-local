@@ -62,7 +62,7 @@ public final class EditorDrafts {
         if (!Files.exists(store.toPath(), LinkOption.NOFOLLOW_LINKS)) return new byte[0];
         guard(store.isFile() && store.length() > 32 && store.length() <= MAX_BYTES);
         try (InputStream in = Files.newInputStream(store.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-            byte[] data = in.readNBytes(MAX_BYTES + 1);
+            byte[] data = ai.opencode.core.io.BoundedInput.read(in, MAX_BYTES + 1);
             guard(data.length > 32 && data.length <= MAX_BYTES);
             return data;
         }
@@ -70,7 +70,7 @@ public final class EditorDrafts {
     private static String readText(DataInputStream in, int limit) throws IOException {
         int n = in.readInt();
         guard(n >= 0 && n <= limit && n <= in.available());
-        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(in.readNBytes(n))).toString();
+        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(ai.opencode.core.io.BoundedInput.read(in, n))).toString();
     }
     private static void writeText(DataOutputStream out, String value, int limit) throws IOException {
         byte[] data = value.getBytes(StandardCharsets.UTF_8);

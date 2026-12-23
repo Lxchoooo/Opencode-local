@@ -295,6 +295,10 @@ private fun CommentField(field: TextFieldState, saved: String, onSave: () -> Uni
 private fun CommentPanelBackHandler(enabled: Boolean, onBack: () -> Unit) {
     val activity = LocalContext.current.findActivity() ?: return
     val currentOnBack by rememberUpdatedState(onBack)
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.activity.compose.BackHandler(enabled = enabled) { currentOnBack() }
+        return
+    }
     DisposableEffect(activity, enabled) {
         if (!enabled) return@DisposableEffect onDispose { }
         val callback = OnBackInvokedCallback { currentOnBack() }

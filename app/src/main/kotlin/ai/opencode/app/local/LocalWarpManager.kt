@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
@@ -235,7 +237,7 @@ class LocalWarpManager(private val context: Context) {
         try {
             return client.newCall(Request.Builder().url("https://www.cloudflare.com/cdn-cgi/trace").build()).execute().use { response ->
                 check(response.isSuccessful)
-                val bytes = response.body?.byteStream()?.readNBytes(8193) ?: error("trace missing")
+                val bytes = response.body?.byteStream()?.readUpToCompat(8193) ?: error("trace missing")
                 check(bytes.size <= 8192)
                 val fields = bytes.toString(Charsets.UTF_8).lineSequence().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
                 check(fields["warp"] in setOf("on", "plus"))

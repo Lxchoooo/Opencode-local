@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
@@ -51,7 +53,7 @@ internal class GithubRunReader(private val files: LocalFiles) {
                 in 500..599 -> throw RunReadException("GitHub temporariamente indisponível.", retryAfter(request) ?: 15_000L)
                 else -> throw RunReadException("Falha ao consultar o GitHub.")
             }
-            val bytes = request.inputStream.use { it.readNBytes(512001) }
+            val bytes = request.inputStream.use { it.readUpToCompat(512001) }
             require(bytes.size <= 512000) { "Resposta grande demais. Abra a execução no GitHub." }
             bytes.toString(Charsets.UTF_8)
         } catch (_: IOException) {

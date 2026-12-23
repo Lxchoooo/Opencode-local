@@ -31,7 +31,8 @@ class ScreenCaptureService : Service() {
     private val runtime get() = dependency(ScreenVision)
     override fun onBind(intent: Intent?) = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "stop" || intent?.getParcelableExtra("consent", Intent::class.java) == null) {
+        val consent = intent?.let { androidx.core.content.IntentCompat.getParcelableExtra(it, "consent", Intent::class.java) }
+        if (intent?.action == "stop" || consent == null) {
             runtime.stop(); stopSelf(); return START_NOT_STICKY
         }
         val notificationManager = getSystemService(NotificationManager::class.java)
@@ -42,7 +43,7 @@ class ScreenCaptureService : Service() {
             .addAction(Notification.Action.Builder(null, getString(R.string.vision_stop), stop).build()).build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         if (projection != null) { runtime.stop(); stopSelf(); return START_NOT_STICKY }
         try {
-            projection = getSystemService(MediaProjectionManager::class.java).getMediaProjection(Activity.RESULT_OK, intent.getParcelableExtra("consent", Intent::class.java)!!)
+            projection = getSystemService(MediaProjectionManager::class.java).getMediaProjection(Activity.RESULT_OK, consent)
             projection!!.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() { if (!completed && !shuttingDown) runtime.stop(); stopSelf() }
                 override fun onCapturedContentResize(width: Int, height: Int) { resize(width, height) }
@@ -51,7 +52,7 @@ class ScreenCaptureService : Service() {
                 }
             }, Handler(Looper.getMainLooper()))
             runtime.stopProjection = { projection?.stop(); stopSelf() }
-            val metrics = getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+            val metrics = getSystemService(android.view.WindowManager::class.java).compatBounds(true)
             createReader(metrics.width(), metrics.height())
             display = projection!!.createVirtualDisplay("OpenCode screen vision", currentWidth, currentHeight, resources.displayMetrics.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader!!.surface, null, null)

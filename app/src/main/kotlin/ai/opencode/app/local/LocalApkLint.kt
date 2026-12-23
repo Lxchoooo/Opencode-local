@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
@@ -205,7 +207,7 @@ class LocalApkLint(
         call(request.build()).use { response ->
             if (!response.isSuccessful) throw ApiFailure(response.code, response.header("Retry-After")?.let { header -> header.toLongOrNull() ?: runCatching { java.time.Duration.between(java.time.Instant.now(), java.time.ZonedDateTime.parse(header, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()).seconds }.getOrNull() }?.coerceAtLeast(1) ?: 10)
 
-            val bytes = response.body.byteStream().readNBytes(2 * 1024 * 1024 + 1); require(bytes.size <= 2 * 1024 * 1024)
+            val bytes = response.body.byteStream().readUpToCompat(2 * 1024 * 1024 + 1); require(bytes.size <= 2 * 1024 * 1024)
             return JSONObject(bytes.toString(Charsets.UTF_8))
         }
     }

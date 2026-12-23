@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlinx.serialization.json.Json
@@ -21,7 +23,7 @@ internal object LocalSessionImport {
     class TooLarge : Exception()
 
     fun read(input: InputStream): String {
-        val bytes = input.readNBytes(maxBytes + 1)
+        val bytes = input.readUpToCompat(maxBytes + 1)
         if (bytes.size > maxBytes) throw TooLarge()
         return try {
             bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")

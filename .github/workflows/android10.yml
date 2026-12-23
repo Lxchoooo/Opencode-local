@@ -34,8 +34,72 @@ jobs:
       - name: Compilar Android 10
         run: |
           bash gradlew --no-configuration-cache --max-workers=3 -PstandaloneProduction=true -Pandroid10Compat=true :app:assembleOptimized
-      - name: Conferir APIs
-        if: always()
+      - name: Verificar manifesto e bibliotecas
         run: |
-          bash gradlew --no-configuration-cache --max-workers=3 -PstandaloneProduction=true -Pandroid10Compat=true lintOptimized --continue || true
-          grep -rh -B1 -A2 '\[NewApi\]' */build/reports/lint-results*.txt feature/*/build/reports/lint-results*.txt || true
+          set -euo pipefail
+          apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" > badging
+          grep -E '^(package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)' badging
+          grep -F "package: name='ai.opencode.standalone.compat10' versionCode='103' versionName='1.3.0-android10'" badging
+          grep -Fx "sdkVersion:'29'" badging
+          grep -Fx "native-code: 'arm64-v8a'" badging
+          python3 standalone/scripts/verify-apk-runtime.py "$apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android10-unsigned
+          path: app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+  sign:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/android/compat-1.3.0-api29'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: production-090-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: android10-unsigned
+      - name: Validar pacote de compatibilidade
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          test -x "$tools/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' </dev/null
+          "$tools/aapt2" dump badging app-optimized-unsigned.apk > badging
+          grep -F "package: name='ai.opencode.standalone.compat10' versionCode='103' versionName='1.3.0-android10'" badging
+          grep -Fx "sdkVersion:'29'" badging
+          grep -Fx "native-code: 'arm64-v8a'" badging
+          if grep -q '^application-debuggable' badging; then exit 1; fi
+      - name: Assinar e conferir o certificado
+        env:
+          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
+          OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
+          OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
+          OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
+          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp -p /dev/shm)
+          trap 'rm -f "$key"' EXIT
+          [[ $CERT =~ ^[0-9a-f]{64}$ && -n $STORE && -n $OC_PRODUCTION_ALIAS ]]
+          [[ $CERT != 3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f ]]
+          [[ $CERT != 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b ]]
+          printf %s "$STORE" | base64 -d > "$key"
+          actual=$(keytool -exportcert -alias "$OC_PRODUCTION_ALIAS" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ $actual == "$CERT" ]]
+          apk=OpenCode-1.3.0-Android10plus-ARM64.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$OC_PRODUCTION_ALIAS" --ks-pass env:OC_STORE_PASSWORD --key-pass env:OC_KEY_PASSWORD --v1-signing-enabled false --v2-signing-enabled true --out "$apk" app-optimized-unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$apk" | grep -F "$CERT"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          sha256sum "$apk" | tee "$apk.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Android10-signed
+          path: OpenCode-1.3.0-Android10plus-ARM64.apk*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5

@@ -50,7 +50,7 @@ public final class ProjectVault {
         if (!checked(f).exists()) return "";
         if(!f.isFile() || f.length()>limit) throw new IOException("Arquivo inválido ou grande demais.");
         try(InputStream input=Files.newInputStream(f.toPath(), LinkOption.NOFOLLOW_LINKS)){
-            byte[] bytes=input.readNBytes(limit+1);
+            byte[] bytes=ai.opencode.core.io.BoundedInput.read(input, limit+1);
             if(bytes.length>limit) throw new IOException("Arquivo alterado durante a leitura.");
             return new String(bytes,StandardCharsets.UTF_8);
         }

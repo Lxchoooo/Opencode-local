@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import android.content.Context
 import ai.opencode.core.sharing.SharedKey
 import ai.opencode.core.sharing.shared
@@ -69,7 +71,7 @@ internal class Research(context: Context) {
             ensureActive()
             val status=c.responseCode
             check(status==200) { "Brave Search HTTP $status" }
-            val bytes=c.inputStream.use { it.readNBytes(524289) }
+            val bytes=c.inputStream.use { it.readUpToCompat(524289) }
             ensureActive()
             require(bytes.size<=524288 && shared(braveKey).value==secret)
             sources(bytes.decodeToString())
@@ -92,7 +94,7 @@ internal class Research(context: Context) {
             check(enabled && lang == language)
             val status = connection.responseCode
             check(status == 200) { "Wikipedia HTTP $status" }
-            val data = connection.inputStream.use { it.readNBytes(524289) }
+            val data = connection.inputStream.use { it.readUpToCompat(524289) }
             require(data.size <= 524288)
             val rows = JSONObject(data.decodeToString()).getJSONObject("query").getJSONArray("search")
             val results = JSONArray()

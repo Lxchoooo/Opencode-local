@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.app.R
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.ui.OpenCodeAppTheme
@@ -112,7 +114,7 @@ class LocalSettingsActivity : ComponentActivity() {
         if (uri != null) operation {
             val text = withContext(Dispatchers.IO) {
                 contentResolver.openInputStream(uri)!!.use { input ->
-                    val bytes = input.readNBytes(16385); require(bytes.size <= 16384)
+                    val bytes = input.readUpToCompat(16385); require(bytes.size <= 16384)
                     Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
                 }
             }
@@ -235,7 +237,7 @@ class LocalSettingsActivity : ComponentActivity() {
     }
     override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; diagnosticsOnly = bridge.diagnosticsOnly; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
     private fun refreshAccess() {
-        storageGranted = Environment.isExternalStorageManager()
+        storageGranted = (android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager())
         grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
     }
     private var manualTask by mutableStateOf<kotlinx.coroutines.Job?>(null)
@@ -473,13 +475,15 @@ class LocalSettingsActivity : ComponentActivity() {
                                             }
                                         }
                                         0 -> {
+                                            if (android.os.Build.VERSION.SDK_INT >= 30) {
                                             SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
                                             Note(R.string.local_settings_all_files_note)
                                             Action(R.string.local_settings_grant_storage) {
                                                 launchSettings(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
                                             }
+                                            }
                                             Action(R.string.local_settings_app_permissions) { launchSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
-                                            Action(R.string.local_settings_notifications) { notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                                            if (android.os.Build.VERSION.SDK_INT >= 33) Action(R.string.local_settings_notifications) { notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
                                             Action(R.string.local_settings_diagnose) { operation {
                                                 val result = ManualShell.run("id; printf '\\n'; ls -ld /storage/emulated/0 /storage/emulated/0/Download; printf '\\n'; ls -la /storage/emulated/0/Download | head -n 25")
                                                 output = "all-files=$storageGranted\n${result.text}\nexit=${result.exit}"

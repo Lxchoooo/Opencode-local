@@ -866,7 +866,7 @@ fun ComposerTextInput(
     // switches come quickly the system drops that request and the keys never come. The first time
     // this window can control the keys, a field that already has focus asks for them again.
     val view = LocalView.current
-    DisposableEffect(view) {
+    if (android.os.Build.VERSION.SDK_INT >= 30) DisposableEffect(view) {
         val controller = view.windowInsetsController
         var asked = false
         val listener = object : WindowInsetsController.OnControllableInsetsChangedListener {

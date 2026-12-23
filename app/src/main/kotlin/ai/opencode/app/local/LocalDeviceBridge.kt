@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
@@ -93,7 +95,7 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
         if (request.firstOrNull() != "POST") { respond(405); return }
         val length = headers["content-length"]?.toIntOrNull()
         if (length == null || length !in 1..32768 || headers.containsKey("transfer-encoding")) { respond(413); return }
-        val bytes = input.readNBytes(length); require(bytes.size == length)
+        val bytes = input.readUpToCompat(length); require(bytes.size == length)
         val message = JSONObject(bytes.toString(Charsets.UTF_8))
         if (!message.has("id")) {
             if (message.optString("method")=="notifications/cancelled") {

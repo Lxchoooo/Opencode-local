@@ -1,5 +1,7 @@
 package ai.opencode.feature.composer
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.core.files.ComposerFileStaging
 import ai.opencode.core.files.AttachmentFileType
 import ai.opencode.core.dependencies.AppContext
@@ -140,7 +142,7 @@ object ComposerUriStaging {
             throw error
         }
         val declared = resolver.getType(source)?.takeIf { it != "application/octet-stream" }
-        val head = runCatching { destination.inputStream().use { it.readNBytes(4096) } }.getOrDefault(ByteArray(0))
+        val head = runCatching { destination.inputStream().use { it.readUpToCompat(4096) } }.getOrDefault(ByteArray(0))
         return ComposerStagedFile(
             id = id,
             name = fileName,

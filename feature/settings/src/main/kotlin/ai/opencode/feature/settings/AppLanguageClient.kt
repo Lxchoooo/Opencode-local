@@ -27,6 +27,7 @@ class AppLanguageClient(
     companion object Key : DependencyKey<AppLanguageClient> {
         override val liveValue: AppLanguageClient by lazy {
             val context = dependency(AppContext)
+            if (android.os.Build.VERSION.SDK_INT < 33) return@lazy AppLanguageClient(systemLocales = { listOf(Locale.getDefault()) })
             val manager = context.getSystemService(LocaleManager::class.java)
             AppLanguageClient(
                 supported = {

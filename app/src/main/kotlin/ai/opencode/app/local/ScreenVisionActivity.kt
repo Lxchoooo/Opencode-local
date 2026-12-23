@@ -186,7 +186,7 @@ class ScreenVisionActivity : ComponentActivity() {
                     Text("↘", Modifier.size(48.dp).pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            val bounds = windows.currentWindowMetrics.bounds
+                            val bounds = windows.compatBounds()
                             params.width = (params.width + drag.x.toInt()).coerceIn((180 * resources.displayMetrics.density).toInt(), maxOf((180 * resources.displayMetrics.density).toInt(), (bounds.width()*.7f).toInt()))
                             params.height = (params.height + drag.y.toInt()).coerceIn((100 * resources.displayMetrics.density).toInt(), maxOf((100 * resources.displayMetrics.density).toInt(), (bounds.height()*.7f).toInt()))
                             clamp(); windows.updateViewLayout(view, params)
@@ -211,8 +211,8 @@ class ScreenVisionActivity : ComponentActivity() {
         owner.lifecycle.currentState = androidx.lifecycle.Lifecycle.State.RESUMED
         size = preferences.getInt("size", 1).coerceIn(0,3); resize()
         if (preferences.contains("width")) {
-            params.width = preferences.getInt("width",params.width).coerceAtMost(windows.currentWindowMetrics.bounds.width())
-            params.height = preferences.getInt("height",params.height).coerceAtMost(windows.currentWindowMetrics.bounds.height())
+            params.width = preferences.getInt("width",params.width).coerceAtMost(windows.compatBounds().width())
+            params.height = preferences.getInt("height",params.height).coerceAtMost(windows.compatBounds().height())
             clamp(); windows.updateViewLayout(view,params)
         }
         lifecycleScope.launch {
@@ -233,7 +233,7 @@ class ScreenVisionActivity : ComponentActivity() {
     }
     private fun resize() {
         val params = windowParams ?: return
-        val bounds = windows.currentWindowMetrics.bounds
+        val bounds = windows.compatBounds()
         val density = resources.displayMetrics.density
         val sizes = listOf(180 to 100,280 to 240, (bounds.width()*.7f/density).toInt() to (bounds.height()*.7f/density).toInt(),56 to 56)
         params.width = (sizes[size].first*density).toInt().coerceAtMost(bounds.width())
@@ -243,7 +243,7 @@ class ScreenVisionActivity : ComponentActivity() {
     }
     private fun clamp() {
         val params = windowParams ?: return
-        val bounds = windows.currentWindowMetrics.bounds
+        val bounds = windows.compatBounds()
         params.x = params.x.coerceIn(0, (bounds.width()-params.width).coerceAtLeast(0))
         params.y = params.y.coerceIn(0, (bounds.height()-params.height).coerceAtLeast(0))
     }
@@ -294,4 +294,14 @@ class ScreenVisionActivity : ComponentActivity() {
         overlay?.let { windows.removeView(it) }; selection?.let { windows.removeView(it) }
         super.onDestroy()
     }
+}
+
+internal fun android.view.WindowManager.compatBounds(maximum: Boolean = false): android.graphics.Rect {
+    if (android.os.Build.VERSION.SDK_INT >= 30) {
+        return if (maximum) maximumWindowMetrics.bounds else currentWindowMetrics.bounds
+    }
+    val size = android.graphics.Point()
+    @Suppress("DEPRECATION")
+    defaultDisplay.getRealSize(size)
+    return android.graphics.Rect(0, 0, size.x, size.y)
 }

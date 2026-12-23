@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.app.R
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.ui.*
@@ -47,7 +49,7 @@ private class Catalog(val server: OpenCodeServer) {
             }
             check(c.responseCode in 200..299)
             if (verb != "GET") return null
-            val bytes = c.inputStream.use { it.readNBytes(2097153) }
+            val bytes = c.inputStream.use { it.readUpToCompat(2097153) }
             check(bytes.size <= 2097152)
             return JSONObject(bytes.decodeToString())
         } finally { c.disconnect() }

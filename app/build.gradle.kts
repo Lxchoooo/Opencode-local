@@ -17,6 +17,7 @@ android {
     testBuildType = providers.gradleProperty("standaloneTestBuildType").getOrElse("debug")
     defaultConfig {
         applicationId = "ai.opencode.standalone"
+        manifestPlaceholders["appLabelResource"] = if (providers.gradleProperty("android10Compat").orNull == "true") "OpenCode Local 10+" else "@string/app_local_app_name"
         buildConfigField("String", "STANDALONE_ABI", "\"${providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a")}\"")
         ndk { abiFilters += providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") }
         // CI stamps builds so testers can tell them apart: the version code (each build installs
@@ -92,6 +93,7 @@ android {
                 require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "101")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
+            if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = "-android10"
             applicationIdSuffix = when {
                 providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10"
                 production -> if (version130) ".shared" else ".production"

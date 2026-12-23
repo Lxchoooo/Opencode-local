@@ -598,7 +598,7 @@ class BrowserWebViews private constructor() {
                 view,
                 ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
             )
-            activity.window.insetsController?.apply {
+            if (android.os.Build.VERSION.SDK_INT >= 30) activity.window.insetsController?.apply {
                 systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 hide(WindowInsets.Type.systemBars())
             }
@@ -616,7 +616,7 @@ class BrowserWebViews private constructor() {
         entry.fullscreen = null
         entry.fullscreenCallback = null
         (view.parent as? ViewGroup)?.removeView(view)
-        activityOf(entry.context.baseContext)?.window?.insetsController?.show(WindowInsets.Type.systemBars())
+        if (android.os.Build.VERSION.SDK_INT >= 30) activityOf(entry.context.baseContext)?.window?.insetsController?.show(WindowInsets.Type.systemBars())
         callback?.onCustomViewHidden()
     }
 

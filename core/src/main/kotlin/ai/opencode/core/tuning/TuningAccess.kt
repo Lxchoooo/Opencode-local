@@ -18,7 +18,7 @@ object InternalBuild {
     val isEnabled: Boolean by lazy {
         isDebug || runCatching {
             val context = dependency(AppContext)
-            detect(isDebug = false, installingPackageName = context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName)
+            detect(isDebug = false, installingPackageName = if (android.os.Build.VERSION.SDK_INT >= 30) context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName else context.packageManager.getInstallerPackageName(context.packageName))
         }.getOrDefault(false)
     }
 

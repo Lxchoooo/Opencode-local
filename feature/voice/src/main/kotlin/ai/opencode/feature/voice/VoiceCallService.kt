@@ -175,7 +175,7 @@ open class VoiceCallService : Service() {
         return START_NOT_STICKY // Never resurrect a microphone after process death.
     }
     protected open fun startMicrophoneForeground(notification: Notification) {
-        startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        startForeground(NOTIFICATION, notification, if (android.os.Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
     }
     private fun promoteForeground(target: VoiceCallServiceState): Boolean {
         // A microphone service may only start with RECORD_AUDIO granted (API 34+ throws

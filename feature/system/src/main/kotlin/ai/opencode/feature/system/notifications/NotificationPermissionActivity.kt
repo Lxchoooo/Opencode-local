@@ -14,6 +14,7 @@ class NotificationPermissionActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT < 33) { answer(getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()); finish(); return }
         if (savedInstanceState == null) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST)
     }
 

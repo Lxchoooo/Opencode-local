@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -72,7 +74,7 @@ internal data class PreviewPage(val assets: Map<String,String>) {
                     if (name.startsWith('/') || name in assets) continue
                     val asset = File(folder, name)
                     if (asset != asset.canonicalFile || !asset.isFile || asset.length() !in 1..left.toLong()) continue
-                    val bytes = asset.inputStream().use { it.readNBytes(left + 1) }
+                    val bytes = asset.inputStream().use { it.readUpToCompat(left + 1) }
                     if (bytes.size > left) break
                     left -= bytes.size
                     assets[name] = String(bytes, Charsets.UTF_8)

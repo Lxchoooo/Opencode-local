@@ -31,7 +31,7 @@ public final class CodexRuntime {
             child.getOutputStream().close();
             if (!child.waitFor(5, TimeUnit.SECONDS)) return Status.TIMEOUT;
             if (child.exitValue() != 0) return Status.UNSUPPORTED;
-            String version = new String(child.getInputStream().readNBytes(128), StandardCharsets.UTF_8).trim();
+            String version = new String(ai.opencode.core.io.BoundedInput.read(child.getInputStream(), 128), StandardCharsets.UTF_8).trim();
             return "codex-cli 0.179.0".equals(version) ? Status.OK : Status.UNSUPPORTED;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();

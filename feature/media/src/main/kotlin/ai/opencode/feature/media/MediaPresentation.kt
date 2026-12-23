@@ -1558,6 +1558,10 @@ private fun StatusBarEffect(controller: MediaViewerController) {
 internal fun MediaBackHandler(enabled: Boolean, onBack: () -> Unit) {
     val activity = LocalContext.current.findActivity() ?: return
     val currentOnBack by rememberUpdatedState(onBack)
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.activity.compose.BackHandler(enabled = enabled) { currentOnBack() }
+        return
+    }
     DisposableEffect(activity, enabled) {
         if (!enabled) return@DisposableEffect onDispose { }
         val callback = OnBackInvokedCallback { currentOnBack() }
@@ -1584,6 +1588,10 @@ internal fun MediaPredictiveBackHandler(
     val currentOnProgressed by rememberUpdatedState(onProgressed)
     val currentOnCancelled by rememberUpdatedState(onCancelled)
     val currentOnInvoked by rememberUpdatedState(onInvoked)
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.activity.compose.BackHandler(enabled = enabled) { currentOnInvoked() }
+        return
+    }
     DisposableEffect(activity, enabled) {
         if (!enabled) return@DisposableEffect onDispose { }
         // Android 13 reports no gesture progress to apps, so back there only dismisses.

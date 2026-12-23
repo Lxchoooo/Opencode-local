@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.AtomicFile
@@ -32,7 +34,7 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
     fun list(): List<Item> {
         require(archive.canonicalFile == archive && index.baseFile.canonicalFile == index.baseFile && project == device.project)
         if (!index.baseFile.exists()) return emptyList()
-        val raw = index.openRead().use { it.readNBytes(1048577) }
+        val raw = index.openRead().use { it.readUpToCompat(1048577) }
         require(raw.size <= 1048576)
         val rows = JSONArray(raw.decodeToString())
         return (0 until rows.length()).map { val row = rows.getJSONArray(it)
@@ -199,7 +201,7 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
             }
         }
         val pkg = requireNotNull(context.packageManager.getPackageArchiveInfo(file.path,
-            PackageManager.PackageInfoFlags.of((PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES).toLong())))
+            PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES))
         val hashes = pkg.signingInfo?.apkContentsSigners?.map { signature ->
             MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
         }

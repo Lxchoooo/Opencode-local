@@ -1,5 +1,7 @@
 package ai.opencode.app.local
 
+import ai.opencode.core.io.readUpToCompat
+
 import ai.opencode.app.R
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import androidx.compose.ui.res.stringResource
@@ -90,7 +92,7 @@ class ChatEditorActivity : ComponentActivity() {
     }
     private fun read(f:File):String {
         require(checked(f).isFile && f.length()<=cap) { "Editor limitado a 256 KiB. Use a busca do agente em arquivos grandes." }
-        val bytes=f.inputStream().use { it.readNBytes(cap+1) }
+        val bytes=f.inputStream().use { it.readUpToCompat(cap+1) }
         require(bytes.size<=cap && 0.toByte() !in bytes) { "Arquivo binário ou grande demais" }
         return bytes.decodeToString(throwOnInvalidSequence=true)
     }
@@ -134,7 +136,7 @@ class ChatEditorActivity : ComponentActivity() {
         try {
             process.outputStream.close()
             val input=process.inputStream
-            val worker=java.util.concurrent.FutureTask<ByteArray> { input.use { it.readNBytes(65537) } }
+            val worker=java.util.concurrent.FutureTask<ByteArray> { input.use { it.readUpToCompat(65537) } }
             Thread(worker,"git-output").apply { isDaemon=true; start() }
             val bytes=worker.get(8,java.util.concurrent.TimeUnit.SECONDS)
             val value=bytes.decodeToString(endIndex=minOf(bytes.size,65536))+if(bytes.size>65536) "\n… saída parcial" else ""
