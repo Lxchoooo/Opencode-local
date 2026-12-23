@@ -1,5 +1,5 @@
 <resources>
-    <string name="integration_copy_1">Salvo. Aplique e reinicie o motor nas configurações para carregar a integração.</string>
+    <string name="integration_copy_1">Configuração salva e recarregada. Confira a ativação na lista de integrações.</string>
     <string name="integration_copy_2">Não foi possível salvar. Confira os campos e a configuração existente.</string>
     <string name="integration_copy_3">Servidores MCP</string>
     <string name="integration_copy_4">Adicione ferramentas para o agente. As permissões da conta definem quais ações poderão ser executadas.</string>

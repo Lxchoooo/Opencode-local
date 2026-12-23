@@ -208,9 +208,11 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                 SettingsButtonRow(title=stringResource(ai.opencode.core.R.string.common_close),onClick={edges=emptyList()})
             }
         }
-        items(entries.filter { it.path.contains(query,true) },key={it.path}) { item ->
+        items(entries.filter { it.path.contains(query,true) },key={it.directory+"|"+it.path}) { item ->
             SettingsSection(header=item.path,description=listOfNotNull(item.sessionID.takeIf { it.isNotBlank() },item.path.substringAfterLast('.',"").uppercase(),"${item.size} bytes").joinToString(" · ")+" · "+DateFormat.getDateTimeInstance().format(Date(item.changed))) {
-                if (item.path.endsWith(".apk",true)) {
+                if (item.directory.isNotEmpty()) {
+                    SettingsRow(title=item.directory, symbol=null, showsChevron=false)
+                } else if (item.path.endsWith(".apk",true)) {
                     SettingsButtonRow(title=stringResource(R.string.archive_apk),enabled=!busy,onClick={
                         val first=compare
                         compare=if(first==null) item else null
@@ -232,7 +234,7 @@ internal fun ArchiveView(device: LocalDeviceSettings, project: String, open: (St
                         }})
                 }
                 SettingsButtonRow(title=stringResource(R.string.archive_export),enabled=!busy && export==null,onClick={export=item;picker.launch(item.path.substringAfterLast('/'))})
-                SettingsButtonRow(title=stringResource(R.string.archive_remove),enabled=!busy,onClick={run {archive.update(item.path,false);done}})
+                SettingsButtonRow(title=stringResource(R.string.archive_remove),enabled=!busy,onClick={run {archive.update(item.path,false,directory=item.directory);done}})
             }
         }
         items(snapshots,key={"snapshot-"+it.id}) { snap ->

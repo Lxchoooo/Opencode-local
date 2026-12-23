@@ -1,6 +1,6 @@
 <resources>
     <string name="local_warp_title">WARP</string>
-    <string name="local_warp_description">Uses the wgcf and wireproxy adapter extracted from instalar-termux, without Termux or Debian. Routes local engine requests through a loopback HTTP proxy; other apps are unchanged. The active route stays up while a replacement is checked.</string>
+    <string name="local_warp_description">The engine checks its WARP route every minute. This excludes WebView, other applications and programs that ignore the proxy.</string>
     <string name="local_warp_connect">Connect WARP and restart engine</string>
     <string name="local_warp_import">Import existing WARP profile (.conf)</string>
     <string name="local_warp_imported">WARP profile imported into private storage. Connect WARP to enable it.</string>
@@ -17,4 +17,5 @@
     <string name="local_warp_terms_note">This creates a Cloudflare WARP account using the unofficial wgcf client, as instalar-termux does. Continuing accepts the Cloudflare application terms. Keys stay in private app storage. You can import your existing WARP WireGuard profile instead. No provider API key is needed for registration.</string>
     <string name="local_warp_terms_link">Read Cloudflare application terms</string>
     <string name="local_warp_terms_accept">Accept and connect</string>
+    <string name="local_warp_recheck">Check engine route now</string>
 </resources>

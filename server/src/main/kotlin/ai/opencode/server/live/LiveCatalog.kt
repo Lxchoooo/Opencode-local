@@ -56,15 +56,14 @@ internal suspend fun requestAgents(server: OpenCodeServer, directory: String?): 
 internal suspend fun requestPrimaryAgents(server: OpenCodeServer, directory: String?): List<OpenCodeAutocompleteAgent> {
     val managed = server.headers.any { it.name.equals("X-OpenCode-Managed-Local", true) && it.value == "1" }
     val order = if (managed) ai.opencode.core.sharing.shared(ai.opencode.server.model.LocalAgentOrdering.order).value else emptyList()
-    // Each newly loaded project can expose HTTP before its config plugins have activated.
-    if (order.isNotEmpty()) kotlinx.coroutines.withTimeout(45000) {
+    // The project HTTP endpoint starts before the native agent configuration is ready.
+    // Never cache a temporary Build/Plan-only result as the complete local catalog.
+    if (managed) kotlinx.coroutines.withTimeout(45000) {
         while (true) {
             val plugin = request<DataPayload<List<ManagedAgentPlugin>>>("/api/plugin", query = locationQuery(directory), timeout = 20.seconds, server = server)
                 .data.firstOrNull { it.id == "opencode.config.agent" }
-            if (plugin != null) {
-                check(plugin.state.status == "active") { "Native agent configuration plugin failed" }
-                break
-            }
+            if (plugin?.state?.status == "active") break
+            check(plugin?.state?.status !in setOf("failed", "error")) { "Native agent configuration plugin failed" }
             kotlinx.coroutines.delay(250)
         }
     }

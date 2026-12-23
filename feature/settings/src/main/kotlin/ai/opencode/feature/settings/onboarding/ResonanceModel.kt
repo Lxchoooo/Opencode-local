@@ -33,6 +33,7 @@ data class ResonanceScreen(
     val isLocked: Boolean = false,
     /** The computer's address as it reads (`dax-macbook.local`): pairing, connected, failure. */
     val host: String? = null,
+    val startingLocal: Boolean = false,
     /** Connected: the computer's name (“Dax’s MacBook”). */
     val computerName: String? = null,
     /** Failure: its title (“Couldn’t Pair”) and its reason (Markdown: `code` spans). */

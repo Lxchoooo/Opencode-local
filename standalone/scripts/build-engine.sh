@@ -14,7 +14,11 @@ export OPENCODE_MODELS_SNAPSHOT="$(mktemp)"
 trap 'rm -f "$OPENCODE_MODELS_SNAPSHOT" "$grammar_archive"' EXIT
 grammar_url="$(jq -r .syntaxGrammars.url "$APP/standalone/SOURCES.lock.json")"
 grammar_hash="$(jq -r .syntaxGrammars.sha256 "$APP/standalone/SOURCES.lock.json")"
-curl --fail --location --retry 2 "$grammar_url" -o "$grammar_archive"
+if [[ -n "${OC_LOCAL_INPUTS:-}" ]]; then
+    cp -- "$OC_LOCAL_INPUTS/grammars.tgz" "$grammar_archive"
+else
+    curl --fail --location --retry 2 "$grammar_url" -o "$grammar_archive"
+fi
 printf '%s  %s\n' "$grammar_hash" "$grammar_archive" | sha256sum -c -
 tar -xzf "$grammar_archive" -C "$grammar_dir" --strip-components=2 \
   package/out/tree-sitter-java.wasm package/out/tree-sitter-kotlin.wasm \

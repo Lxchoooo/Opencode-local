@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class ToolsState(val busy: Boolean = false, val output: String = "", val status: Int = R.string.app_local_idle)
+private data class ToolsState(val busy: Boolean = false, val output: String = "", val active: Int = 0, val status: Int = R.string.app_local_idle)
 
 class LocalToolsActivity : ComponentActivity() {
     private val state = MutableStateFlow(ToolsState())
@@ -52,7 +52,9 @@ class LocalToolsActivity : ComponentActivity() {
     }
     private val adb by lazy { dependency(WirelessAdb) }
     private val discovery by lazy { AdbDiscovery(this) { type, port -> append("$type 127.0.0.1:$port\n") } }
-    private val terminal = LocalTerminal(::append)
+    private val buffers = Array(3) { StringBuilder() }
+    private val terminals = List(3) { slot -> LocalTerminal { text -> append(text,slot) } }
+    private val terminal get() = terminals[state.value.active]
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -61,8 +63,7 @@ class LocalToolsActivity : ComponentActivity() {
         lifecycleScope.launch {
             for (signal in outputSignal) {
                 kotlinx.coroutines.delay(80)
-                val chunk = synchronized(pendingOutput) { pendingOutput.toString().also { pendingOutput.setLength(0) } }
-                if (chunk.isNotEmpty()) state.update { it.copy(output = (it.output + chunk).takeLast(MemoryBudget.level.value.previewBytes / 2)) }
+                state.update { current -> current.copy(output = synchronized(buffers) { buffers[current.active].toString() }) }
             }
         }
         setContent {
@@ -70,20 +71,24 @@ class LocalToolsActivity : ComponentActivity() {
             OpenCodeAppTheme { ToolsView(value, ::action) }
         }
     }
-    private val pendingOutput = StringBuilder()
     private val outputSignal = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
-    private val escapeCodes = Regex("\\u001B\\[[0-?]*[ -/]*[@-~]")
-    private val controlCodes = Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]")
-    private fun append(text: String) {
-        val cleaned = text.takeLast(MemoryBudget.level.value.previewBytes / 2).replace(escapeCodes, "").replace(controlCodes, "").replace("\r", "")
-        synchronized(pendingOutput) {
-            pendingOutput.append(cleaned)
-            val limit = MemoryBudget.level.value.previewBytes / 2
-            if (pendingOutput.length > limit) pendingOutput.delete(0, pendingOutput.length - limit)
+    private val controlCodes = Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001A\\u001C-\\u001F]")
+    private fun append(text: String, slot:Int=state.value.active) {
+        val limit=(MemoryBudget.level.value.previewBytes/3).coerceIn(4096,65536)
+        val cleaned=text.takeLast(limit).replace(controlCodes,"").replace("\r","")
+        synchronized(buffers) {
+            val buffer=buffers[slot]
+            buffer.append(cleaned)
+            if(buffer.length>limit) buffer.delete(0,buffer.length-limit)
         }
         outputSignal.trySend(Unit)
     }
     private fun action(name: String, first: String, second: String) {
+        if (name == "tab" && !state.value.busy) {
+            val index=first.toInt().coerceIn(0,2)
+            state.update { it.copy(active=index,output=synchronized(buffers) { buffers[index].toString() }) }
+            return
+        }
         if (name == "import") { importer.launch(null); return }
         if (name == "settings") { startActivity(Intent(this, LocalSettingsActivity::class.java)); return }
         if (name == "back") { finish(); return }
@@ -133,7 +138,7 @@ class LocalToolsActivity : ComponentActivity() {
     override fun onDestroy() {
         discovery.stop()
         // Cleanup uses a short independent scope so closing the activity also removes its PTY.
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch { terminal.close() }
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch { terminals.forEach { it.close() } }
         super.onDestroy()
     }
 }
@@ -141,7 +146,7 @@ class LocalToolsActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ToolsView(state: ToolsState, action: (String, String, String) -> Unit) {
-    var command by remember { mutableStateOf("") }
+    var command by remember(state.active) { mutableStateOf("") }
     var cols by remember { mutableStateOf("80") }
     var rows by remember { mutableStateOf("24") }
     val list = rememberLazyListState()
@@ -162,6 +167,13 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
                                 SettingsDivider()
                                 SettingsRow(title = stringResource(state.status), symbol = null)
                                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly) {
+                                    repeat(3) { index ->
+                                        TextButton(enabled=!state.busy, onClick={ action("tab",index.toString(),"") }) {
+                                            Text((if (index==state.active) "● " else "")+"Shell "+(index+1))
+                                        }
+                                    }
+                                }
                                 SettingsButtonRow(title = stringResource(R.string.app_local_open_terminal), enabled = !state.busy, onClick = { action("terminal", "", "") })
                                 SettingsDivider()
                                 SettingsButtonRow(title = stringResource(R.string.local_device_close_terminal), enabled = !state.busy, onClick = { action("close", "", "") })
@@ -177,7 +189,7 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
                         }
                         items(lines.size) { index ->
                             SelectionContainer {
-                                Text(lines[index], fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp))
+                                Text(remember(lines[index]) { coloredLine(lines[index]) }, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp))
                             }
                         }
                     }

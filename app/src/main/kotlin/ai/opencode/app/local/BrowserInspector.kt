@@ -122,6 +122,7 @@ private fun InspectorBody(runtime: LocalBrowserRuntime, state: LocalBrowserRunti
                     Row {
                         TextButton({ run("dom", query) }, enabled = !busy) { Text(stringResource(R.string.local_dev_inspect)) }
                         TextButton({ run("page") }, enabled = !busy) { Text("DOM") }
+                        TextButton({ run("issues") }, enabled = !busy) { Text("Layout") }
                     }
                 }
                 2 -> {

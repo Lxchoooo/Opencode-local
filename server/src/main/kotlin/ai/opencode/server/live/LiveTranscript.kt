@@ -290,6 +290,12 @@ internal fun transcriptItems(message: MessagePayload): List<OpenCodeTranscriptIt
                         partID, text,
                         recordedModel = message.model?.ref,
                         recordedTokens = message.tokens?.total?.takeIf { it > 0 },
+                        generationRate = message.time?.let { time ->
+                            val end = time.completed ?: return@let null
+                            val start = time.created ?: return@let null
+                            val count = message.tokens?.output ?: return@let null
+                            if (count>0 && end>start) (count*1000.0/(end-start)).takeIf { it.isFinite() } else null
+                        },
                         recordedDurationMs = message.time?.let { time ->
                             val end = time.completed ?: return@let null
                             val start = time.created ?: return@let null

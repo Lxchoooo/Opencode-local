@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 // The transcript is the state machine. No file/network access and no parallel agent.
 // Never create a tool, override its permissions, or turn a tool result into instructions.
 type Part = { type:string, text?:string, id?:string, name?:string, input?:unknown, result?:{type:string,value:unknown} }
@@ -201,9 +202,106 @@ export function localAccessEvents(request:Request) {
   ]
 }
 
-export function guide<T extends Request>(req:T):T {
-  if(req.toolChoice && req.toolChoice.type!=="auto") return req
+// Limit stale results in the outgoing context only. Preserve the original history and recent evidence.
+export function compactHistory<T extends Request>(req:T):T {
+  const last=req.messages.findLastIndex(m=>m.role==="user")
+  if(last<0) return req
+  // Keep the latest six messages intact, even inside a long tool chain.
+  const before=req.messages.length-6
+  if(before<=0) return req
+  let changed=false
+  const messages=req.messages.map((m,i)=>{
+    if(i>=before || m.role==="user") return m
+    const content=m.content.map(part=>{
+      if(part.type!=="tool-result" || part.result?.type!=="text" || typeof part.result.value!=="string" ||
+         part.result.value.length<4096 || !["read","grep","glob","shell","search_text","list"].includes(part.name??"")) return part
+      const value=part.result.value
+      if(i>last && value.length<12288) return part
+      const head=i>last?1536:768, tail=i>last?1024:512
+      changed=true
+      return {...part,result:{...part.result,value:value.slice(0,head)+"\n[trecho antigo reduzido: "+(value.length-head-tail)+" caracteres omitidos, releia antes de alterar]\n"+value.slice(-tail)}}
+    })
+    return {...m,content}
+  })
+  return changed?{...req,messages}:req
+}
+function inputKey(name:string,raw:unknown) {
+  let value=raw
+  try {
+    if(typeof raw==="string" && raw.length<=65536) value=JSON.parse(raw)
+    const normalized=JSON.stringify(value,(_,v)=>v && typeof v==="object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v)
+    return name+":"+createHash("sha256").update(normalized??"").digest("hex")
+  } catch { return undefined }
+}
+function screenFailure(value:unknown):boolean {
+  if(typeof value==="string"){
+    const text=value.trim()
+    if(text.startsWith("{") && text.length<=65536){
+      try { return screenFailure(JSON.parse(text)) } catch {}
+    }
+    return /^(?:error:\s*)?(?:permission (?:denied|required)|not authorized|sem permiss[ãa]o|permiss[ãa]o (?:negada|necess[áa]ria)|acesso (?:negado|n[ãa]o autorizado)|captura de tela (?:inativa|desativada))\b/i.test(text)
+  }
+  if(!value || typeof value!=="object")return false
+  const result=value as Record<string,unknown>
+  return result.isError===true || result.ok===false || result.authorized===false ||
+    result.permission==="denied" || result.status==="denied" || result.success===false
+}
+function stopLoop(req:Request) {
+  const last=req.messages.findLastIndex(m=>m.role==="user")
+  if(last<0) return
+  const calls=new Map<string,Part>()
+  const failures=new Map<string,number>()
+  const proposals=new Map<string,object>()
+  const deferredBatches=new Map<string,Set<object>>()
+  for(const m of req.messages.slice(Math.max(last+1,req.messages.length-128))) for(const part of m.content) {
+    if(!part.id) continue
+    if(part.type==="tool-call") {calls.set(part.id,part);proposals.set(part.id,m)}
+    if(part.type!=="tool-result") continue
+    const call=calls.get(part.id)
+    if(!call?.name || part.name!==call.name) continue
+    calls.delete(part.id)
+    const value=part.result?.value
+    const error=part.result?.type==="error"
+    const reason=typeof value==="string" ? value : (value as any)?.error?.message
+    const deferred=error && typeof reason==="string" && reason.startsWith("Deferred without execution")
+    if(deferred){
+      const k="deferred:"+call.name
+      const batches=deferredBatches.get(k)??new Set<object>()
+      batches.add(proposals.get(part.id)??m)
+      deferredBatches.set(k,batches)
+      if(batches.size<3) continue
+      const next={...req,tools:[],toolChoice:{type:"none"}}
+      statusSteps.set(next,"closed")
+      statusReplies.set(next,"A ferramenta foi adiada três vezes neste turno. Parei para evitar repetir ações. Confira o que já foi executado antes de continuar.")
+      return next
+    }
+    deferredBatches.delete("deferred:"+call.name)
+    const screen=/^(?:android_device_)?screen_/.test(call.name)
+    const denied=screen && (error || screenFailure(value))
+    if(!denied && !error && failures.size===0) continue
+    const id=inputKey(call.name,call.input)
+    if(!id && !denied) continue
+    const signature=id??call.name
+    if(!denied && !error) { failures.delete(signature);continue }
+    failures.set(signature,(failures.get(signature)??0)+1)
+    if(!denied && (failures.get(signature)??0)<2) continue
+    const next={...req,tools:[],toolChoice:{type:"none"}}
+    statusSteps.set(next,"closed")
+    statusReplies.set(next,denied?
+      "A leitura ou ação na tela falhou. Pausei as tentativas. Confira a permissão de tela deste chat ou envie uma captura e peça para continuar.":
+      "A mesma ferramenta falhou duas vezes com os mesmos parâmetros. Pausei as tentativas. Confira o último erro no chat antes de continuar.")
+    return next
+  }
+}
+
+export function guide<T extends Request>(req:T,keepEvidence=false):T {
   if(!Array.isArray(req.tools) || !Array.isArray(req.messages) || !Array.isArray(req.system)) return req
+  if(req.toolChoice?.type==="none") return req
+  const stopped=stopLoop(req)
+  if(stopped) return stopped as T
+  if(!keepEvidence)req=compactHistory(req)
+  if(req.toolChoice && req.toolChoice.type!=="auto") return req
   const access=accessStep(req)
   if(access) return access as T
   const p=["read","write"].every(name=>req.tools.some(t=>t.name===name)) ? phase(req) : undefined
@@ -233,7 +331,7 @@ export function refused(request:object,name:string,input:unknown) {
     return "Guide refused an ungrounded literal. "+p.message
 }
 
-const deviceAction=/^android_device_(?:(?:adb_|adb_root_|root_)shell|device_probe|screen_action|root_status|adb_root_status)$/
+const deviceAction=/^android_device_(?:(?:adb_|adb_root_|root_)shell|device_probe|screen_[a-z_]+|root_status|adb_root_status)$/
 const locked=new WeakSet<object>()
 
 // Compact, bounded evidence ledger for ordinary coding turns. Do not copy tool

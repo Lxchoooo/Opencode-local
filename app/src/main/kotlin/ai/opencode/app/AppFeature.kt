@@ -1147,6 +1147,12 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         if (destination != null && destination.serverKey == server.persistenceID) {
             return Reduced(next, Effect.merge(forgotten, shares, system, landing, loadNotificationSession(destination, server)))
         }
+        if (server.isManagedLocalEngine() && !asked && !keepsSettings && previous == null && pairing == null) {
+            val last = next.lastViewedSessionIDs.value[server.persistenceID]
+            if (last != null && snapshot.sessions.any { it.id==last }) {
+                return Reduced(next,Effect.merge(forgotten,shares,system,landing,openSession(next,last)))
+            }
+        }
         return Reduced(next, Effect.merge(forgotten, shares, system, landing))
     }
 

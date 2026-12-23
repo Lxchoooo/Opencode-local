@@ -35,7 +35,63 @@ class LocalWarpManager(private val context: Context) {
     private val processes = ConcurrentHashMap.newKeySet<Process>()
     private val directory = File(context.noBackupFilesDir, "standalone/warp-wg").apply { mkdirs(); android.system.Os.chmod(path, 448) }
     private val profileFile = File(directory, "wgcf-profile.conf")
+    private var proof: File? = null
+    private var monitoring: Job? = null
     private var endpointIndex = 0
+
+    @Volatile private var requestID = ""
+    @Volatile private var requestedAt = 0L
+    private fun clearProof() {
+        proof?.let { file ->
+            listOf("",".request",".new").forEach { suffix -> File(file.path+suffix).delete() }
+        }
+        requestID=""
+    }
+    @Synchronized private fun challenge() {
+        val file=proof ?: return
+        val nonce=java.util.UUID.randomUUID().toString()
+        writePrivate(File(file.path+".request"),nonce)
+        requestID=nonce
+        requestedAt=android.os.SystemClock.elapsedRealtime()
+        mutable.value=State(Phase.Connecting)
+    }
+    suspend fun verifyNow() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            check(current?.process?.isAlive==true && monitoring?.isActive==true && proof!=null) { "Reconecte o WARP para testar a rota." }
+            challenge()
+        }
+    }
+    @Synchronized fun startVerification(): String {
+        monitoring?.cancel()
+        clearProof()
+        val file=File(directory,"route-"+java.util.UUID.randomUUID().toString())
+        proof=file
+        val generation=epoch.get()
+        challenge()
+        monitoring=cleanup.launch {
+            while(isActive && generation==epoch.get()) {
+                delay(5000)
+                val endpoint = current
+                val expected=requestID
+                val stamp = file.lastModified()
+                val result = if(file.isFile && file.length() in 1L..112L && System.currentTimeMillis()-stamp in 0L..90000L)
+                    runCatching { file.readText().trim() }.getOrNull()
+                        ?.takeIf { it.startsWith(expected+" ") }?.substringAfter(' ') else null
+                val valid = endpoint!=null && endpoint.process.isAlive && result!=null && result==endpoint.ip
+                synchronized(this@LocalWarpManager) {
+                    if(generation==epoch.get() && endpoint===current && proof===file && requestID==expected &&
+                        mutable.value.phase !in setOf(Phase.Rotating,Phase.Registering)) {
+                        mutable.value=when {
+                            valid -> State(Phase.Connected, result.orEmpty())
+                            result==null && android.os.SystemClock.elapsedRealtime()-requestedAt<30000L -> State(Phase.Connecting)
+                            else -> State(Phase.Failed,detail="engine-route")
+                        }
+                    }
+                }
+            }
+        }
+        return file.path
+    }
     @Volatile private var front: WarpSwitchboard? = null
     @Volatile private var current: Slot? = null
     private var retired: Slot? = null
@@ -46,7 +102,7 @@ class LocalWarpManager(private val context: Context) {
 
     suspend fun ensureConnected(): String = withContext(Dispatchers.IO) {
         mutex.withLock {
-            if (current?.process?.isAlive != true || front == null) connectLocked(false)
+            if (current?.process?.isAlive != true || front == null || mutable.value.phase == Phase.Failed) connectLocked(false)
             "http://opencode:$proxyPassword@127.0.0.1:${checkNotNull(front).port}"
         }
     }
@@ -62,6 +118,8 @@ class LocalWarpManager(private val context: Context) {
     suspend fun disable() = withContext(Dispatchers.IO) { mutex.withLock { LocalNetworkSettings.setWarpEnabled(false); stop() } }
     @Synchronized fun stop() {
         epoch.incrementAndGet()
+        monitoring?.cancel(); monitoring=null
+        clearProof(); proof=null
         front?.close(); front = null; current?.config?.delete(); retired?.config?.delete(); current = null
         retireJob?.cancel(); retireJob = null; retired = null
         processes.toList().forEach { it.destroy(); if (it.isAlive) it.destroyForcibly() }; processes.clear()
@@ -108,7 +166,7 @@ class LocalWarpManager(private val context: Context) {
         } finally { temporary.deleteRecursively() }
     }
     private suspend fun connectLocked(rotation: Boolean) {
-        if (!rotation && current?.process?.isAlive == true && front != null && mutable.value.phase == Phase.Connected) return
+        if (!rotation && current?.process?.isAlive == true && front != null && mutable.value.phase in setOf(Phase.Connected,Phase.Connecting)) return
         retired?.let(::closeSlot); retired = null; retireJob?.cancel(); retireJob = null
         val generation = epoch.get()
         var candidate: Slot? = null
@@ -138,11 +196,19 @@ class LocalWarpManager(private val context: Context) {
                     val key = InstallerWarpPolicy.networkKey(ip!!)
                     if (!rotation || key != oldKey) {
                         val ready = candidate!!.copy(ip = ip!!)
+                        val relay = checkNotNull(front)
+                        check(epoch.get()==generation)
+                        relay.select(port)
+                        if (runCatching { trace(relay.port) }.getOrNull() != ready.ip) {
+                            old?.let { relay.select(it.port) }
+                            closeSlot(ready); candidate=null
+                            return@repeat
+                        }
                         synchronized(this) {
                             check(epoch.get() == generation)
-                            checkNotNull(front).select(port)
+                            challenge()
                             current = ready; candidate = null
-                            mutable.value = State(Phase.Connected, ready.ip)
+                            mutable.value = State(Phase.Connecting)
                             retired = old
                             if (old != null) retireJob = cleanup.launch { delay(15000); synchronized(this@LocalWarpManager) { if (retired === old) { closeSlot(old); retired = null } } }
                         }

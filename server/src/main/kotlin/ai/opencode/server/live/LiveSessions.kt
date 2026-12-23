@@ -215,8 +215,14 @@ internal suspend fun requestClearRevert(server: OpenCodeServer, sessionID: Strin
     perform("/api/session/$sessionID/revert", method = "DELETE", idempotency = RequestIdempotency.Idempotent, server = server)
 }
 
-internal suspend fun requestForkSession(server: OpenCodeServer, sessionID: String): OpenCodeSession =
-    session(request<DataPayload<SessionPayload>>("/api/session/$sessionID/fork", method = "POST", body = EMPTY_JSON_OBJECT, server = server).data)
+internal suspend fun requestForkSession(server: OpenCodeServer, sessionID: String): OpenCodeSession {
+    val child = session(request<DataPayload<SessionPayload>>("/api/session/$sessionID/fork", method = "POST", body = EMPTY_JSON_OBJECT, server = server).data)
+    if (server.persistenceID != "opencode-standalone-local-v1") return child
+    val directory = prepareChatDirectory(server, child.directory, child.id)
+    if (directory == child.directory) return child
+    requestMoveSession(server, child.id, directory)
+    return child.copy(directory=directory)
+}
 
 internal suspend fun requestExportSession(server: OpenCodeServer, sessionID: String): ByteArray =
     perform("/api/experimental/session/$sessionID/export", timeout = 60.seconds, server = server).data
@@ -252,12 +258,25 @@ internal suspend fun requestViewSession(server: OpenCodeServer, sessionID: Strin
     }
 }
 
+object LocalDirectoryPolicy {
+    @Volatile var prepare: ((OpenCodeServer,String,String?) -> String)? = null
+}
+
+private suspend fun prepareChatDirectory(server: OpenCodeServer, directory: String, id: String?): String = if (server.persistenceID == "opencode-standalone-local-v1") {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try { checkNotNull(LocalDirectoryPolicy.prepare).invoke(server,directory,id) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { throw OpenCodeClientError("Não foi possível abrir a pasta isolada. Confira a permissão de armazenamento.") }
+        }
+    } else directory
+
 internal suspend fun requestCreateSession(server: OpenCodeServer, directory: String, id: String?): OpenCodeSession {
+    val workspace=prepareChatDirectory(server,directory,id)
     // With a client-made ID the server returns the existing session on a repeat; without one a retry could create a second.
     val payload = request<DataPayload<SessionPayload>>(
         "/api/session",
         method = "POST",
-        body = encodedBody(CreateBody(id, CreateBody.Location(directory))),
+        body = encodedBody(CreateBody(id, CreateBody.Location(workspace))),
         idempotency = if (id == null) RequestIdempotency.Unsafe else RequestIdempotency.Idempotent,
         server = server,
     )

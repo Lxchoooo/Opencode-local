@@ -40,12 +40,15 @@ class LocalEngineClient(
     val pid: () -> Long?,
     val available: Boolean = true,
     val checkHealth: suspend () -> Unit = {},
+    val reload: suspend () -> Boolean = { false },
+    val restartNetwork: suspend () -> Unit = {},
+    val testCodex: suspend () -> String = { "" },
 ) {
     companion object Key : DependencyKey<LocalEngineClient> {
         override val liveValue: LocalEngineClient
             get() {
                 val owner = EngineOwner(dependency(AppContext))
-                return LocalEngineClient(owner::start, owner::stop, owner::pid, checkHealth = owner::checkHealth)
+                return LocalEngineClient(owner::start, owner::stop, owner::pid, checkHealth = owner::checkHealth, reload = owner::reload, restartNetwork = owner::restartNetwork, testCodex = owner::testCodex)
             }
         override val testValue = LocalEngineClient(
             start = { error("Local engine is disabled under tests") }, stop = {}, pid = { null }, available = false,
@@ -56,6 +59,7 @@ class LocalEngineClient(
 private class EngineOwner(private val context: Context) {
     private val mutex = Mutex()
     private val effortMutex = Mutex()
+    private var codexId: String? = null
     private val harnessEffort = kotlinx.coroutines.flow.MutableStateFlow(ai.opencode.server.model.HarnessEffort.Standard)
     private val readers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var child: Process? = null
@@ -67,6 +71,54 @@ private class EngineOwner(private val context: Context) {
     private val diagnostics = EngineDiagnostics(context)
     private val warp by lazy { dependency(LocalWarpManager) }
     fun pid(): Long? = enginePid?.takeIf { child?.isAlive == true }
+
+    // Reload locations through the existing authenticated loopback API. Never kill an active process.
+    suspend fun reload(): Boolean = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val settings = LocalDeviceSettings(context)
+            LocalAgentFiles(settings.files).let { it.writeRuntimeConfiguration(codexId ?: it.codexId()) }
+            refreshSecrets(settings)
+            val server = endpoint ?: return@withLock false
+            if (child?.isAlive != true) return@withLock false
+            val auth = "Basic " + Base64.getEncoder().encodeToString("opencode:${server.password}".toByteArray())
+            val link = URL(server.url + "/api/location/reload").openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            try {
+                link.connectTimeout = 5000
+                link.readTimeout = 30000
+                link.instanceFollowRedirects = false
+                link.requestMethod = "POST"
+                link.setRequestProperty("Authorization", auth)
+                link.doOutput = true
+                link.setFixedLengthStreamingMode(0)
+                link.outputStream.close()
+                val code = link.responseCode
+                check(code == 204) { "Salvo. A recarga não foi confirmada (HTTP $code)." }
+            } finally { link.disconnect() }
+            awaitAgentPlugin(server, auth, false)
+            check(endpoint === server && child?.isAlive == true)
+            true
+        }
+    }
+
+    private fun refreshSecrets(settings: LocalDeviceSettings) {
+        val secrets = mutableSetOf<String>()
+        fun visit(value: Any?, depth: Int) {
+            if (depth > 32) return
+            when (value) {
+                is JSONObject -> value.keys().forEach { key ->
+                    val item = value.opt(key)
+                    if (item is String && Regex("(?i)authorization|token|secret|passw|api[-_]?key|cookie").containsMatchIn(key)) {
+                        secrets.add(item)
+                        secrets.add(item.substringAfter(' '))
+                    } else visit(item,depth+1)
+                }
+                is org.json.JSONArray -> for (i in 0 until value.length()) visit(value.opt(i),depth+1)
+            }
+        }
+        runCatching { visit(LocalIntegrations(settings.files).read(),0) }
+        runCatching { visit(JSONObject(settings.files.read(settings.globalConfig()).text),0) }
+        ai.opencode.feature.session.SecretFilter.register(secrets.toTypedArray())
+    }
 
     suspend fun checkHealth(): Unit = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -95,8 +147,17 @@ private class EngineOwner(private val context: Context) {
         }
     }
 
+    suspend fun restartNetwork() {
+        mutex.withLock { stopProcess() }
+        start()
+    }
+
     fun stop() {
         if (LocalNetworkSettings.warpEnabled()) warp.stop()
+        stopProcess()
+    }
+
+    private fun stopProcess() {
         child?.let {
             // Release the old observer sockets before a replacement engine reattaches the same jobs.
             LocalTaskHistory.revoke("github_action_wait", "apklint_wait")
@@ -104,6 +165,7 @@ private class EngineOwner(private val context: Context) {
             it.destroy()
             readers.launch { delay(3000); if (it.isAlive) it.destroyForcibly() }
         }
+        ai.opencode.server.live.LocalDirectoryPolicy.prepare=null
         ai.opencode.feature.session.SessionTools.local=null
         endpoint = null
         enginePid = null
@@ -114,7 +176,7 @@ private class EngineOwner(private val context: Context) {
             endpoint?.takeIf { child?.isAlive == true }?.let { return@withLock it }
             check(android.os.SystemClock.elapsedRealtime() - failedAt >= 3000 || failedAt == 0L) { "Engine backoff" }
             val previous = child
-            stop()
+            stopProcess()
             // A restart must not leave a second native engine alive beside the replacement.
             if (previous?.isAlive == true && !previous.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) {
                 previous.destroyForcibly()
@@ -123,18 +185,27 @@ private class EngineOwner(private val context: Context) {
             val root = File(context.noBackupFilesDir, "standalone").apply { mkdirs() }.canonicalFile
             val home = File(root, "home").apply { mkdirs() }
             val settings = LocalDeviceSettings(context)
+            refreshSecrets(settings)
             harnessEffort.value = settings.readHarnessEffort()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
             runCatching { MemoryBudget.refresh(context) }
             val instructionConfig = settings.prepareInstructions(workspace)
             val agentFiles = LocalAgentFiles(settings.files)
-            val agentConfiguration = agentFiles.writeRuntimeConfiguration()
+            val alias = agentFiles.codexId()
+            val agentConfiguration = agentFiles.writeRuntimeConfiguration(alias)
+            codexId = alias
+            readers.launch {
+                runCatching { CodexRuntime.cleanOrphans(context.cacheDir, System.currentTimeMillis()) }
+            }
             val native = File(context.applicationInfo.nativeLibraryDir)
             val manifest = Properties().apply {
                 context.assets.open("standalone/runtime-${ai.opencode.app.BuildConfig.STANDALONE_ABI}.properties").use { load(it) }
             }
             val executable = verified(native, "libopencode.so", manifest)
             val pty = verified(native, "libocpty.so", manifest)
+            val codex = if (manifest.containsKey("libcodex.so")) {
+                runCatching { verified(native, "libcodex.so", manifest) }.getOrNull()
+            } else null
             val bin = File(root, "bin").apply { mkdirs() }
             check(bin.canonicalFile == bin.absoluteFile) { "Unsafe tools directory" }
             for ((command, library) in mapOf("git" to "libgit.so", "rg" to "librg.so")) {
@@ -149,7 +220,9 @@ private class EngineOwner(private val context: Context) {
             }
             val templates = File(root, "git-templates").apply { mkdirs() }
             val password = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) })
-            val selectedProxy = if (LocalNetworkSettings.warpEnabled()) warp.ensureConnected() else LocalNetworkSettings.proxy()
+            val usingWarp = LocalNetworkSettings.warpEnabled()
+            val selectedProxy = if (usingWarp) warp.ensureConnected() else LocalNetworkSettings.proxy()
+            val proofFile = if (usingWarp) warp.startVerification() else null
             val process = ProcessBuilder(executable.path, "serve", "--stdio", "--hostname", "127.0.0.1", "--port", "0")
                 .directory(workspace)
                 .apply {
@@ -176,6 +249,9 @@ private class EngineOwner(private val context: Context) {
                         "OC_PROJECT_ROOT" to workspace.path,
                         "OC_PROJECT_BRIEF" to File(root, settings.briefPath()).path,
                         "OC_ANDROID_MANAGED" to "1",
+                        "OC_CODEX_BIN" to codex?.path.orEmpty(),
+                        "OC_CODEX_AGENT" to alias,
+                        "OC_PROJECT_HUB" to File(root,"project-hub").path,
                         "OC_HARNESS_EFFORT_FILE" to settings.harnessEffortFile().path,
                         "OC_RECOVERY" to File(root, "editor-backups").absolutePath,
                         "ANDROID_ROOT" to "/system",
@@ -187,7 +263,11 @@ private class EngineOwner(private val context: Context) {
                     ))
                     // Bun FFI uses the JIT for the Android terminal. The runtime already starts with --smol.
                     val proxy = selectedProxy
-                    if (proxy.isNotEmpty()) { environment()["HTTPS_PROXY"] = proxy; environment()["HTTP_PROXY"] = proxy }
+                    if (proxy.isNotEmpty()) {
+                        for (key in listOf("HTTPS_PROXY","HTTP_PROXY","http_proxy","https_proxy")) environment()[key] = proxy
+                    }
+                    if (proofFile != null) environment()["OC_WARP_PROOF"] = proofFile
+                    environment()["no_proxy"] = "127.0.0.1,localhost,::1"
                     environment()["NO_PROXY"] = "127.0.0.1,localhost,::1"
                 }.start()
             child = process
@@ -236,17 +316,39 @@ private class EngineOwner(private val context: Context) {
                 failedProbes = 0
                 diagnostics.record("engine_ready", "pid=${enginePid ?: 0}")
                 val bridge = dependency(LocalDeviceBridge)
+                val directories=ChatDirectories(context)
+                ai.opencode.server.live.LocalDirectoryPolicy.prepare = { candidate, directory, session ->
+                    check(endpoint==candidate && child?.isAlive==true)
+                    directories.prepare(directory,session)
+                }
                 ai.opencode.feature.session.SessionTools.local=ai.opencode.feature.session.SessionTools.Local(
                     accepts={ candidate -> endpoint==candidate && child?.isAlive==true },
+                    vault = directories.vault,
+                    setOutput = directories::output,
+                    syncFiles = { project, path ->
+                        val cwd=File(path)
+                        check(directories.approved(cwd))
+                        directories.vault.sync(project,cwd)
+                    },
                     folders = {
                         settings.projects().map { id ->
                             val directory = settings.files.resolve("projects/$id")
                             require(directory.toPath().startsWith(settings.files.resolve("projects").toPath()))
-                            ai.opencode.server.model.OpenCodeProject(directory.path, id, directory.path)
+                            ai.opencode.server.model.OpenCodeProject(directory.path, directories.vault.entry(id).name, directory.path)
                         }
                     },
+                    editor = { directory ->
+                        context.startActivity(Intent(context,ChatEditorActivity::class.java)
+                            .putExtra("directory",directory).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    },
+                    deviceFolder = directories::device,
+                    privateFolder = { directory, id ->
+                        val dir = File(directories.prepare(directory,id))
+                        ai.opencode.server.model.OpenCodeProject(dir.path,dir.name,dir.path)
+                    },
                     importFolder = { uri ->
-                        val dir = SafProjectImport(context).copy(uri)
+                        val dir = SafProjectImport(context).copy(uri, privateChat=true)
+                        directories.imported(dir)
                         ai.opencode.server.model.OpenCodeProject(dir.path, dir.name, dir.path)
                     },
                     browserHeartbeat = {
@@ -271,15 +373,16 @@ private class EngineOwner(private val context: Context) {
                     archive={ directory,sessionID,path ->
                         val device=LocalDeviceSettings(context)
                         val project=device.project
-                        val root=device.files.resolve("projects/$project")
-                        require(File(directory).canonicalFile==root)
-                        val file=File(path).let { if(it.isAbsolute) it else File(root,path) }
-                        require(file.canonicalFile==file && file.toPath().startsWith(root.toPath()))
-                        ProjectArchive(device,project).update(file.relativeTo(root).invariantSeparatorsPath,true,sessionID)
+                        val root=File(directory)
+                        val file=device.chatSource(directory,path)
+                        val relative=file.relativeTo(root).invariantSeparatorsPath
+                        val origin=if(root==device.files.resolve("projects/$project")) "" else root.path
+                        ProjectArchive(device,project).update(relative,true,sessionID,origin)
                     }
                 )
                 server
             } catch (error: Throwable) {
+                if (usingWarp) warp.stop()
                 diagnostics.record("engine_start_failed", "type=${error.javaClass.simpleName}")
                 failedAt = android.os.SystemClock.elapsedRealtime()
                 process.outputStream.close()
@@ -318,6 +421,26 @@ private class EngineOwner(private val context: Context) {
             }
             delay(250)
         }
+    }
+
+    suspend fun testCodex(): String = withContext(Dispatchers.IO) {
+        val result = runCatching {
+            val manifest = Properties().apply {
+                context.assets.open("standalone/runtime-${ai.opencode.app.BuildConfig.STANDALONE_ABI}.properties").use { load(it) }
+            }
+            val native = File(context.applicationInfo.nativeLibraryDir)
+            CodexRuntime.test(verified(native, "libcodex.so", manifest), context.cacheDir)
+        }.getOrDefault(CodexRuntime.Status.INTEGRITY)
+        val alias = mutex.withLock {
+            codexId ?: runCatching { LocalAgentFiles(LocalDeviceSettings(context).files).codexId() }.getOrDefault("codex")
+        }
+        val key = when (result) {
+            CodexRuntime.Status.OK -> ai.opencode.app.R.string.local_codex_ready
+            CodexRuntime.Status.TIMEOUT -> ai.opencode.app.R.string.local_codex_timeout
+            CodexRuntime.Status.INTEGRITY -> ai.opencode.app.R.string.local_codex_integrity
+            else -> ai.opencode.app.R.string.local_codex_unsupported
+        }
+        context.getString(key, alias)
     }
 
     private fun verified(directory: File, name: String, manifest: Properties): File {

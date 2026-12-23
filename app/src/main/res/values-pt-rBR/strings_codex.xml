@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_codex_test">Testar Codex neste aparelho</string>
+    <string name="local_codex_ready">Codex CLI 0.179.0 iniciou localmente. Selecione %1$s no chat. O teste não chamou nenhum modelo.</string>
+    <string name="local_codex_timeout">O Codex demorou mais de 5 segundos para iniciar. Libere memória e tente novamente.</string>
+    <string name="local_codex_integrity">Falha ao verificar o Codex. Reinstale o APK assinado ou use o Build.</string>
+    <string name="local_codex_unsupported">O Android não conseguiu executar o Codex CLI. Selecione Build para continuar.</string>
+</resources>

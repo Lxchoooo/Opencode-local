@@ -1,5 +1,6 @@
 package ai.opencode.app
 
+import ai.opencode.app.local.isManagedLocalEngine
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeErrorText
 import ai.opencode.core.ui.OpenCodeShape
@@ -167,7 +168,18 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
     val hasHome by store.observe { it.home != null }
     val isEditingServer by store.observe { it.isEditingServer }
     val isScanning by store.observe { it.isScanningPairingCode }
-    val showsResonance by store.observe { it.showsResonance }
+    val localBoot by store.observe { state ->
+        state.home == null && !state.isEditingServer && !state.isScanningPairingCode && state.pendingPairing == null &&
+            when(val phase=state.connection) {
+                AppFeature.State.Connection.Idle -> state.connectionGeneration==0 && state.savedServer.value?.isManagedLocalEngine()!=false &&
+                    dependency(ai.opencode.app.local.LocalEngineClient).available
+                AppFeature.State.Connection.Connecting -> state.connectionAttempt?.server?.isManagedLocalEngine()!=false
+                is AppFeature.State.Connection.LoadingHome -> phase.server.isManagedLocalEngine()
+                else -> false
+            }
+    }
+    val resonanceVisible by store.observe { it.showsResonance }
+    val showsResonance = resonanceVisible && !localBoot
     val reduceMotion = rememberReduceMotion()
     val shareScreenWithAgents by remember { shared(ExperimentalFeature.shareScreenWithAgents.key).flow }.collectAsState()
     val clientTools = clientTools(shareScreenWithAgents)
@@ -216,6 +228,19 @@ fun AppView(store: StoreOf<AppFeature.State, AppFeature.Action>) {
                             localContext.startActivity(android.content.Intent(localContext, ai.opencode.app.local.LocalSettingsActivity::class.java))
                         },
                     ) { MediaView { HomeView(home) } }
+                }
+            } else if (localBoot) {
+                val key = "opencode-standalone-local-v1"
+                val last = store.state.lastViewedSessionIDs.value[key]
+                val recent = store.state.cachedHomeSnapshots.value[key]?.snapshot?.sessions.orEmpty()
+                val title = recent.firstOrNull { it.id == last }?.serverTitle
+                Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).padding(28.dp),
+                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("OpenCode Local", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.titleLarge)
+                    androidx.compose.material3.LinearProgressIndicator(Modifier.padding(vertical=18.dp),
+                        color=androidx.compose.ui.graphics.Color.White,trackColor=androidx.compose.ui.graphics.Color.DarkGray)
+                    if (!title.isNullOrBlank()) Text(ai.opencode.feature.session.SecretFilter.clean(title), maxLines=2,
+                        color=androidx.compose.ui.graphics.Color.LightGray, style=MaterialTheme.typography.bodyMedium)
                 }
             } else if (!showsResonance) {
                 ConnectionView(store)

@@ -443,7 +443,9 @@ private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, ex
     val counts = remember(call) { call?.let(::changeCounts) }
     Row(modifier.fillMaxWidth().heightIn(min = 36.dp).padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OpenCodeIcon(toolGlyph(row), null, size = 18.dp, tint = if (failed) colors.danger else colors.text)
+        val mark = remember(call, row.detail) { commandMark(call?.name.orEmpty(), if(row.detailIsCommand) row.detail.orEmpty() else "") }
+        if (mark != null) ai.opencode.core.ui.TemplateAssetImage("mcp-$mark", Modifier.size(18.dp), tint = if (failed) colors.danger else colors.text)
+        else OpenCodeIcon(toolGlyph(row), null, size = 18.dp, tint = if (failed) colors.danger else colors.text)
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             InlineRowText(row, OpenCodeTextStyles.subheadline)
         }
@@ -461,6 +463,18 @@ private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, ex
 
 /** The tool's glyph, by name (the desktop shows one per tool kind). */
 private fun callName(row: InlineToolRow) = (row.kind as? InlineToolRow.Kind.Tool)?.call?.name
+private fun commandMark(tool: String, input: String): String? {
+    val parts = tool.lowercase().split('_','-','.',':')
+    ai.opencode.core.ui.BrandAssets.mcp.firstOrNull { it in parts }?.let { return it }
+    val command = input.trimStart().take(2048)
+    return when {
+        Regex("""(?i)(?:^|[|;&]\s*)(?:\S*/)?gh\s+|(?:https?://|git@)(?:api\.)?github\.com[/:]""").containsMatchIn(command) -> "github"
+        Regex("""^(?:sudo\s+)?docker(?:-compose)?\s""").containsMatchIn(command) -> "docker"
+        command.startsWith("psql ") -> "postgresql"
+        command.startsWith("npx playwright ") -> "playwright"
+        else -> null
+    }
+}
 private fun toolGlyph(row: InlineToolRow): String {
     (row.kind as? InlineToolRow.Kind.Tool)?.call?.let { ActivityReports.operation(it)?.let { op -> return op.icon } }
     if (callName(row)?.contains("browser_") == true) return "globe"

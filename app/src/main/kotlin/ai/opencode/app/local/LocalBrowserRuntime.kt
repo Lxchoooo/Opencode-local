@@ -25,9 +25,9 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
 class LocalBrowserRuntime(private val context: Context) {
-    data class Tab(val id: String, val url: String, val title: String)
+    data class Tab(val id: String, val url: String, val title: String, val desktop: Boolean = false, val owner: String = "")
     data class Approval(val id: String, val name: String, val bytes: Long, val origin: String, val sha256: String)
-    data class Transfer(val id: String, val stage: String, val bytes: Long = 0, val total: Long = -1, val file: String = "", val error: String = "")
+    data class Transfer(val id: String, val stage: String, val bytes: Long = 0, val total: Long = -1, val file: String = "", val error: String = "", val owner: String = "")
     data class State(val tabs: List<Tab> = emptyList(), val active: String = "", val url: String = "", val title: String = "", val progress: Int = 100, val manual: Boolean = false, val notice: String = "", val scriptAllowed: Boolean = false, val approval: Approval? = null, val permissionOrigin: String = "", val permissionResources: List<String> = emptyList(), val transfers: List<Transfer> = emptyList())
     internal val workbench = BrowserWorkbench(context)
     private val messages = MutableStateFlow<List<String>>(emptyList())
@@ -111,9 +111,10 @@ class LocalBrowserRuntime(private val context: Context) {
 
     private suspend fun openPreview(args: JSONObject) {
         val page = withContext(Dispatchers.IO) { PreviewPage.read(context, args) }
+        val owner=args.optString("directory","")
         val previous = preview
         if (previous != null && previous.page == page) {
-            val existing = mutable.value.tabs.firstOrNull { it.url == previous.url }
+            val existing = mutable.value.tabs.firstOrNull { it.url == previous.url && it.owner == owner }
             if (existing != null) { activate(existing); return }
         }
         val prior = mutable.value.tabs.firstOrNull { it.url == previous?.url }
@@ -121,7 +122,7 @@ class LocalBrowserRuntime(private val context: Context) {
         val server = withContext(Dispatchers.IO) { PreviewServer(page) }
         previewAllowed = false
         preview = server
-        val tab = Tab(UUID.randomUUID().toString(), server.url, "OpenCode")
+        val tab = Tab(UUID.randomUUID().toString(), server.url, "OpenCode", owner=owner)
         val old = mutable.value
         mutable.value = old.copy(tabs = old.tabs.filterNot { it.id == prior?.id || (it.id == old.active && it.url == "about:blank") } + tab)
         parked.remove(prior?.id)?.view?.destroy()
@@ -154,9 +155,9 @@ class LocalBrowserRuntime(private val context: Context) {
     }
     init {
         androidx.core.content.ContextCompat.registerReceiver(context, policyReceiver, android.content.IntentFilter(LocalPerformance.POLICY_CHANGED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
-        val tabs = runCatching { val a = JSONArray(preferences.getString("tabs", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.map { Tab(it.getString("id"), checkedUrl(it.getString("url"), true), it.optString("title")) }.take(32) }.getOrDefault(emptyList())
+        val tabs = runCatching { val a = JSONArray(preferences.getString("tabs", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.map { Tab(it.getString("id"), checkedUrl(it.getString("url"), true), it.optString("title"), it.optBoolean("desktop"), it.optString("owner","")) }.take(32) }.getOrDefault(emptyList())
         val current = tabs.firstOrNull()
-        val transfers = runCatching { val a = JSONArray(preferences.getString("transfers", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.map { Transfer(it.getString("id"), if (it.getString("stage") in setOf("done", "failed")) it.getString("stage") else "interrupted", it.optLong("bytes"), it.optLong("total", -1), it.optString("file"), it.optString("error").ifEmpty { if (it.optString("stage") == "downloading") "Transferência interrompida; arquivo parcial preservado no projeto" else "" }) } }.getOrDefault(emptyList())
+        val transfers = runCatching { val a = JSONArray(preferences.getString("transfers", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.map { Transfer(it.getString("id"), if (it.getString("stage") in setOf("done", "failed")) it.getString("stage") else "interrupted", it.optLong("bytes"), it.optLong("total", -1), it.optString("file"), it.optString("error").ifEmpty { if (it.optString("stage") == "downloading") "Transferência interrompida; arquivo parcial preservado no projeto" else "" }, it.optString("owner","")) } }.getOrDefault(emptyList())
         mutable.value = State(tabs = tabs, active = current?.id.orEmpty(), url = current?.url.orEmpty(), title = current?.title.orEmpty(), transfers = transfers)
     }
     fun attach(host: Activity): WebView = ensureBrowser(host)
@@ -178,6 +179,7 @@ class LocalBrowserRuntime(private val context: Context) {
         }
         view = browser
         browser.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW; setSupportMultipleWindows(false); builtInZoomControls = true; displayZoomControls = false; useWideViewPort = true; loadWithOverviewMode = true; safeBrowsingEnabled = true; mediaPlaybackRequiresUserGesture = true }
+        if (mutable.value.tabs.any { it.id==mutable.value.active && it.desktop }) setDesktop(browser,true)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(browser, false)
         browser.webViewClient = object : WebViewClient() {
@@ -243,8 +245,15 @@ class LocalBrowserRuntime(private val context: Context) {
         }
         browser.setOnTouchListener { _, event -> if (!synthetic && event.actionMasked == MotionEvent.ACTION_DOWN) mutable.value = mutable.value.copy(manual = true); false }
         browser.setDownloadListener { url, _, _, _, _ ->
-            val project = LocalDeviceSettings(context).files.resolve("projects/${LocalDeviceSettings(context).project}")
-            scope.launch { runCatching { download(url, project.path) }.onFailure { mutable.value = mutable.value.copy(notice = it.message.orEmpty()) } }
+            val snapshot=mutable.value
+            val owner=snapshot.tabs.firstOrNull { it.id==snapshot.active }?.owner.orEmpty()
+            if (view===browser) scope.launch {
+                runCatching {
+                    val folder=if (owner.isNotBlank()) owner else
+                        File(context.noBackupFilesDir,"standalone/browser-manual").apply { mkdirs() }.canonicalPath
+                    download(url,folder)
+                }.onFailure { mutable.value=mutable.value.copy(notice=it.message.orEmpty()) }
+            }
         }
         ready.complete(browser)
         if (mutable.value.tabs.isEmpty()) {
@@ -299,10 +308,25 @@ class LocalBrowserRuntime(private val context: Context) {
     }
     fun goBack() { view?.let { if (it.canGoBack()) it.goBack() } }
     fun goForward() { view?.let { if (it.canGoForward()) it.goForward() } }
+    private fun setDesktop(browser: WebView, enabled: Boolean) {
+        val mobile = WebSettings.getDefaultUserAgent(context)
+        browser.settings.userAgentString = if (enabled) mobile.replaceFirst(Regex("\\([^)]*\\)"), "(X11; Linux x86_64)").replace(" Mobile ", " ") else mobile
+        browser.settings.useWideViewPort = true
+        browser.settings.loadWithOverviewMode = true
+    }
+    // Do not reload or navigate when a tool runs. Mode changes require an explicit tap.
+    fun requestDesktop(enabled: Boolean) {
+        val browser=view ?: return
+        val state=mutable.value
+        if(state.progress in 1..99) return
+        mutable.value=state.copy(tabs=state.tabs.map { if(it.id==state.active) it.copy(desktop=enabled) else it })
+        setDesktop(browser,enabled)
+        saveTabs()
+    }
     fun reload(host: Activity) { if (view == null) attach(host) else view?.reload() }
-    fun newTab(url: String = "about:blank"): String {
+    fun newTab(url: String = "about:blank", owner: String = ""): String {
         require(mutable.value.tabs.size < 32) { "Feche uma aba antes de abrir outra" }
-        val id = UUID.randomUUID().toString(); val tab = Tab(id, checkedUrl(url, true), "")
+        val id = UUID.randomUUID().toString(); val tab = Tab(id, checkedUrl(url, true), "", owner=owner)
         mutable.value = mutable.value.copy(tabs = mutable.value.tabs + tab)
         activate(tab)
         return id
@@ -319,11 +343,12 @@ class LocalBrowserRuntime(private val context: Context) {
         saveTabs()
     }
     private fun updateTab(url: String, title: String) { mutable.value = mutable.value.copy(tabs = mutable.value.tabs.map { if (it.id == mutable.value.active) it.copy(url = url, title = title) else it }, url = url, title = title); saveTabs() }
-    private fun saveTabs() { preferences.edit().putString("tabs", JSONArray(mutable.value.tabs.filterNot { it.url == preview?.url }.sortedByDescending { it.id == mutable.value.active }.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) }).toString()).apply() }
+    private fun saveTabs() { preferences.edit().putString("tabs", JSONArray(mutable.value.tabs.filterNot { it.url == preview?.url }.sortedByDescending { it.id == mutable.value.active }.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title).put("desktop",it.desktop).put("owner",it.owner) }).toString()).apply() }
     private fun history(url: String, title: String) {
         if (url == "about:blank" || url == preview?.url) return
-        val old = JSONArray(preferences.getString("history", "[]")); val list = (0 until old.length()).map { old.getJSONObject(it) }.filterNot { it.optString("url") == url }.takeLast(127)
-        preferences.edit().putString("history", JSONArray(list + JSONObject().put("url", url).put("title", title).put("time", System.currentTimeMillis())).toString()).apply()
+        val owner=mutable.value.tabs.firstOrNull { it.id==mutable.value.active }?.owner.orEmpty()
+        val old = JSONArray(preferences.getString("history", "[]")); val list = (0 until old.length()).map { old.getJSONObject(it) }.filterNot { it.optString("url") == url && it.optString("owner")==owner }.takeLast(127)
+        preferences.edit().putString("history", JSONArray(list + JSONObject().put("url", url).put("title", title).put("owner",owner).put("time", System.currentTimeMillis())).toString()).apply()
     }
     fun history(): JSONArray = JSONArray(preferences.getString("history", "[]"))
     fun clearHistory() { preferences.edit().remove("history").apply() }
@@ -365,14 +390,47 @@ class LocalBrowserRuntime(private val context: Context) {
         try {
         touch()
         if (method == "local_preview") { openPreview(args); return JSONObject().put("ok", true) }
-        if (method == "browser_close") { check(!mutable.value.manual) { "Controle manual ativo; somente o usuário pode fechar o navegador" }; check(downloads == 0) { "Aguarde as transferências antes de fechar o navegador" }; release(); return JSONObject().put("closed", true) }
-        if (method == "browser_status" || method == "browser_tabs") return status()
-        if (method == "browser_history") return JSONObject().put("history", history())
-        if (view == null) ensureBrowser(activity)
-        if (method != "browser_open") check(!mutable.value.manual) { "Você assumiu o controle manual; devolva o controle à IA no navegador para continuar" }
+        val owner=args.getString("project_directory")
+        require(owner.startsWith("/"))
+        val snapshot=mutable.value
+        val own=snapshot.tabs.filter { it.owner == owner }
+        val active=own.firstOrNull { it.id==snapshot.active }
+        if (method == "browser_status" || method == "browser_tabs") return status(owner)
+        if (method == "browser_history") {
+            val items=history()
+            return JSONObject().put("history",JSONArray((0 until items.length()).map { items.getJSONObject(it) }
+                .filter { it.optString("owner")==owner }.map { it.apply { remove("owner") } }))
+        }
+        check(!snapshot.manual) { "Controle manual ativo. Devolva o controle à IA no navegador." }
+        if (method == "browser_close") {
+            check(downloads==0) { "Aguarde as transferências antes de fechar o navegador" }
+            if (own.size==snapshot.tabs.size) release()
+            else own.sortedBy { it.id==snapshot.active }.forEach { closeTab(it.id) }
+            return JSONObject().put("closed",true).put("released",own.size==snapshot.tabs.size)
+        }
+        if (method!="browser_open" && method!="browser_tab") {
+            check(active!=null) { "Abra uma página ou selecione uma aba desta conversa." }
+            if (view == null) ensureBrowser(activity)
+        }
         when (method) {
-            "browser_open" -> { check(!mutable.value.manual) { "Controle manual ativo" }; val url = checkedUrl(args.getString("url")); if (args.optBoolean("new_tab")) newTab(url) else navigate(url) }
-            "browser_tab" -> when (args.getString("action")) { "select" -> select(args.getString("id")); "close" -> closeTab(args.getString("id")); "new" -> newTab(args.optString("url", "about:blank")); else -> error("Ação de aba inválida") }
+            "browser_open" -> {
+                val url=checkedUrl(args.getString("url"))
+                val existing=own.firstOrNull { it.url==url }
+                when {
+                    args.optBoolean("new_tab") -> newTab(url,owner)
+                    existing!=null -> activate(existing)
+                    active==null -> newTab(url,owner)
+                    else -> { if (view==null) ensureBrowser(activity); navigate(url) }
+                }
+            }
+            "browser_tab" -> when (args.getString("action")) {
+                "select","close" -> {
+                    val tab=own.firstOrNull { it.id==args.optString("id") } ?: error("Aba fora desta conversa")
+                    if (args.getString("action")=="select") select(tab.id) else closeTab(tab.id)
+                }
+                "new" -> newTab(args.optString("url","about:blank"),owner)
+                else -> error("Ação de aba inválida")
+            }
             "browser_inspect" -> {
                 val selector = JSONObject.quote(args.optString("selector", "body"))
                 val offset = args.optInt("text_offset", 0).coerceIn(0, 10000000)
@@ -392,7 +450,7 @@ class LocalBrowserRuntime(private val context: Context) {
                     check(site.isNotEmpty() && site == origin(view?.url.orEmpty()) && scriptAllowed(mutable.value.url)) { "Autorize o JavaScript da IA para este site em DevTools." }
                     return JSONObject().put("result", JSONArray(messages.value.takeLast(30)))
                 }
-                require(panel in setOf("page", "dom", "network"))
+                require(panel in setOf("page", "dom", "network", "issues"))
                 return JSONObject().put("result", inspect(origin(mutable.value.url), panel, args.optString("selector"), true))
             }
             "browser_extension" -> {
@@ -421,9 +479,9 @@ class LocalBrowserRuntime(private val context: Context) {
                 } finally { bitmap.recycle() }
             }
             "browser_upload" -> {
-                val root = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
-                val source = File(args.getString("path")).canonicalFile
-                require(source.toPath().startsWith(root.toPath()) && source.isFile && source.length() <= (1024L * 1024 * 1024)) { "O arquivo deve estar no projeto e ter até 1 GiB" }
+                val root = File(args.getString("project_directory"))
+                val source = ChatTransfer.source(root, args.getString("path"))
+                require(source.length() <= (1024L * 1024 * 1024)) { "O arquivo deve ter até 1 GiB" }
                 pendingChooser?.onReceiveValue(null); pendingChooser = null
                 suppressPicker = true
                 try {
@@ -431,15 +489,29 @@ class LocalBrowserRuntime(private val context: Context) {
                     withTimeout(8000) { while (pendingChooser == null) delay(16) }
                 } finally { suppressPicker = false }
                 check(pendingChooser != null) { "O site não abriu um seletor de arquivo; inspecione a página e tente novamente" }
-                prepareUpload(source.name, source.length()) { source.inputStream() }
+                prepareUpload(source.name, source.length()) { ChatTransfer.source(root,source.path).inputStream() }
             }
             "browser_download" -> return download(args.getString("url"), args.getString("project_directory"))
             else -> error("Ferramenta de navegador desconhecida")
         }
-        return status()
+        return status(owner)
         } finally { operations--; touch() }
     }
-    fun status(): JSONObject = JSONObject().put("javascript_allowed", mutable.value.scriptAllowed).put("attached", visible && view != null).put("url", mutable.value.url).put("title", mutable.value.title).put("active_tab", mutable.value.active).put("manual_control", mutable.value.manual).put("loading_progress", mutable.value.progress).put("pid", android.os.Process.myPid()).put("tabs", JSONArray(mutable.value.tabs.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title) })).put("upload_authorization_pending", mutable.value.approval != null).put("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }))
+    private fun status(owner:String):JSONObject {
+        val s=mutable.value
+        val tabs=s.tabs.filter { it.owner==owner }
+        val active=tabs.any { it.id==s.active }
+        return JSONObject().put("javascript_allowed",active && s.scriptAllowed)
+            .put("attached", active && visible && view!=null)
+            .put("url",if(active) s.url else "").put("title",if(active) s.title else "")
+            .put("active_tab",if(active) s.active else "").put("manual_control",s.manual)
+            .put("loading_progress",if(active) s.progress else 0).put("pid",android.os.Process.myPid())
+            .put("tabs",JSONArray(tabs.map { JSONObject().put("id",it.id).put("url",it.url).put("title",it.title) }))
+            .put("upload_authorization_pending",active && s.approval!=null)
+            .put("transfers",JSONArray(s.transfers.filter { it.owner==owner }.map {
+                JSONObject().put("id",it.id).put("stage",it.stage).put("bytes",it.bytes).put("total",it.total).put("file",it.file).put("error",it.error)
+            }))
+    }
     suspend fun manualUpload(uri: Uri?) {
         if (uri == null) { pendingChooser?.onReceiveValue(null); pendingChooser = null; return }
         var name = "document"; var size = -1L
@@ -478,14 +550,14 @@ class LocalBrowserRuntime(private val context: Context) {
     private suspend fun download(value: String, directory: String): JSONObject {
         check(downloads < 3) { "Já há 3 downloads em andamento; aguarde uma transferência terminar" }
         val url = checkedUrl(value)
-        val root = File(context.noBackupFilesDir, "standalone/projects").canonicalFile; val project = File(directory).canonicalFile
-        require(project.isDirectory && project.toPath().startsWith(root.toPath()))
+        // Authorization is performed by the main process. SharedPreferences can be stale in :browser.
+        val project = ChatTransfer.directory(File(directory), ".")
         val id = UUID.randomUUID().toString(); val cookie = CookieManager.getInstance().getCookie(url).orEmpty(); val ua = view?.settings?.userAgentString.orEmpty()
         val targetDirectory = File(project, "downloads").apply { mkdirs() }.canonicalFile
-        require(targetDirectory.toPath().startsWith(project.toPath()))
+        require(targetDirectory == File(project,"downloads") && targetDirectory.isDirectory)
         val name = Uri.parse(url).lastPathSegment?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]{1,120}")) } ?: "download.bin"
         val file = File(targetDirectory, "${id.take(8)}-$name"); val temp = File(targetDirectory, ".${id}.partial")
-        mutable.value = mutable.value.copy(transfers = (mutable.value.transfers + Transfer(id, "downloading", file = temp.path)).takeLast(32)); saveTransfers(); downloads++
+        mutable.value = mutable.value.copy(transfers = (mutable.value.transfers + Transfer(id, "downloading", file = temp.path,owner=project.path)).takeLast(32)); saveTransfers(); downloads++
         scope.launch(Dispatchers.IO) {
             val client = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).followRedirects(false).connectTimeout(20, TimeUnit.SECONDS).readTimeout(90, TimeUnit.SECONDS).build()
             try {
@@ -511,10 +583,10 @@ class LocalBrowserRuntime(private val context: Context) {
         return JSONObject().put("transfer_id", id).put("destination", file.path)
     }
     private fun transfer(value: Transfer) {
-        mutable.value = mutable.value.copy(transfers = mutable.value.transfers.map { if (it.id == value.id) value else it })
+        mutable.value = mutable.value.copy(transfers = mutable.value.transfers.map { if (it.id == value.id) value.copy(owner=it.owner) else it })
         if (value.stage != "downloading") saveTransfers()
     }
-    private fun saveTransfers() { preferences.edit().putString("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error) }).toString()).apply() }
+    private fun saveTransfers() { preferences.edit().putString("transfers", JSONArray(mutable.value.transfers.map { JSONObject().put("id", it.id).put("stage", it.stage).put("bytes", it.bytes).put("total", it.total).put("file", it.file).put("error", it.error).put("owner",it.owner) }).toString()).apply() }
     fun detach(owner: Activity) {
         if (activity !== owner) return
         debugging(false)

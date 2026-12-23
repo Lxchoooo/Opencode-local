@@ -31,11 +31,11 @@
     <string name="local_settings_cancel">Cancelar</string>
     <string name="local_settings_discard">Descartar alterações</string>
     <string name="local_settings_unsaved">Há alterações não salvas. Sair do editor?</string>
-    <string name="local_settings_saved">Salvo. Reinicie o motor para recarregar configuração e instruções.</string>
+    <string name="local_settings_saved">Salvo.</string>
     <string name="local_settings_global_agents">Editar AGENTS.md global</string>
     <string name="local_settings_project_agents">Editar AGENTS.md do projeto</string>
     <string name="local_settings_config">Editar opencode.json / jsonc global</string>
-    <string name="local_settings_agents_note">AGENTS.md é o nome canônico. Regras globais e o arquivo do projeto selecionado são carregados pelo motor oficial. Perfis de agentes, modelos, MCP e ferramentas usam a configuração JSON oficial do OpenCode; este editor não cria um segundo schema. JSON inválido é recusado antes de salvar. JSONC é validado pelo motor ao reiniciar.</string>
+    <string name="local_settings_agents_note">Ao salvar AGENTS.md ou a configuração global, o app solicita uma recarga. Se o motor estiver ocupado, toque em Recarregar configuração depois. Alterar a permissão de plugins do projeto requer reinício.</string>
     <string name="local_settings_project">Projeto inicial</string>
     <string name="local_settings_project_id">ID do novo projeto (letras, números, _ ou -)</string>
     <string name="local_settings_create_project">Criar e selecionar projeto</string>
@@ -65,7 +65,7 @@
     <string name="local_settings_import_invalid">O arquivo não é uma conversa UTF-8 compatível.</string>
     <string name="local_settings_import_size">Selecione um arquivo de até 8 MiB.</string>
     <string name="local_settings_import_duplicate">Esta conversa já foi importada.</string>
-    <string name="local_settings_export_note">As exportações contêm mensagens e dados privados de ferramentas. Escolha onde salvar. É uma exportação de transcript pelo motor oficial, não um backup integral do banco nem uma migração automática.</string>
+    <string name="local_settings_export_note">Os dados internos das ferramentas são omitidos e as credenciais conhecidas são ocultadas. Revise as mensagens antes de compartilhar. A exportação não permite restaurar o chat completo.</string>
     <string name="local_settings_ready">Pronto</string>
     <string name="local_settings_busy">Em execução…</string>
     <string name="local_settings_done">Concluído</string>

@@ -7,11 +7,11 @@ import java.io.File
 import java.util.UUID
 
 class SafProjectImport(private val context: Context) {
-    fun copy(tree: Uri): File {
+    fun copy(tree: Uri, privateChat:Boolean=false): File {
         val roots = WorkspaceRoot(File(context.noBackupFilesDir, "standalone/projects"))
         val title = Documents.getTreeDocumentId(tree).substringAfterLast('/').substringAfterLast(':')
             .replace(Regex("[^a-zA-Z0-9_-]+"), "-").trim('-').take(40).ifEmpty { "import" }
-        val destination = roots.project(title + "-" + UUID.randomUUID().toString().take(12))
+        val destination = roots.project(if(privateChat) "oc-chat-"+UUID.randomUUID().toString().replace("-","") else title + "-" + UUID.randomUUID().toString().take(12))
         val seen = HashSet<String>()
         var count = 0
         var bytes = 0L

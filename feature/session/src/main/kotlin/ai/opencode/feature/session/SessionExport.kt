@@ -28,17 +28,15 @@ import java.time.format.FormatStyle
 import java.util.UUID
 
 /**
- * Turns `GET /api/experimental/session/{id}/export` into a shareable file. Markdown follows the
- * TUI's `formatSessionTranscript` (tools, no thinking); JSON is the server's `SessionTransfer`
- * data, which `opencode import` reads.
+ * Public Markdown and JSON contain filtered messages only. They are not import backups.
  */
 object SessionExport {
     class Failure : Exception()
 
     /** @throws Failure when the body isn't a `SessionTransfer`. */
     fun content(body: ByteArray, format: OpenCodeExportFormat): ByteArray {
-        val root = runCatching { Json.parseToJsonElement(body.decodeToString()) }.getOrNull() as? JsonObject ?: throw Failure()
-        val transfer = root["data"] as? JsonObject ?: throw Failure()
+        val root = runCatching { Json.parseToJsonElement(body.decodeToString(throwOnInvalidSequence = true)) }.getOrNull() as? JsonObject ?: throw Failure()
+        val transfer = ExportPrivacy.sanitize(root["data"] as? JsonObject ?: throw Failure())
         val info = transfer["info"] as? JsonObject ?: throw Failure()
         val messages = (transfer["messages"] as? JsonArray)?.map { it as? JsonObject ?: throw Failure() } ?: throw Failure()
         return when (format) {
@@ -51,7 +49,7 @@ object SessionExport {
 
     /** A file name for the share sheet: the title without path separators. */
     fun fileName(title: String, format: OpenCodeExportFormat): String {
-        val cleaned = title
+        val cleaned = SecretFilter.clean(title)
             .map { if (it in unsafeFileNameCharacters || it.isWhitespace() || Character.isISOControl(it)) ' ' else it }
             .joinToString("")
             .split(' ')
@@ -61,7 +59,7 @@ object SessionExport {
         return "$base.${format.fileExtension}"
     }
 
-    fun markdown(info: JsonObject, messages: List<JsonObject>): String {
+    private fun markdown(info: JsonObject, messages: List<JsonObject>): String {
         val body = messages.mapNotNull { message ->
             when (message.string("type")) {
                 "user" -> "## User\n\n${message.string("text") ?: ""}"
@@ -91,26 +89,6 @@ object SessionExport {
 
     private fun assistantPart(part: JsonObject): String? = when (part.string("type")) {
         "text" -> part.string("text")
-        "tool" -> {
-            val state = part["state"] as? JsonObject ?: JsonObject(emptyMap())
-            val rawInput = state["input"]
-            val input = when {
-                rawInput is JsonPrimitive && rawInput.isString -> rawInput.content
-                // `/` reads `\/`.
-                rawInput is JsonObject || rawInput is JsonArray -> prettyJSON(rawInput, escapesSlashes = true)
-                else -> "{}"
-            }
-            val output = when (state.string("status")) {
-                "error" -> (state["error"] as? JsonObject)?.string("message") ?: ""
-                "streaming" -> ""
-                else -> (state["content"] as? JsonArray).orEmpty().mapNotNull { entry ->
-                    val item = entry as? JsonObject ?: return@mapNotNull null
-                    if (item.string("type") == "text") item.string("text")
-                    else (item["name"] ?: item["uri"])?.let { (it as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content }
-                }.joinToString("\n")
-            }
-            "**Tool: ${part.string("name") ?: "tool"}**\n\n**Input:**\n```json\n$input\n```\n\n$output"
-        }
         else -> null
     }
 
@@ -170,7 +148,7 @@ class SessionExportClient(
                 },
                 remove = { path -> File(path).parentFile?.deleteRecursively() },
                 share = { path -> withContext(Dispatchers.Main) { shareFile(context, File(path)) } },
-                shareText = { text, subject -> withContext(Dispatchers.Main) { shareText(context, text, subject) } },
+                shareText = { text, subject -> withContext(Dispatchers.Main) { shareText(context, SecretFilter.clean(text), SecretFilter.clean(subject)) } },
             )
         }
 

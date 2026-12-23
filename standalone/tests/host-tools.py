@@ -8,8 +8,14 @@ parser.add_argument('--native-dir', type=pathlib.Path, required=True)
 parser.add_argument('--qemu', type=pathlib.Path)
 parser.add_argument('--bionic-root', type=pathlib.Path)
 wait_cases = ('wait_reuse', 'github_wait_restart', 'apklint_wait_restart', 'wait_cancel', 'wait_revoked', 'wait_reapprove', 'wait_compaction')
-parser.add_argument('case', choices=['root_status','adb_root_status','adb_status','batch_guard','context_index','delivery','checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'background_error', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
+parser.add_argument('case', choices=['project_managed','root_status','adb_root_status','adb_status','batch_guard','context_index','delivery','checks','intel','edit', 'loop', 'rollback', 'patch', 'background', 'background_error', 'syntax', 'review', 'permissions', 'checkpoint', 'write_checkpoint', 'shell_environment', *wait_cases])
+parser.add_argument('--codex-bin', type=pathlib.Path, help='Official executable or local ARM emulation wrapper')
+parser.add_argument('--verify-stream',action='store_true',help='Wait for a visible text delta before releasing the last part of the fixture response')
 args = parser.parse_args()
+if args.verify_stream and (not args.codex_bin or args.case!='shell_environment'):
+    parser.error('--verify-stream requires --codex-bin and shell_environment')
+partial_visible=threading.Event()
+partial_ok=threading.Event()
 if bool(args.qemu) != bool(args.bionic_root):
     parser.error('--qemu and --bionic-root must be supplied together')
 fixture_parent = pathlib.Path('work').resolve()
@@ -168,6 +174,10 @@ class Model(http.server.BaseHTTPRequestHandler):
             ('shell',{'command':'printf ready','description':'build'}),
             ('shell',{'command':'test 2 = 2','description':'test'}),
             ('task_checks',{}),
+        ], 'project_managed': [
+            ('search_text', {'path':'notes.txt','query':'Confirmado42','mode':'ranked'}),
+            ('read',{'path':'../cache/anexo.txt'}),
+            ('shell',{'command':'printf SCOPE_OK','description':'Verify work directory'}),
         ], 'background': [], 'background_error': [], 'syntax':syntax, 'review':[], 'permissions':[], **dict.fromkeys(wait_cases, []),
         'shell_environment': [('shell', {'command': (
             'test -z "${OPENCODE_CONFIG_CONTENT+x}${OPENCODE_PASSWORD+x}${OC_ANDROID_MANAGED+x}" '
@@ -263,6 +273,13 @@ class Model(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
             self.end_headers()
+            verify=args.verify_stream and messages and finish=='stop' and delta.get('content')=='FIXTURE_REPLY_OK'
+            if verify:
+                first={'id':'fixture-chat-1','object':'chat.completion.chunk','created':1,'model':'fixture','choices':[{'index':0,'delta':{'role':'assistant','content':'PARCIAL_CODEX_130 '},'finish_reason':None}]}
+                self.wfile.write(('data: '+json.dumps(first)+'\n\n').encode())
+                self.wfile.flush()
+                if partial_visible.wait(timeout=12): partial_ok.set()
+                delta={'content':'FIXTURE_REPLY_OK'}
             for d, f in [(delta, None), ({}, finish)]:
                 frame = {'id': 'fixture-chat-1', 'object': 'chat.completion.chunk', 'created': 1, 'model': 'fixture', 'choices': [{'index': 0, 'delta': d, 'finish_reason': f}]}
                 self.wfile.write(('data: ' + json.dumps(frame) + '\n\n').encode())
@@ -288,6 +305,8 @@ if args.case in ('review', 'permissions'):
         config['agents']['build'] = {'mode': 'primary', 'permissions': [
             {'action': 'shell', 'resource': '*', 'effect': 'deny'},
         ]}
+if args.codex_bin:
+    config.setdefault('agents',{})['codex']={'mode':'primary','description':'Codex','system':'Use Codex harness.'}
 (base / 'opencode.json').write_text(json.dumps(config))
 env = {'OC_STRATEGY': 'Max' if args.case == 'rollback' else 'Deep', 'PATH': '/usr/bin:/bin', 'BUN_JSC_useJIT': 'false', 'HOME': str(base), 'TMPDIR': str(base), 'SHELL': '/bin/sh', 'XDG_CONFIG_HOME': str(base / 'config'), 'XDG_DATA_HOME': str(base / 'data'), 'XDG_STATE_HOME': str(base / 'state'), 'XDG_CACHE_HOME': str(base / 'cache'), 'OPENCODE_PASSWORD': 'fixture-lease', 'OPENCODE_CONFIG': str(base / 'opencode.json'), 'OPENCODE_ANDROID_PTY': str(args.native_dir.resolve() / 'libocpty.so'), 'OPENCODE_DISABLE_FFF': '1', 'OPENCODE_DISABLE_FILEWATCHER': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1'}
 if args.case=='batch_guard':
@@ -298,8 +317,28 @@ if args.case=='context_index':
     env.update(OC_PROJECT_ROOT=str(root),OC_PROJECT_BRIEF=str(base/'brief.md'))
 if args.case == 'shell_environment' and not args.qemu:
     env.pop('BUN_JSC_useJIT')  # Bun's terminal FFI needs the native JIT.
+if args.codex_bin:
+    env['OC_CODEX_BIN']=str(args.codex_bin.absolute())
+    env['OC_ANDROID_MANAGED']='1'
 device = None
-if args.case in (*wait_cases, *status_prompts, 'shell_environment'):
+if args.case == 'project_managed':
+    import hashlib
+    hub = base / 'project-hub'
+    rooms = hub / 'rooms'
+    rooms.mkdir(parents=True)
+    (rooms / hashlib.sha256(str(root).encode()).hexdigest()).write_text('p-fixture')
+    rules = base / 'projects' / 'p-fixture'
+    rules.mkdir(parents=True)
+    (rules / 'AGENTS.md').write_text('RULE_FIXTURE_058')
+    skill = hub / 'data' / 'p-fixture' / 'skills' / 'sample'
+    skill.mkdir(parents=True)
+    (skill / 'enabled').write_text('1')
+    (skill / 'SKILL.md').write_text('SKILL_FIXTURE_067')
+    (root / 'notes.txt').write_text('Confirmado42 resultado correto')
+    (base / 'cache').mkdir(exist_ok=True)
+    (base / 'cache/anexo.txt').write_text('CACHE_FIXTURE_883')
+    env['OC_PROJECT_HUB'] = str(hub)
+if args.codex_bin or args.case in (*wait_cases, *status_prompts, 'shell_environment', 'project_managed'):
     device = http.server.ThreadingHTTPServer(('127.0.0.1', 0), DeviceBridge)
     threading.Thread(target=device.serve_forever, daemon=True).start()
     bridge = {'type': 'remote', 'url': f'http://127.0.0.1:{device.server_port}/mcp',
@@ -343,8 +382,20 @@ try:
             print('HTTP_ERROR', path, e.code, e.read()[:1000], flush=True)
             raise
     time.sleep(6)
-    session = api('/api/session', 'POST', {})['data']['id']
+    session = api('/api/session', 'POST', {'location':{'directory':str(root)}} if args.case == 'project_managed' else {})['data']['id']
     print('SESSION', session, flush=True)
+    if args.codex_bin:
+        import urllib.parse
+        location='?'+urllib.parse.urlencode({'location[directory]':str(root)})
+        for attempt in range(70):
+            plugins=api('/api/plugin'+location)['data']
+            if any(a.get('id')=='opencode.config.agent' and a.get('state',{}).get('status')=='active' for a in plugins):
+                break
+            time.sleep(0.25)
+        agents=api('/api/agent'+location)['data']
+        print('PRIMARY', [a['id'] for a in agents if a.get('mode')=='primary'], flush=True)
+        assert any(a['id']=='codex' and a['mode']=='primary' and not a.get('hidden') for a in agents)
+        api(f'/api/session/{session}/agent','POST',{'agent':'codex'})
     api(f'/api/session/{session}/model', 'POST', {'model': {'providerID': 'fixture', 'id': model_name}})
     print('PROMPT', api(f'/api/session/{session}/prompt', 'POST', {'text': status_prompts.get(args.case,'Run the isolated file test, then reply.')}), flush=True)
     if args.case == 'wait_reuse':
@@ -452,6 +503,8 @@ try:
             assert len(requests) == model_calls, 'Unexpected inference during the wait'
             (root / '.git' / 'fixture-release').touch()
             released = True
+        if args.verify_stream and 'PARCIAL_CODEX_130' in rendered and done_text not in rendered:
+            partial_visible.set()
         if done_text in rendered:
             if args.case == 'wait_reuse':
                 second = json.dumps(api(f'/api/session/{other}/message'))
@@ -460,6 +513,9 @@ try:
                 assert second.count('ANDROID_WAIT_ACTUAL_RESULT') == 1 and len(wait_calls) == 4
             break
     assert done_text in rendered or (args.case == 'wait_cancel' and wait_cancelled.is_set()), 'No assistant reply'
+    if args.verify_stream:
+        assert partial_ok.is_set() and rendered.count('PARCIAL_CODEX_130')==1 and rendered.count('FIXTURE_REPLY_OK')==1, 'Streaming missing or duplicated'
+        print('VISIBLE_BEFORE_COMPLETION',flush=True)
     print('FILES', list(root.iterdir()), flush=True)
     transcript = json.dumps(requests, ensure_ascii=False)
     if args.case in wait_cases:
@@ -482,6 +538,17 @@ try:
         elif args.case != 'wait_cancel':
             assert released and rendered.count('ANDROID_WAIT_ACTUAL_RESULT') == 1, rendered
         print('ANDROID_WAIT_FIXTURE_OK', args.case, flush=True)
+    elif args.case == 'project_managed':
+        sent = json.dumps(requests,ensure_ascii=False)
+        results = [m['content'] for m in requests[-1]['messages'] if m['role'] == 'tool']
+        assert 'RULE_FIXTURE_058' in sent and 'SKILL_FIXTURE_067' in sent
+        assert 'CACHE_FIXTURE_883' not in json.dumps(requests[0])
+        assert 'resultado correto' in results[0] and 'CACHE_FIXTURE_883' in results[1] and 'SCOPE_OK' in results[2], results
+        if args.codex_bin:
+            assert all(m['tool_call_id'].startswith('cx_') for m in requests[-1]['messages'] if m['role']=='tool')
+            assert 'Codex CLI' in sent and 'FIXTURE_REPLY_OK' in rendered
+            print('CODEX_MCP_OK')
+        print('MANAGED_PROJECT_OK')
     elif args.case == 'shell_environment':
         assert any(m.get('role') == 'tool' and m.get('content', '').splitlines()[0:1] == ['SHELL_ENVIRONMENT_OK']
                    for request in requests for m in request.get('messages', [])), transcript

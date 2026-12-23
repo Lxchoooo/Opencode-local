@@ -41,7 +41,7 @@ export function resourceBudget() {
 // Inspired by the shared/exclusive dispatcher in openai/codex, tools/parallel.rs.
 // Only explicitly independent observations can share a response. Unknown MCP
 // calls are exclusive. Their side effects cannot be inferred from a tool name.
-const shared=new Set(["read","glob","grep","list","project_brief","android_device_adb_status",
+const shared=new Set(["search_text","read","glob","grep","list","project_brief","android_device_adb_status",
   "android_device_device_overview","android_device_research_web","android_device_research_wikipedia"])
 export function allowBatchCall(earlier: readonly string[], next: string) {
   if (!earlier.length) return true
@@ -61,9 +61,9 @@ export class ToolGate {
   admit(id:string,name:string) {
     if(!id || this.calls.has(id)) return "Duplicate or missing call ID. Nothing executed."
     this.calls.add(id)
-    const permitted=allowBatchCall(this.issued,name)
-    this.issued.push(name)
-    if(!permitted) return "Deferred without execution. Read the previous tool result first. If still needed, request this action alone in the next response. Verify writes in a later response."
     if(!this.offered.has(name)) return "This tool was not offered for this step. Do not substitute a privileged operation."
+    const permitted=allowBatchCall(this.issued,name)
+    if(!permitted) return "Deferred without execution. Read the previous tool result first. If still needed, request this action alone in the next response. Verify writes in a later response."
+    this.issued.push(name)
   }
 }

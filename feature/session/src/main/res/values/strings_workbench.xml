@@ -4,7 +4,7 @@
     <string name="session_plus_snippet">Code snippet</string>
     <string name="session_plus_folder">Working folder</string>
     <string name="session_plus_import">Import a folder from this device</string>
-    <string name="session_plus_hint">Local projects are edited directly. Device folders are imported as private copies. Switching folders changes where the agent works.</string>
+    <string name="session_plus_hint">New chats have separate folders. For direct writes enable file access and choose an internal folder. Existing files stay in place.</string>
     <string name="session_plus_projects">Projects</string>
     <string name="session_plus_error">Could not open the folder. Check permissions and available space.</string>
     <string name="session_plus_busy">Wait for the current task to finish.</string>

@@ -1,0 +1,153 @@
+OpenCode Local 1.3.0 · 21/12/2026
+Teste local do servidor Linux com modelo simulado. O Codex CLI oficial de Linux ARM64 foi executado por QEMU. Não houve chamada ao DeepSeek real nem instalação do APK no Android.
+
+Integração Codex
+project_managed OK
+edit OK
+syntax OK
+checks OK
+shell_environment OK
+Texto inicial disponível antes de liberar o fim da resposta, sem duplicatas OK
+
+Integração Build
+shell_environment OK
+edit OK
+project_managed OK
+syntax OK
+batch_guard OK
+checks OK
+loop OK
+
+Comparação determinística de leitura. Mesmo provedor simulado e limite de uma consulta simultânea. CLI local x86-64. Os resultados medem este exercício e não a qualidade geral de um modelo.
+
+1.2.0
+{"files":1,"agent":"Build","requests":2,"postponed":0,"correct":true}
+{"files":1,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":2,"agent":"Build","requests":3,"postponed":1,"correct":true}
+{"files":2,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":3,"agent":"Build","requests":4,"postponed":3,"correct":true}
+{"files":3,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":4,"agent":"Build","requests":1,"postponed":3,"correct":false}
+{"files":4,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+
+1.3.0
+{"files":1,"agent":"Build","requests":2,"postponed":0,"correct":true}
+{"files":1,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":2,"agent":"Build","requests":3,"postponed":1,"correct":true}
+{"files":2,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":3,"agent":"Build","requests":4,"postponed":3,"correct":true}
+{"files":3,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+{"files":4,"agent":"Build","requests":5,"postponed":6,"correct":true}
+{"files":4,"agent":"Codex","requests":2,"postponed":0,"correct":true}
+
+Saída de standalone/scripts/test130.sh · Java, Node, Python e Bun
+Java OK · 2 projetos, 3 chats, legado, skills, regras, conflitos, cópias, escopo e links
+Java → motor TS OK · projeto correto, alteração sem reinício, desligamento e links
+DevTools · DOM simulado, 4 tipos de alerta, valores privados, limites de nós e de alertas OK
+Busca por termos · acentos, caixa, classificação, páginas de 32 MiB, links e cancelamento OK
+100 MiB, UTF-8, fronteira de bloco, paginação, sem resultados, links, limites, cancelamento, lote OK
+Pausa por permissão, tentativas repetidas, novo turno e preservação de histórico OK
+Escopo de caminhos de chat e links OK
+WARP: IPv4/IPv6, rota desativada e dados inválidos OK
+Regras de proxy e detecção de raciocínio do catálogo OK
+Sessão forjada, adiamentos e teste simulado de troca de rota WARP com resposta atrasada OK
+Fila sem bloqueio indevido, permissão real, parâmetros longos, ordem e compactação no mesmo turno OK
+15 casos de credenciais simuladas e texto simples OK
+Transferências no chat, pasta de outro chat, atalhos e arquivo ausente OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+OK
+Android XML OK
+✔ topological ordering, verification dependencies, and background shell completion (11.05416ms)
+✔ external changes and changes made during checks invalidate evidence (4.523188ms)
+✔ checks with an inaccessible revision never report verified (1.355602ms)
+✔ declared inputs isolate invalidation, preserve priorities and propagate stale dependencies (5.464478ms)
+✔ exact input paths reject traversal and do not follow links (1.047466ms)
+✔ replanning carries forward evidence only for unchanged steps and prerequisites (2.422627ms)
+✔ exit zero cannot certify a missing, reused or replaced artifact (4.006596ms)
+✔ plain criteria and incomplete tests are not proof (6.577963ms)
+✔ output constraints reject ambiguous paths and invalid hashes (0.450725ms)
+✔ trees beyond the old low memory limit are checked and invalidate on edits (212.549891ms)
+✔ failures block dependent commands and stale output cannot be reused (3.84729ms)
+✔ all three efforts handle boundary sizes in bounded pages (0.245573ms)
+✔ metadata alone does not prove delivery (0.955ms)
+✔ continuation honors the session, directory, cancellation and two-reminder ceiling (2.815146ms)
+✔ rejected replacements preserve an active step and its completion (1.405555ms)
+✔ lexical search preserves absolute line numbers and continuation (8.826712ms)
+✔ failure breaker separates operations and normalizes nested arguments (1.21967ms)
+✔ effort is reloaded for the next tool and migrates from legacy defaults (15.691336ms)
+✔ concurrent create, syntax, link and backup guards (21.5921ms)
+✔ profiles are bounded, critical pressure pauses indexing, and notes are root scoped (23.198841ms)
+✔ two overlapping writes to an existing file cannot both publish (5.745312ms)
+✔ reject premature writes and reads before tool results, keep wait reuse (0.511025ms)
+✔ guided extraction is based on this turn's actual result and a later read (7.469679ms)
+✔ only use an unambiguous label from complete numbered lines (1.529288ms)
+✔ no forced flow for ambiguous, conditional or non-authorizing prompts (0.600868ms)
+✔ route failure blocks a second device action for this turn (0.608639ms)
+✔ generic progress ledger is bounded and never includes file content (0.474992ms)
+✔ only short user questions route to one fixed check (1.017913ms)
+✔ gate tracks the advertised step, call identity and exclusive tools (0.182569ms)
+✔ render only matching receipts and never re-use a previous answer (0.865517ms)
+✔ retains account IDs and offers chat models with their published metadata (49.132791ms)
+✔ converts token prices and leaves invalid or missing prices unknown (0.804097ms)
+✔ restores a multi-file patch with no writes on an initial conflict (92.347403ms)
+✔ recovers confirmed writes after the original engine dies (250.128903ms)
+✔ refuses files with an unconfirmed publication, symbolic links and traversal IDs (1.135626ms)
+✔ a patch that exceeds coverage must not proceed silently (0.572345ms)
+✔ screen access is bound to the engine invocation rather than caller arguments (1.189015ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 953.302831
+Rascunhos OK · reabertura, isolamento, conflito, descarte, limites, links, concorrência e corrupção.
+Codex diagnostic and orphan cleanup OK
+Busca classificada OK · palavras, frases, pontuação, UTF-8, blocos, paginação, isolamento, cache, arquivo alterado, cancelamento
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/codex.test.ts:
+(pass) No installed component never falls back to paid inference [0.69ms]
+(pass) Concurrent chats receive separate tickets and results [6151.98ms]
+(pass) No parallel dispatch or unadvertised tool [12306.98ms]
+(pass) Cancellation aborts inference and releases the turn [8944.82ms]
+
+standalone/tests/stream-recovery.test.ts:
+(pass) Do not count 3 deferred tools from a single assistant proposal as 3 retries [1.26ms]
+(pass) Tool and private reasoning deltas never enter the live text channel [0.16ms]
+(pass) Output reaches the consumer before provider finish, with no duplication [6739.62ms]
+(pass) Provider context failure triggers exactly one smaller proposal [7390.57ms]
+(pass) No renewed dispatch after partial output on disconnect [5779.52ms]
+(pass) Malformed DeepSeek envelope is never sent as a visible answer [5234.00ms]
+(pass) A second request for the same chat cannot cancel the first one [6075.52ms]
+
+standalone/tests/strategy.test.ts:
+(pass) Context keeps a diagnostic buried in 100k characters, recent results and role pairing [3.89ms]
+(pass) No write in read bundles, no inaccessible or duplicate operation [0.50ms]
+(pass) Do not reinterpret quoted text as a tool [0.31ms]
+(pass) Two named MCP reads, one proposal and one final inference [4587.30ms]
+(pass) Permission refusal drops queued reads and repeat attempt [4112.21ms]
+(pass) DeepSeek malformed text goes back to provider without dispatch and usage is counted [4230.64ms]
+(pass) Unverified write enters read-only review, then returns to normal [5067.93ms]
+(pass) Failed test can be corrected then rerun after a change [5730.36ms]
+(pass) Policy stop does not cause a second request [3860.74ms]
+(pass) A different passing test cannot hide a known failure [3818.87ms]
+
+standalone/tests/context-budget.test.ts:
+(pass) Tighter input limits, instructions, schemas and retries reduce the UTF-8 allowance [4.47ms]
+(pass) Output stays within declared limits and preserves the provider request [0.67ms]
+(pass) Keep tool links and non-text data unchanged [0.38ms]
+(pass) Hundreds of results share one hard byte limit, even with multibyte data [3.56ms]
+(pass) UTF-8 boundaries and traces close to a scan boundary retain the cause [2.22ms]
+(pass) Short receipts and untouched messages need no reconstruction [0.04ms]
+(pass) Keep a diagnostic in older evidence beyond the last six messages [1.35ms]
+(pass) A large fixed prompt cannot collapse output to a single token [0.06ms]
+
+ 29 pass
+ 0 fail
+ 117 expect() calls
+Ran 29 tests across 4 files. [90.12s]

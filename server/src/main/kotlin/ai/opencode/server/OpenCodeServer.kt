@@ -82,7 +82,7 @@ data class OpenCodeServer(
      * ([ServerLinkClient]) and never reorders it.
      */
     fun keepingAddressOrder(preferred: OpenCodeServer?): OpenCodeServer {
-        if (preferred == null || preferred.persistenceID != persistenceID) return this
+        if (persistenceID == "opencode-standalone-local-v1" || preferred == null || preferred.persistenceID != persistenceID) return this
         return copy(url = preferred.url, alternateURLs = preferred.alternateURLs)
     }
 
@@ -118,6 +118,9 @@ data class OpenCodeServer(
             val port = parts.port ?: return host
             return "$host:$port"
         }
+
+    val connectionLabel: String
+        get() = if (persistenceID=="opencode-standalone-local-v1") "Neste dispositivo" else host
 
     /** What the app calls this server: the user's name for it, else [defaultName]. */
     val displayName: String

@@ -179,7 +179,7 @@ private fun SettingsServerRow(
 ) {
     var menuShown by remember { mutableStateOf(false) }
     val name = server.friendlyName
-    val currentServerState = stringResource(R.string.settings_servers_current_server_state, server.host)
+    val currentServerState = stringResource(R.string.settings_servers_current_server_state, server.connectionLabel)
     val switchLabel = stringResource(R.string.settings_servers_switch_label)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -195,7 +195,7 @@ private fun SettingsServerRow(
                 )
                 .clearAndSetSemantics {
                     contentDescription = name
-                    stateDescription = if (isCurrent) currentServerState else server.host
+                    stateDescription = if (isCurrent) currentServerState else server.connectionLabel
                     if (!isCurrent) onClick(label = switchLabel) { onSwitch(server); true }
                 }
                 .heightIn(min = 52.dp)
@@ -211,7 +211,7 @@ private fun SettingsServerRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    server.host,
+                    server.connectionLabel,
                     style = SettingsText.summary,
                     color = OpenCodeTheme.colors.secondaryText,
                     maxLines = 1,

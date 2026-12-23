@@ -81,9 +81,19 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             val version090 = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
-            if (production) require(!localPreview && version090)
+            val version110 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.1.0"
+            val version130 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.3.0"
+            if (production) require(!localPreview && (version090 || version110 || version130))
+            if (version130) {
+                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "103")
+                require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
+            }
+            if (version110) {
+                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "101")
+                require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
+            }
             applicationIdSuffix = when {
-                production -> ".production"
+                production -> if (version130) ".shared" else ".production"
                 localPreview -> ".harness"
                 else -> ".recovery"
             }
@@ -91,7 +101,7 @@ android {
                 require((production || localPreview) && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
-            signingConfig = if (version090) null else signingConfigs.getByName("debug")
+            signingConfig = if (version090 || version110 || version130) null else signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = !production
         }

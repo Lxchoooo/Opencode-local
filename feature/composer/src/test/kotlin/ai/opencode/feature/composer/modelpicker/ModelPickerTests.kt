@@ -149,7 +149,8 @@ class ModelPickerTests {
         )
         val rows = state.onePickerSnapshotSections(state.modelSections).flatMap { it.rows }
         val fallback = rows.first { it.model == promptOnly }
-        assertEquals(state.harnessEffort, fallback.operationalEffort)
+        assertNull(fallback.operationalEffort)
+        assertEquals(false, fallback.isAdjustable)
         assertNull(fallback.shownLevel)
         assertEquals(emptyList<String>(), fallback.model.variants)
         assertNull(rows.first { it.model == variantModel }.operationalEffort)

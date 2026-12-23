@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_editor_keep">Keep drafts</string>
+    <string name="app_editor_unavailable">Automatic recovery is unavailable. Save your files before leaving.</string>
+    <string name="app_editor_recovered">Unsaved drafts recovered. Your files are unchanged.</string>
+    <string name="app_editor_changed">The file changed or is unavailable. Copy the draft or review the current file before saving.</string>
+    <string name="app_editor_compare">Compare with current file</string>
+</resources>

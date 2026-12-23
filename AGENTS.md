@@ -1,14 +1,6 @@
-# OpenCode Android: agent rules
+# OpenCode Local Android
 
-<!-- tallow -->
-
-The OpenCode app for Android (Kotlin, Jetpack Compose, Material 3 Expressive).
-Lives in `android/` of github.com/anomalyco/opencode-mobile. Work goes on a feature branch → squash-merged PR
-into `dev`, the default branch.
-CI (`.github/workflows/ci.yml` at the repo root) runs `scripts/check.sh` on every PR and push to `dev` that changes `android/`; such a push to
-`dev` also publishes the debug APK as the `android/dev-latest` pre-release.
-`.github/workflows/android-release.yml` releases `dev` to Google Play at noon and 6 p.m. Central; run it
-by hand to release sooner (`gh workflow run android-release.yml --ref dev -f bump=patch`).
+This is the independent taldoshawn/Opencode-local project. The default branch is main. Work from the repository root. Use bash standalone/scripts/test130.sh for local checks and docs/BUILD.md for Android builds. Keep signing keys and native release packages out of source commits. Read PENDENCIAS.md for device checks. The upstream conventions below apply where matching modules and reference projects exist.
 
 ## The iOS app is a reference
 
@@ -244,8 +236,8 @@ Add a new library only with a one-line justification here.
 
 ## Commits
 
-- Commit every completed, verified change on a feature branch and open a PR into `dev` (never
-  commit to `dev` directly), one coherent change per commit. The message says what changed,
+- Commit every completed, verified change on a feature branch and open a PR into `main` (never
+  commit to `main` directly), one coherent change per commit. The message says what changed,
   why, and what was verified (commands run, emulator checks); call out removed or replaced
   behaviour.
 - PRs that change visuals should include videos or images of the change.

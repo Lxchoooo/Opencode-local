@@ -83,6 +83,7 @@ private class Catalog(val server: OpenCodeServer) {
         return android.net.Uri.encode(id)
     }
     fun connect(provider: Provider, key: String) {
+        ai.opencode.feature.session.SecretFilter.register(arrayOf(key.trim()))
         request("integration/${segment(provider.id)}/connect/key", "POST", JSONObject().put("key", key.trim()))
     }
     fun activate(account: Account) { request("credential/${segment(account.id)}/activate", "POST") }

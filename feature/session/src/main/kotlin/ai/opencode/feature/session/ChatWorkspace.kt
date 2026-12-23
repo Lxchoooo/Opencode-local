@@ -39,7 +39,13 @@ object SessionTools {
         val visionActive: kotlinx.coroutines.flow.StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
         val harnessEffort: kotlinx.coroutines.flow.StateFlow<ai.opencode.server.model.HarnessEffort>,
         val setHarnessEffort: suspend (ai.opencode.server.model.HarnessEffort) -> Unit,
+        val vault: ai.opencode.server.project.ProjectVault? = null,
+        val setOutput: (String,android.net.Uri?) -> Unit = { _,_ -> error("Unavailable") },
+        val syncFiles: (String,String) -> Int = { _,_ -> error("Unavailable") },
         val folders: () -> List<OpenCodeProject> = { emptyList() },
+        val editor: (String) -> Unit = {},
+        val deviceFolder: (android.net.Uri) -> OpenCodeProject = { error("Not available") },
+        val privateFolder: (String,String) -> OpenCodeProject = { _,_ -> error("Not available") },
         val importFolder: (android.net.Uri) -> OpenCodeProject = { error("Not available") },
         val browserHeartbeat: () -> Unit = {},
         val grants:()->Map<String,Boolean>,
@@ -213,7 +219,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                     scope.launch {
                         try {
                             val child = client.createSession(state.server,session.directory,null)
-                            require(child.id != session.id && child.directory == session.directory)
+                            require(child.id != session.id && (local != null || child.directory == session.directory))
                             val key = ChatWorkspace.key(server,child.id)
                             links.update { old -> old.entries.toList().takeLast(511).associate { it.toPair() } +
                                 (key to listOf(chat,session.id,source,child.id,project)) }
@@ -394,7 +400,8 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                                 val facts = listOfNotNull(
                                     row?.recordedModel?.let { "${it.providerID}/${it.id}" },
                                     row?.recordedTokens?.let { "$it tokens" },
-                                    row?.recordedDurationMs?.let { "$it ms" }
+                                    row?.recordedDurationMs?.let { "$it ms" },
+                                    row?.generationRate?.let { String.format(java.util.Locale.getDefault(),"%.1f tok/s · média",it) }
                                 )
                                 Text(facts.joinToString(" · ").ifEmpty { stringResource(R.string.lab_no_metrics) },style=OpenCodeTextStyles.footnote)
                                 for (tool in calls.take(12)) {
@@ -683,7 +690,7 @@ internal fun ChatWorkspaceSheet(store: StoreOf<State,Action>, initial:Pair<Strin
                             scope.launch {
                                 try {
                                     val temp=client.createSession(state.server,session.directory,null)
-                                    require(temp.directory==session.directory && temp.id!=session.id)
+                                    require(temp.id!=session.id && (local!=null || temp.directory==session.directory))
                                     temporary.update { it + ChatWorkspace.key(server,temp.id) }
                                     if(store.state.taskIdentity==expected) {
                                         store.send(Action.Delegate(SessionFeature.Delegate.OpenSession(temp)))

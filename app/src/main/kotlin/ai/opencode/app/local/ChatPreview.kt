@@ -20,6 +20,7 @@ internal class ChatPreview(private val context: Context, private val browser: Lo
         try {
             withContext(Dispatchers.IO) {
                 require(code.toByteArray().size <= 2 * 1024 * 1024)
+                if (directory != null) require(ChatDirectories(context).approved(File(directory)))
                 file.writeText(code)
             }
             browser.execute("local_preview", JSONObject().put("id", id).put("language", language).put("directory", directory))
@@ -39,7 +40,7 @@ internal data class PreviewPage(val assets: Map<String,String>) {
             require(file.isFile && file.length() <= 2 * 1024 * 1024)
             val root = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
             val folder = args.optString("directory").takeIf { it.startsWith("/") }?.let(::File)?.canonicalFile
-                ?.takeIf { it != root && it.toPath().startsWith(root.toPath()) && it.isDirectory }
+                ?.takeIf { it != root && it.isDirectory && it.path == args.optString("directory") }
             return build(args.getString("language"), file.readText(), folder)
         }
         fun build(lang: String, source: String, folder: File?): PreviewPage {

@@ -165,6 +165,9 @@ class LocalBrowserActivity : ComponentActivity() {
                 Text(BrowserWorkbench.site(state.url), style = SettingsText.summary)
                 SettingsButtonRow(title = getString(R.string.local_dev_dev), onClick = { menu = false; inspector = true })
                 SettingsButtonRow(title = getString(if (state.manual) R.string.local_browser_agent_control else R.string.local_browser_manual_control), onClick = { runtime.manual(!state.manual); menu = false })
+                SettingsToggleRow(title = "Versão para computador na próxima navegação",
+                    checked = state.tabs.any { it.id == state.active && it.desktop }, enabled = state.progress !in 1..99,
+                    onCheckedChange = { runtime.requestDesktop(it) })
                 SettingsToggleRow(title = getString(R.string.local_browser_scripts), checked = state.scriptAllowed, onCheckedChange = { runtime.allowScripts(it) }, enabled = BrowserWorkbench.site(state.url).isNotEmpty())
                 if (state.url.startsWith("https://") || state.url.startsWith("http://")) {
                     SettingsButtonRow(title = getString(R.string.local_preview_external), onClick = {

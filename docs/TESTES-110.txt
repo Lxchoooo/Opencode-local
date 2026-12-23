@@ -1,0 +1,161 @@
+Java OK · 2 projetos, 3 chats, legado, skills, regras, conflitos, cópias, escopo e links
+Java → motor TS OK · projeto correto, alteração sem reinício, desligamento e links
+DevTools · DOM simulado, 4 tipos de alerta, valores privados, limites de nós e de alertas OK
+Busca por termos · acentos, caixa, classificação, páginas de 32 MiB, links e cancelamento OK
+100 MiB, UTF-8, fronteira de bloco, paginação, sem resultados, links, limites, cancelamento, lote OK
+Pausa por permissão, tentativas repetidas, novo turno e preservação de histórico OK
+Escopo de caminhos de chat e links OK
+WARP: IPv4/IPv6, rota desativada e dados inválidos OK
+Regras de proxy e detecção de raciocínio do catálogo OK
+Sessão forjada, adiamentos e teste simulado de troca de rota WARP com resposta atrasada OK
+Fila sem bloqueio indevido, permissão real, parâmetros longos, ordem e compactação no mesmo turno OK
+15 casos de credenciais simuladas e texto simples OK
+Transferências no chat, pasta de outro chat, atalhos e arquivo ausente OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+OK
+Android XML OK
+✔ topological ordering, verification dependencies, and background shell completion (10.613471ms)
+✔ external changes and changes made during checks invalidate evidence (4.691521ms)
+✔ checks with an inaccessible revision never report verified (1.240203ms)
+✔ declared inputs isolate invalidation, preserve priorities and propagate stale dependencies (6.561124ms)
+✔ exact input paths reject traversal and do not follow links (1.036731ms)
+✔ replanning carries forward evidence only for unchanged steps and prerequisites (2.701061ms)
+✔ exit zero cannot certify a missing, reused or replaced artifact (3.558357ms)
+✔ plain criteria and incomplete tests are not proof (3.1879ms)
+✔ output constraints reject ambiguous paths and invalid hashes (0.434732ms)
+✔ trees beyond the old low memory limit are checked and invalidate on edits (242.188335ms)
+✔ failures block dependent commands and stale output cannot be reused (3.751903ms)
+✔ all three efforts handle boundary sizes in bounded pages (0.248707ms)
+✔ metadata alone does not prove delivery (5.308913ms)
+✔ continuation honors the session, directory, cancellation and two-reminder ceiling (2.32883ms)
+✔ rejected replacements preserve an active step and its completion (3.592277ms)
+✔ lexical search preserves absolute line numbers and continuation (3.655891ms)
+✔ failure breaker separates operations and normalizes nested arguments (1.18461ms)
+✔ effort is reloaded for the next tool and migrates from legacy defaults (9.055007ms)
+✔ concurrent create, syntax, link and backup guards (26.034714ms)
+✔ profiles are bounded, critical pressure pauses indexing, and notes are root scoped (15.588646ms)
+✔ two overlapping writes to an existing file cannot both publish (14.122985ms)
+✔ reject premature writes and reads before tool results, keep wait reuse (0.50761ms)
+✔ guided extraction is based on this turn's actual result and a later read (6.802229ms)
+✔ only use an unambiguous label from complete numbered lines (2.173872ms)
+✔ no forced flow for ambiguous, conditional or non-authorizing prompts (0.612284ms)
+✔ route failure blocks a second device action for this turn (0.651282ms)
+✔ generic progress ledger is bounded and never includes file content (0.523683ms)
+✔ only short user questions route to one fixed check (1.181606ms)
+✔ gate tracks the advertised step, call identity and exclusive tools (0.207938ms)
+✔ render only matching receipts and never re-use a previous answer (1.129929ms)
+✔ retains account IDs and offers chat models with their published metadata (13.4457ms)
+✔ converts token prices and leaves invalid or missing prices unknown (0.490825ms)
+✔ restores a multi-file patch with no writes on an initial conflict (35.497975ms)
+✔ recovers confirmed writes after the original engine dies (187.868374ms)
+✔ refuses files with an unconfirmed publication, symbolic links and traversal IDs (1.593845ms)
+✔ a patch that exceeds coverage must not proceed silently (0.84568ms)
+✔ screen access is bound to the engine invocation rather than caller arguments (1.052695ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 500.009097
+
+Verificações complementares da compilação local em 21/12/2026
+
+Chromium 158 desktop
+Chromium 360x800 OK · 4 alertas, página sem alertas, privacidade, limite e preservação do formulário
+
+JUnit 4.13.2 · TextReviewTests e ExportPrivacyTest contra as classes compiladas
+JUnit version 4.13.2
+....
+Time: 0.225
+
+OK (4 tests)
+
+
+Bun 1.4.4 · checks, guard, patch-journal, screen-scope, openrouter-catalog
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/checks.test.ts:
+(pass) topological ordering, verification dependencies, and background shell completion [5.48ms]
+(pass) external changes and changes made during checks invalidate evidence [2.85ms]
+(pass) checks with an inaccessible revision never report verified [0.60ms]
+(pass) declared inputs isolate invalidation, preserve priorities and propagate stale dependencies [4.21ms]
+(pass) exact input paths reject traversal and do not follow links [1.56ms]
+(pass) replanning carries forward evidence only for unchanged steps and prerequisites [3.23ms]
+(pass) exit zero cannot certify a missing, reused or replaced artifact [2.75ms]
+(pass) plain criteria and incomplete tests are not proof [1.86ms]
+(pass) output constraints reject ambiguous paths and invalid hashes [0.17ms]
+(pass) trees beyond the old low memory limit are checked and invalidate on edits [125.41ms]
+(pass) failures block dependent commands and stale output cannot be reused [2.59ms]
+(pass) all three efforts handle boundary sizes in bounded pages [0.22ms]
+(pass) metadata alone does not prove delivery [1.43ms]
+(pass) continuation honors the session, directory, cancellation and two-reminder ceiling [2.02ms]
+(pass) rejected replacements preserve an active step and its completion [0.91ms]
+
+standalone/tests/screen-scope.test.ts:
+(pass) screen access is bound to the engine invocation rather than caller arguments [0.06ms]
+
+standalone/tests/patch-journal.test.ts:
+(pass) restores a multi-file patch with no writes on an initial conflict [25.14ms]
+(pass) recovers confirmed writes after the original engine dies [27.27ms]
+(pass) refuses files with an unconfirmed publication, symbolic links and traversal IDs [0.88ms]
+(pass) a patch that exceeds coverage must not proceed silently [0.40ms]
+
+standalone/tests/guard.test.ts:
+(pass) lexical search preserves absolute line numbers and continuation [0.50ms]
+(pass) failure breaker separates operations and normalizes nested arguments [0.41ms]
+(pass) effort is reloaded for the next tool and migrates from legacy defaults [1.43ms]
+(pass) concurrent create, syntax, link and backup guards [17.70ms]
+(pass) profiles are bounded, critical pressure pauses indexing, and notes are root scoped [5.59ms]
+(pass) two overlapping writes to an existing file cannot both publish [4.15ms]
+(pass) reject premature writes and reads before tool results, keep wait reuse [0.31ms]
+(pass) guided extraction is based on this turn's actual result and a later read [3.32ms]
+(pass) only use an unambiguous label from complete numbered lines [0.75ms]
+(pass) no forced flow for ambiguous, conditional or non-authorizing prompts [0.31ms]
+(pass) route failure blocks a second device action for this turn [0.39ms]
+(pass) generic progress ledger is bounded and never includes file content [0.26ms]
+(pass) only short user questions route to one fixed check [1.79ms]
+(pass) gate tracks the advertised step, call identity and exclusive tools [0.23ms]
+(pass) render only matching receipts and never re-use a previous answer [1.31ms]
+
+standalone/tests/openrouter-catalog.test.ts:
+(pass) retains account IDs and offers chat models with their published metadata [1.36ms]
+(pass) converts token prices and leaves invalid or missing prices unknown [0.28ms]
+
+ 37 pass
+ 0 fail
+ 284 expect() calls
+Ran 37 tests across 5 files. [365.00ms]
+
+Bun 1.4.4 · inteligência de código com TypeScript 6.0.3
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/intelligence.test.ts:
+(pass) incremental versions, no stale symbols, diagnostics and pages [41.57ms]
+(pass) refuse collisions, stale revisions, local shorthand and property changes [9.42ms]
+
+ 2 pass
+ 0 fail
+ 9 expect() calls
+Ran 2 tests across 1 file. [778.00ms]
+
+Integração do motor Linux com servidor de modelo local simulado
+shell_environment OK
+project_managed OK
+checks OK
+intel OK
+context_index OK
+delivery OK
+loop OK
+edit OK
+syntax OK
+rollback OK
+patch OK
+background OK
+checkpoint OK
+write_checkpoint OK
+batch_guard OK

@@ -1,0 +1,14 @@
+100 MiB, UTF-8, fronteira de bloco, paginação, sem resultados, links, limites, cancelamento, lote OK
+Pausa por permissão, tentativas repetidas, novo turno e preservação de histórico OK
+Escopo de caminhos de chat e links OK
+WARP: IPv4/IPv6, rota desativada e dados inválidos OK
+Regras de proxy e detecção de raciocínio do catálogo OK
+Sessão forjada, adiamentos e teste simulado de troca de rota WARP com resposta atrasada OK
+15 casos de credenciais simuladas e texto simples OK
+Transferências no chat, pasta de outro chat, atalhos e arquivo ausente OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+Android XML OK

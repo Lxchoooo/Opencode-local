@@ -153,6 +153,7 @@ data class DrawerListInputs(
     val sessionList: DrawerSessionListOptions? = null,
     val dated: Boolean = false,
     val filterFolder: String? = null,
+    val projectDirectories: Set<String>? = null,
 )
 
 data class DrawerSessionListOptions(
@@ -229,7 +230,7 @@ data class DrawerListModel(
                 serverNote = state.serverSwitchNote
             }
             val status = state.statusSnapshot()
-            val catchUpSessions = state.sessions.filter { status.needsCatchUp(it) }
+            val catchUpSessions = state.sessions.filter { inputs.projectDirectories==null && status.needsCatchUp(it) }
             val catchUpCount = catchUpSessions.size
             val shortcuts = DrawerListShortcuts(
                 catchUpCount = catchUpCount,
@@ -237,7 +238,7 @@ data class DrawerListModel(
                 canMarkAllRead = catchUpSessions.any { status.indicator(it) == Indicator.unread },
                 showsWhatsNew = state.showsWhatsNewButton,
             )
-            val archivedCount = if (state.search.isEmpty()) state.inboxSidebarStatus.archived.size else 0
+            val archivedCount = if (state.search.isEmpty() && inputs.projectDirectories==null) state.inboxSidebarStatus.archived.size else 0
             val showsShortcuts = state.search.isEmpty() && (shortcuts.showsCatchUp || shortcuts.showsWhatsNew) || archivedCount > 0
 
             val top = buildList {
@@ -251,8 +252,8 @@ data class DrawerListModel(
 
             // One pass for both lists.
             val sessions = state.drawerSessions
-            val pinned = sessions.pinned.filter { inputs.filterFolder == null || it.directory == inputs.filterFolder }
-            val recents = sessions.recents.filter { inputs.filterFolder == null || it.directory == inputs.filterFolder }
+            val pinned = sessions.pinned.filter { (inputs.filterFolder == null || it.directory == inputs.filterFolder) && (inputs.projectDirectories==null || it.directory in inputs.projectDirectories) }
+            val recents = sessions.recents.filter { (inputs.filterFolder == null || it.directory == inputs.filterFolder) && (inputs.projectDirectories==null || it.directory in inputs.projectDirectories) }
             val rows = LinkedHashMap<String, DrawerListRow>()
             val headerFollows = HashMap<DrawerSectionHeaderKind, Boolean>()
             val hiddenIDs = state.hiddenSessionIDs
@@ -338,6 +339,7 @@ data class DrawerListModel(
             for (draft in state.unsentDrafts) {
                 val session = draft.placeholderSession
                 if (inputs.filterFolder != null && inputs.filterFolder != session.directory) continue
+                if (inputs.projectDirectories!=null && session.directory !in inputs.projectDirectories) continue
                 if (session.id in rows || state.sessions.any { it.id == session.id }) continue
                 if (state.search.isNotEmpty() && !session.title.contains(state.search.trim(), ignoreCase = true)) continue
                 unsentRows += DrawerListRow(

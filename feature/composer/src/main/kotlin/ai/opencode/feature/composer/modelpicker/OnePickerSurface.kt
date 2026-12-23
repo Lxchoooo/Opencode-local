@@ -528,7 +528,7 @@ internal fun ModelPickerState.onePickerSnapshotSections(sections: List<ModelPick
                 currentID == model.id -> currentLevel?.takeIf { it in model.variants }
                 else -> model.savedLevel(modelVariants)
             }
-            val operational = if (scale.isAdjustable) null else harnessEffort
+            val operational: ai.opencode.server.model.HarnessEffort? = null
             val providerTitle = titles.getOrPut(model.providerID) { ModelProviderGroup.title(model.providerID) }
             val short = names.getValue(model.id)
             val needsSubtitle = mixesProviders || short in duplicateShortNames

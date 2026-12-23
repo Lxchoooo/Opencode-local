@@ -29,3 +29,7 @@ app/src/main/jniLibs/
 
 *.pyc
 /work/
+
+# Local release downloads
+/OpenCode-*.zip
+/OpenCode-*.apk

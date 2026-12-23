@@ -253,7 +253,7 @@ internal data class ModelInfoPayload(
     val variants: List<Variant>? = null,
     val cost: JsonElement? = null,
 ) {
-    @Serializable data class Capabilities(val input: List<String>? = null)
+    @Serializable data class Capabilities(val input: List<String>? = null, val reasoning: JsonElement? = null)
     @Serializable data class Limit(val context: Int? = null)
     @Serializable data class Variant(val id: String)
 
@@ -294,7 +294,14 @@ internal data class ModelInfoPayload(
             inputs = capabilities?.input.orEmpty().filterTo(mutableSetOf()) { it != "audio" || acceptsAudio(version) },
             contextLimit = limit?.context?.takeIf { it > 0 },
             catalogID = id?.takeIf { it != modelID },
-            variants = (variants ?: emptyList()).map { it.id }.filter { it != "default" },
+            variants = variants.orEmpty().map { it.id }.ifEmpty {
+                val reasoning = capabilities?.reasoning as? JsonObject
+                val levels = (reasoning?.get("efforts") ?: reasoning?.get("levels")) as? JsonArray
+                levels.orEmpty().mapNotNull { item ->
+                    ((item as? JsonPrimitive) ?: ((item as? JsonObject)?.get("id") as? JsonPrimitive))
+                        ?.takeIf { it.isString }?.content
+                }
+            }.filter { it.isNotBlank() && it != "default" }.distinct(),
             canonicalProviderID = canonical,
         )
 }

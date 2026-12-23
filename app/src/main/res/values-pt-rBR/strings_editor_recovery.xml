@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_editor_keep">Manter rascunhos</string>
+    <string name="app_editor_unavailable">Recuperação automática indisponível. Salve os arquivos antes de sair.</string>
+    <string name="app_editor_recovered">Rascunhos recuperados. Os arquivos continuam intactos.</string>
+    <string name="app_editor_changed">O arquivo mudou ou está indisponível. Copie o rascunho ou revise a versão atual antes de salvar.</string>
+    <string name="app_editor_compare">Comparar com o arquivo atual</string>
+</resources>

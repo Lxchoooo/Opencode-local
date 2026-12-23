@@ -283,13 +283,35 @@ fun HomeDrawer(
         }
         listed
     }
+    val localHub=ai.opencode.feature.session.SessionTools.local?.takeIf { it.vault!=null && it.accepts(current) }
+    var projectsOpen by remember(serverID) { androidx.compose.runtime.mutableStateOf(false) }
+    var project by remember(serverID) { androidx.compose.runtime.mutableStateOf<ai.opencode.server.project.ProjectVault.Entry?>(null) }
+    val projectFilter=project?.takeIf { localHub!=null }
+    val startChat:()->Unit={ if(projectFilter!=null) viewState.startNewSessionInProject(projectFilter.directory) else viewState.startNewSessionFromDrawer() }
+    if(projectsOpen && localHub!=null) {
+        val sessions by store.observe { it.sessions }
+        ProjectHub(localHub,sessions,projectFilter?.id,{projectsOpen=false},
+            choose={ project=it;projectsOpen=false;viewState.endSearch() },
+            start={ project=it;projectsOpen=false;viewState.endSearch();viewState.startNewSessionInProject(it.directory) },
+            open={entry,id->project=entry;projectsOpen=false;viewState.selectSession(id)})
+    }
     var filter by remember(serverID) { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var choosing by remember { androidx.compose.runtime.mutableStateOf(false) }
     val folders by store.observe { state -> state.sessions.filter { !it.isArchived && it.parentID == null }.map { it.directory }.distinct() }
+    var matching by remember(projectFilter?.id) { androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(projectFilter?.id, folders, localHub) {
+        if(projectFilter!=null && localHub!=null) {
+            val vault=localHub.vault ?: return@LaunchedEffect
+            matching=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                folders.filter { path->runCatching { vault.member(path)==projectFilter.id }.getOrDefault(false) }.toSet()+projectFilter.directory
+            }
+        }
+    }
     val inputs = DrawerListInputs(
-        filterFolder = if (sessionListOn) null else filter,
+        projectDirectories=if(projectFilter!=null)matching else null,
+        filterFolder = if (sessionListOn || localHub!=null) null else filter,
         dated = !sessionListOn,
-        sessionList = if (sessionListOn) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
+        sessionList = if (sessionListOn && projectFilter==null) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
         increasedContrast = highContrast,
@@ -327,7 +349,7 @@ fun HomeDrawer(
         val beneathArchived = (if (viewState.showsArchived) Modifier.clearAndSetSemantics {} else Modifier)
             .archivedBeneath(archivedTransition, reducedMotion)
         // Inbox Sidebar: the sessions as an inbox.
-        if (inboxSidebarOn) InboxSidebarList(
+        if (inboxSidebarOn && projectFilter==null) InboxSidebarList(
             store = store,
             selectedSessionID = selectedSessionID,
             headerScroll = viewState.headerScroll,
@@ -398,7 +420,7 @@ fun HomeDrawer(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 7.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ServerFlowTitle(store = store, onManage = viewState::manageServers, modifier = Modifier.weight(1f))
-                            androidx.compose.material3.IconButton(onClick = viewState::startNewSessionFromDrawer, enabled = !disconnected) {
+                            androidx.compose.material3.IconButton(onClick = startChat, enabled = !disconnected) {
                                 OpenCodeIcon(SFSymbol.SquareAndPencil, stringResource(R.string.drawer_create_conversation), size = 21.dp)
                             }
                         }
@@ -417,7 +439,17 @@ fun HomeDrawer(
                                 reducedMotion = reducedMotion, onEnd = viewState::endSearch,
                                 keyboardHold = viewState.keyboardHold)
                         }
-                        if (!inboxSidebarOn && !sessionListOn) Box {
+                        if (localHub!=null) {
+                            Row(Modifier.fillMaxWidth().clickable { projectsOpen=true }.heightIn(min=48.dp).padding(horizontal=10.dp),
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+                                OpenCodeIcon(SFSymbol.Folder,null,size=19.dp)
+                                Text(projectFilter?.name ?: "Projetos",Modifier.weight(1f),style=OpenCodeTextStyles.subheadline,color=p.text,
+                                    maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                if(projectFilter!=null) androidx.compose.material3.IconButton(onClick={project=null}){
+                                    OpenCodeIcon(SFSymbol.Xmark,"Todas as conversas",size=16.dp)
+                                } else OpenCodeIcon(SFSymbol.ChevronRight,null,size=15.dp)
+                            }
+                        } else if (!inboxSidebarOn && !sessionListOn) Box {
                             Row(Modifier.fillMaxWidth().clickable { choosing = true }.heightIn(min = 48.dp).padding(horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                                 OpenCodeIcon(SFSymbol.Folder, null, size = 19.dp)
@@ -505,7 +537,7 @@ fun HomeDrawer(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f)) { DrawerNewSessionButton(enabled = !disconnected, onClick = viewState::startNewSessionFromDrawer) }
+                Box(Modifier.weight(1f)) { DrawerNewSessionButton(enabled = !disconnected, onClick = startChat) }
                 DrawerFooterTrailing(store, disconnected, reducedMotion, onOpenSettings = viewState::openSettings)
             }
             }

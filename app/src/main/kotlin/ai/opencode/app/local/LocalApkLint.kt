@@ -118,10 +118,10 @@ class LocalApkLint(
         val projects = File(context.noBackupFilesDir, "standalone/projects").canonicalFile
         val project = (if (projectDirectory == ".") File(projects, LocalDeviceSettings(context).project)
             else projects.resolve(projectDirectory)).canonicalFile
-        require(project.isDirectory && project != projects && project.toPath().startsWith(projects.toPath())) { "Informe o diretório real do projeto atual dentro de projects" }
-        val file = project.resolve(path).canonicalFile
-        require(file.toPath().startsWith(project.toPath()) || file.toPath().startsWith(android.os.Environment.getExternalStorageDirectory().canonicalFile.toPath())) {
-            "Selecione um APK no projeto ou no armazenamento compartilhado"
+        require(project.isDirectory && project != projects && ChatDirectories(context).approved(project)) { "Informe o diretório real do projeto atual dentro de projects" }
+        val file = ChatTransfer.source(project,path)
+        require(file.toPath().startsWith(project.toPath())) {
+            "Selecione um APK dentro da pasta do chat"
         }
         require(file.isFile && file.extension.equals("apk", true) && file.length() in 1..MAX_APK) { "Selecione um APK válido de até 500 MiB" }
         val id = UUID.randomUUID().toString()
@@ -136,7 +136,7 @@ class LocalApkLint(
                 require(folder.usableSpace > file.length() + 64L * 1024 * 1024) { "Espaço insuficiente para preparar uma cópia autorizável do APK" }
                 val digest = MessageDigest.getInstance("SHA-256")
                 var copied = 0L
-                file.inputStream().use { input -> snapshot.outputStream().use { output ->
+                ChatTransfer.source(project,file.path).inputStream().use { input -> snapshot.outputStream().use { output ->
                     val buffer = ByteArray(65536)
                     while (true) { ensureActive(); val n = input.read(buffer); if (n < 0) break; copied += n; require(copied <= MAX_APK); digest.update(buffer, 0, n); output.write(buffer, 0, n); progress(id, copied, file.length()) }
                 } }
@@ -368,7 +368,7 @@ class LocalApkLint(
         require(zip.length()==expected && digest.digest().joinToString("") { "%02x".format(it) }==archive.getString("sha256")) { "ZIP incompleto ou alterado" }
         publish(current(id).copy(stage = "extracting", bytes = 0, total = 0))
         val project = File(info.project).canonicalFile
-        require(project.toPath().startsWith(File(context.noBackupFilesDir, "standalone/projects").canonicalFile.toPath())) { "O diretório do projeto mudou" }
+        require(ChatDirectories(context).approved(project)) { "O diretório do projeto mudou" }
         val partial = File(project, ".apklint-$id.partial")
         val destination = File(project, "decompiled-${id.take(8)}")
         try {

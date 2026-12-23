@@ -468,7 +468,6 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
                 expanded = false
                 vision.vision(model.sessionID)
             }) else null,
-            openWorkspace = { expanded = false; workspace = true },
             expanded = expanded,
             anchorBottom = { anchorBottom },
             onDismiss = { expanded = false },
@@ -493,7 +492,6 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
 @Composable
 private fun SessionMenu(
     onVision: (() -> Unit)?,
-    openWorkspace: () -> Unit,
     expanded: Boolean,
     anchorBottom: () -> Int,
     onDismiss: () -> Unit,
@@ -554,7 +552,6 @@ private fun SessionMenu(
             if (listContext.isPinned == null) Modifier.accessibilityFocusTarget(firstRow) else Modifier,
         ) { menu(SessionSheetFeature.Action.RenameTapped(currentTitle = renameTitle)) }
         if (onVision != null) MenuItem(stringResource(R.string.session_screen_vision), SFSymbol.Eye) { onVision() }
-        MenuItem(stringResource(R.string.lab_title), SFSymbol.SliderHorizontal3) { openWorkspace() }
         MenuItem(stringResource(R.string.session_copy_session_id), SFSymbol.SquareOnSquare) { menu(SessionSheetFeature.Action.CopySessionIDTapped) }
         if (listContext.isPinned != null) {
             MenuItem(

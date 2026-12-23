@@ -17,7 +17,7 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
     private val root = File(files.root,"projects/$project")
     private val archive = File(files.root,"private-archive/$project")
     private val index = AtomicFile(File(archive,"files.json"))
-    data class Item(val path: String,val size: Long,val changed: Long,val added: Long,val sessionID:String="")
+    data class Item(val path: String,val size: Long,val changed: Long,val added: Long,val sessionID:String="",val directory:String="")
     data class Snapshot(val id: String, val path: String, val at: Long, val hash: String)
     init {
         require(project.isNotBlank() && project !in setOf(".","..") && '/' !in project)
@@ -36,19 +36,20 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
         require(raw.size <= 1048576)
         val rows = JSONArray(raw.decodeToString())
         return (0 until rows.length()).map { val row = rows.getJSONArray(it)
-            Item(row.getString(0),row.getLong(1),row.getLong(2),row.getLong(3),row.optString(4,"")) }
+            Item(row.getString(0),row.getLong(1),row.getLong(2),row.getLong(3),row.optString(4,""),row.optString(5,"")) }
     }
-    fun update(path: String, add: Boolean,sessionID:String=""): List<Item> = synchronized(lock) {
-        val next = list().filterNot { it.path == path }.toMutableList()
+    fun update(path: String, add: Boolean,sessionID:String="",directory:String=""): List<Item> = synchronized(lock) {
+        val next = list().filterNot { it.path == path && it.directory==directory }.toMutableList()
         if (add) {
-            val file = file(path)
+            require(directory.isEmpty() || (sessionID.isNotEmpty() && !File(path).isAbsolute))
+            val file = if(directory.isEmpty()) file(path) else device.chatSource(directory,path)
             require(next.size < 256 && path.length <= 512)
-            next.add(0,Item(path,file.length(),file.lastModified(),System.currentTimeMillis(),sessionID.take(256)))
+            next.add(0,Item(path,file.length(),file.lastModified(),System.currentTimeMillis(),sessionID.take(256),directory))
         }
         check(archive.canonicalFile == archive)
         archive.mkdirs()
         val arr = JSONArray()
-        next.forEach { arr.put(JSONArray().put(it.path).put(it.size).put(it.changed).put(it.added).put(it.sessionID)) }
+        next.forEach { arr.put(JSONArray().put(it.path).put(it.size).put(it.changed).put(it.added).put(it.sessionID).put(it.directory)) }
         val data = arr.toString().toByteArray()
         require(data.size <= 1048576)
         val stream = index.startWrite()
@@ -56,7 +57,8 @@ internal class ProjectArchive(private val device: LocalDeviceSettings, val proje
         next
     }
     fun export(item: Item, sink: OutputStream, progress: (Long) -> Unit) {
-        val source = file(item.path)
+        require(item in list())
+        val source = if (item.directory.isEmpty()) file(item.path) else device.chatSource(item.directory,item.path)
         require(source.length() == item.size && source.lastModified() == item.changed)
         source.inputStream().use { input ->
             val buffer = ByteArray(65536)

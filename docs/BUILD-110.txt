@@ -1,0 +1,37 @@
+OpenCode Local · Android ARM64 · 1.1.0 · 21/12/2026
+
+APK OpenCode-1.1.0-arm64-local.apk
+Tamanho em bytes 113279452
+SHA-256 do APK 007dac208d3b6e591b611b7b87c86a10556d25cf2697f9ceb264534f58c2684f
+SHA-256 do certificado local 313e9a6ab6545b3fd9106b5d260e4f338268c60aca1d89b7ccb73ce7bf7e0a3a
+Pacote ai.opencode.standalone.production
+Version code 101
+Android mínimo 13, API 33
+SDK alvo 37
+
+Compilação local no Linux x86-64
+Gradle 9.8.2, JDK 21 e toolchain JDK 17
+Android SDK 37.1, Build Tools 36.0.0
+Motor OpenCode 2.5.1, Bun 1.4.4 para Android ARM64
+Uma segunda compilação do motor gerou o mesmo SHA-256.
+O código JavaScript de base veio do pacote original. Veja standalone/local-engine/README.md.
+
+Comando equivalente para compilar o app a partir deste ZIP
+bash standalone/scripts/build-local.sh
+
+> Task :app:packageOptimizedResources UP-TO-DATE
+> Task :app:minifyOptimizedWithR8
+> Task :app:packageOptimized
+> Task :app:assembleOptimized
+BUILD SUCCESSFUL in 6m 14s
+455 actionable tasks: 323 executed, 20 from cache, 112 up-to-date
+
+Assinatura verificada por apksigner, com chave local criada para este APK.
+O script standalone/scripts/check-110.sh verificou versão, identificador,
+arquitetura, atividade inicial, assinatura, integridade ZIP e alinhamento.
+O script verify-apk-runtime.py validou as 14 bibliotecas ARM64, o alinhamento
+de 16 KiB dos segmentos ELF e os 7 hashes do manifesto do motor.
+
+A chave privada não faz parte da entrega. Uma chave diferente impede a instalação
+sobre uma versão anterior com o mesmo identificador. Nenhum APK foi publicado.
+Faltam testes de instalação, inicialização, permissões e consumo real no Android.

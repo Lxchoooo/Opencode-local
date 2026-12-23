@@ -86,7 +86,15 @@ internal class LocalIntegrations(private val files: LocalFiles) {
         if(busy)return
         busy=true
         scope.launch {
-            try { withContext(Dispatchers.IO) { action() };token="";message=copy.getValue("integration_copy_1") }
+            try {
+                withContext(Dispatchers.IO) { action() }
+                token=""
+                message = try {
+                    if(ai.opencode.core.dependencies.dependency(LocalEngineClient).reload()) copy.getValue("integration_copy_1")
+                    else "Salvo. O motor está parado."
+                } catch(e: CancellationException) { throw e }
+                catch(_: Exception) { "Salvo. Recarga pendente. Tente aplicar em Agentes." }
+            }
             catch(e:CancellationException) { throw e }
             catch(e:Exception) { message=copy.getValue("integration_copy_2") }
             finally { busy=false }

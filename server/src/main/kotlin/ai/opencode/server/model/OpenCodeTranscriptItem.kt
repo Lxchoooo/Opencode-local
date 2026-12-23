@@ -187,6 +187,7 @@ sealed interface OpenCodeTranscriptItem {
         val recordedModel: OpenCodeModelRef? = null,
         val recordedTokens: Int? = null,
         val recordedDurationMs: Long? = null,
+        val generationRate: Double? = null,
     ) : OpenCodeTranscriptItem
 
     /** One thought's trimmed, non-empty text. Decoded only while Show Thinking is on. */

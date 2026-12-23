@@ -25,7 +25,13 @@ class BrowserInstrumentedTest {
     @Test fun realSystemWebViewIsControlledThroughSameMcpAsAgent() = runBlocking<Unit> {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val fixtureProject = File(context.noBackupFilesDir, "standalone/projects/browser-fixture-${java.util.UUID.randomUUID()}").apply { check(mkdirs()) }
+        val engine=dependency(LocalEngineClient).start()
+        val client=dependency(ai.opencode.server.OpenCodeClient)
+        val device=LocalDeviceSettings(context)
+        val parent=device.files.resolve("projects/"+device.project)
+        val chat=client.createSession(engine,parent.path,null)
+        val fixtureProject=File(chat.directory)
+        require(fixtureProject.name.matches(Regex("oc-chat-[a-f0-9]{32}")) && fixtureProject!=parent)
         var browserClosed = false
         val server = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
         val executor = Executors.newCachedThreadPool()
@@ -46,7 +52,7 @@ class BrowserInstrumentedTest {
         }
         android.util.Log.i("BrowserFixture", "native UI ready")
         val bridge = dependency(LocalDeviceBridge)
-        suspend fun call(name: String, args: JSONObject = JSONObject()): JSONObject = bridge.dispatch(JSONObject().put("id", 1).put("method", "tools/call").put("params", JSONObject().put("name", name).put("arguments", args))).getJSONObject("result")
+        suspend fun call(name: String, args: JSONObject = JSONObject()): JSONObject = bridge.dispatch(JSONObject().put("id", 1).put("method", "tools/call").put("params", JSONObject().put("name", name).put("arguments", args.put("session_id",chat.id)))).getJSONObject("result")
         suspend fun json(name: String, args: JSONObject = JSONObject()): JSONObject { val result = call(name, args); assertFalse(result.toString(), result.optBoolean("isError")); return JSONObject(result.getJSONArray("content").getJSONObject(0).getString("text")) }
             fun clickNativeText(text: String) {
                 var scrolled = false
@@ -119,6 +125,8 @@ class BrowserInstrumentedTest {
             val uploadProject = fixtureProject
             val uploadFile = File(uploadProject, "owned-test.txt").apply { writeText("owned-browser-fixture") }
             android.util.Log.i("BrowserFixture", "manual takeover verified")
+            assertTrue(call("browser_upload",JSONObject().put("path",File(parent,"different-chat.txt").path)).optBoolean("isError"))
+            assertTrue(call("browser_download",JSONObject().put("url","http://127.0.0.1:${server.localPort}/file.txt").put("project_directory",parent.path)).optBoolean("isError"))
             val pending = json("browser_upload", JSONObject().put("path", uploadFile.path).put("selector", "#upload"))
             assertTrue(pending.getBoolean("upload_authorization_pending"))
             clickNativeText(context.getString(ai.opencode.app.R.string.local_apklint_allow))
@@ -146,6 +154,7 @@ class BrowserInstrumentedTest {
         } finally {
             server.close(); executor.shutdownNow()
             if (!browserClosed) runCatching { json("browser_close") }
+            runCatching { client.deleteSession(engine,chat.id) }
             fixtureProject.deleteRecursively()
         }
     }

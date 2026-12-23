@@ -32,10 +32,9 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         val c = connection("/api/experimental/session/$id/export")
         try {
             check(c.responseCode == 200)
-            c.inputStream.use { input -> target.outputStream().use { output ->
-                var total = 0L; val buffer = ByteArray(65536)
-                while (true) { val count = input.read(buffer); if (count < 0) break; total += count; require(total <= 32L * 1048576) { "Exportação acima de 32 MiB" }; output.write(buffer, 0, count) }
-            } }
+            val bytes = c.inputStream.use { it.readNBytes(8 * 1048576 + 1) }
+            require(bytes.size <= 8 * 1048576) { "Limite de 8 MiB para exportar com proteção de dados" }
+            target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(bytes))
             target
         } catch (e: Exception) { target.delete(); throw e }
         finally { c.disconnect() }

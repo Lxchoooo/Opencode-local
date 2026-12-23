@@ -1,0 +1,108 @@
+OpenCode Local · 1.2.0 · 21/12/2026
+Os testes do CLI usam o executável oficial de Linux ARM64 sob QEMU, com provedor simulado e apenas conexões locais. Não medem o DeepSeek nem a execução no Android.
+
+bun test v1.4.4 (38afee6c8)
+
+standalone/tests/codex.test.ts:
+(pass) No installed component never falls back to paid inference [0.46ms]
+(pass) Concurrent chats receive separate tickets and results [3625.39ms]
+(pass) No parallel dispatch or unadvertised tool [6358.95ms]
+(pass) Cancellation aborts inference and releases the turn [7030.62ms]
+
+standalone/tests/strategy.test.ts:
+(pass) Context keeps a diagnostic buried in 100k characters, recent results and role pairing [0.94ms]
+(pass) No write in read bundles, no inaccessible or duplicate operation [0.36ms]
+(pass) Do not reinterpret quoted text as a tool [0.17ms]
+(pass) Two named MCP reads, one proposal and one final inference [4035.51ms]
+(pass) Permission refusal drops queued reads and repeat attempt [3850.90ms]
+(pass) DeepSeek malformed text goes back to provider without dispatch and usage is counted [4027.73ms]
+(pass) Unverified write enters read-only review, then returns to normal [4498.39ms]
+(pass) Failed test can be corrected then rerun after a change [4686.66ms]
+(pass) Policy stop does not cause a second request [4151.05ms]
+(pass) A different passing test cannot hide a known failure [4356.79ms]
+
+ 14 pass
+ 0 fail
+ 56 expect() calls
+Ran 14 tests across 2 files. [46.67s]
+
+Integração com o servidor local recompilado para Linux e Codex ARM64 emulado
+project_managed · OK
+edit · OK
+syntax · OK
+checks · OK
+shell_environment · OK
+
+Controle com o agente Build sem o CLI
+shell_environment OK
+project_managed OK
+edit OK
+
+Verificação do exercício local, sem IA
+Código inicial 2/12. Solução local de referência 12/12.
+
+Testes complementares em Java, Node e Python · standalone/scripts/test110.sh
+Java OK · 2 projetos, 3 chats, legado, skills, regras, conflitos, cópias, escopo e links
+Java → motor TS OK · projeto correto, alteração sem reinício, desligamento e links
+DevTools · DOM simulado, 4 tipos de alerta, valores privados, limites de nós e de alertas OK
+Busca por termos · acentos, caixa, classificação, páginas de 32 MiB, links e cancelamento OK
+100 MiB, UTF-8, fronteira de bloco, paginação, sem resultados, links, limites, cancelamento, lote OK
+Pausa por permissão, tentativas repetidas, novo turno e preservação de histórico OK
+Escopo de caminhos de chat e links OK
+WARP: IPv4/IPv6, rota desativada e dados inválidos OK
+Regras de proxy e detecção de raciocínio do catálogo OK
+Sessão forjada, adiamentos e teste simulado de troca de rota WARP com resposta atrasada OK
+Fila sem bloqueio indevido, permissão real, parâmetros longos, ordem e compactação no mesmo turno OK
+15 casos de credenciais simuladas e texto simples OK
+Transferências no chat, pasta de outro chat, atalhos e arquivo ausente OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+Android XML OK
+✔ topological ordering, verification dependencies, and background shell completion (15.451631ms)
+✔ external changes and changes made during checks invalidate evidence (12.380837ms)
+✔ checks with an inaccessible revision never report verified (1.781119ms)
+✔ declared inputs isolate invalidation, preserve priorities and propagate stale dependencies (9.312458ms)
+✔ exact input paths reject traversal and do not follow links (1.271998ms)
+✔ replanning carries forward evidence only for unchanged steps and prerequisites (3.656088ms)
+✔ exit zero cannot certify a missing, reused or replaced artifact (4.162114ms)
+✔ plain criteria and incomplete tests are not proof (4.735291ms)
+✔ output constraints reject ambiguous paths and invalid hashes (0.593126ms)
+✔ trees beyond the old low memory limit are checked and invalidate on edits (297.435499ms)
+✔ failures block dependent commands and stale output cannot be reused (3.979345ms)
+✔ all three efforts handle boundary sizes in bounded pages (0.236179ms)
+✔ metadata alone does not prove delivery (0.920819ms)
+✔ continuation honors the session, directory, cancellation and two-reminder ceiling (3.012357ms)
+✔ rejected replacements preserve an active step and its completion (1.238438ms)
+✔ lexical search preserves absolute line numbers and continuation (12.522917ms)
+✔ failure breaker separates operations and normalizes nested arguments (1.257356ms)
+✔ effort is reloaded for the next tool and migrates from legacy defaults (42.457618ms)
+✔ concurrent create, syntax, link and backup guards (32.645543ms)
+✔ profiles are bounded, critical pressure pauses indexing, and notes are root scoped (19.160626ms)
+✔ two overlapping writes to an existing file cannot both publish (27.184361ms)
+✔ reject premature writes and reads before tool results, keep wait reuse (0.525536ms)
+✔ guided extraction is based on this turn's actual result and a later read (11.136019ms)
+✔ only use an unambiguous label from complete numbered lines (2.29636ms)
+✔ no forced flow for ambiguous, conditional or non-authorizing prompts (0.782325ms)
+✔ route failure blocks a second device action for this turn (4.811923ms)
+✔ generic progress ledger is bounded and never includes file content (0.628818ms)
+✔ only short user questions route to one fixed check (1.264938ms)
+✔ gate tracks the advertised step, call identity and exclusive tools (0.270599ms)
+✔ render only matching receipts and never re-use a previous answer (1.088757ms)
+✔ retains account IDs and offers chat models with their published metadata (22.382432ms)
+✔ converts token prices and leaves invalid or missing prices unknown (0.504154ms)
+✔ restores a multi-file patch with no writes on an initial conflict (75.756405ms)
+✔ recovers confirmed writes after the original engine dies (217.027347ms)
+✔ refuses files with an unconfirmed publication, symbolic links and traversal IDs (1.367268ms)
+✔ a patch that exceeds coverage must not proceed silently (0.719311ms)
+✔ screen access is bound to the engine invocation rather than caller arguments (10.029737ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 693.897026

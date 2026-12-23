@@ -124,6 +124,7 @@ class LocalSettingsActivity : ComponentActivity() {
     private var connected by mutableStateOf(false)
     private val bridge by lazy { dependency(LocalDeviceBridge) }
     private var diagnosticsOnly by mutableStateOf(true)
+    private var codexReport by mutableStateOf("")
     private var adbChat by mutableStateOf(false)
     private var rootChat by mutableStateOf(false)
     private var defaultModel by mutableStateOf("")
@@ -272,8 +273,7 @@ class LocalSettingsActivity : ComponentActivity() {
         }
     }
     private suspend fun restart() {
-        dependency(LocalEngineClient).stop()
-        dependency(LocalEngineClient).start()
+        dependency(LocalEngineClient).restartNetwork()
         androidx.core.content.ContextCompat.startForegroundService(this, Intent(this, LocalEngineService::class.java))
     }
     private fun openDocuments() {
@@ -377,8 +377,15 @@ class LocalSettingsActivity : ComponentActivity() {
                                 if (editing.relative.startsWith("home/.config/opencode/project-briefs/")) {
                                     require(text.toByteArray().size <= 8192) { getString(R.string.oc_brief_size) }
                                 }
+                                if (editing.relative.matches(Regex("projects/[a-zA-Z0-9_-]{1,64}/AGENTS[.]md"))) {
+                                    require(text.toByteArray().size<=16384) { "Instruções de projeto excedem 16 KiB." }
+                                }
                                 withContext(Dispatchers.IO) { device.files.save(editing, text) }
                                 closeEditor(); loadFolder(location); output = getString(R.string.local_settings_saved)
+                                if (editing.relative.endsWith("/AGENTS.md", true) || editing.relative == device.globalConfig() ||
+                                    editing.relative.endsWith("/.opencode/opencode.json") || editing.relative.endsWith("/.opencode/opencode.jsonc")) {
+                                    if (dependency(LocalEngineClient).reload()) output = "Salvo e recarregado"
+                                }
                             } }
                             Action(R.string.local_reload) { editorReload = "reload" }
                             Action(R.string.local_restore, !busy && editing.relative != "runtime-effective.json") { editorReload = "restore" }
@@ -569,8 +576,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_settings_config) { openEditor(device.globalConfig()) }
                                             SettingsToggleRow(title = getString(R.string.local_settings_project_config), checked = projectConfig, enabled = !busy,
                                                 onCheckedChange = { if (it) confirmProjectConfig = true else { device.projectConfiguration = false; projectConfig = false } })
-                                            Note(R.string.local_settings_restart_note)
-                                            Action(R.string.local_settings_restart) { operation { restart() } }
+                                            Action(R.string.local_agents_apply) { operation { output = if (dependency(LocalEngineClient).reload()) "Configuração recarregada" else "Motor parado" } }
                                         }
                                         3 -> {
                                             SettingsToggleRow(title = getString(R.string.vision_diagnostics),
@@ -670,6 +676,11 @@ class LocalSettingsActivity : ComponentActivity() {
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }
+                                            Action(R.string.local_codex_test) {
+                                                codexReport = ""
+                                                operation { codexReport = dependency(LocalEngineClient).testCodex() }
+                                            }
+                                            if (codexReport.isNotBlank()) Text(codexReport, style = SettingsText.summary, modifier = Modifier.padding(16.dp))
                                             Action(R.string.local_engine_diagnostics) {
                                                 output = EngineDiagnostics(this@LocalSettingsActivity).read()
                                                     .ifBlank { getString(R.string.local_engine_diagnostics_empty) }
@@ -760,6 +771,11 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 LocalWarpManager.Phase.Failed -> R.string.local_warp_failed
                                             }
                                             SettingsRow(title = getString(phaseLabel), symbol = null, value = warpState.ip)
+                                            if (LocalNetworkSettings.warpEnabled()) {
+                                                Action(R.string.local_warp_recheck, !busy && warpReady && warpState.phase !in setOf(LocalWarpManager.Phase.Registering,LocalWarpManager.Phase.Connecting,LocalWarpManager.Phase.Rotating)) {
+                                                    operation { warp.verifyNow() }
+                                                }
+                                            }
                                             Action(R.string.local_warp_connect, !busy && warpReady) {
                                                 if (!LocalNetworkSettings.warpTermsAccepted() && !warp.hasProfile()) warpTerms = true
                                                 else operation { warp.enable(); restart() }

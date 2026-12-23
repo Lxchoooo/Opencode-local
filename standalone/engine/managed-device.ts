@@ -48,6 +48,8 @@ export function stripManagedCredentials(env: Record<string, string | undefined>)
   if (!managedDevice()) return
   delete env.OPENCODE_PASSWORD
   delete env.OPENCODE_CONFIG_CONTENT
+  delete env.OC_WARP_PROOF
+  delete env.OC_PROJECT_HUB
   delete env.OC_PROJECT_ROOT
   delete env.OC_PROJECT_BRIEF
   delete env.OC_RESOURCE_LEVEL_FILE

@@ -9,7 +9,7 @@ for p in files:
  assert data[:4]==b'\x7fELF' and data[4]==2
  machine=struct.unpack_from('<H',data,18)[0]
  assert machine=={'arm64-v8a':183,'x86_64':62}[abi],(p,machine)
- if p.name not in {'libocpty.so','libocspake.so'}: assert b'/system/bin/linker64\0' in data,p
+ if p.name not in {'libocpty.so','libocspake.so','libcodex.so'}: assert b'/system/bin/linker64\0' in data,p
  assert b'/lib/ld-linux-aarch64.so.1\0' not in data,p
 out=root/f'app/src/main/assets/standalone/runtime-{abi}.properties'
 out.parent.mkdir(parents=True,exist_ok=True)

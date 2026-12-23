@@ -634,7 +634,8 @@ class SessionSheetTests {
             OpenCodeExportFormat.Markdown -> {
                 assertTrue(content.startsWith("# Export me\n\n**Session ID:** ses_sheet"))
                 assertTrue(content.contains("## User\n\nPlease summarize"))
-                assertTrue(content.contains("## Assistant\n\nHere it is.\n\n**Tool: read**"))
+                assertTrue(content.contains("Here it is."))
+                assertTrue(content.contains("read · conteúdo privado omitido"))
                 assertFalse(content.contains("private reasoning"))
             }
             OpenCodeExportFormat.Json -> {

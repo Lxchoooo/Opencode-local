@@ -54,7 +54,7 @@ class LocalAgentFiles(private val files: LocalFiles) {
     }
     @Synchronized fun save(agent: Agent): Agent {
         require(agent.name.isNotBlank() && agent.name.length <= 80 && '\n' !in agent.name && '\u0000' !in agent.name)
-        require(agent.name.trim().lowercase() !in setOf("build", "plan", "explore", "general", "compaction", "title", "summary", "android-review")) { "Nome reservado pelo motor" }
+        require(agent.name.trim().lowercase() !in setOf("build", "plan", "explore", "general", "compaction", "title", "summary", "android-review", "codex")) { "Nome reservado pelo motor" }
         val paths = paths()
         require(agent.file.isNotEmpty() || paths.size < 128) { "Limite de 128 agentes personalizados" }
         require(listMetadata().none { it.file != agent.file && it.name == agent.name.trim() }) { "Já existe um agente com esse nome" }
@@ -86,8 +86,16 @@ class LocalAgentFiles(private val files: LocalFiles) {
         val list = paths().toMutableList(); val from = list.indexOf(agent.file); require(from >= 0)
         val to = (from + delta).coerceIn(0, list.lastIndex); java.util.Collections.swap(list, from, to); writeIndex(list)
     }
+    fun codexId(): String {
+        val taken = listMetadata().map { it.name.trim().lowercase() }.toSet()
+        if ("codex" !in taken) return "codex"
+        if ("codex-cli" !in taken) return "codex-cli"
+        return (2..130).map { "codex-cli-$it" }.first { it !in taken }
+    }
+
     /** Native explicit config is streamed from the actual Markdown, never passed as a giant env value. */
-    fun writeRuntimeConfiguration(): java.io.File {
+    fun writeRuntimeConfiguration(codexId: String = codexId()): java.io.File {
+        require(codexId.matches(Regex("codex(?:-cli(?:-[0-9]+)?)?")))
         val destination = java.io.File(files.root, "runtime-agents.json")
         require(!java.nio.file.Files.isSymbolicLink(destination.toPath())) { "Configuração de runtime não pode ser um link" }
         val temporary = java.io.File(files.root, ".runtime-agents-${UUID.randomUUID()}.tmp")
@@ -95,8 +103,15 @@ class LocalAgentFiles(private val files: LocalFiles) {
             java.nio.file.Files.newBufferedWriter(temporary.toPath(), Charsets.UTF_8, java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE).use { output ->
                 output.write("{\"agents\":{\"android-review\":")
                 output.write(reviewer().toString())
+                val codex = JSONObject()
+                    .put("mode", Mode.Primary.wireValue)
+                    .put("description", "Codex · usa o modelo selecionado e as permissões desta conversa")
+                    .put("system", "Use o harness Codex com as ferramentas disponíveis nesta conversa. Verifique o resultado antes de declarar sucesso.")
+                output.write(",\"$codexId\":")
+                output.write(codex.toString())
                 paths().forEach { path ->
                     val agent = read(path)
+                    require(!agent.name.equals(codexId, ignoreCase = true)) { "Agent name in use. Restart the engine." }
                     val value = JSONObject().put("mode", agent.mode.wireValue).put("description", agent.description).put("system", agent.instructions).put("permissions", JSONArray(agent.permissions))
                     if (agent.model.isNotBlank()) value.put("model", agent.model)
                     output.write(",")

@@ -1,6 +1,6 @@
 <resources>
     <string name="local_warp_title">WARP</string>
-    <string name="local_warp_description">Usa a adaptação wgcf e wireproxy extraída do instalar-termux, sem Termux ou Debian. Encaminha as requisições do motor por um proxy HTTP local; outros apps mantêm sua conexão. A rota ativa permanece enquanto outra é testada.</string>
+    <string name="local_warp_description">O teste verifica a saída do motor por WARP a cada minuto. Não cobre o WebView, outros aplicativos ou programas que ignoram o proxy. Após trocar a rota, aguarde a próxima verificação.</string>
     <string name="local_warp_connect">Conectar WARP e reiniciar motor</string>
     <string name="local_warp_import">Importar perfil WARP existente (.conf)</string>
     <string name="local_warp_imported">Perfil WARP importado para o armazenamento privado. Conecte o WARP para ativá-lo.</string>
@@ -9,12 +9,13 @@
     <string name="local_warp_off">WARP desconectado</string>
     <string name="local_warp_registering">Criando perfil WARP</string>
     <string name="local_warp_connecting">Verificando rota WARP</string>
-    <string name="local_warp_connected">WARP conectado — rota verificada</string>
+    <string name="local_warp_connected">WARP verificado pelo motor</string>
     <string name="local_warp_rotating">Testando novos endpoints</string>
-    <string name="local_warp_failed">Recuperação falhou ou pausou — revise a conexão</string>
+    <string name="local_warp_failed">Rota WARP não confirmada. Confira a rede ou reconecte.</string>
     <string name="local_warp_priority">Com WARP ativado, seu proxy local tem prioridade sobre o proxy manual abaixo. Configure-o na página WARP.</string>
     <string name="local_warp_terms_title">Configurar perfil WARP</string>
     <string name="local_warp_terms_note">Esta ação cria uma conta Cloudflare WARP pelo cliente não oficial wgcf, como faz o instalar-termux. Continuar aceita os termos do aplicativo Cloudflare. As chaves ficam no armazenamento privado do app. Você também pode importar seu perfil WireGuard WARP existente. O cadastro não exige chave de API do provedor de IA.</string>
     <string name="local_warp_terms_link">Ler os termos do aplicativo Cloudflare</string>
     <string name="local_warp_terms_accept">Aceitar e conectar</string>
+    <string name="local_warp_recheck">Verificar rota do motor agora</string>
 </resources>

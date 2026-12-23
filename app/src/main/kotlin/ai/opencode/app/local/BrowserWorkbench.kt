@@ -124,6 +124,31 @@ internal class BrowserWorkbench(private val context: Context) {
                     width: Math.round(box.width), height: Math.round(box.height), display: css.display, color: css.color,
                     background: css.backgroundColor, font: css.font, children: Array.from(node.children).slice(0,50).map(e => e.localName+(e.id ? '#'+e.id : ''))};
             """
+            "issues" -> """
+                const root=document.documentElement, width=root.clientWidth, alerts=[];
+                const nodes=document.querySelectorAll('body *');
+                let checked=0;
+                for(const element of nodes) {
+                    if(checked>=1500 || alerts.length>=40) break;
+                    checked++;
+                    const rect=element.getBoundingClientRect();
+                    if(!rect.width || !rect.height) continue;
+                    const style=getComputedStyle(element);
+                    if(style.visibility==='hidden' || style.display==='none')continue;
+                    const entry={tag:element.localName, index:checked-1};
+                    let reason='';
+                    if(element.matches('img:not([alt])')) reason='Imagem sem atributo alt';
+                    else if(element.matches('input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]),textarea,select')
+                      && !element.labels?.length && !element.hasAttribute('aria-label') && !element.hasAttribute('aria-labelledby'))
+                        reason='Campo sem rótulo associado';
+                    else if(element.matches('button,a[href]') && (rect.width<24 || rect.height<24))
+                        reason='Alvo de toque pequeno';
+                    else if(root.scrollWidth>width+1 && (rect.right>width+1 || rect.left < -1))
+                        reason='Possível corte lateral';
+                    if(reason) alerts.push({...entry,reason});
+                }
+                return {width, contentWidth:root.scrollWidth, checked, partial:checked<nodes.length, alerts};
+            """
             "network" -> """
                 return performance.getEntriesByType('resource').slice(-60).reverse().map(e => {
                     let host = '';

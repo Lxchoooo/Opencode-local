@@ -1,0 +1,66 @@
+import assert from "node:assert/strict"
+import fs from "node:fs/promises"
+import os from "node:os"
+import path from "node:path"
+import {rankedText} from "../engine/large-text.ts"
+
+const dir=await fs.mkdtemp(path.join(os.tmpdir(),"rank-tests-"))
+try{
+ const a=path.join(dir,"a"),b=path.join(dir,"b")
+ await Promise.all([fs.mkdir(a),fs.mkdir(b)])
+ const f=path.join(a,"log.txt"),g=path.join(b,"log.txt")
+ const rank=(q,offset,limit)=>rankedText(a,f,q,offset,limit)
+ const section=s=>s+" ".repeat(1024-Buffer.byteLength(s))
+ await fs.writeFile(f,section("catalogo parte cartao artefato _arte arte2")+"arte")
+ assert.deepEqual((await rank("arte")).matches.map(m=>m.byte),[1024])
+ await fs.writeFile(f,section("artefato")+"a".repeat(500)+"arte"+"b".repeat(500))
+ assert.deepEqual((await rank("arte")).matches,[])
+ await fs.writeFile(f,section("id "+". ".repeat(150)+"camada de pedido")+section("pedido de id")+section("Id PÉDIDO"))
+ const r=await rank("id pedido")
+ assert.deepEqual(r.matches.map(m=>m.byte),[2048,1024,0])
+ assert.equal(r.matches[0].score,2)
+ assert.deepEqual((await rank('"id pedido"')).matches.map(m=>m.byte),[2048])
+ await fs.writeFile(f,"fábrica x".repeat(10)+" ".repeat(1024)+"abc abc abc xyz")
+ assert.equal((await rank('"abc abc xyz"')).matches.length,1)
+ await fs.writeFile(f," ".repeat(256*1024-5)+"🧪 validaça\u0303o ANUAL "+" ".repeat(650))
+ const hits=(await rank('"VALIDAÇÃO anual"')).matches
+ assert.equal(hits.length,1)
+ assert(!hits[0].excerpt.includes("�"))
+ const data=await fs.readFile(f)
+ assert.equal(hits[0].excerpt,data.subarray(hits[0].byte,hits[0].byte+Buffer.byteLength(hits[0].excerpt)).toString("utf8"))
+ await fs.writeFile(f,". ".repeat(256)+"erro na camada")
+ await fs.writeFile(g,"erro no segundo chat")
+ const first=await rank("erro")
+ assert.deepEqual(first,await rank("erro"))
+ first.matches[0].excerpt="mutated"
+ assert.equal((await rank("erro")).matches[0].byte,512)
+ assert((await rankedText(b,g,"erro")).matches[0].excerpt.includes("segundo chat"))
+ // Pastas allows explicit external paths. Never reuse the other file’s cached result.
+ const external=await rankedText(b,f,"erro")
+ assert.equal(external.matches[0].byte,512)
+ assert(external.matches[0].excerpt.includes("camada"))
+ assert((await rankedText(b,g,"erro")).matches[0].excerpt.includes("segundo chat"))
+ await fs.writeFile(f,". ".repeat(256)+"erro no pedido")
+ assert((await rank("erro")).matches[0].excerpt.includes("pedido"))
+ await fs.rename(f,path.join(a,"old.txt"))
+ await fs.writeFile(f,"nada aqui")
+ assert.equal((await rank("erro")).matches.length,0)
+ await fs.link(f,path.join(b,"hard.txt"))
+ await assert.rejects(rank("aqui"))
+ await fs.unlink(path.join(b,"hard.txt"))
+ await fs.writeFile(f," ".repeat(508)+"prefixo")
+ assert.equal((await rank("ixo")).matches.length,0)
+ const edge=32*1024*1024
+ const fd=await fs.open(f,"w")
+ await fd.write(" validação anual",edge-5)
+ await fd.close()
+ const one=await rank('"validacao anual"')
+ assert.equal(one.matches.length,1)
+ assert.equal(one.next,edge)
+ assert.equal((await rank('"validacao anual"',one.next)).matches.length,0)
+ const ac=new AbortController()
+ const pending=rankedText(a,f,"teste",0,1,ac.signal)
+ setTimeout(()=>ac.abort(),5)
+ await assert.rejects(pending,err=>err.name==="AbortError")
+ console.log("Busca classificada OK · palavras, frases, pontuação, UTF-8, blocos, paginação, isolamento, cache, arquivo alterado, cancelamento")
+}finally{await fs.rm(dir,{recursive:true,force:true})}

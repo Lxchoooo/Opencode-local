@@ -8,3 +8,4 @@ ADB: Muntashir Al-Islam/libadb-android, chosen Apache-2.0 option (source SPDX du
 SPAKE2: own MIT compatibility/JNI bridge linked to AOSP BoringSSL android-13.0.0_r1 (8e53732cc1f8491dd242e52048bcf40d162e43a0). See BoringSSL.txt for ISC/BSD/OpenSSL/SSLeay/MIT notices. Full source and build recipe supplied. The investigated Java/C ports are not shipped in the APK.
 Conscrypt: Apache-2.0, Bouncy Castle: MIT. Dependency versions in gradle/libs.versions.toml.
 Yhoanes reference and Infinite launcher were studied only. No code, binaries or artwork from them is included in the APK.
+OpenAI Codex CLI 0.179.0 · Copyright OpenAI · Apache License 2.0. Unmodified ARM64 executable from @openai/codex@0.179.0-linux-arm64, distributed as libcodex.so. Local transport and Android integration maintained separately. See Codex-Apache-2.0.txt.

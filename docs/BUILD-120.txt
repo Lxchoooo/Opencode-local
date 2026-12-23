@@ -1,0 +1,16 @@
+OpenCode Local Android · ARM64 · 1.2.0 · 21/12/2026
+
+OpenCode-1.2.0-arm64-local.apk
+Tamanho em bytes 240509557
+SHA-256 do APK 303f86ee7001c264036cc6b0a4d4f60c6568081f9a1f56f153727b93fbb4d783
+SHA-256 do certificado local 313e9a6ab6545b3fd9106b5d260e4f338268c60aca1d89b7ccb73ce7bf7e0a3a
+Assinatura v2 e v3 validada com a mesma chave pública da 1.1.0.
+Pacote ai.opencode.standalone.production, versão 102, Android 13+ (API 33), alvo 37.
+Compilação offline em Linux com Gradle 9.8.2, JDK 21 e toolchain 17, Android SDK 37.1, Build Tools 36.0.0.
+Tarefa :app:assembleOptimized com standaloneProduction e SDK local.
+BUILD SUCCESSFUL in 1m 15s
+455 actionable tasks: 11 executed, 444 up-to-date
+A última compilação foi incremental depois da reconstrução do motor. A verificação local validou a integridade do ZIP, o alinhamento de 16 KiB, 15 bibliotecas ARM64, 8 hashes do runtime e a assinatura.
+O script standalone/local-engine/rebuild.sh gerou um libopencode.so idêntico ao incluído.
+O componente Codex ocupa 127221488 bytes no APK e 309405088 bytes quando extraído.
+A chave privada não está incluída. A assinatura não certifica funcionamento no Android. Consulte PENDENCIAS.md.

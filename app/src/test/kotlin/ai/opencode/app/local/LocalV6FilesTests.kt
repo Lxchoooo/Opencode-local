@@ -59,6 +59,21 @@ class LocalV6FilesTests {
         assertEquals("# Novas regras", files.restore(path).text)
         assertThrows(IllegalArgumentException::class.java) { files.restore("projects/missing.md") }
     }
+    @Test fun keepsLegacyCodexRulesAndUsesAnUnoccupiedAlias() = fixture { _, files ->
+        val store = LocalAgentFiles(files)
+        assertEquals("codex", store.codexId())
+        val agent = store.save(LocalAgentFiles.Agent("", "legacy", "", "", "[]", "Old agent"))
+        store.save(agent.copy(file = "", name = "codex-cli"))
+        val before = files.read(agent.file)
+        files.save(before, before.text.replace("\"legacy\"", "\"codex\""))
+        assertEquals("codex-cli-2", store.codexId())
+        val json = org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents")
+        assertEquals("Old agent", json.getJSONObject("codex").getString("system"))
+        assertEquals("primary", json.getJSONObject("codex-cli-2").getString("mode"))
+        assertEquals("codex", store.read(agent.file).name)
+        assertThrows(IllegalArgumentException::class.java) { store.writeRuntimeConfiguration("codex") }
+    }
+
     @Test fun agentsRoundTripInstructionsModelPermissionsAndOrder() = fixture { _, files ->
         val store = LocalAgentFiles(files)
         val agent = store.save(LocalAgentFiles.Agent("", "Revisor Java", "Inspeciona Java", "opencode/test-model", "[{\"action\":\"bash\",\"resource\":\"*\",\"effect\":\"ask\"}]", "# Java\nPreserve o código original 🦊"))

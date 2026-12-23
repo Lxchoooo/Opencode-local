@@ -297,7 +297,7 @@ private fun AnimatedContentTransitionScope<ResonanceScreen>.pageTransition(
 @Composable
 private fun ResonanceStatusAnnouncement(screen: ResonanceScreen) {
     val status = when (screen.page) {
-        is ResonanceScreen.Page.Pairing -> stringResource(R.string.settings_resonance_pairing)
+        is ResonanceScreen.Page.Pairing -> if (screen.startingLocal) "OpenCode Local" else stringResource(R.string.settings_resonance_pairing)
         ResonanceScreen.Page.Failure -> screen.failureTitle ?: stringResource(R.string.settings_resonance_failure_title)
         else -> null
     }

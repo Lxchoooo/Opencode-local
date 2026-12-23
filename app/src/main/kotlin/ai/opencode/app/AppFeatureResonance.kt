@@ -1,5 +1,6 @@
 package ai.opencode.app
 
+import ai.opencode.app.local.isManagedLocalEngine
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
@@ -230,6 +231,11 @@ internal val AppFeature.State.resonanceScreen: ResonanceScreen
         }
         val pending = pendingPairing
         val screen = ResonanceScreen(
+            startingLocal = when (val phase = connection) {
+                AppFeature.State.Connection.Connecting -> connectionAttempt?.server?.isManagedLocalEngine() ?: true
+                is AppFeature.State.Connection.LoadingHome -> phase.server.isManagedLocalEngine()
+                else -> home?.server?.isManagedLocalEngine() == true
+            },
             mode = resonance.mode,
             camera = resonance.camera,
             isLocked = resonance.lockedCode != null,

@@ -214,7 +214,7 @@ private fun ConnectionCardContent(
     val accessibilityValue = stringResource(
         R.string.settings_connection_card_value_description,
         rememberSettledSpokenWord(presentation.spokenWord),
-        monitor.server.host,
+        monitor.server.connectionLabel,
         monitor.route.title,
     )
     val showServerLabel = stringResource(R.string.settings_connection_show_server_label)
@@ -358,13 +358,13 @@ private fun CardAddress(monitor: ConnectionMonitor, stacked: Boolean) {
     val caption = OpenCodeTextStyles.caption1
     if (stacked) {
         Column(Modifier.padding(top = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(monitor.server.host, style = mono, color = color, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
+            Text(monitor.server.connectionLabel, style = mono, color = color, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
             Text(monitor.route.title, style = caption, color = color, maxLines = 1)
         }
     } else {
         Row(Modifier.padding(top = 1.dp), verticalAlignment = Alignment.Bottom) {
             Text(
-                monitor.server.host,
+                monitor.server.connectionLabel,
                 style = mono,
                 color = color,
                 maxLines = 1,
@@ -642,12 +642,12 @@ fun ServerPage(store: SettingsStore) {
                 SettingsDivider()
                 SettingsRowFrame(Modifier.clearAndSetSemantics {
                     contentDescription = addressLabel
-                    stateDescription = monitor.server.host
+                    stateDescription = monitor.server.connectionLabel
                 }) {
                     LabeledContent(addressLabel, Modifier.weight(1f)) {
                         SelectionContainer {
                             Text(
-                                monitor.server.host,
+                                monitor.server.connectionLabel,
                                 style = SettingsText.title.copy(fontFamily = OpenCodeFonts.monospace),
                                 color = OpenCodeTheme.colors.secondaryText,
                                 maxLines = 1,

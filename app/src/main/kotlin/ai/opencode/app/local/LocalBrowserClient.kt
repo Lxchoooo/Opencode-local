@@ -38,7 +38,7 @@ class LocalBrowserClient(private val context: Context) {
             remote!!.send(Message.obtain(null, REQUEST).apply { replyTo = replies; data = Bundle().apply { putString("id", id); putString("method", method); putString("args", arguments.toString()) } })
             val response = withTimeout(110000) { result.await() }
             check(!response.has("error")) { response.optString("error") }
-            if (method == "browser_close") release()
+            if (method == "browser_close" && response.optBoolean("released")) release()
             response
         } finally { pending.remove(id) }
     }

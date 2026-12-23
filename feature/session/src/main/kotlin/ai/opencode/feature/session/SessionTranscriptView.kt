@@ -722,6 +722,21 @@ object SessionTranscriptView {
                 needsInput = state.hasPendingRequests,
                 key = key,
                 retry = WorkingActivity.retry(visibleItems),
+                currentAction = when (val last=visibleItems.lastOrNull()) {
+                    is OpenCodeTranscriptItem.Tool -> if (last.call.status.rawValue in setOf("running","streaming","waiting"))
+                        when {
+                            "github" in last.call.name.lowercase() -> "GitHub"
+                            "browser_" in last.call.name -> "Navegador"
+                            last.call.isShell -> "Shell"
+                            last.call.name=="search_text" -> "Buscando no arquivo"
+                            last.call.name=="read" -> "Lendo arquivo"
+                            last.call.name in setOf("write","edit","patch") -> "Editando arquivo"
+                            else -> last.call.name.take(24)
+                        } else null
+                    is OpenCodeTranscriptItem.AssistantMarkdown -> if(last.inProgress) "Escrevendo" else null
+                    is OpenCodeTranscriptItem.Reasoning -> if(last.inProgress) "Analisando" else null
+                    else -> null
+                },
                 isHeld = holdsWorking,
             )
         } else {
@@ -873,7 +888,16 @@ fun WorkingIndicator(activity: WorkingActivity, modifier: Modifier = Modifier) {
             }
             Text(activity.title(now), style = style.copy(fontFeatureSettings = "tnum"), color = OpenCodeTheme.colors.secondaryText)
         } else {
-            Text(activity.title, style = style, color = OpenCodeTheme.colors.secondaryText)
+            if(activity.phase==WorkingActivity.Phase.running && !activity.needsInput && !activity.isHeld) {
+                var now by remember(activity.startedAt) { mutableStateOf(AgentActivityClock.now()) }
+                LaunchedEffect(activity.startedAt) {
+                    while (activity.startedAt != null) { delay(1000); now=AgentActivityClock.now() }
+                }
+                val elapsed=activity.startedAt?.let { (now-it).toLong().coerceAtLeast(0) }
+                val label=activity.currentAction ?: activity.title
+                Text(if(elapsed==null) label else "$label · ${elapsed}s", maxLines=1,
+                    style=style.copy(fontFeatureSettings="tnum"),color=OpenCodeTheme.colors.secondaryText)
+            } else Text(activity.title, style = style, color = OpenCodeTheme.colors.secondaryText)
         }
     }
 }

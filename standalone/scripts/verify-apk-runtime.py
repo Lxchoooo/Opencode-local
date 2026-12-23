@@ -41,11 +41,15 @@ def verify(path):
         expected = {}
         for entry in apk.read(MANIFEST).decode("ascii").splitlines():
             name, separator, digest = entry.partition("=")
-            if not separator or name not in RUNTIME or name in expected or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            if not separator or name not in (RUNTIME | {"libcodex.so"}) or name in expected or not re.fullmatch(r"[0-9a-f]{64}", digest):
                 raise ValueError(f"Invalid runtime manifest entry for {name!r}")
             expected[name] = digest
-        if expected.keys() != RUNTIME:
-            raise ValueError(f"Missing runtime libraries: {sorted(RUNTIME - expected.keys())}")
+        if "libcodex.so" in expected:
+            expected_libraries = RUNTIME | {"libcodex.so"}
+        else:
+            expected_libraries = RUNTIME
+        if expected.keys() != expected_libraries:
+            raise ValueError(f"Missing runtime libraries: {sorted(expected_libraries - expected.keys())}")
         if any(name.startswith("lib/") and not name.startswith("lib/arm64-v8a/") for name in entries):
             raise ValueError("Unexpected native ABI in standalone APK")
         prefix = "lib/arm64-v8a/"
@@ -62,7 +66,7 @@ def verify(path):
                     library.seek(0)
                     if hashlib.file_digest(library, "sha256").hexdigest() != expected[name]:
                         raise ValueError(f"Runtime checksum mismatch: {name}")
-    print(f"Verified {len(natives)} aligned ARM64 libraries and {len(RUNTIME)} runtime checksums")
+    print(f"Verified {len(natives)} aligned ARM64 libraries and {len(expected_libraries)} runtime checksums")
 
 
 if __name__ == "__main__":

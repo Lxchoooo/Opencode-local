@@ -44,6 +44,7 @@ function chatModel(model: Record<string, unknown>, id: string) {
   return {
     id,
     name: name.trim(),
+    effort: parameters.includes("reasoning") || parameters.includes("reasoning_effort"),
     capabilities: { input, output, tools: parameters.includes("tools"), temperature: parameters.includes("temperature") },
     limit: { context: limit(model.context_length), output: limit(top?.max_completion_tokens) },
     released: limit(model.created) * 1000,

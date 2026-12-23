@@ -1,0 +1,38 @@
+name: Verify Android 1.1.0 without signing
+on:
+  workflow_dispatch:
+  push:
+    branches: [android/release-1.1.0]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          set -euo pipefail
+          if ! node -e 'process.exit(Number(process.versions.node.split(".")[0])>=24?0:1)'; then
+            export NVM_DIR="$HOME/.nvm"
+            source "$NVM_DIR/nvm.sh"
+            nvm install 24
+          fi
+          bash standalone/scripts/test110.sh
+          test -s "$ANDROID_HOME/licenses/android-sdk-license"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' 'ndk;27.2.12479018' </dev/null
+          bash standalone/scripts/build-production.sh
+      - name: Retain verified unsigned artifact for separate signing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-110-unsigned-arm64
+          path: app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
