@@ -1,0 +1,70 @@
+name: Chat Android emulator
+on:
+  push:
+    branches: [codex/emulator-chat-29-31]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build isolated x86_64 session UI
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
+          mkdir -p .local app/src/debug/kotlin
+          keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug' -keyalg RSA -keysize 2048 -validity 365
+          cp standalone/tests/emulator/ChatProbe.kt app/src/debug/kotlin/
+          sed -i '/<\/application>/i\        <activity android:name="ai.opencode.app.ChatProbe" android:exported="true" />' app/src/main/AndroidManifest.xml
+          sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' settings.gradle.kts build-logic/settings.gradle.kts
+          bash gradlew --no-configuration-cache --max-workers=3 -Dorg.gradle.jvmargs=-Xmx6g -Pkotlin.daemon.jvmargs=-Xmx3g -Pandroid10Compat=true -PstandaloneTestAbi=x86_64 :app:assembleDebug
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: probe
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 1
+          if-no-files-found: error
+  emulator:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 31]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      API: ${{ matrix.api }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Boot AVD and run chat
+        run: |
+          set -eu
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n probe
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-$API;google_apis;x86_64"
+          sdkmanager "emulator" "$image" </dev/null
+          echo no | avdmanager create avd -n chat -k "$image"
+          emulator -avd chat -no-window -no-boot-anim -noaudio -no-snapshot -gpu swiftshader_indirect -memory 2500 >boot.log 2>&1 &
+          trap 'tail -25 boot.log; adb logcat -d -s AndroidRuntime:E ChatProbe:I libc:F | tail -95' EXIT
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell getprop ro.build.version.release
+          adb shell input keyevent 82
+          adb install -r -t *.apk
+          adb logcat -c
+          adb shell am start -W -n ai.opencode.standalone.recovery/ai.opencode.app.ChatProbe
+          sleep 19
+          adb shell pidof ai.opencode.standalone.recovery
+          adb logcat -d -s ChatProbe:I | grep PASS
+          adb shell uiautomator dump /sdcard/probe.xml
+          adb shell cat /sdcard/probe.xml | grep -o 'Resposta local'
