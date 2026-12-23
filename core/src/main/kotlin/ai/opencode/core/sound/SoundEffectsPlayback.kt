@@ -237,7 +237,7 @@ class SoundEffectsPlayback(
                 override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) =
                     center.post(SoundEffectsEvent.RouteChange())
             }, handler)
-            audioManager.addOnModeChangedListener(handler::post) { mode ->
+            if (android.os.Build.VERSION.SDK_INT >= 31) audioManager.addOnModeChangedListener(handler::post) { mode ->
                 center.post(SoundEffectsEvent.Interruption(began = mode != AudioManager.MODE_NORMAL))
             }
             return playback
