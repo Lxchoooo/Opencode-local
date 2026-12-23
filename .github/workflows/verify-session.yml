@@ -35,7 +35,7 @@ jobs:
           python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
           rm -f OpenCode-1.3.0-Pastas-source.zip
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
-      - name: Validar acesso local, pesquisa, conversas e GitHub
+      - name: Validar indicador de atividade nas APIs 29 a 32 e regressões
         run: |
           # Use Google's Central mirror for Robolectric SDKs. Fall back to Central for missing artifacts.
           sed -i '/^[ ]*mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/"); content { includeModule("org.robolectric", "android-all-instrumented") } }' settings.gradle.kts
