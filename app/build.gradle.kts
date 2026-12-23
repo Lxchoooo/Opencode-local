@@ -102,7 +102,7 @@ android {
             }
             if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = "-android10"
             applicationIdSuffix = when {
-                beta2 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b2"
+                beta2 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b2fix1"
                 beta2 -> ".shared.v200b2"
                 version200 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b1"
                 version200 -> ".shared.v200b1"

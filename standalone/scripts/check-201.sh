@@ -20,7 +20,7 @@ v2digests=$(sed -nE 's/^.* certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' <<<
 [[ "$v2digests" == "$expected" ]]
 report=$(aapt2 dump badging "$apk")
 package_line=$(grep '^package:' <<<"$report")
-if [[ "$package_line" == "package: name='ai.opencode.standalone.compat10.v200b2' versionCode='201' versionName='2.0.0-beta.2-android10' "* ]]; then
+if [[ "$package_line" == "package: name='ai.opencode.standalone.compat10.v200b2fix1' versionCode='201' versionName='2.0.0-beta.2-android10' "* ]]; then
   expected_min=29
 elif [[ "$package_line" == "package: name='ai.opencode.standalone.shared.v200b2' versionCode='201' versionName='2.0.0-beta.2' "* ]]; then
   expected_min=33
