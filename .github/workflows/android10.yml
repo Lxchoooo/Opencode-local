@@ -39,9 +39,11 @@ jobs:
           set -euo pipefail
           apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" > badging
-          grep -E '^(package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)' badging
+          grep -E '^(package:|minSdkVersion:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)' badging
           grep -F "package: name='ai.opencode.standalone.compat10' versionCode='103' versionName='1.3.0-android10'" badging
-          grep -Fx "sdkVersion:'29'" badging
+          min_sdk=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$apk")
+          echo "Android minSdk=$min_sdk"
+          test "$min_sdk" = "29"
           grep -Fx "native-code: 'arm64-v8a'" badging
           python3 standalone/scripts/verify-apk-runtime.py "$apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -69,7 +71,9 @@ jobs:
           test -x "$tools/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' </dev/null
           "$tools/aapt2" dump badging app-optimized-unsigned.apk > badging
           grep -F "package: name='ai.opencode.standalone.compat10' versionCode='103' versionName='1.3.0-android10'" badging
-          grep -Fx "sdkVersion:'29'" badging
+          min_sdk=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "app-optimized-unsigned.apk")
+          echo "Android minSdk=$min_sdk"
+          test "$min_sdk" = "29"
           grep -Fx "native-code: 'arm64-v8a'" badging
           if grep -q '^application-debuggable' badging; then exit 1; fi
       - name: Assinar e conferir o certificado
