@@ -1,0 +1,31 @@
+name: Publicar OpenCode 1.3.0 Pastas
+on:
+  push:
+    branches: [github-release-assets-v1.3.0-pastas]
+    paths: ['dist/READY']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'taldoshawn/Opencode-local'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir e publicar os arquivos originais
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target=$(cat READY)
+          [[ "$target" =~ ^[0-9a-f]{40}$ ]]
+          test "$target" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          cat apk.part* > OpenCode-1.3.0-Pastas-arm64.apk
+          cat zip.part* > OpenCode-1.3.0-Pastas-source.zip
+          echo 'ee1b902b4fba304a560f07d8bf9bfe85546ed96a0f6db42011ce0e85d4474264  OpenCode-1.3.0-Pastas-arm64.apk' > SHA256SUMS
+          echo '0983fa8fd313773e3f1c4e925cca98330f45f08102e1dbbb0bd95389c800da38  OpenCode-1.3.0-Pastas-source.zip' >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gh release create v1.3.0-pastas --target "$target" --title "OpenCode Local 1.3.0 · Pastas (ARM64)" --notes-file notas.md --latest OpenCode-1.3.0-Pastas-arm64.apk OpenCode-1.3.0-Pastas-source.zip SHA256SUMS
