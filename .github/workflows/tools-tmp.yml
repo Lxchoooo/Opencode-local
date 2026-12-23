@@ -16,28 +16,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Preparar SDK e inspecionar build-tools
+      - name: Preparar SDK e compilar DEXs de ferramenta
         run: |
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platforms;android-37.1' </dev/null
           BT="$ANDROID_HOME/build-tools/36.0.0"
-          echo "=== BUILD-TOOLS ROOT ==="
-          ls -l "$BT" | head -60
-          echo "=== BUILD-TOOLS LIB ==="
-          ls -l "$BT/lib"
-          echo "=== APKSIGNER SCRIPT ==="
-          sed -n '1,80p' "$BT/apksigner"
-          echo "=== APKSIGNER MANIFEST ==="
-          unzip -p "$BT/lib/apksigner.jar" META-INF/MANIFEST.MF | head -40
-      - name: Compilar DEX de teste
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/hello" "$RUNNER_TEMP/dex"
+          mkdir -p "$RUNNER_TEMP/hello" "$RUNNER_TEMP/hello-dex" "$RUNNER_TEMP/apksigner-dex"
           printf 'public class Hello { public static void main(String[] a){ System.out.println("DEX-OK"); } }\n' > "$RUNNER_TEMP/hello/Hello.java"
           javac -d "$RUNNER_TEMP/hello" "$RUNNER_TEMP/hello/Hello.java"
-          "$ANDROID_HOME/build-tools/36.0.0/d8" --output "$RUNNER_TEMP/dex" "$RUNNER_TEMP/hello/Hello.class"
-          cp "$RUNNER_TEMP/dex/classes.dex" "$RUNNER_TEMP/hello.dex"
-          ls -l "$RUNNER_TEMP/hello.dex"
+          "$BT/d8" --output "$RUNNER_TEMP/hello-dex" "$RUNNER_TEMP/hello/Hello.class"
+          cp "$RUNNER_TEMP/hello-dex/classes.dex" "$RUNNER_TEMP/hello.dex"
+          "$BT/d8" --release --min-api 33 --lib "$ANDROID_HOME/platforms/android-37.1/android.jar" --output "$RUNNER_TEMP/apksigner-dex" "$BT/lib/apksigner.jar" 2>&1 | tee "$RUNNER_TEMP/d8-apksigner.log"
+          test -s "$RUNNER_TEMP/apksigner-dex/classes.dex"
+          cp "$RUNNER_TEMP/apksigner-dex/classes.dex" "$RUNNER_TEMP/apksigner.dex"
+          ls -l "$RUNNER_TEMP/hello.dex" "$RUNNER_TEMP/apksigner.dex"
+          sha256sum "$RUNNER_TEMP/hello.dex" "$RUNNER_TEMP/apksigner.dex"
       - name: Baixar artifact unsigned do preflight
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,4 +46,4 @@ jobs:
         run: |
           set -euo pipefail
           gh release view v1.4.0-unsigned-tmp >/dev/null 2>&1 || gh release create v1.4.0-unsigned-tmp --target "$(git rev-parse HEAD)" --title "TEMP unsigned APKs e tools" --notes "Temporario; sera apagado." --prerelease
-          gh release upload v1.4.0-unsigned-tmp unsigned/* "$RUNNER_TEMP/hello.dex" --clobber
+          gh release upload v1.4.0-unsigned-tmp unsigned/* "$RUNNER_TEMP/hello.dex" "$RUNNER_TEMP/apksigner.dex" --clobber
