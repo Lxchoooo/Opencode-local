@@ -1,5 +1,6 @@
 package ai.opencode.app
 
+import ai.opencode.app.local.LocalAccessSettings
 import ai.opencode.app.local.isManagedLocalEngine
 import ai.opencode.feature.system.LeftToRight
 import ai.opencode.feature.system.NotificationDestination
@@ -18,6 +19,7 @@ import ai.opencode.feature.system.notifications.NotificationPermission
 import ai.opencode.feature.system.notifications.NotificationPermissionClient
 import ai.opencode.feature.voice.VoiceMicrophonePermission
 import android.Manifest
+import android.app.AlertDialog
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
@@ -54,6 +56,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val root: RootStore by viewModels()
     private val store get() = root.store
+    private var pendingStartupAccessPrompt = false
 
     /** The microphone prompt in flight (one at a time; a second ask joins it). */
     private var microphoneRequest: CompletableDeferred<Boolean>? = null
@@ -113,7 +116,10 @@ class MainActivity : ComponentActivity() {
             return
         }
         // Debug lab hooks run before anything reads the store.
-        if (savedInstanceState == null) LabLaunch.apply(intent)
+        if (savedInstanceState == null) {
+            LabLaunch.apply(intent)
+            pendingStartupAccessPrompt = true
+        }
         // The transcript cache decodes off the main thread; the store's first read takes it.
         dependency(TranscriptCachePersistence).prefetch()
         // The window's store: the first window's, or a further window's on its own session.
@@ -137,6 +143,10 @@ class MainActivity : ComponentActivity() {
                         SceneWindows.resumed(root)
                         store.send(AppFeature.Action.PendingSharesRequested)
                         registerPermissionRequesters()
+                        if (pendingStartupAccessPrompt) {
+                            pendingStartupAccessPrompt = false
+                            showStartupAccessPrompt()
+                        }
                     }
                     Lifecycle.Event.ON_PAUSE -> {
                         removeRequesters.forEach { it() }
@@ -166,6 +176,33 @@ class MainActivity : ComponentActivity() {
         followAppearanceNightMode()
         // A recreated activity already handled its launch intent.
         if (savedInstanceState == null) handle(intent)
+    }
+
+    private fun showStartupAccessPrompt() {
+        if (isFinishing || isDestroyed) return
+        val versionCode = BuildConfig.VERSION_CODE
+        val allFiles = LocalAccessSettings.needsAllFilesPrompt()
+        val root = LocalAccessSettings.needsRootNotice(this, versionCode)
+        if (!allFiles && !root) return
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        if (allFiles) {
+            val message = buildString {
+                append(getString(R.string.startup_all_files_message))
+                if (root) append("\n\n").append(getString(R.string.startup_root_message))
+            }
+            dialog.setTitle(R.string.startup_all_files_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.startup_all_files_open) { _, _ -> LocalAccessSettings.openAllFilesSettings(this) }
+                .setNegativeButton(R.string.startup_later, null)
+            if (root) dialog.setNeutralButton(R.string.startup_root_button) { _, _ -> LocalAccessSettings.openRootAccess(this) }
+        } else {
+            dialog.setTitle(R.string.startup_root_title)
+                .setMessage(R.string.startup_root_message)
+                .setPositiveButton(R.string.startup_root_open) { _, _ -> LocalAccessSettings.openRootAccess(this) }
+                .setNegativeButton(R.string.startup_later, null)
+        }
+        if (root) LocalAccessSettings.markRootNotice(this, versionCode)
+        dialog.show()
     }
 
     /**

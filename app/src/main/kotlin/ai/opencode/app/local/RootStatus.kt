@@ -13,13 +13,11 @@ internal class RootStatus(private val timeoutMs: Long = 12000) {
         route: String,
         allowed: () -> Boolean,
         connected: () -> Boolean,
-        limited: () -> Boolean,
         run: suspend (DeviceCommand) -> JSONObject,
     ): JSONObject {
         require(route == "root" || route == "adb_root")
         fun result(state: String): JSONObject {
             val granted = allowed()
-            val restricted = limited()
             val status = when {
                 !granted -> "disabled"
                 route == "adb_root" && !connected() -> "disconnected"
@@ -30,7 +28,6 @@ internal class RootStatus(private val timeoutMs: Long = 12000) {
                 .put("chatAllowed", granted).put("rootVerified", verified)
                 .put("uid", if (verified) 0 else JSONObject.NULL)
                 .put("exit", if (verified) 0 else JSONObject.NULL)
-                .put("diagnosticsOnly", restricted).put("shellAvailable", verified && !restricted)
                 .put("checkedAtMs", System.currentTimeMillis()).put("retryAutomatically", false)
         }
         if (!allowed()) return result("disabled")

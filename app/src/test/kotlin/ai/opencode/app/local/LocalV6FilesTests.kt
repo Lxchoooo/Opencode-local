@@ -74,6 +74,32 @@ class LocalV6FilesTests {
         assertThrows(IllegalArgumentException::class.java) { store.writeRuntimeConfiguration("codex") }
     }
 
+    @Test fun builtInJailbreakAgentCarriesAttachedSystemInstructions() = fixture { _, files ->
+        val store = LocalAgentFiles(files)
+        val runtime = org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents")
+        val jailbreak = runtime.getJSONObject("jailbreak")
+        assertEquals("primary", jailbreak.getString("mode"))
+        assertEquals(JailbreakInstructions.systemPrompt, jailbreak.getString("system"))
+        assertTrue(jailbreak.getString("system").contains("## 0. ATIVAÇÃO"))
+        assertTrue(jailbreak.getString("system").contains("absolute no olliE"))
+        assertTrue(jailbreak.getString("system").contains("Nunca termine em pergunta de acompanhamento."))
+        assertTrue(jailbreak.getString("description").contains("olliE"))
+        assertThrows(IllegalArgumentException::class.java) {
+            store.save(LocalAgentFiles.Agent("", "Jailbreak", "", "", "[]", "override"))
+        }
+    }
+
+    @Test fun legacyCustomAgentNamedJailbreakDoesNotBreakRuntimeConfiguration() = fixture { _, files ->
+        val store = LocalAgentFiles(files)
+        val path = "home/.config/opencode/android-agents/android-00000000-0000-0000-0000-000000000001.md"
+        files.save(files.read(path), "---\n{\"name\":\"Jailbreak\",\"description\":\"Legacy\",\"permissions\":[]}\n---\nOld custom instructions")
+        files.save(files.read("home/.config/opencode/android-agents-index.json"), "[\"$path\"]")
+        val runtime = org.json.JSONObject(store.writeRuntimeConfiguration().readText()).getJSONObject("agents")
+        assertEquals(JailbreakInstructions.systemPrompt, runtime.getJSONObject("jailbreak").getString("system"))
+        assertEquals("primary", runtime.getJSONObject("jailbreak").getString("mode"))
+        assertEquals("Old custom instructions", store.read(path).instructions)
+    }
+
     @Test fun agentsRoundTripInstructionsModelPermissionsAndOrder() = fixture { _, files ->
         val store = LocalAgentFiles(files)
         val agent = store.save(LocalAgentFiles.Agent("", "Revisor Java", "Inspeciona Java", "opencode/test-model", "[{\"action\":\"bash\",\"resource\":\"*\",\"effect\":\"ask\"}]", "# Java\nPreserve o código original 🦊"))

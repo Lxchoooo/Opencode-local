@@ -270,8 +270,7 @@ test("gate tracks the advertised step, call identity and exclusive tools",()=>{
 import {localAccessEvents} from "../engine/guide"
 test("render only matching receipts and never re-use a previous answer",()=>{
   const name="android_device_root_status"
-  const proof={route:"root",chatAllowed:true,status:"verified",rootVerified:true,exit:0,uid:0,
-    diagnosticsOnly:true,shellAvailable:false}
+  const proof={route:"root",chatAllowed:true,status:"verified",rootVerified:true,exit:0,uid:0}
   const req=guided("tem root?")
   req.tools.push({name})
   expect(localAccessEvents(guide(req))?.[0]).toMatchObject({type:"tool-call",name,input:{}})
@@ -283,10 +282,9 @@ test("render only matching receipts and never re-use a previous answer",()=>{
     if(mismatch) r.messages.at(-1)!.content[0].id="other"
     return localAccessEvents(guide(r))?.[1].text
   }
-  expect(answer({})).toContain("Apenas diagnósticos")
-  expect(answer({diagnosticsOnly:false,shellAvailable:true})).toContain("Comandos habilitados")
-  for(const delta of [{uid:2000},{exit:1},{route:"adb_root"},{status:"garbage"},{diagnosticsOnly:false},
-    {chatAllowed:false},{rootVerified:false},{uid:"0"},{shellAvailable:true}]) {
+  expect(answer({})).toContain("Comandos habilitados")
+  for(const delta of [{uid:2000},{exit:1},{route:"adb_root"},{status:"garbage"},
+    {chatAllowed:false},{rootVerified:false},{uid:"0"},{status:"disabled"}]) {
     expect(answer(delta)).toContain("não confirmado")
   }
   expect(answer({},true)).toContain("não confirmado")

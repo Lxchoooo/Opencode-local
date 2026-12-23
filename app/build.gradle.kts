@@ -84,7 +84,12 @@ android {
             val version090 = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
             val version110 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.1.0"
             val version130 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.3.0"
-            if (production) require(!localPreview && (version090 || version110 || version130))
+            val version140 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.4.0"
+            if (production) require(!localPreview && (version090 || version110 || version130 || version140))
+            if (version140) {
+                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "104")
+                require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
+            }
             if (version130) {
                 require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "103")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
@@ -96,7 +101,7 @@ android {
             if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = "-android10"
             applicationIdSuffix = when {
                 providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10"
-                production -> if (version130) ".shared" else ".production"
+                production -> if (version130 || version140) ".shared" else ".production"
                 localPreview -> ".harness"
                 else -> ".recovery"
             }
@@ -104,7 +109,7 @@ android {
                 require((production || localPreview) && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
-            signingConfig = if (version090 || version110 || version130) null else signingConfigs.getByName("debug")
+            signingConfig = if (version090 || version110 || version130 || version140) null else signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = !production
         }

@@ -72,4 +72,13 @@
     <string name="local_settings_error">Action failed</string>
     <string name="local_settings_readonly">Read-only internal file</string>
     <string name="local_settings_nearby">Request local network access (Android 17+)</string>
+    <string name="local_settings_root_open">Open root manager settings</string>
+    <string name="startup_all_files_title">Allow all files access?</string>
+    <string name="startup_all_files_message">OpenCode Local uses All files access to read and edit shared storage: Downloads, documents, pictures and project folders you choose.\n\nWarning: this is broad access to personal files. The agent can read or change them when you ask, and commands can modify or delete data. Android still blocks other apps’ data and Android/data. Grant only if you understand the risk; you can revoke access in Android settings at any time.\n\nRoot commands also require your authorization in the root manager and in Local settings → ADB and root.</string>
+    <string name="startup_all_files_open">Open Android settings</string>
+    <string name="startup_later">Not now</string>
+    <string name="startup_root_button">Root access</string>
+    <string name="startup_root_title">Root access detected</string>
+    <string name="startup_root_message">Root access was detected on this device. Root commands can modify the whole system and erase data. Authorize each request in your root manager (Magisk, KernelSU or APatch) and enable root tools in chat only in Local settings → ADB and root.\n\nThis button opens your root manager settings when installed, or this app’s root settings page.</string>
+    <string name="startup_root_open">Open root settings</string>
 </resources>

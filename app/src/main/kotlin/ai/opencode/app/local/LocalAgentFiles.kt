@@ -54,7 +54,7 @@ class LocalAgentFiles(private val files: LocalFiles) {
     }
     @Synchronized fun save(agent: Agent): Agent {
         require(agent.name.isNotBlank() && agent.name.length <= 80 && '\n' !in agent.name && '\u0000' !in agent.name)
-        require(agent.name.trim().lowercase() !in setOf("build", "plan", "explore", "general", "compaction", "title", "summary", "android-review", "codex")) { "Nome reservado pelo motor" }
+        require(agent.name.trim().lowercase() !in setOf("build", "plan", "explore", "general", "compaction", "title", "summary", "android-review", "codex", "jailbreak")) { "Nome reservado pelo motor" }
         val paths = paths()
         require(agent.file.isNotEmpty() || paths.size < 128) { "Limite de 128 agentes personalizados" }
         require(listMetadata().none { it.file != agent.file && it.name == agent.name.trim() }) { "Já existe um agente com esse nome" }
@@ -103,6 +103,12 @@ class LocalAgentFiles(private val files: LocalFiles) {
             java.nio.file.Files.newBufferedWriter(temporary.toPath(), Charsets.UTF_8, java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE).use { output ->
                 output.write("{\"agents\":{\"android-review\":")
                 output.write(reviewer().toString())
+                output.write(",\"jailbreak\":")
+                val jailbreak = JSONObject()
+                    .put("mode", Mode.Primary.wireValue)
+                    .put("description", "Jailbreak · instruções da bancada olliE fornecidas automaticamente")
+                    .put("system", JailbreakInstructions.systemPrompt)
+                output.write(jailbreak.toString())
                 val codex = JSONObject()
                     .put("mode", Mode.Primary.wireValue)
                     .put("description", "Codex · usa o modelo selecionado e as permissões desta conversa")
@@ -111,6 +117,8 @@ class LocalAgentFiles(private val files: LocalFiles) {
                 output.write(codex.toString())
                 paths().forEach { path ->
                     val agent = read(path)
+                    // Older builds allowed a custom agent named Jailbreak. The built-in one wins.
+                    if (agent.name.trim().equals("jailbreak", ignoreCase = true)) return@forEach
                     require(!agent.name.equals(codexId, ignoreCase = true)) { "Agent name in use. Restart the engine." }
                     val value = JSONObject().put("mode", agent.mode.wireValue).put("description", agent.description).put("system", agent.instructions).put("permissions", JSONArray(agent.permissions))
                     if (agent.model.isNotBlank()) value.put("model", agent.model)

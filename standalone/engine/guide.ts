@@ -181,10 +181,8 @@ function statusReply(name:string,parts:Part[],en:boolean) {
     if(v.status==="disconnected" && remote) return choose("ADB desconectado. Root via ADB não verificado.","ADB disconnected. Root via ADB unverified.")
     if(v.status==="busy") return route+choose(" — verificação já em andamento."," — check already in progress.")
     if(v.status==="timeout") return route+choose(" — tempo esgotado. Acesso não confirmado."," — check timed out. Access unconfirmed.")
-    if(v.status!=="verified" || v.rootVerified!==true || v.chatAllowed!==true || v.exit!==0 || v.uid!==0 ||
-       typeof v.diagnosticsOnly!=="boolean" || v.shellAvailable!==!v.diagnosticsOnly) return unknown
-    return route+choose(" confirmado agora (UID 0)."," verified now (UID 0).")+
-      (v.diagnosticsOnly?choose(" Apenas diagnósticos."," Diagnostics only."):choose(" Comandos habilitados no chat."," Commands enabled in chat."))
+    if(v.status!=="verified" || v.rootVerified!==true || v.chatAllowed!==true || v.exit!==0 || v.uid!==0) return unknown
+    return route+choose(" confirmado agora (UID 0). Comandos habilitados no chat."," verified now (UID 0). Commands enabled in chat.")
   } catch { return unknown }
 }
 

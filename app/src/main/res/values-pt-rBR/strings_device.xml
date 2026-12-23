@@ -72,4 +72,13 @@
     <string name="local_settings_error">A ação falhou</string>
     <string name="local_settings_readonly">Arquivo interno somente para consulta</string>
     <string name="local_settings_nearby">Solicitar acesso à rede local (Android 17+)</string>
+    <string name="local_settings_root_open">Abrir configurações do gerenciador de root</string>
+    <string name="startup_all_files_title">Permitir acesso a todos os arquivos?</string>
+    <string name="startup_all_files_message">O OpenCode Local usa o acesso a todos os arquivos para ler e editar o armazenamento compartilhado: Downloads, documentos, imagens e pastas de projetos escolhidas por você.\n\nAviso: é um acesso amplo a arquivos pessoais. O agente pode lê-los ou alterá-los quando você pedir, e comandos podem modificar ou apagar dados. O Android ainda bloqueia os dados de outros apps e Android/data. Conceda só se entender o risco; você pode revogar o acesso nas configurações do Android a qualquer momento.\n\nComandos root também exigem sua autorização no gerenciador de root e em Configurações locais → ADB e root.</string>
+    <string name="startup_all_files_open">Abrir configurações do Android</string>
+    <string name="startup_later">Agora não</string>
+    <string name="startup_root_button">Acesso root</string>
+    <string name="startup_root_title">Acesso root detectado</string>
+    <string name="startup_root_message">Foi detectado acesso root neste aparelho. Comandos root podem modificar todo o sistema e apagar dados. Autorize cada pedido no seu gerenciador de root (Magisk, KernelSU ou APatch) e ative as ferramentas de root no chat somente em Configurações locais → ADB e root.\n\nEste botão abre as configurações do gerenciador de root quando instalado, ou a página de root deste aplicativo.</string>
+    <string name="startup_root_open">Abrir ajustes de root</string>
 </resources>

@@ -125,7 +125,6 @@ class LocalSettingsActivity : ComponentActivity() {
     }
     private var connected by mutableStateOf(false)
     private val bridge by lazy { dependency(LocalDeviceBridge) }
-    private var diagnosticsOnly by mutableStateOf(true)
     private var codexReport by mutableStateOf("")
     private var adbChat by mutableStateOf(false)
     private var rootChat by mutableStateOf(false)
@@ -235,7 +234,7 @@ class LocalSettingsActivity : ComponentActivity() {
         intent.getStringExtra("editPath")?.let { path -> openEditor(path) }
         setContent { OpenCodeAppTheme { SettingsContent() } }
     }
-    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; diagnosticsOnly = bridge.diagnosticsOnly; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
+    override fun onResume() { super.onResume(); refreshAccess(); connected = adb.connected; adbChat = bridge.allowAdb; rootChat = bridge.allowRoot; adbRootChat = bridge.allowAdbRoot }
     private fun refreshAccess() {
         storageGranted = (android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager())
         grants = contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
@@ -295,7 +294,7 @@ class LocalSettingsActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun SettingsContent() {
         var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..13 } ?: -1) }
-        var rootReceipt by remember(page, rootChat, diagnosticsOnly) { mutableStateOf("") }
+        var rootReceipt by remember(page, rootChat) { mutableStateOf("") }
         val research = remember { Research(this) }
         var researchEnabled by remember { mutableStateOf(research.enabled) }
         var english by remember { mutableStateOf(research.language == "en") }
@@ -414,7 +413,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 val summary = when (index) {
                                                     7 -> defaultModel.ifBlank { null }
                                                     2 -> project
-                                                    3 -> getString(if (diagnosticsOnly) R.string.oc_diagnostic else R.string.oc_commands)
                                                     5 -> MemoryBudget.level.value.name
                                                     else -> null
                                                 }
@@ -479,7 +477,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 SettingsRow(title = getString(R.string.local_settings_all_files), symbol = null, value = getString(if (storageGranted) R.string.local_settings_granted else R.string.local_settings_denied))
                                                 Note(R.string.local_settings_all_files_note)
                                                 Action(R.string.local_settings_grant_storage) {
-                                                    launchSettings(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                                                    LocalAccessSettings.openAllFilesSettings(this@LocalSettingsActivity)
                                                 }
                                             }
                                             Action(R.string.local_settings_app_permissions) { launchSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
@@ -583,12 +581,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_agents_apply) { operation { output = if (dependency(LocalEngineClient).reload()) "Configuração recarregada" else "Motor parado" } }
                                         }
                                         3 -> {
-                                            SettingsToggleRow(title = getString(R.string.vision_diagnostics),
-                                                checked = diagnosticsOnly, onCheckedChange = {
-                                                    bridge.diagnosticsOnly = it
-                                                    diagnosticsOnly = it
-                                                })
-                                            Note(R.string.vision_diagnostics_note)
                                             Action(R.string.vision_overview, !busy) {
                                                 val report = DeviceCommand.overview(this@LocalSettingsActivity)
                                                 output = getString(R.string.vision_resources, report.optLong("ramAvailableMiB"),
@@ -596,8 +588,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                                     report.optString("budget"),report.optString("batteryPercent","–"))
                                             }
                                             Action(R.string.vision_revoke) {
-                                                diagnosticsOnly = true
-                                                bridge.diagnosticsOnly = true
                                                 bridge.allowAdb = false
                                                 bridge.allowRoot = false
                                                 adbChat = false
@@ -647,6 +637,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                             SettingsRow(title = getString(R.string.local_settings_root), symbol = null)
                                             Note(R.string.local_settings_root_note)
                                             Text(getString(if (rootVerified) R.string.local_settings_root_verified else R.string.local_settings_root_unverified))
+                                            Action(R.string.local_settings_root_open) { LocalAccessSettings.openRootSettings(this@LocalSettingsActivity) }
                                             Action(R.string.local_settings_magisk) {
                                                 val intent = packageManager.getLaunchIntentForPackage("com.topjohnwu.magisk")
                                                 if (intent == null) status = "Magisk não encontrado. Se estiver oculto, abra o gerenciador manualmente." else launchSettings(intent)
@@ -667,7 +658,6 @@ class LocalSettingsActivity : ComponentActivity() {
                                                     rootReceipt = getString(when {
                                                         !bridge.allowRoot || receipt.optString("status") == "disabled" -> R.string.oc_root_off
                                                         !receipt.optBoolean("rootVerified") -> R.string.oc_root_unknown
-                                                        receipt.optBoolean("diagnosticsOnly") -> R.string.oc_root_limited
                                                         else -> R.string.oc_root_on
                                                     })
                                                 }

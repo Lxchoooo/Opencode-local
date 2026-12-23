@@ -319,7 +319,7 @@ class LocalDeviceBridgeTests {
         val status = RootStatus()
         suspend fun query(route: String = "root", allowed: Boolean = true, connected: Boolean = true,
                           uid: Int = 0, output: String = "0", exit: Int = 0): JSONObject =
-            status.check(route,{ allowed },{ connected },{ true }) { command ->
+            status.check(route,{ allowed },{ connected }) { command ->
                 hits++
                 assertEquals(route,command.route)
                 assertTrue(command.script.contains("/system/bin/id -u"))
@@ -333,9 +333,10 @@ class LocalDeviceBridgeTests {
         assertFalse(query(exit=1).getBoolean("rootVerified"))
         assertFalse(query(output="secret").toString().contains("secret"))
         assertEquals("verified",query(output="0\n").getString("status"))
-        assertFalse(query("adb_root").getBoolean("shellAvailable"))
+        assertFalse(query("adb_root").has("diagnosticsOnly"))
+        assertFalse(query("adb_root").has("shellAvailable"))
         assertEquals(5,hits)
-        val overdue = RootStatus(10).check("root",{true},{true},{false}) { kotlinx.coroutines.delay(2000); JSONObject() }
+        val overdue = RootStatus(10).check("root",{true},{true}) { kotlinx.coroutines.delay(2000); JSONObject() }
         assertEquals("timeout",overdue.getString("status"))
     }
 
@@ -463,9 +464,7 @@ class LocalDeviceBridgeTests {
                 .getJSONObject("result")
             suspend fun status() = JSONObject(call("adb_status").getJSONArray("content").getJSONObject(0).getString("text"))
             assertFalse(bridge.allowAdb)
-            assertTrue(bridge.diagnosticsOnly)
-            assertTrue(call("adb_shell").toString().contains("Only fixed"))
-            bridge.diagnosticsOnly = false
+            assertTrue(call("adb_shell").getBoolean("isError"))
             bridge.allowRoot = false
             bridge.allowAdb = true
             bridge.allowAdbRoot = true
@@ -512,7 +511,6 @@ class LocalDeviceBridgeTests {
             val status = JSONObject(call("adb_status").getJSONArray("content").getJSONObject(0).getString("text"))
             assertFalse(status.getBoolean("connected")); assertFalse(status.getBoolean("rootChatAllowed"))
             assertTrue(call("adb_shell").getBoolean("isError"))
-            bridge.diagnosticsOnly = false
             bridge.allowAdb = false
             assertTrue(call("adb_shell").getJSONArray("content").getJSONObject(0).getString("text").contains("desativado"))
             assertTrue(call("root_shell").getBoolean("isError"))
