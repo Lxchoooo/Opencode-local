@@ -14,7 +14,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 internal object LocalSessionImport {
-    private const val maxBytes = 8 * 1024 * 1024
+    private val maxBytes get() = (Runtime.getRuntime().maxMemory() / 12).coerceAtMost(Int.MAX_VALUE.toLong() - 1).toInt()
     private val jsonSessionID = Regex("ses_[A-Za-z0-9]{1,128}")
     private val roles = Regex("^## (User|Assistant|Shell|Usuário|Assistente)[ \\t]*$")
     private val fences = Regex("^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -22,7 +22,9 @@ internal object LocalSessionImport {
     class Invalid : Exception()
     class TooLarge : Exception()
 
-    fun read(input: InputStream): String {
+    fun read(input: InputStream): String = readBounded(input, maxBytes)
+
+    fun readBounded(input: InputStream, maxBytes: Int): String {
         val bytes = input.readUpToCompat(maxBytes + 1)
         if (bytes.size > maxBytes) throw TooLarge()
         return try {
@@ -39,10 +41,9 @@ internal object LocalSessionImport {
         val id = sourceInfo.string("id") ?: throw Invalid()
         if (!jsonSessionID.matches(id)) throw Invalid()
         val sourceMessages = transfer["messages"] as? JsonArray ?: throw Invalid()
-        if ((transfer["transcriptVersion"] as? JsonPrimitive)?.content == "2" ||
-            !sourceInfo.containsKey("tokens")) {
-            val stamp = System.currentTimeMillis()
-            val seed = MessageDigest.getInstance("SHA-256").digest((directory + "\n" + text).encodeToByteArray())
+        if ((transfer["transcriptVersion"] as? JsonPrimitive)?.content == "2") {
+            val stamp = ((sourceInfo["time"] as? JsonObject)?.get("created") as? JsonPrimitive)?.content?.toLongOrNull() ?: System.currentTimeMillis()
+            val seed = MessageDigest.getInstance("SHA-256").digest((directory + "\n" + transfer.toString()).encodeToByteArray())
                 .take(16).joinToString("") { "%02x".format(it) }
             val base = markdown("Histórico", sourceInfo.string("title") ?: "Chat", directory, stamp)
             val info = JsonObject((base["info"] as JsonObject) + ("id" to JsonPrimitive("ses_$seed")))

@@ -9,6 +9,17 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LocalSessionImportTests {
+    @Test fun exportedCommandsAreOnlyHistory() {
+        val input = """{"data":{"info":{"id":"ses_ab","title":"Projeto"},"messages":[{"type":"user","text":"oi"},{"type":"shell","command":"git status","output":{"output":"clean"}},{"type":"assistant","content":[{"type":"text","text":"ok"}]}]}}"""
+        val exported = ai.opencode.feature.session.ExportPrivacy.encoded(input.encodeToByteArray())
+        val imported = LocalSessionImport.json(exported.decodeToString(),"/projects/target")
+        val rows = imported.getValue("messages").jsonArray
+        assertEquals(3,rows.size)
+        assertEquals("assistant",rows[1].jsonObject.getValue("type").jsonPrimitive.content)
+        assertEquals("$ git status\\nclean".replace("\\n","\n"),rows[1].jsonObject.getValue("content").jsonArray[0].jsonObject.getValue("text").jsonPrimitive.content)
+        assertEquals("/projects/target",imported.getValue("location").jsonObject.getValue("directory").jsonPrimitive.content)
+    }
+
     @Test fun importsBothJsonExportShapesWithoutTransferringPrivileges() {
         val export = """{"info":{"id":"ses_export","title":"Conversa","permissions":[],"parentID":"ses_old",
             "location":{"directory":"/other"}},"messages":[{"id":"msg_user","type":"user","text":"olá"},
@@ -69,7 +80,7 @@ class LocalSessionImportTests {
     @Test fun enforcesUtf8AndSizeBeforeParsing() {
         assertEquals("olá", LocalSessionImport.read("\uFEFFolá".byteInputStream()))
         assertThrows(LocalSessionImport.Invalid::class.java) { LocalSessionImport.read(byteArrayOf(0xff.toByte()).inputStream()) }
-        assertThrows(LocalSessionImport.TooLarge::class.java) { LocalSessionImport.read(ByteArray(8 * 1024 * 1024 + 1).inputStream()) }
+        assertThrows(LocalSessionImport.TooLarge::class.java) { LocalSessionImport.readBounded(ByteArray(9).inputStream(),8) }
         assertThrows(LocalSessionImport.Invalid::class.java) { LocalSessionImport.json("{}", "/projects/default") }
     }
 }

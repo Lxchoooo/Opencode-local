@@ -63,7 +63,7 @@
     <string name="local_settings_import_markdown">Importar conversa em Markdown</string>
     <string name="local_settings_import_done">Conversa %1$s importada para o projeto %2$s.</string>
     <string name="local_settings_import_invalid">O arquivo não é uma conversa UTF-8 compatível.</string>
-    <string name="local_settings_import_size">Selecione um arquivo de até 8 MiB.</string>
+    <string name="local_settings_import_size">A conversa excede a memória disponível para importação neste aparelho.</string>
     <string name="local_settings_import_duplicate">Esta conversa já foi importada.</string>
     <string name="local_settings_export_note">Os dados internos das ferramentas são omitidos e as credenciais conhecidas são ocultadas. Revise as mensagens antes de compartilhar. A exportação não permite restaurar o chat completo.</string>
     <string name="local_settings_ready">Pronto</string>

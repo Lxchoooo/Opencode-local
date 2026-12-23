@@ -573,6 +573,11 @@ internal fun SessionFeature.submit(
     // Like a chat app, sending reads everything above it.
     next = settled.noteOwnSend()
     // The composer's model as it is now, even for a retry: a pick made since the send failed goes with it.
+    val routed = if (!next.isRunning && next.session == null && page == null &&
+        SessionTools.local?.accepts?.invoke(next.server) == true) {
+        LocalModelRouter.choose(next.models, next.currentModel, text, attachments.map { it.mime.substringBefore('/') }.toSet(), isRetry)
+    } else null
+    if (routed != null) next = next.copy(currentModel = routed)
     val model = next.sendModel
     val agent = if (next.agentSelection.isEnabled.value) next.sendAgent else null
     // Every send before the session exists goes to the one its first send creates.

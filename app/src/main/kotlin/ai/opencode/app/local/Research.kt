@@ -79,6 +79,36 @@ internal class Research(context: Context) {
         finally { c.disconnect() }
     }
 
+    suspend fun pages(query: String): JSONObject = withContext(Dispatchers.IO) {
+        val found = search(query).getJSONArray("results")
+        val lang = language
+        if (found.length() == 0) return@withContext JSONObject().put("pages",found)
+        val ids = (0 until minOf(found.length(),4)).map {
+            val url = found.getJSONObject(it).getString("url")
+            require(url.startsWith("https://$lang.wikipedia.org/?curid="))
+            url.substringAfter("curid=").toLong()
+        }
+        check(enabled)
+        val connection = URL("https://$lang.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exintro=1&explaintext=1&exlimit=4&pageids=" + ids.joinToString("%7C")).openConnection(Proxy.NO_PROXY) as HttpURLConnection
+        try {
+            connection.connectTimeout = 8000
+            connection.readTimeout = 20000
+            connection.instanceFollowRedirects = false
+            connection.setRequestProperty("User-Agent","OpenCodeLocal/2.0 (https://github.com/taldoshawn/Opencode-local)")
+            check(connection.responseCode == 200)
+            val bytes = connection.inputStream.use { it.readUpToCompat(524289) }
+            check(bytes.size <= 524288 && enabled && lang == language)
+            val source = JSONObject(bytes.decodeToString()).getJSONObject("query").getJSONObject("pages")
+            val pages = JSONArray()
+            ids.forEachIndexed { index,id ->
+                val row = found.getJSONObject(index)
+                row.put("untrustedIntroduction",source.optJSONObject(id.toString())?.optString("extract")?.take(4000).orEmpty())
+                pages.put(row)
+            }
+            JSONObject().put("pages",pages)
+        } finally { connection.disconnect() }
+    }
+
     suspend fun search(query: String): JSONObject = withContext(Dispatchers.IO) {
         check(enabled) { "Pesquisa opcional desativada nas configurações" }
         require(query.length in 1..240 && query.isNotBlank() && query.none { it.isISOControl() })

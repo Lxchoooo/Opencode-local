@@ -36,6 +36,16 @@ internal class LocalIntegrations(private val files: LocalFiles) {
             val mcp=config.optJSONObject("mcp") ?: JSONObject()
             require(!mcp.has("servers") || mcp.optJSONObject("servers")!=null)
             val servers=mcp.optJSONObject("servers") ?: JSONObject()
+            val existing = servers.optJSONObject(name)
+            val github = name == "github" && url.trimEnd('/') in setOf("https://api.githubcopilot.com/mcp/x/all", "https://api.githubcopilot.com/mcp")
+            if (github) require(token.matches(Regex("[a-zA-Z0-9_.-]+")))
+            if (github && existing != null && existing.optString("type") == "remote" &&
+                existing.optString("url").trimEnd('/') in setOf("https://api.githubcopilot.com/mcp/x/all", "https://api.githubcopilot.com/mcp")) {
+                val headers = existing.optJSONObject("headers") ?: JSONObject()
+                existing.put("url", url).put("enabled", true).put("oauth", false)
+                    .put("headers", headers.put("Authorization", "Bearer " + token))
+                return@update
+            }
             require(!servers.has(name)) { "Já existe um servidor com esse nome. Edite o JSON para alterar." }
             val server=JSONObject().put("type","remote").put("url",url)
             if(token.isNotBlank()) server.put("oauth",false).put("headers",JSONObject().put("Authorization","Bearer "+token))
@@ -79,6 +89,9 @@ internal class LocalIntegrations(private val files: LocalFiles) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
+    val routingPrefs = remember { context.getSharedPreferences("local-routing", android.content.Context.MODE_PRIVATE) }
+    var routing by remember { mutableStateOf(routingPrefs.getBoolean("enabled", false)) }
+    var repository by remember { mutableStateOf("") }
     var plugin by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
@@ -102,7 +115,7 @@ internal class LocalIntegrations(private val files: LocalFiles) {
     }
     LazyColumn(contentPadding=PaddingValues(bottom=24.dp)) {
         item { SettingsSection(header=copy.getValue("integration_copy_3"),description=copy.getValue("integration_copy_4")) {
-            SettingsButtonRow(title=copy.getValue("integration_copy_5"),enabled=!busy,onClick={name="github";url="https://api.githubcopilot.com/mcp/x/all"})
+            SettingsButtonRow(title=copy.getValue("integration_copy_5"),enabled=!busy,onClick={name="github";url="https://api.githubcopilot.com/mcp/";token="";message=""})
             SettingsButtonRow(title=copy.getValue("integration_copy_6"),enabled=!busy,onClick={
                 context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/settings/personal-access-tokens/new")))
             })
@@ -111,13 +124,36 @@ internal class LocalIntegrations(private val files: LocalFiles) {
             OpenCodeTextField(url,{url=it},label=copy.getValue("integration_copy_9"),modifier=Modifier.fillMaxWidth().padding(16.dp))
             OpenCodeTextField(token,{token=it},label=copy.getValue("integration_copy_10"),visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(16.dp))
             SettingsRow(title=copy.getValue("integration_copy_11"),symbol=null,showsChevron=false)
-            SettingsButtonRow(title=copy.getValue("integration_copy_12"),enabled=!busy&&name.isNotBlank()&&url.isNotBlank(),onClick={val n=name;val u=url;val t=token;save { service.remote(n,u,t) }})
+            SettingsButtonRow(title=copy.getValue("integration_copy_12"),enabled=!busy&&name.isNotBlank()&&url.isNotBlank(),onClick={val n=name.trim();val u=url.trim();val t=token.trim().removePrefix("Bearer ").trim();save { service.remote(n,u,t) }})
+        } }
+        item { SettingsSection(header="Modelo automático", description="Em novos chats, escolhe modelos com custo de tokens zero no provedor selecionado conforme tarefa, anexos e memória. Se nenhum servir, mantém sua escolha. Para fixar um modelo, desative esta opção.") {
+            SettingsButtonRow(title=if (routing) "Desativar seleção automática" else "Ativar seleção automática",enabled=!busy,onClick={
+                routing = !routing
+                routingPrefs.edit().putBoolean("enabled", routing).apply()
+                ai.opencode.feature.session.LocalModelRouter.enabled = routing
+            })
+        } }
+        item { SettingsSection(header="GitHub",description="Para renovar a conexão, selecione GitHub e salve o novo token. Teste o acesso de leitura com a conexão salva.") {
+            OpenCodeTextField(repository,{repository=it},label="dono/repositório ou link do GitHub",modifier=Modifier.fillMaxWidth().padding(16.dp))
+            SettingsButtonRow(title="Testar acesso ao repositório",enabled=!busy && repository.isNotBlank(),onClick={
+                val target = repository.trim()
+                busy = true
+                message = "Consultando GitHub…"
+                scope.launch {
+                    try {
+                        message = withContext(Dispatchers.IO) { GithubRunReader(device.files).checkRepository(target) }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { message = "Falha de conexão. Confira a rede e tente novamente." }
+                    finally { busy = false }
+                }
+            })
+            if(message.isNotBlank()) SettingsRow(title=message,symbol=null,showsChevron=false)
         } }
         item { SettingsSection(header=copy.getValue("integration_copy_13"),description=copy.getValue("integration_copy_14")) {
             OpenCodeTextField(plugin,{plugin=it},label=copy.getValue("integration_copy_15"),modifier=Modifier.fillMaxWidth().padding(16.dp))
             SettingsButtonRow(title=copy.getValue("integration_copy_16"),enabled=!busy&&plugin.isNotBlank(),onClick={val p=plugin;save { service.addPlugin(p) }})
             SettingsButtonRow(title=copy.getValue("integration_copy_17"),enabled=!busy,onClick={edit(device.globalConfig())})
-            if(message.isNotBlank()) SettingsRow(title=message,symbol=null,showsChevron=false)
+
         } }
     }
 }

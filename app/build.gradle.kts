@@ -17,7 +17,7 @@ android {
     testBuildType = providers.gradleProperty("standaloneTestBuildType").getOrElse("debug")
     defaultConfig {
         applicationId = "ai.opencode.standalone"
-        manifestPlaceholders["appLabelResource"] = if (providers.gradleProperty("android10Compat").orNull == "true") "OpenCode Local 10+" else "@string/app_local_app_name"
+        manifestPlaceholders["appLabelResource"] = if (providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.1") { if (providers.gradleProperty("android10Compat").orNull == "true") "OpenCode 2β 10+" else "OpenCode 2β 13+" } else if (providers.gradleProperty("android10Compat").orNull == "true") "OpenCode Local 10+" else "@string/app_local_app_name"
         buildConfigField("String", "STANDALONE_ABI", "\"${providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a")}\"")
         ndk { abiFilters += providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") }
         // CI stamps builds so testers can tell them apart: the version code (each build installs
@@ -84,10 +84,11 @@ android {
             val version090 = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
             val version110 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.1.0"
             val version130 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.3.0"
+            val version200 = providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.1"
             val version140 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.4.0"
-            if (production) require(!localPreview && (version090 || version110 || version130 || version140))
-            if (version140) {
-                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "104")
+            if (production) require(!localPreview && (version090 || version110 || version130 || version140 || version200))
+            if (version140 || version200) {
+                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == (if (version200) "200" else "104"))
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
             if (version130) {
@@ -100,8 +101,10 @@ android {
             }
             if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = "-android10"
             applicationIdSuffix = when {
+                version200 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b1"
+                version200 -> ".shared.v200b1"
                 providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10"
-                production -> if (version130 || version140) ".shared" else ".production"
+                production -> if (version130 || version140 || version200) ".shared" else ".production"
                 localPreview -> ".harness"
                 else -> ".recovery"
             }
@@ -109,7 +112,7 @@ android {
                 require((production || localPreview) && providers.environmentVariable("OC_VERSION_CODE").orNull == "89")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
-            signingConfig = if (version090 || version110 || version130 || version140) null else signingConfigs.getByName("debug")
+            signingConfig = if (version090 || version110 || version130 || version140 || version200) null else signingConfigs.getByName("debug")
             isDebuggable = false
             isProfileable = !production
         }

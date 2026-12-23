@@ -27,6 +27,35 @@ internal class GithubRunReader(private val files: LocalFiles) {
         }?.optJSONObject("headers")?.optString("Authorization")?.takeIf { it.matches(Regex("Bearer [a-zA-Z0-9_.-]+")) }
     }
 
+    fun checkRepository(input: String): String {
+        val repo = input.removePrefix("https://github.com/").trimEnd('/').removeSuffix(".git")
+        if (!Regex("[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}").matches(repo))
+            return "Informe dono/repositório ou o link da página inicial do repositório."
+        val auth = authorization() ?: return "Salve o token do GitHub primeiro e confira se a integração está ativa."
+        val request = URL("https://api.github.com/repos/$repo").openConnection() as HttpsURLConnection
+        try {
+            request.instanceFollowRedirects = false
+            request.useCaches = false
+            request.connectTimeout = 8000
+            request.readTimeout = 12000
+            request.setRequestProperty("Accept","application/vnd.github+json")
+            request.setRequestProperty("Authorization",auth)
+            return when (request.responseCode) {
+                200 -> {
+                    val bytes = request.inputStream.use { it.readUpToCompat(262144) }
+                    val data = org.json.JSONObject(bytes.toString(Charsets.UTF_8))
+                    "Metadados acessíveis · " + data.getString("full_name") + " · branch " + data.optString("default_branch", "—")
+                }
+                301, 302, 307, 308 -> "Repositório movido. Use o novo link."
+                401 -> "Token inválido ou expirado. Salve um novo token."
+                403, 429 -> retryAfter(request)?.let { "Limite do GitHub. Tente em " + (it / 1000) + " s." }
+                    ?: "Acesso negado. Confira as permissões e a aprovação da organização."
+                404 -> "Confira o nome e se o token inclui este repositório."
+                else -> "GitHub respondeu com HTTP " + request.responseCode
+            }
+        } finally { request.disconnect() }
+    }
+
     suspend fun read(resource: String): String = withContext(Dispatchers.IO) {
         require(Regex("/repos/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/actions/runs/[0-9]{1,20}(/(?:jobs|artifacts)\\?per_page=25&page=[1-8])?").matches(resource))
         val auth = authorization()

@@ -109,7 +109,7 @@ private class EngineOwner(private val context: Context) {
             when (value) {
                 is JSONObject -> value.keys().forEach { key ->
                     val item = value.opt(key)
-                    if (item is String && Regex("(?i)authorization|token|secret|passw|api[-_]?key|cookie").containsMatchIn(key)) {
+                    if (item is String && Regex("(?i)authorization|token|secret|passw|api[-_]?key|cookie|credential|private[-_]?key|access[-_]?key|session[-_]?id").containsMatchIn(key)) {
                         secrets.add(item)
                         secrets.add(item.substringAfter(' '))
                     } else visit(item,depth+1)
@@ -191,6 +191,8 @@ private class EngineOwner(private val context: Context) {
             harnessEffort.value = settings.readHarnessEffort()
             val workspace = WorkspaceRoot(File(root, "projects")).project(settings.project)
             runCatching { MemoryBudget.refresh(context) }
+            ai.opencode.feature.session.LocalModelRouter.enabled = context.getSharedPreferences("local-routing", Context.MODE_PRIVATE).getBoolean("enabled", false)
+            ai.opencode.feature.session.LocalModelRouter.economy = MemoryBudget.level.value <= ResourceLevel.Economy
             val instructionConfig = settings.prepareInstructions(workspace)
             val agentFiles = LocalAgentFiles(settings.files)
             val alias = agentFiles.codexId()

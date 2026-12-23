@@ -103,6 +103,18 @@ class LocalAgentFiles(private val files: LocalFiles) {
             java.nio.file.Files.newBufferedWriter(temporary.toPath(), Charsets.UTF_8, java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE).use { output ->
                 output.write("{\"agents\":{\"android-review\":")
                 output.write(reviewer().toString())
+                val taken = listMetadata().map { it.name.lowercase() }.toSet()
+                for ((role, purpose) in mapOf(
+                    "android-investigator" to "Localize causa e dependências com referências a arquivos e linhas.",
+                    "android-tester" to "Proponha casos de teste reproduzíveis, analise falhas e indique lacunas. Não alegue execução.",
+                    "android-optimizer" to "Procure gargalos de RAM, CPU e tokens. Dê prioridades e métricas para validação.",
+                    "android-programmer" to "Desenhe um patch mínimo com arquivos afetados, invariantes e tratamento de erros."
+                )) {
+                    if (role in taken) continue
+                    val spec = reviewer().put("description", purpose)
+                        .put("system", purpose + " Somente leitura. Devolva evidência e próximos passos em até 600 tokens. Não delegue.")
+                    output.write("," + JSONObject.quote(role) + ":" + spec.toString())
+                }
                 output.write(",\"jailbreak\":")
                 val jailbreak = JSONObject()
                     .put("mode", Mode.Primary.wireValue)
