@@ -6,7 +6,7 @@ Work with a coding agent, editor and terminal on an ARM64 device running Android
 
 Open the APK to install it. Both editions are version 1.4.0 (versionCode 104) and require ARM64. The Android 10+ build installs separately as OpenCode Local 10+ (`ai.opencode.standalone.compat10`); the original uses `ai.opencode.standalone.shared` and requires Android 13.
 
-**Updating Android 10+** · The 1.3.0 compatibility APK used a one-time signing key that was discarded. Version 1.4.0 uses the production key, so it cannot update over 1.3.0 compat10. Export your projects, uninstall the old Android 10+ app and install 1.4.0; uninstalling removes its private data. Android 13+ keeps its package ID and production signing key from 1.3.0.
+**Updating to 1.4.0** · Version 1.4.0 uses a new signing key generated exclusively for this release. Therefore neither 1.4.0 APK can update over a 1.3.0 APK, including on Android 13+. Export your projects, uninstall the old app and install 1.4.0; uninstalling removes its private data. The new public certificate and its SHA-256 are attached to the [1.4.0 release](https://github.com/taldoshawn/Opencode-local/releases/tag/v1.4.0).
 
 Version 1.4.0 adds the built-in **Jailbreak** agent with the supplied instructions automatically, a startup notice explaining All Files Access with a settings shortcut, a root-detected notice and root-manager settings button, and removes the diagnostics-only restriction from authorized ADB and root routes.
 

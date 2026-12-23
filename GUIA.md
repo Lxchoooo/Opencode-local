@@ -25,7 +25,7 @@ Versão **1.4.0**, código interno **104**, para Android 13 ou superior em ARM64
 - **Aviso inicial de armazenamento**: riscos claros, caminho em Configurações do Android e botão para abrir a permissão; o Android 10 não mostra esse aviso porque a permissão especial não se aplica do mesmo modo.
 - **Root visível**: aviso no início quando um gerenciador conhecido está presente e atalho nas configurações locais. A detecção é apenas um aviso; a autorização real continua no gerenciador de root.
 - **Sem limite de diagnóstico**: a opção que restringia ADB e root a diagnósticos foi removida do app. As rotas autorizadas executam comandos arbitrários; as permissões e os botões explícitos continuam obrigatórios.
-- **Assinatura de produção**: as duas edições 1.4.0 usam a chave de produção. O 13+ atualiza por cima do 1.3.0; o 10+ 1.4.0 precisa de exportação, desinstalação do 1.3.0 e instalação limpa porque a chave anterior era descartável.
+- **Assinatura nova**: as duas edições 1.4.0 usam uma chave gerada exclusivamente nesta versão. Nenhum dos APKs 1.4.0 atualiza por cima dos APKs 1.3.0, inclusive no Android 13+; exporte os projetos, desinstale a versão antiga e instale a 1.4.0. O certificado público e o SHA-256 estão anexados à versão.
 
 ## Como usar os projetos
 
@@ -58,11 +58,11 @@ python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
 bash standalone/scripts/build-local.sh
 ```
 
-O script valida as oito bibliotecas e gera `app/build/outputs/apk/optimized/app-optimized-unsigned.apk` para Android 13+. Para Android 10 a 12, acrescente `-Pandroid10Compat=true`. No GitHub Actions, o fluxo **OpenCode 1.4.0 ARM64 · Produção assinada** compila as duas edições, assina com a chave de produção, confere os manifestos, o runtime e o alinhamento e publica a versão `v1.4.0` com APKs, checksums e documentação.
+O script valida as oito bibliotecas e gera `app/build/outputs/apk/optimized/app-optimized-unsigned.apk` para Android 13+. Para Android 10 a 12, acrescente `-Pandroid10Compat=true`. No GitHub Actions, o fluxo **OpenCode 1.4.0 ARM64 · Produção assinada** compila as duas edições, gera uma chave nova, assina, confere os manifestos, o runtime, o alinhamento e o certificado, destrói a chave privada e publica a versão `v1.4.0` com APKs, certificado público, checksums e documentação.
 
-O Android exige assinatura para instalar. Para sua chave local, mantenha a mesma em todas as atualizações. Se a assinatura for diferente da versão já instalada com o mesmo identificador, o Android recusará a atualização; preserve os dados antes de qualquer troca. O 10+ 1.3.0 não é atualizável para o 1.4.0 pela mudança de chave.
+O Android exige assinatura para instalar. Para sua chave local, mantenha a mesma em todas as atualizações. Se a assinatura for diferente da versão já instalada com o mesmo identificador, o Android recusará a atualização; preserve os dados antes de qualquer troca. Nem o 13+ nem o 10+ 1.3.0 são atualizáveis para o 1.4.0 pela mudança de chave.
 
-Para verificar um APK 1.4.0 assinado com a chave de produção, configure o PATH com Build Tools 36.0.0 e cmdline-tools e informe o SHA-256 do certificado esperado, em minúsculas, sem separadores:
+Para verificar um APK 1.4.0 assinado com a chave nova, pegue o SHA-256 do certificado nas notas ou em `OpenCode-1.4.0-certificado.txt`, configure o PATH com Build Tools 36.0.0 e cmdline-tools e informe o valor em minúsculas, sem separadores:
 
 ```bash
 bash standalone/scripts/check-140.sh "$APK" "$CERT_SHA256"

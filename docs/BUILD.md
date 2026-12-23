@@ -28,7 +28,7 @@ Ela gera `ai.opencode.standalone.compat10`, `versionName 1.4.0-android10` e API 
 
 ## Fluxo de produção no GitHub Actions
 
-O fluxo `.github/workflows/production140.yml` usa o environment `production-090-signing` e exige o certificado de produção `313e9a6a...`. Ele restaura as bibliotecas, compila as duas edições com `assembleOptimized`, confere pacotes, SDKs, ABI, atividade inicial, manifesto e runtime antes de assinar, assina com o keystore do environment usando somente v2, executa `standalone/scripts/check-140.sh` nos dois APKs e publica a versão `v1.4.0` com APKs, `.sha256`, `SHA256SUMS` e documentação. O artefato do workflow fica disponível por três dias; a versão publicada é permanente.
+O fluxo `.github/workflows/production140.yml` não depende de environment protegido nem de keystore externo. Ele restaura as bibliotecas, compila as duas edições com `assembleOptimized`, confere pacotes, SDKs, ABI, atividade inicial, manifesto e runtime antes de assinar, gera uma chave RSA 4096 nova no próprio runner, assina os dois APKs usando somente v2, executa `standalone/scripts/check-140.sh` contra o certificado novo, publica o certificado público e destrói a chave privada ao final. A versão `v1.4.0` é publicada com APKs, `.sha256`, `SHA256SUMS`, certificado e documentação. O artefato do workflow fica disponível por três dias; a versão publicada é permanente.
 
 ## Testes
 

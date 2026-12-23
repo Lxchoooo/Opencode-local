@@ -11,7 +11,7 @@
 
 As duas edições são da versão **1.4.0** (código interno 104), para sistemas ARM64. Confira a versão em **Configurações → Sobre o telefone → Versão do Android**.
 
-**Atualização da edição 10+** · O APK 10+ 1.3.0 usava uma chave de uso único, descartada. O 1.4.0 usa a chave de produção e não atualiza por cima daquele APK. Exporte seus projetos, desinstale o OpenCode Local 10+ antigo e instale o 1.4.0. A desinstalação apaga os dados privados do aplicativo antigo. A edição 13+ mantém o identificador e a chave de produção da 1.3.0.
+**Atualização nesta versão** · A 1.4.0 usa uma chave de assinatura nova, gerada exclusivamente para esta versão. Por isso nenhum dos APKs 1.4.0 atualiza por cima dos APKs 1.3.0, incluindo o Android 13+. Exporte seus projetos, desinstale a versão antiga e instale a 1.4.0. A desinstalação apaga os dados privados do aplicativo antigo.
 
 [Todos os arquivos e versões](https://github.com/taldoshawn/Opencode-local/releases) · [Guia de compatibilidade](docs/ANDROID-10.md) · [English](README.en.md)
 
@@ -53,6 +53,7 @@ As duas edições são da versão **1.4.0** (código interno 104), para sistemas
 | [APK Android 10+](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/OpenCode-1.4.0-Android10plus-ARM64.apk) · [SHA-256](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/OpenCode-1.4.0-Android10plus-ARM64.apk.sha256) | Edição de compatibilidade, API 29 |
 | [APK Android 13+](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/OpenCode-1.4.0-arm64.apk) · [SHA-256](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/OpenCode-1.4.0-arm64.apk.sha256) | Edição original, API 33 |
 | [SHA256SUMS](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/SHA256SUMS) | Conferir os dois APKs com `sha256sum -c SHA256SUMS` |
+| [Certificado 1.4.0](https://github.com/taldoshawn/Opencode-local/releases/download/v1.4.0/OpenCode-1.4.0-certificado.txt) | SHA-256 e certificado público da chave nova |
 | [Notas, guia e pendências](https://github.com/taldoshawn/Opencode-local/releases/tag/v1.4.0) | Documentação anexada à versão |
 | [Fontes com runtime ARM64](https://github.com/taldoshawn/Opencode-local/releases/download/v1.3.0-pastas/OpenCode-1.3.0-Pastas-source.zip) | Pacote original 13+ com as oito bibliotecas usadas na compilação |
 
