@@ -2,7 +2,15 @@
 
 **Programe no Android com um terminal, um editor e um agente de IA no mesmo aplicativo.** Abra uma pasta, escolha o modelo e acompanhe as alterações no chat.
 
-## Qual APK baixar?
+## 2.0 beta 1 · pacote de teste
+
+[Baixar os dois APKs ARM64 assinados e os hashes pelo GitHub Actions](https://github.com/taldoshawn/Opencode-local/actions/runs/51402856529/artifacts/17693941524) · [Guia da beta](docs/BETA-2.md)
+
+O ZIP tem 482 MB e fica disponível até 22 de janeiro de 2027. Entre no GitHub para baixar. No Android 10 a 12 use `Android10plus-ARM64.apk`. A partir do Android 13 prefira `-arm64.apk`. Os dois instalam ao lado da versão anterior. Mantenha o aplicativo antigo para preservar seus dados. A beta só pode exportar o que o motor registrou e não recupera informações apagadas de uma transcrição anterior.
+
+[Compilação e assinatura](https://github.com/taldoshawn/Opencode-local/actions/runs/51402856529) · [Testes de integração](https://github.com/taldoshawn/Opencode-local/actions/runs/51401181326)
+
+## Versão estável 1.4.0
 
 | Android do celular | Download para ARM64 |
 | --- | --- |
