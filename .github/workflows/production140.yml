@@ -1,0 +1,167 @@
+name: OpenCode 1.4.0 ARM64 · Produção assinada
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: production-140-dist
+  cancel-in-progress: false
+jobs:
+  distribution:
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production-090-signing
+    timeout-minutes: 95
+    env:
+      OC_VERSION_NAME: 1.4.0
+      OC_VERSION_CODE: '104'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Exigir identidade de produção antes de assinar
+        env:
+          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$CERT" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Certificado de produção ausente ou inválido"; exit 1; }
+          [[ "$CERT" == 313e9a6a* ]] || { echo "::error::Certificado de produção diferente do esperado 313e9a6a..."; exit 1; }
+          [[ "$CERT" != 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b ]]
+          [[ "$CERT" != 3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f ]]
+          [[ "$CERT" != 0a7b48fd4a3992594d25a4ba1e62e39d24a0d2f3ce4775f0464f400fcb5c3d2a ]]
+      - name: Preparar SDK e bibliotecas ARM64 verificadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v1.3.0-pastas -p '*-source.zip'
+          grep 'source.zip$' docs/releases/SHA256SUMS | sha256sum -c -
+          python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
+          rm -f OpenCode-1.3.0-Pastas-source.zip
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
+      - name: Compilar Android 10 a 12 (compat10, minSdk 29)
+        run: |
+          set -euo pipefail
+          bash gradlew --no-configuration-cache --max-workers=3 \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -Pkotlin.daemon.jvmargs=-Xmx3g \
+            -PstandaloneProduction=true -Pandroid10Compat=true :app:assembleOptimized
+          apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          test -s "$apk"
+          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64-unsigned.apk"
+          test -s app/build/outputs/mapping/optimized/mapping.txt
+      - name: Compilar Android 13+ (shared, minSdk 33)
+        run: |
+          set -euo pipefail
+          bash gradlew --no-configuration-cache --max-workers=3 \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -Pkotlin.daemon.jvmargs=-Xmx3g \
+            -PstandaloneProduction=true :app:assembleOptimized
+          apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
+          test -s "$apk"
+          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-1.4.0-arm64-unsigned.apk"
+          test -s app/build/outputs/mapping/optimized/mapping.txt
+      - name: Conferir edições antes da assinatura
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          verify_unsigned() {
+            local apk="$1" pkg="$2" vname="$3" minsdk="$4"
+            local report min_sdk
+            report=$(aapt2 dump badging "$apk")
+            grep -F "package: name='$pkg' versionCode='104' versionName='$vname'" <<<"$report"
+            grep -Fx "native-code: 'arm64-v8a'" <<<"$report"
+            grep -F "launchable-activity: name='ai.opencode.app.MainActivity'" <<<"$report"
+            if grep -q '^application-debuggable' <<<"$report"; then echo "APK depurável"; exit 1; fi
+            min_sdk=$(apkanalyzer manifest min-sdk "$apk")
+            test "$min_sdk" = "$minsdk"
+            python3 standalone/scripts/verify-apk-runtime.py "$apk"
+            echo "OK unsigned $pkg minSdk=$min_sdk $vname"
+          }
+          verify_unsigned "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10 1.4.0-android10 29
+          verify_unsigned "$RUNNER_TEMP/OpenCode-1.4.0-arm64-unsigned.apk" ai.opencode.standalone.shared 1.4.0 33
+      - name: Assinar os dois APKs com a chave de produção
+        env:
+          STORE: ${{ secrets.OC_SIGNING_KEYSTORE_BASE64 }}
+          OC_STORE_PASSWORD: ${{ secrets.OC_STORE_PASSWORD }}
+          OC_KEY_PASSWORD: ${{ secrets.OC_KEY_PASSWORD }}
+          OC_PRODUCTION_ALIAS: ${{ vars.OC_PRODUCTION_ALIAS }}
+          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          alias_name="${OC_PRODUCTION_ALIAS:?Missing production alias}"
+          [[ -n "$OC_STORE_PASSWORD" && -n "$OC_KEY_PASSWORD" ]]
+          [[ "$CERT" =~ ^[0-9a-f]{64}$ && -n "$STORE" ]]
+          key=$(mktemp -p "$RUNNER_TEMP")
+          trap 'rm -f "$key"' EXIT
+          printf %s "$STORE" | base64 -d > "$key"
+          unset STORE
+          actual=$(keytool -exportcert -alias "$alias_name" -keystore "$key" -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == "$CERT" ]] || { echo "::error::Keystore não corresponde ao certificado de produção"; exit 1; }
+          for pair in "Android10plus-ARM64:OpenCode-1.4.0-Android10plus-ARM64.apk" "arm64:OpenCode-1.4.0-arm64.apk"; do
+            src="$RUNNER_TEMP/OpenCode-1.4.0-${pair%%:*}-unsigned.apk"
+            out="$RUNNER_TEMP/${pair#*:}"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$key" --ks-key-alias "$alias_name" \
+              --ks-pass env:OC_STORE_PASSWORD --key-pass env:OC_KEY_PASSWORD \
+              --v1-signing-enabled false --v2-signing-enabled true --out "$out" "$src"
+            test -s "$out"
+          done
+          rm -f "$key"
+          trap - EXIT
+      - name: Verificar assinatura, manifesto, runtime e alinhamento
+        env:
+          CERT: ${{ vars.OC_PRODUCTION_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          for apk in "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64.apk" "$RUNNER_TEMP/OpenCode-1.4.0-arm64.apk"; do
+            bash standalone/scripts/check-140.sh "$apk" "$CERT"
+            sha256sum "$apk"
+          done
+      - name: Gerar checksums e reunir documentação
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/dist"
+          mkdir -p "$dist"
+          install -m 600 "$RUNNER_TEMP/OpenCode-1.4.0-Android10plus-ARM64.apk" "$dist/OpenCode-1.4.0-Android10plus-ARM64.apk"
+          install -m 600 "$RUNNER_TEMP/OpenCode-1.4.0-arm64.apk" "$dist/OpenCode-1.4.0-arm64.apk"
+          cp docs/releases/1.4.0.md "$dist/OpenCode-1.4.0-notas.md"
+          cp GUIA.md "$dist/OpenCode-1.4.0-GUIA.md"
+          cp docs/ANDROID-10.md "$dist/OpenCode-1.4.0-ANDROID-10.md"
+          cp docs/CONFIGURACOES_LOCAIS.md "$dist/OpenCode-1.4.0-CONFIGURACOES-LOCAIS.md"
+          cp PENDENCIAS.md "$dist/OpenCode-1.4.0-PENDENCIAS.md"
+          (
+            cd "$dist"
+            sha256sum OpenCode-1.4.0-Android10plus-ARM64.apk OpenCode-1.4.0-arm64.apk > SHA256SUMS
+            for apk in OpenCode-1.4.0-Android10plus-ARM64.apk OpenCode-1.4.0-arm64.apk; do
+              sha256sum "$apk" > "$apk.sha256"
+            done
+            sha256sum -c SHA256SUMS
+          )
+          ls -l "$dist"
+          cat "$dist/SHA256SUMS"
+      - name: Publicar versão v1.4.0 com APKs, checksums e documentação
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/dist"
+          title="OpenCode Local 1.4.0 · Jailbreak, permissões e acesso root"
+          if gh release view v1.4.0 >/dev/null 2>&1; then
+            gh release upload v1.4.0 "$dist"/* --clobber
+            gh release edit v1.4.0 --title "$title" --notes-file docs/releases/1.4.0.md --latest
+          else
+            gh release create v1.4.0 --target "$GITHUB_SHA" --title "$title" --notes-file docs/releases/1.4.0.md --latest "$dist"/*
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-1.4.0-production-arm64
+          path: ${{ runner.temp }}/dist/
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
