@@ -1,8 +1,6 @@
 name: Android · Testes de integração
 on:
-  push:
-    branches: [codex/opencode-2]
-    paths: ['.github/workflows/verify-session.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,7 +8,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/opencode-2'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
@@ -41,7 +39,8 @@ jobs:
           bash gradlew --no-configuration-cache --max-workers=3 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -Pkotlin.daemon.jvmargs=-Xmx3g -PstandaloneProduction=true \
-            :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalIntegrationsTests'
+            :feature:session:testDebugUnitTest --tests 'ai.opencode.feature.session.ExportPrivacyTest' --tests 'ai.opencode.feature.session.LocalModelRouterTest' \
+            :app:testDebugUnitTest --tests 'ai.opencode.app.local.LocalIntegrationsTests' --tests 'ai.opencode.app.local.LocalSessionImportTests'
       - name: Registrar resultados dos testes
         if: always()
         run: |
