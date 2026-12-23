@@ -14,7 +14,7 @@ grep -Eq '^Verified using v2 scheme( \(APK Signature Scheme v2\))?: true$' <<<"$
 [[ $(grep -c ' certificate SHA-256 digest:' <<<"$sign") == 1 ]]
 [[ $(sed -En 's/^(Signer #1|V2 Signer:) certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' <<<"$sign") == "$expected" ]]
 report=$(aapt2 dump badging "$apk")
-[[ $(grep '^package:' <<<"$report") == "package: name='ai.opencode.standalone.production' versionCode='103' versionName='1.3.0' "* ]]
+[[ $(grep '^package:' <<<"$report") == "package: name='ai.opencode.standalone.shared' versionCode='103' versionName='1.3.0' "* ]]
 [[ $(grep '^native-code:' <<<"$report") == "native-code: 'arm64-v8a'" ]]
 [[ $(grep '^launchable-activity:' <<<"$report") == "launchable-activity: name='ai.opencode.app.MainActivity' "* ]]
 if grep -q '^application-debuggable' <<<"$report"; then exit 1; fi

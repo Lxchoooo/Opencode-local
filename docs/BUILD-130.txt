@@ -1,3 +1,5 @@
+Nota de distribuição: o manifesto do APK Pastas publicado usa ai.opencode.standalone.shared. O registro original de compilação abaixo cita outro identificador.
+
 OpenCode Local 1.3.0 · Android ARM64 · 21/12/2026
 OpenCode-1.3.0-arm64-local.apk
 Tamanho em bytes 240542325

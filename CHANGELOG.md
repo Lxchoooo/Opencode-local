@@ -2,7 +2,7 @@
 
 ## [1.3.0 · Pastas](https://github.com/taldoshawn/Opencode-local/releases/tag/v1.3.0-pastas)
 
-Android 13+, ARM64, versão interna 103, canal de produção.
+ARM64, versão interna 103. A edição original exige Android 13. A [edição de compatibilidade](docs/ANDROID-10.md) exige Android 10 e usa identificador próprio.
 
 - O agente pode trabalhar com anexos e cache fora da pasta da conversa, respeitando as permissões disponíveis. Confira os caminhos antes de aprovar operações.
 - O editor recupera rascunhos de até seis abas. A busca prioriza palavras inteiras e expressões entre aspas.

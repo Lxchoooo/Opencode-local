@@ -1,6 +1,8 @@
 # OpenCode Local para Android · 1.3.0 ARM64
 
-Código da versão 103 para Android 13 ou superior em ARM64. O identificador é `ai.opencode.standalone.production`. O ZIP contém o aplicativo Kotlin, as adaptações TypeScript, o JavaScript base distribuído, oito componentes ARM64, os testes e os scripts de compilação local.
+[Para Android 10, 11 ou 12, veja a edição de compatibilidade](docs/ANDROID-10.md).
+
+Código da versão 103 para Android 13 ou superior em ARM64. O identificador é `ai.opencode.standalone.shared`. O ZIP contém o aplicativo Kotlin, as adaptações TypeScript, o JavaScript base distribuído, oito componentes ARM64, os testes e os scripts de compilação local.
 
 - [O que funciona nos testes e o que falta implementar](PENDENCIAS.md)
 - [Saída dos testes executados](docs/TESTES-130.txt)
