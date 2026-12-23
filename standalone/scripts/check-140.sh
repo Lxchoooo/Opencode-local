@@ -4,7 +4,7 @@ set -euo pipefail
 apk=${1:?Caminho do APK 1.4.0 assinado obrigatório}
 expected=${2:?SHA-256 do certificado de produção obrigatório}
 [[ -f "$apk" && "$expected" =~ ^[a-f0-9]{64}$ ]]
-[[ "$expected" == 313e9a6a* ]]
+[[ "$expected" == "313e9a6ab6545b3fd9106b5d260e4f338268c60aca1d89b7ccb73ce7bf7e0a3a" ]] || { echo "Certificado esperado não é o de produção"; exit 1; }
 [[ "$expected" != 0bb1419dbb8fe3fdffe41c20edcb7c6f191abac7b14bcc744e63ab090ce5600b ]]
 [[ "$expected" != 3ceaf4d0d00cce5a4ed7d0ed8bf81d50b68b419e0b2e63bd192c6a26b69cd47f ]]
 [[ "$expected" != 0a7b48fd4a3992594d25a4ba1e62e39d24a0d2f3ce4775f0464f400fcb5c3d2a ]]
