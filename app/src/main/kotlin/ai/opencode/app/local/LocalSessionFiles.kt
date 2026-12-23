@@ -34,8 +34,7 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         val c = connection("/api/experimental/session/$id/export")
         try {
             check(c.responseCode == 200)
-            val bytes = c.inputStream.use { it.readUpToCompat(8 * 1048576 + 1) }
-            require(bytes.size <= 8 * 1048576) { "Limite de 8 MiB para exportar com proteção de dados" }
+            val bytes = c.inputStream.use { it.readBytes() }
             target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(bytes))
             target
         } catch (e: Exception) { target.delete(); throw e }

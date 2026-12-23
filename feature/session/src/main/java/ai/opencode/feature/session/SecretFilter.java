@@ -7,6 +7,9 @@ public final class SecretFilter {
     private SecretFilter() {}
     private static final String MASK = "[oculto]";
     private static final Pattern[] RULES = {
+        Pattern.compile("(?im)^\\s*(?:set-cookie|cookie|authorization|proxy-authorization|x-api-key|x-auth-token)\\s*:[^\\r\\n]*"),
+        Pattern.compile("(?i)[\\x22']?(?:[\\w.-]*(?:password|passwd|secret|token|credential|api[_-]?key|authorization|cookie|private[_-]?key)|--auth)[\\x22']?\\s*[:=]\\s*(?:\\x22(?:[^\\x22\\\\]++|\\\\.)*+\\x22|'[^']*'|[^\\s,;&}]+)"),
+        Pattern.compile("(?i)(?:[?&](?:key|auth|sig|signature|access_token|api_key|x-amz-signature|x-goog-signature)=)[^&\\s\\x22']+"),
         Pattern.compile("(?is)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\\z)"),
         Pattern.compile("(?im)^[ \\t]*(?:proxy-authorization|authorization|cookie|set-cookie|x-api-key|x-auth-token|x-access-token|private-token)\\s*:[^\\r\\n]*"),
         Pattern.compile("(?i)(?:https?|ssh)://[^/\\s@]{1,2048}@"),

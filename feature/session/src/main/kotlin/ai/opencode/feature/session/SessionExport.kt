@@ -36,7 +36,7 @@ object SessionExport {
     /** @throws Failure when the body isn't a `SessionTransfer`. */
     fun content(body: ByteArray, format: OpenCodeExportFormat): ByteArray {
         val root = runCatching { Json.parseToJsonElement(body.decodeToString(throwOnInvalidSequence = true)) }.getOrNull() as? JsonObject ?: throw Failure()
-        val transfer = ExportPrivacy.sanitize(root["data"] as? JsonObject ?: throw Failure())
+        val transfer = ExportPrivacy.sanitize(root["data"] as? JsonObject ?: root)
         val info = transfer["info"] as? JsonObject ?: throw Failure()
         val messages = (transfer["messages"] as? JsonArray)?.map { it as? JsonObject ?: throw Failure() } ?: throw Failure()
         return when (format) {
@@ -65,7 +65,7 @@ object SessionExport {
                 "user" -> "## User\n\n${message.string("text") ?: ""}"
                 "shell" -> {
                     val output = (message["output"] as? JsonObject)?.string("output") ?: ""
-                    "## Shell\n\n```\n$ ${message.string("command") ?: ""}\n$output\n```"
+                    "## Shell\n\n" + ("$ " + message.string("command").orEmpty() + "\n" + output).prependIndent("    ")
                 }
                 "assistant" -> {
                     val parts = (message["content"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::assistantPart) }
