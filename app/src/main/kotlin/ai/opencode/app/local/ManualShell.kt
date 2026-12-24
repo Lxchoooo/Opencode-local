@@ -25,7 +25,9 @@ object ManualShell {
     internal suspend fun execute(argv: List<String>, directory: java.io.File? = null): Result = withContext(Dispatchers.IO) {
         val grouped=argv.firstOrNull()=="/system/bin/sh" && isolatedShell
         val command=if(grouped) listOf("/system/bin/toybox","setsid","/system/bin/sh","-c","printf '%s\\n' \"\$\$\"; IFS= read -r gate || exit 125; exec \"\$@\"","opencode-shell")+argv else argv
-        val process = ProcessBuilder(command).directory(directory).redirectErrorStream(true).start()
+        val process = ProcessBuilder(command).directory(directory).redirectErrorStream(true).apply {
+            if (argv.firstOrNull() == "/system/bin/sh") Toolbox.configure(environment())
+        }.start()
         var completed=false
         val lifecycle=Any()
         var stopping=false

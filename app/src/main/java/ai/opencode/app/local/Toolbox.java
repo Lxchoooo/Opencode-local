@@ -65,15 +65,11 @@ public final class Toolbox {
         if(!hash.equals(actual.toString()))throw new IOException("Falha na verificação do pacote");
     }
     public static synchronized File install(Context context) throws Exception {
-        if (ready!=null) return ready;
+        if (ready!=null && new File(ready,"bin/python").canExecute()) return ready;
         File nativeDir=new File(context.getApplicationInfo().nativeLibraryDir);
         File launcher=new File(nativeDir,"liboct_launch.so");
         if (!launcher.canExecute()) throw new IOException("Esta edição não inclui as ferramentas");
-        String hash;
-        try(BufferedReader reader=new BufferedReader(new InputStreamReader(context.getAssets().open("standalone/toolbox.sha256")))){
-            hash=reader.readLine();
-        }
-        if(hash==null || !hash.matches("[0-9a-f]{64}")) throw new IOException("Manifesto inválido");
+        String hash=manifest(context);
         File parent=new File(context.getNoBackupFilesDir(),"toolbox");
         mkdir(parent);
         File root=new File(parent,hash.substring(0,16));
@@ -81,6 +77,12 @@ public final class Toolbox {
             File stage=new File(parent,"pending");
             try {
                 extract(context,stage,hash);
+                File lib = new File(stage,"lib");
+                for (String row : java.nio.file.Files.readAllLines(new File(stage,"library-links").toPath())) {
+                    String[] names = row.split(" ");
+                    if (names.length != 2 || row.contains("/") || row.contains("..")) throw new IOException("Alias inválido");
+                    Os.symlink(names[0],new File(lib,names[1]).getPath());
+                }
                 Os.rename(stage.getPath(),root.getPath());
             } finally { if (stage.exists()) clean(stage); }
         }
@@ -93,6 +95,21 @@ public final class Toolbox {
         ready=root;
         status="Ferramentas prontas";
         return root;
+    }
+    private static String manifest(Context context) throws IOException {
+        String hash;
+        try(BufferedReader reader=new BufferedReader(new InputStreamReader(context.getAssets().open("standalone/toolbox.sha256")))){
+            hash=reader.readLine();
+        }
+        if(hash==null || !hash.matches("[0-9a-f]{64}")) throw new IOException("Manifesto inválido");
+        return hash;
+    }
+    public static void configureEngine(Map<String,String> env, Context ctx) {
+        // The engine can start before the atomic installation completes.
+        try {
+            File parent=new File(ctx.getNoBackupFilesDir(),"toolbox");
+            configure(env,new File(parent,manifest(ctx).substring(0,16)));
+        } catch (IOException ignored) { /* debug builds without CLI assets */ }
     }
     public static void prepare(Context context) {
         try { install(context); }

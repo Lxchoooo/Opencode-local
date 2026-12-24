@@ -136,6 +136,7 @@ android {
         buildConfig = true
     }
     androidResources {
+        noCompress += "zip"
         // Library (Material, AndroidX) translations are kept only for the app's own languages, so
         // their labels, e.g. a sheet's "Drag handle", never read in a language the app isn't in.
         localeFilters += appLanguages

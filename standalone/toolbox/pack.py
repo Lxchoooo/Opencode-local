@@ -41,10 +41,15 @@ with tempfile.TemporaryDirectory() as tmp:
             for f in sorted((prefix/item).rglob('*')):
                 if f.is_dir() or f.name in ('jspawnhelper','src.zip') or f.suffix in ('.pyc','.a'):continue
                 include(f,f.relative_to(prefix))
+        aliases=[]
         for f in sorted((prefix/'lib').glob('*.so*')):
-            if not f.is_dir():include(f,f.relative_to(prefix))
+            if f.is_dir():continue
+            if f.is_symlink() and f.resolve().parent==prefix/'lib' and '.so' in f.resolve().name:
+                aliases.append(f.resolve().name+' '+f.name)
+            else:include(f,f.relative_to(prefix))
+        z.writestr(zipfile.ZipInfo('library-links'),'\n'.join(aliases))
         z.write(java/'release','lib/jvm/java-21-openjdk/release')
-        z.write(here/(abi+'.lock'),'sources.lock')
+        z.writestr(zipfile.ZipInfo('sources.lock'),(here/(abi+'.lock')).read_bytes())
         if not all(x in z.namelist() for x in ['lib/python3.14/os.py','lib/node_modules/npm/bin/npm-cli.js','lib/jvm/java-21-openjdk/lib/modules','share/java/apktool.jar','share/java/jadx-1.5.7-all.jar']):raise ValueError('incomplete')
         print(len(z.filelist),sum(x.file_size for x in z.filelist))
 (assets/'toolbox.sha256').write_text(sha(archive)+'\n')

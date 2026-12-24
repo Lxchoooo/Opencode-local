@@ -271,6 +271,7 @@ private class EngineOwner(private val context: Context) {
                     if (proxy.isNotEmpty()) {
                         for (key in listOf("HTTPS_PROXY","HTTP_PROXY","http_proxy","https_proxy")) environment()[key] = proxy
                     }
+                    Toolbox.configureEngine(environment(), context)
                     if (proofFile != null) environment()["OC_WARP_PROOF"] = proofFile
                     environment()["no_proxy"] = "127.0.0.1,localhost,::1"
                     environment()["NO_PROXY"] = "127.0.0.1,localhost,::1"
