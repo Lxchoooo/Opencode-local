@@ -1,4 +1,4 @@
-name: OpenCode Local Beta 3 ARM64 · teste
+name: OpenCode Local Beta 3 ARM64 · assinatura permanente
 on:
   push:
     branches: [codex/beta3-arm64-test]
@@ -6,7 +6,9 @@ permissions:
   contents: read
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local'
+    outputs:
+      unsigned: intermediate-unsigned-${{ github.run_attempt }}
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/beta3-arm64-test'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
@@ -71,55 +73,70 @@ jobs:
           }
           verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10.v200b3 2.0.0-beta.3-android10 29
           verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-arm64-unsigned.apk" ai.opencode.standalone.shared.v200b3 2.0.0-beta.3 33
-      - name: Gerar keystore nova e assinar os dois APKs
+      - id: stage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intermediate-unsigned-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/OpenCode-2.0.0-beta.3-*-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
+  sign:
+    needs: distribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: android-signing
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.distribution.outputs.unsigned }}
+          path: ${{ runner.temp }}/input
+      - name: Preparar ferramentas de assinatura
+        run: |
+          set -euo pipefail
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' </dev/null
+          fi
+      - name: Assinar com o certificado permanente
+        env:
+          OC_P12: ${{ secrets.OC_RELEASE_P12_BASE64 }}
+          OC_PASSWORD: ${{ secrets.OC_RELEASE_PASSWORD }}
         run: |
           set -euo pipefail
           umask 077
-          keydir=$(mktemp -d -p "$RUNNER_TEMP" opencode-key-XXXXXX)
-          key="$keydir/keystore.p12"
-          trap 'rm -rf "$keydir"' EXIT
-          export OC_STORE_PASSWORD
-          OC_STORE_PASSWORD=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
-          export OC_KEY_PASSWORD="$OC_STORE_PASSWORD"
-          alias_name=opencode202
-          keytool -J-Duser.language=en -genkeypair -keystore "$key" -storetype PKCS12 \
-            -alias "$alias_name" -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10000 \
-            -dname "CN=OpenCode Local 2.0.0-beta.3, OU=Android, O=OpenCode Local, C=BR" \
-            -storepass:env OC_STORE_PASSWORD -keypass:env OC_KEY_PASSWORD -noprompt
-          keytool -J-Duser.language=en -exportcert -alias "$alias_name" -keystore "$key" \
-            -storepass:env OC_STORE_PASSWORD -rfc -file "$RUNNER_TEMP/cert.pem"
-          cert=$(keytool -J-Duser.language=en -exportcert -alias "$alias_name" -keystore "$key" \
-            -storepass:env OC_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          [[ "$cert" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s\n' "$cert" > "$RUNNER_TEMP/cert.sha256"
-          echo "Certificado novo gerado nesta execução (SHA-256): $cert"
-          for pair in "Android10plus-ARM64:OpenCode-2.0.0-beta.3-Android10plus-ARM64.apk" "arm64:OpenCode-2.0.0-beta.3-arm64.apk"; do
-            src="$RUNNER_TEMP/OpenCode-2.0.0-beta.3-${pair%%:*}-unsigned.apk"
-            out="$RUNNER_TEMP/${pair#*:}"
-            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$key" --ks-key-alias "$alias_name" \
-              --ks-pass env:OC_STORE_PASSWORD --key-pass env:OC_KEY_PASSWORD \
-              --v1-signing-enabled false --v2-signing-enabled true --out "$out" "$src"
-            test -s "$out"
+          : "${OC_P12:?Keystore ausente}" "${OC_PASSWORD:?Senha ausente}"
+          expected=222ff9815d18bede2b6fd41c954b5f7d32b2adce57919c257d6a0b0bcf2abb20
+          key=$(mktemp "$RUNNER_TEMP/oc-sign-XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$OC_P12" | base64 --decode > "$key"
+          unset OC_P12
+          actual=$(keytool -exportcert -storetype PKCS12 -keystore "$key" -alias opencode -storepass:env OC_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == "$expected" ]] || { echo "Certificado incorreto"; exit 1; }
+          mkdir "$RUNNER_TEMP/dist"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          for pair in Android10plus-ARM64:10 arm64:13; do
+            src="$RUNNER_TEMP/input/OpenCode-2.0.0-beta.3-${pair%%:*}-unsigned.apk"
+            out="$RUNNER_TEMP/dist/OpenCode-Beta3-Android${pair#*:}plus-ARM64-Permanente.apk"
+            "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias opencode \
+              --ks-pass env:OC_PASSWORD --v1-signing-enabled false --v2-signing-enabled true \
+              --v4-signing-enabled false --out "$out" "$src"
           done
-          rm -rf "$keydir"
-          trap - EXIT
-      - name: Validar assinatura e preparar APKs de teste
+      - name: Verificar certificado e alinhamento
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
-          mkdir "$RUNNER_TEMP/dist"
-          for pair in Android10plus-ARM64:10 arm64:13; do
-            apk="$RUNNER_TEMP/OpenCode-2.0.0-beta.3-${pair%%:*}.apk"
-            apksigner verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verify"
-            grep -F "Signer #1 certificate SHA-256 digest: $(cat "$RUNNER_TEMP/cert.sha256")" "$RUNNER_TEMP/verify"
-            zipalign -c -P 16 4 "$apk"
-            cp "$apk" "$RUNNER_TEMP/dist/OpenCode-Beta3-Android${pair#*:}plus-ARM64.apk"
-          done
           cd "$RUNNER_TEMP/dist"
+          for apk in *.apk; do
+            apksigner verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verify"
+            grep -Fx "Signer #1 certificate SHA-256 digest: 222ff9815d18bede2b6fd41c954b5f7d32b2adce57919c257d6a0b0bcf2abb20" "$RUNNER_TEMP/verify"
+            zipalign -c -P 16 4 "$apk"
+          done
           sha256sum *.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: OpenCode-Beta3-ARM64
+          name: OpenCode-Beta3-ARM64-Permanente
           path: ${{ runner.temp }}/dist/
           retention-days: 14
           if-no-files-found: error
