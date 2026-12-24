@@ -1,0 +1,38 @@
+name: Separar APKs assinados da build 207
+on:
+  push:
+    branches: [codex/beta4-apks-207]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  split:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51527992837
+          name: OpenCode-2.0.0-beta.4-ARM64-Permanente
+      - name: Verificar os dois APKs
+        run: |
+          set -eu
+          mv OpenCode-2.0.0-beta.4-Android10plus-ARM64-Permanente.apk OpenCode-Beta4-Android10-12-ARM64.apk
+          mv OpenCode-2.0.0-beta.4-Android13plus-ARM64-Permanente.apk OpenCode-Beta4-Android13plus-ARM64.apk
+          echo '7aa5ba0c731216f5d078eb1afa4d29f7ad6653a7da6b5588f5c6926c01e5cbec  OpenCode-Beta4-Android10-12-ARM64.apk' | sha256sum -c -
+          echo 'ae3e1dc55e2a220ac8142bbcab264d62275460d1d73c846da81dbf2c5109f031  OpenCode-Beta4-Android13plus-ARM64.apk' | sha256sum -c -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-Beta4-Android10-12-ARM64
+          path: OpenCode-Beta4-Android10-12-ARM64.apk
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenCode-Beta4-Android13plus-ARM64
+          path: OpenCode-Beta4-Android13plus-ARM64.apk
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
