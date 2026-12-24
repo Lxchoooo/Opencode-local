@@ -1,10 +1,14 @@
 """First start only. Expand the pinned image in app storage, never over user data."""
-import fcntl, os, pathlib, shutil, sys, tarfile
+import fcntl, os, pathlib, shutil, sys, tarfile, time
 base = pathlib.Path(__file__).resolve().parent
 target = base.parent / 'alpine-3.22'
 pending = target.with_suffix('.pending')
 with (base.parent / 'alpine.lock').open('a') as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
+    if target.exists() and not (target/'bin/sh').is_file():
+        backup = target.with_name(f'alpine-backup-{time.time_ns()}')
+        target.rename(backup)
+        print(f'Instalação incompleta preservada em {backup}.',file=sys.stderr)
     if not target.exists():
         if pending.exists():
             shutil.rmtree(pending)
@@ -22,5 +26,5 @@ with (base.parent / 'alpine.lock').open('a') as lock:
         finally:
             if pending.exists(): shutil.rmtree(pending)
 if not (target/'bin/sh').is_file():
-    sys.exit('Linux incompleto. Use Reparar Linux nas ferramentas locais.')
+    sys.exit('Não foi possível preparar o Alpine. Confira o espaço livre.')
 os.execv(sys.argv[1], ['linux', *sys.argv[2:]])

@@ -3,6 +3,8 @@
 #endif
 // Invoked through command symlinks. The executable itself stays in the signed APK.
 #include <limits.h>
+#include <netdb.h>
+#include <arpa/inet.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +16,39 @@ static char *path(const char *tail) {
     return p;
 }
 static int eq(const char *a,const char *b) { return strcmp(a,b)==0; }
+// Use Android's resolver for the official package host, including on Private DNS.
+// No network lookup for ordinary commands or explicit offline package operations.
+static char *repository_hosts(int argc,char **argv) {
+    if(argc<3 || !eq(argv[1],"apk")) return NULL;
+    int fetch=0;
+    for(int n=2;n<argc;n++){
+        if(eq(argv[n],"--no-network")) return NULL;
+        if(eq(argv[n],"add") || eq(argv[n],"update") || eq(argv[n],"upgrade") || eq(argv[n],"fetch"))fetch=1;
+    }
+    if(!fetch) return NULL;
+    const char *host="dl-cdn.alpinelinux.org";
+    struct addrinfo hints={.ai_socktype=SOCK_STREAM}, *list=NULL;
+    if(getaddrinfo(host,NULL,&hints,&list)) return NULL;
+    char *tmp=path("../hosts-XXXXXX"), *dest=path("../repository-hosts"), *bind=NULL;
+    int fd=mkstemp(tmp);
+    if(fd>=0){
+        int count=0;
+        dprintf(fd,"127.0.0.1 localhost\n::1 localhost\n");
+        for(struct addrinfo *it=list;it;it=it->ai_next){
+            char ip[NI_MAXHOST];
+            if(!getnameinfo(it->ai_addr,it->ai_addrlen,ip,sizeof(ip),NULL,0,NI_NUMERICHOST)){
+                dprintf(fd,"%s %s\n",ip,host);
+                count++;
+            }
+        }
+        close(fd);
+        if(count && !rename(tmp,dest)){
+            if(asprintf(&bind,"%s:/etc/hosts",dest)<0)bind=NULL;
+        }else unlink(tmp);
+    }
+    freeaddrinfo(list);
+    return bind;
+}
 int main(int argc,char **argv) {
     if (argc<1) return 126;
     const char *cmd=strrchr(argv[0],'/');
@@ -56,6 +91,8 @@ int main(int argc,char **argv) {
             args[i++]="-b"; args[i++]="/proc";
             args[i++]="-b"; args[i++]=work;
             if(!access(path("../dns"),R_OK)){args[i++]="-b"; args[i++]=dns;}
+            char *hosts=repository_hosts(argc,argv);
+            if(hosts){args[i++]="-b"; args[i++]=hosts;}
             args[i++]="-w"; args[i++]="/work";
             args[i++]="/usr/bin/env"; args[i++]="-i";
             args[i++]="HOME=/root"; args[i++]="USER=root"; args[i++]="TERM=xterm-256color";

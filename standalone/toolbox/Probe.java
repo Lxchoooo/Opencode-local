@@ -23,6 +23,7 @@ public class Probe extends android.app.Activity {
                     "linux apk --no-network add /work/tree-2.2.1-r0.apk",
                     "linux tree --version", "linux apk --no-network del tree",
                     "linux -c '! command -v tree'",
+                    "linux apk --no-cache add tree && linux tree --version",
                     "python -c 'import ssl,sqlite3,json,ctypes;print(ssl.OPENSSL_VERSION)'",
                     "pip --version","node -v","npm -v","java -version","javac -version","apktool --version",
                     "jadx --version","aapt version","aapt2 version","d8 --version","apksigner version"}) {
