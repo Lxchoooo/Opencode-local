@@ -41,6 +41,12 @@ import kotlin.math.sqrt
  */
 @Composable
 fun ConnectionScopeView(monitor: ConnectionMonitor, isHidden: Boolean, modifier: Modifier = Modifier) {
+    // RuntimeShader (AGSL) is unavailable before Android 13. Keep the layout and controls.
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
+
     val reduceMotion = rememberReduceMotion()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val isPaused = isHidden || !lifecycle.isAtLeast(Lifecycle.State.RESUMED)

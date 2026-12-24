@@ -2,13 +2,12 @@ name: Android startup regression
 on:
   push:
     branches: [codex/startup-android10]
-    paths: ['app/**', '.github/workflows/startup.yml', '!**/Toolbox.java']
+    paths: ['app/**', 'feature/**', '.github/workflows/startup.yml', '!**/Toolbox.java']
 permissions:
   contents: read
   actions: read
 jobs:
   build:
-    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -33,7 +32,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   emulator:
-    # reuse debug APK
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +46,7 @@ jobs:
       - name: Fetch existing debug APK
         run: |
           set -eu
-          timeout 100 gh run download 51525725988 -R "$GITHUB_REPOSITORY" -n probe
+          timeout 100 gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n probe
       - name: Install emulator system image
         run: |
           set -eu

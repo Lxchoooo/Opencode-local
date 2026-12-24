@@ -38,6 +38,12 @@ import kotlin.math.min
  */
 @Composable
 fun CatchUpDriftFieldView(isFinished: Boolean, modifier: Modifier = Modifier) {
+    // RuntimeShader (AGSL) is unavailable before Android 13. Keep the layout and controls.
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
+
     val isStill = rememberReduceMotion() || rememberTouchExplorationEnabled()
     val isDark = OpenCodeTheme.colors.isDark
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()

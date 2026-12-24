@@ -292,6 +292,12 @@ internal class ResonanceFieldProbe(
  */
 @Composable
 fun ResonanceFieldView(scene: ResonanceFieldScene, input: ResonanceFieldInput, modifier: Modifier = Modifier) {
+    // RuntimeShader (AGSL) is unavailable before Android 13. Keep the layout and controls.
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
+
     val reduceMotion = rememberReduceMotion()
     val isDark = OpenCodeTheme.colors.isDark
     val renderer = remember { ResonanceFieldRenderer() }
