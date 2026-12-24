@@ -1,0 +1,64 @@
+name: Android CLI smoke test
+on:
+  push:
+    branches: [codex/startup-android10]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      API: 29
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build CLI probe
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;36.0.0' </dev/null
+          bash standalone/toolbox/probe.sh
+      - name: Install emulator system image
+        run: |
+          set -eu
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-$API;google_apis;x86_64"
+          timeout 360 sdkmanager "$image" </dev/null
+          mkdir -p "$HOME/.android/avd"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo no | avdmanager create avd --force -n chat -k "$image" -d pixel_2 -p "$ANDROID_AVD_HOME/chat.avd"
+          test -s "$ANDROID_AVD_HOME/chat.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/chat.avd\ntarget=android-%s\n' "$ANDROID_AVD_HOME" "$API" > "$ANDROID_AVD_HOME/chat.ini"
+      - name: Boot device and check API
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          emulator -list-avds
+          adb start-server
+          emulator -avd chat -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -memory 2048 -no-metrics >boot.log 2>&1 </dev/null &
+          pid=$!
+          sleep 12
+          tail -30 boot.log
+          kill -0 "$pid"
+          trap 'tail -25 boot.log; timeout 8 adb logcat -d -s AndroidRuntime:E ChatProbe:I libc:F | tail -95' EXIT
+          timeout 90 adb wait-for-device
+          timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell getprop ro.build.version.release
+      - name: Run tools as Android app
+        run: |
+          set -eu
+          trap 'adb logcat -d -s ToolProbe:I AndroidRuntime:E | tail -150' EXIT
+          adb install -t tmp/test.apk
+          adb shell am start -W -n ai.opencode.probe/.Probe
+          for i in {1..85}; do
+            if adb logcat -d -s ToolProbe:I | grep DONE; then break; fi
+            sleep 3
+          done
+          adb logcat -d -s ToolProbe:I | grep 'DONE failures=0'
