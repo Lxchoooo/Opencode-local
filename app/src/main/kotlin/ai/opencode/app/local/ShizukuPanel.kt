@@ -57,7 +57,7 @@ internal fun ShizukuPanel(bridge: LocalDeviceBridge) {
 }
 
 @Composable
-private fun DevicePowerStatus() {
+internal fun DevicePowerStatus() {
     val context = LocalContext.current
     var reading by remember { mutableStateOf("") }
     LaunchedEffect(context) {
