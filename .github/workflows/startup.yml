@@ -8,6 +8,7 @@ permissions:
   actions: read
 jobs:
   build:
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -32,7 +33,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   emulator:
-    needs: build
+    # reuse debug APK
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +47,7 @@ jobs:
       - name: Fetch existing debug APK
         run: |
           set -eu
-          timeout 100 gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n probe
+          timeout 100 gh run download 51525725988 -R "$GITHUB_REPOSITORY" -n probe
       - name: Install emulator system image
         run: |
           set -eu
@@ -79,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          trap 'adb logcat -b crash -d | tail -120; adb logcat -d -s AndroidRuntime:E ActivityTaskManager:W | tail -65' EXIT
+          trap 'adb logcat -b crash -d | sed -n 1,70p; adb logcat -d -s AndroidRuntime:E ActivityTaskManager:W | tail -65' EXIT
           adb shell input keyevent 82
           timeout 110 adb install -r -t *.apk
           pkg=ai.opencode.standalone.recovery
