@@ -1,16 +1,16 @@
-name: OpenCode 2.0.0-beta.2 ARM64 · Fix 1 Android 10–12
+name: OpenCode 2.0.0-beta.2 ARM64 · Fix 2 Android 10–12
 on:
   push:
-    branches: [codex/apk-compat-fix1]
+    branches: [codex/apk-compat-fix2]
     paths: ['.github/workflows/beta-apks.yml']
 permissions:
   contents: read
 concurrency:
-  group: beta-compat-fix1
+  group: beta-compat-fix2
   cancel-in-progress: false
 jobs:
   distribution:
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/apk-compat-fix1'
+    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/apk-compat-fix2'
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     env:
@@ -63,7 +63,7 @@ jobs:
             python3 standalone/scripts/verify-apk-runtime.py "$apk"
             echo "OK unsigned $pkg minSdk=$min_sdk $vname"
           }
-          verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.2-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10.v200b2fix1 2.0.0-beta.2-android10 29
+          verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.2-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10.v200b2fix2 2.0.0-beta.2-android10-fix2 29
       - name: Gerar keystore nova e assinar APK de teste
         run: |
           set -euo pipefail
@@ -111,11 +111,11 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/dist"
           cd "$RUNNER_TEMP/dist"
-          cp "$RUNNER_TEMP/OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk" OpenCode-Local-2.0-Beta-2-Fix1-Android-10-11-12-ARM64.apk
+          cp "$RUNNER_TEMP/OpenCode-2.0.0-beta.2-Android10plus-ARM64.apk" OpenCode-Local-2.0-Beta-2-Fix2-Android-10-11-12-ARM64.apk
           sha256sum *.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: OpenCode-compat-fix1
+          name: OpenCode-compat-fix2
           path: ${{ runner.temp }}/dist/
           retention-days: 30
           if-no-files-found: error
@@ -134,9 +134,9 @@ jobs:
       - name: Publicar apenas a prévia de teste e validar download anônimo
         run: |
           set -euo pipefail
-          gh run download "$GITHUB_RUN_ID" -n OpenCode-compat-fix1
+          gh run download "$GITHUB_RUN_ID" -n OpenCode-compat-fix2
           sha256sum -c SHA256SUMS.txt
-          gh release create v2.0.0-beta.2-compat-fix1 --target "$GITHUB_SHA" --prerelease --latest=false --title 'OpenCode Local 2.0 Beta 2 · Fix 1 · Android 10–12 ARM64' --notes 'Teste do indicador de atividade do chat no Android 10, 11, 12 e 12L. Assinatura temporária e pacote independente. Instala ao lado da Beta 2, com dados separados. Mantenha a instalação anterior. Android 13+ permanece inalterado.' OpenCode-Local-2.0-Beta-2-Fix1-Android-10-11-12-ARM64.apk SHA256SUMS.txt
-          curl -fLsS --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.0.0-beta.2-compat-fix1/OpenCode-Local-2.0-Beta-2-Fix1-Android-10-11-12-ARM64.apk" -o check.apk
-          cmp OpenCode-Local-2.0-Beta-2-Fix1-Android-10-11-12-ARM64.apk check.apk
+          gh release create v2.0.0-beta.2-compat-fix2 --target "$GITHUB_SHA" --prerelease --latest=false --title 'OpenCode Local 2.0 Beta 2 · Fix 2 · Android 10–12 ARM64' --notes 'Corrige a falha do monitor de áudio ao enviar mensagens no Android 10 e 11 e mantém a correção gráfica do Fix 1. Testes de interface com resposta simulada aprovados em emuladores Android 10, 11, 12 e 12L. O relato em aparelho físico Android 12 ainda precisa de confirmação. Assinatura temporária e pacote independente. Instala ao lado da Beta 2 e do Fix 1, com dados separados. Mantenha a instalação anterior. Android 13+ permanece inalterado.' OpenCode-Local-2.0-Beta-2-Fix2-Android-10-11-12-ARM64.apk SHA256SUMS.txt
+          curl -fLsS --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.0.0-beta.2-compat-fix2/OpenCode-Local-2.0-Beta-2-Fix2-Android-10-11-12-ARM64.apk" -o check.apk
+          cmp OpenCode-Local-2.0-Beta-2-Fix2-Android-10-11-12-ARM64.apk check.apk
           echo 'Download anônimo idêntico ao APK verificado'
