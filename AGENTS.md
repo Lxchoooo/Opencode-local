@@ -2,6 +2,10 @@
 
 This is the independent taldoshawn/Opencode-local project. The default branch is main. Work from the repository root. Use bash standalone/scripts/test130.sh for local checks and docs/BUILD.md for Android builds. Keep signing keys and native release packages out of source commits. Read PENDENCIAS.md for device checks. The upstream conventions below apply where matching modules and reference projects exist.
 
+## Permanent Android updates
+
+Use .github/workflows/beta3.yml for both ARM64 variants on main. Bump OC_VERSION_NAME there for new versions. Keep this workflow path and its run counter, stable package suffixes .compat10.v200b3 and .shared.v200b3, and the pinned SHA-256 signer. Each fresh run uses 202 + GITHUB_RUN_NUMBER. Never regenerate the key on failure. Sign only in the isolated android-signing job. Historical version-specific workflows are not update channels. A signed build does not publish a Release.
+
 ## The iOS app is a reference
 
 - The app started as a port of the iOS app, and most of its code still mirrors it. Android may

@@ -1,20 +1,28 @@
-name: OpenCode Local Beta 3 ARM64 · assinatura permanente
+name: OpenCode Local ARM64 · assinatura permanente
 on:
+  workflow_dispatch:
   push:
-    branches: [codex/beta3-arm64-test]
+    branches: [main, codex/beta3-arm64-test]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+env:
+  OC_VERSION_NAME: 2.0.0-beta.3
 permissions:
   contents: read
 jobs:
   distribution:
     outputs:
       unsigned: intermediate-unsigned-${{ github.run_attempt }}
-    if: github.repository == 'taldoshawn/Opencode-local' && github.ref == 'refs/heads/codex/beta3-arm64-test'
+    if: github.repository == 'taldoshawn/Opencode-local' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/beta3-arm64-test')
     runs-on: ubuntu-24.04
     timeout-minutes: 95
-    env:
-      OC_VERSION_NAME: 2.0.0-beta.3
-      OC_VERSION_CODE: '202'
     steps:
+      - name: Determinar código de atualização
+        run: |
+          set -euo pipefail
+          [[ "$OC_VERSION_NAME" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-[a-z]+[.][0-9]+)?$ ]]
+          echo "OC_VERSION_CODE=$((202 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
@@ -38,10 +46,10 @@ jobs:
           bash gradlew --no-configuration-cache --max-workers=3 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -Pkotlin.daemon.jvmargs=-Xmx3g \
-            -PstandaloneProduction=true -Pandroid10Compat=true :app:assembleOptimized
+            -PstandalonePermanent=true -PstandaloneProduction=true -Pandroid10Compat=true :app:assembleOptimized
           apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
           test -s "$apk"
-          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-Android10plus-ARM64-unsigned.apk"
+          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-Android10plus-ARM64-unsigned.apk"
           test -s app/build/outputs/mapping/optimized/mapping.txt
       - name: Compilar Android 13+ (shared, minSdk 33)
         run: |
@@ -49,10 +57,10 @@ jobs:
           bash gradlew --no-configuration-cache --max-workers=3 \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             -Pkotlin.daemon.jvmargs=-Xmx3g \
-            -PstandaloneProduction=true :app:assembleOptimized
+            -PstandalonePermanent=true -PstandaloneProduction=true :app:assembleOptimized
           apk=app/build/outputs/apk/optimized/app-optimized-unsigned.apk
           test -s "$apk"
-          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-arm64-unsigned.apk"
+          install -m 600 "$apk" "$RUNNER_TEMP/OpenCode-arm64-unsigned.apk"
           test -s app/build/outputs/mapping/optimized/mapping.txt
       - name: Conferir edições antes da assinatura
         run: |
@@ -62,7 +70,7 @@ jobs:
             local apk="$1" pkg="$2" vname="$3" minsdk="$4"
             local report min_sdk
             report=$(aapt2 dump badging "$apk")
-            grep -F "package: name='$pkg' versionCode='202' versionName='$vname'" <<<"$report"
+            grep -F "package: name='$pkg' versionCode='$OC_VERSION_CODE' versionName='$vname'" <<<"$report"
             grep -Fx "native-code: 'arm64-v8a'" <<<"$report"
             grep -F "launchable-activity: name='ai.opencode.app.MainActivity'" <<<"$report"
             if grep -q '^application-debuggable' <<<"$report"; then echo "APK depurável"; exit 1; fi
@@ -71,13 +79,13 @@ jobs:
             python3 standalone/scripts/verify-apk-runtime.py "$apk"
             echo "OK unsigned $pkg minSdk=$min_sdk $vname"
           }
-          verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10.v200b3 2.0.0-beta.3-android10 29
-          verify_unsigned "$RUNNER_TEMP/OpenCode-2.0.0-beta.3-arm64-unsigned.apk" ai.opencode.standalone.shared.v200b3 2.0.0-beta.3 33
+          verify_unsigned "$RUNNER_TEMP/OpenCode-Android10plus-ARM64-unsigned.apk" ai.opencode.standalone.compat10.v200b3 "${OC_VERSION_NAME}-android10" 29
+          verify_unsigned "$RUNNER_TEMP/OpenCode-arm64-unsigned.apk" ai.opencode.standalone.shared.v200b3 "$OC_VERSION_NAME" 33
       - id: stage
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intermediate-unsigned-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/OpenCode-2.0.0-beta.3-*-unsigned.apk
+          path: ${{ runner.temp }}/OpenCode-*-unsigned.apk
           retention-days: 1
           if-no-files-found: error
           compression-level: 0
@@ -117,8 +125,8 @@ jobs:
           mkdir "$RUNNER_TEMP/dist"
           tools="$ANDROID_HOME/build-tools/36.0.0"
           for pair in Android10plus-ARM64:10 arm64:13; do
-            src="$RUNNER_TEMP/input/OpenCode-2.0.0-beta.3-${pair%%:*}-unsigned.apk"
-            out="$RUNNER_TEMP/dist/OpenCode-Beta3-Android${pair#*:}plus-ARM64-Permanente.apk"
+            src="$RUNNER_TEMP/input/OpenCode-${pair%%:*}-unsigned.apk"
+            out="$RUNNER_TEMP/dist/OpenCode-${OC_VERSION_NAME}-Android${pair#*:}plus-ARM64-Permanente.apk"
             "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias opencode \
               --ks-pass env:OC_PASSWORD --v1-signing-enabled false --v2-signing-enabled true \
               --v4-signing-enabled false --out "$out" "$src"
@@ -136,7 +144,7 @@ jobs:
           sha256sum *.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: OpenCode-Beta3-ARM64-Permanente
+          name: OpenCode-${{ env.OC_VERSION_NAME }}-ARM64-Permanente
           path: ${{ runner.temp }}/dist/
           retention-days: 14
           if-no-files-found: error

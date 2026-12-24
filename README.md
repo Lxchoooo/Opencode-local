@@ -1,8 +1,16 @@
 # OpenCode Local
 
-**Programe no Android com um terminal, um editor e um agente de IA no mesmo aplicativo.** Abra uma pasta, escolha o modelo e acompanhe as alterações no chat.
+**Programe no Android com um terminal e um agente de IA.** Abra uma pasta, escolha o modelo e acompanhe as alterações no chat.
 
-## OpenCode Local 2.0 beta 2
+## OpenCode Local 2.0 beta 3
+
+No [Actions de assinatura permanente](https://github.com/taldoshawn/Opencode-local/actions/workflows/beta3.yml), abra uma execução concluída da `main` e baixe o artefato terminado em **ARM64-Permanente**. Extraia o ZIP e escolha **Android10plus** para Android 10 a 12 ou **Android13plus** para Android 13 em diante. Ignore o pacote intermediário sem assinatura.
+
+Para atualizar, mantenha a mesma edição e o certificado permanente. A Beta 2 usa outros identificadores. Se instalou a Beta 3 com chave temporária, faça backup antes de trocar de assinatura.
+
+Em **Shizuku e root**, autorize apenas o método que deseja usar. O ADB fica nas opções avançadas.
+
+## Versão anterior · OpenCode Local 2.0 beta 2
 
 ### Qual arquivo baixar?
 
