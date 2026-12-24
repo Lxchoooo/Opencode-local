@@ -1,9 +1,10 @@
 <resources>
+    <string name="chat_style_title">Chat background</string>
     <string name="local_settings_title">Local settings</string>
     <string name="local_settings_storage">Storage</string>
     <string name="local_settings_files">Files</string>
     <string name="local_settings_agents">Agent and configuration</string>
-    <string name="local_settings_access">ADB and root</string>
+    <string name="local_settings_access">Shizuku and root</string>
     <string name="local_settings_engine">Engine and network</string>
     <string name="local_settings_close">Back to OpenCode</string>
     <string name="local_settings_tools">Open terminal and tools</string>
@@ -77,9 +78,9 @@
     <string name="startup_all_files_message">OpenCode Local uses All files access to read and edit shared storage: Downloads, documents, pictures and project folders you choose.\n\nWarning: this is broad access to personal files. The agent can read or change them when you ask, and commands can modify or delete data. Android still blocks other apps’ data and Android/data. Grant only if you understand the risk; you can revoke access in Android settings at any time.\n\nRoot commands require authorization in your root manager.</string>
     <string name="startup_all_files_open">Open Android settings</string>
     <string name="startup_later">Not now</string>
-    <string name="startup_root_button">ADB and root</string>
+    <string name="startup_root_button">Shizuku and root</string>
     <string name="startup_root_title">Root disabled</string>
-    <string name="startup_root_message">Root for chat is off or unverified. Grant access in your root manager and return to the app. With UID 0, chat commands can change the system and delete data. You can turn this off in ADB and root.</string>
-    <string name="startup_root_open">Open ADB and root</string>
+    <string name="startup_root_message">Root for chat is off or unverified. Grant access in your root manager and return to the app. With UID 0, chat commands can change the system and delete data. You can turn this off in Shizuku and root.</string>
+    <string name="startup_root_open">Open Shizuku and root</string>
     <string name="warp_startup_error">WARP could not connect. Try again in Engine and network.</string>
 </resources>

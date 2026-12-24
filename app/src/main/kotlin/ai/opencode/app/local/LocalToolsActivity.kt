@@ -187,6 +187,7 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
                                 SettingsButtonRow(title = stringResource(R.string.app_local_resize), enabled = !state.busy, onClick = { action("resize", cols, rows) })
                             }
                         }
+                        item { SettingsSection { LogPanel() } }
                         items(lines.size) { index ->
                             SelectionContainer {
                                 Text(remember(lines[index]) { coloredLine(lines[index]) }, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp))

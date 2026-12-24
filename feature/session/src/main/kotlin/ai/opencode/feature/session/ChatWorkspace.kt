@@ -43,7 +43,6 @@ object SessionTools {
         val setOutput: (String,android.net.Uri?) -> Unit = { _,_ -> error("Unavailable") },
         val syncFiles: (String,String) -> Int = { _,_ -> error("Unavailable") },
         val folders: () -> List<OpenCodeProject> = { emptyList() },
-        val editor: (String) -> Unit = {},
         val deviceFolder: (android.net.Uri) -> OpenCodeProject = { error("Not available") },
         val privateFolder: (String,String) -> OpenCodeProject = { _,_ -> error("Not available") },
         val importFolder: (android.net.Uri) -> OpenCodeProject = { error("Not available") },

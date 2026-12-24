@@ -1,9 +1,10 @@
 <resources>
+    <string name="chat_style_title">Fundo do chat</string>
     <string name="local_settings_title">Configurações locais</string>
     <string name="local_settings_storage">Armazenamento</string>
     <string name="local_settings_files">Arquivos</string>
     <string name="local_settings_agents">Agente e configuração</string>
-    <string name="local_settings_access">ADB e root</string>
+    <string name="local_settings_access">Shizuku e root</string>
     <string name="local_settings_engine">Motor e rede</string>
     <string name="local_settings_close">Voltar ao OpenCode</string>
     <string name="local_settings_tools">Abrir terminal e ferramentas</string>
@@ -77,9 +78,9 @@
     <string name="startup_all_files_message">O OpenCode Local usa o acesso a todos os arquivos para ler e editar o armazenamento compartilhado: Downloads, documentos, imagens e pastas de projetos escolhidas por você.\n\nAviso: é um acesso amplo a arquivos pessoais. O agente pode lê-los ou alterá-los quando você pedir, e comandos podem modificar ou apagar dados. O Android ainda bloqueia os dados de outros apps e Android/data. Conceda só se entender o risco; você pode revogar o acesso nas configurações do Android a qualquer momento.\n\nComandos root exigem autorização no gerenciador de root.</string>
     <string name="startup_all_files_open">Abrir configurações do Android</string>
     <string name="startup_later">Agora não</string>
-    <string name="startup_root_button">ADB e root</string>
+    <string name="startup_root_button">Shizuku e root</string>
     <string name="startup_root_title">Root desativado</string>
-    <string name="startup_root_message">O root no chat está desativado ou não foi confirmado. Para usar, autorize o OpenCode Local no KernelSU, KernelSU Next, Magisk ou APatch e volte ao app. Com UID 0, o chat pode executar comandos de administrador e apagar dados. Você pode desligar essa opção em ADB e root.</string>
-    <string name="startup_root_open">Abrir ADB e root</string>
+    <string name="startup_root_message">O root no chat está desativado ou não foi confirmado. Para usar, autorize o OpenCode Local no KernelSU, KernelSU Next, Magisk ou APatch e volte ao app. Com UID 0, o chat pode executar comandos de administrador e apagar dados. Você pode desligar essa opção em Shizuku e root.</string>
+    <string name="startup_root_open">Abrir Shizuku e root</string>
     <string name="warp_startup_error">Não foi possível conectar o WARP. Tente novamente em Motor e rede.</string>
 </resources>

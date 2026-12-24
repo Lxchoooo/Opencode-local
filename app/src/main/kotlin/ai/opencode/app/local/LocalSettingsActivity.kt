@@ -179,6 +179,40 @@ class LocalSettingsActivity : ComponentActivity() {
             }
         }
     }
+    private val saveBundle = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) operation {
+            val client=LocalSessionFiles(dependency(LocalEngineClient).start())
+            val ids=client.list().map { it.id }
+            check(ids.isNotEmpty()) { "Nenhuma conversa encontrada." }
+            withContext(Dispatchers.IO) {
+                contentResolver.openOutputStream(uri,"wt")?.use { out ->
+                    SessionBundle.export(out,ids) { id -> client.export(id,cacheDir) }
+                } ?: error("Não foi possível gravar o backup.")
+            }
+            output="Conversas exportadas: ${ids.size}"
+        }
+    }
+    private val restoreBundle = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) operation {
+            val engine=dependency(LocalEngineClient).start()
+            val api=dependency(OpenCodeClient)
+            val selected=project
+            var count=0
+            var skipped=0
+            withContext(Dispatchers.IO) {
+                val dir=WorkspaceRoot(device.files.resolve("projects")).project(selected).path
+                fun payload(f:File)=LocalSessionImport.json(f.inputStream().use(LocalSessionImport::read),dir)
+                contentResolver.openInputStream(uri)?.use { src ->
+                    SessionBundle.restore(src,cacheDir,{ payload(it) }) { file ->
+                        try { api.importSession(engine,payload(file)); count++ }
+                        catch(e:OpenCodeClientError) { if(e.statusCode==409) skipped++ else throw e }
+                    }
+                } ?: error("Não foi possível abrir o backup.")
+            }
+            output="Importadas: $count · Já existentes: $skipped"
+            sessions=LocalSessionFiles(engine).list()
+        }
+    }
     private val jsonSessionImporter = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importConversation(uri, markdown = false)
     }
@@ -309,7 +343,8 @@ class LocalSettingsActivity : ComponentActivity() {
     @Composable private fun Note(label: Int) { Text(getString(label), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, modifier = Modifier.padding(16.dp)) }
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun SettingsContent() {
-        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..13 } ?: -1) }
+        var page by rememberSaveable { mutableIntStateOf(intent.getIntExtra("localPage", -1).takeIf { it in -1..14 } ?: -1) }
+        var advancedAdb by rememberSaveable { mutableStateOf(false) }
         var rootReceipt by remember(page, rootChat) { mutableStateOf("") }
         val research = remember { Research(this) }
         var researchEnabled by remember { mutableStateOf(research.enabled) }
@@ -343,7 +378,7 @@ class LocalSettingsActivity : ComponentActivity() {
         }
         fun back() { if (document != null) leaveEditor() else if (page >= 0) { page = -1; output = ""; status = "" } else finish() }
         BackHandler { back() }
-        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title, R.string.auto_title, R.string.picture_title, R.string.archive_title, R.string.flow_title, R.string.integrations_title)
+        val labels = listOf(R.string.local_settings_storage, R.string.local_settings_files, R.string.local_settings_agents, R.string.local_settings_access, R.string.local_settings_engine, R.string.local_memory_title, R.string.local_warp_title, R.string.local_config_models, R.string.providers_title, R.string.auto_title, R.string.picture_title, R.string.archive_title, R.string.flow_title, R.string.integrations_title, R.string.chat_style_title)
         MaterialTheme(typography = SettingsText.typography) {
         Scaffold(
             containerColor = OpenCodeTheme.colors.groupedCanvas,
@@ -366,7 +401,9 @@ class LocalSettingsActivity : ComponentActivity() {
                         if (page in listOf(7,8,10,13) || editing != null) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
                     }
-                    if (page == 12 && editing == null) {
+                    if (page == 14 && editing == null) {
+                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { ChatStylePanel() }
+                    } else if (page == 12 && editing == null) {
                         WorkflowView(device,project)
                     } else if (page == 11 && editing == null) {
                         ArchiveView(device,project) { openEditor(it) }
@@ -411,9 +448,18 @@ class LocalSettingsActivity : ComponentActivity() {
                     } else {
                         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
                             if (page == -1) {
+                                item(key = "first-steps") {
+                                    SettingsSection(header = "Primeiros passos") {
+                                        Text("Escolha o serviço de IA e depois o modelo. Para começar, basta abrir um projeto e escrever no chat.",style=SettingsText.summary,modifier=Modifier.padding(16.dp))
+                                        SettingsButtonRow(title="1. Configurar provedor de IA",onClick={ page=8 })
+                                        SettingsButtonRow(title="2. Escolher modelo e agente",onClick={ page=7 })
+                                        SettingsButtonRow(title="Shizuku e root · opcional",onClick={ page=3 })
+                                        SettingsButtonRow(title=getString(R.string.chat_style_title),onClick={ page=14 })
+                                    }
+                                }
                                 val groups = listOf(
-                                    R.string.oc_group_agent to listOf(7, 8, 2),
-                                    R.string.oc_group_phone to listOf(3, 4, 5, 6),
+                                    R.string.oc_group_agent to listOf(2),
+                                    R.string.oc_group_phone to listOf(4, 5, 6),
                                     R.string.oc_group_projects to listOf(1, 0, 11),
                                     R.string.oc_group_services to listOf(9, 12, 13, 10),
                                 )
@@ -560,6 +606,9 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 Action(R.string.local_settings_new_folder) { operation { withContext(Dispatchers.IO) { device.files.createFolder(location, name) }; name = ""; loadFolder(location) } }
                                             }
                                             Action(R.string.vision_title) { startActivity(Intent(this@LocalSettingsActivity, ScreenVisionActivity::class.java)) }
+                                            Text("Guarde até 50 conversas recentes em um ZIP sem criptografia. O filtro pode deixar dados pessoais. Arquivos dos projetos e credenciais de acesso não fazem parte do backup.",style=SettingsText.summary,modifier=Modifier.padding(16.dp))
+                                            SettingsButtonRow(title="Exportar conversas recentes",enabled=!busy,onClick={ saveBundle.launch("OpenCode-conversas.zip") })
+                                            SettingsButtonRow(title="Importar ZIP para $project",enabled=!busy,onClick={ restoreBundle.launch(arrayOf("application/zip","application/x-zip-compressed")) })
                                             Note(R.string.local_settings_export_note)
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
                                             Action(R.string.local_settings_import_json) {
@@ -597,23 +646,44 @@ class LocalSettingsActivity : ComponentActivity() {
                                             Action(R.string.local_agents_apply) { operation { output = if (dependency(LocalEngineClient).reload()) "Configuração recarregada" else "Motor parado" } }
                                         }
                                         3 -> {
-                                            Action(R.string.vision_overview, !busy) {
-                                                val report = DeviceCommand.overview(this@LocalSettingsActivity)
-                                                output = getString(R.string.vision_resources, report.optLong("ramAvailableMiB"),
-                                                    report.optLong("ramTotalMiB"),report.optLong("storageFreeMiB"),
-                                                    report.optString("budget"),report.optString("batteryPercent","–"))
+                                            ShizukuPanel(bridge)
+                                            DevicePowerStatus()
+                                            SettingsDivider()
+                                            SettingsRow(title = getString(R.string.local_settings_root), symbol = null)
+                                            Note(R.string.local_settings_root_note)
+                                            Text(getString(if (rootVerified) R.string.local_settings_root_verified else R.string.local_settings_root_unverified))
+                                            Action(R.string.local_settings_root_open) { LocalAccessSettings.openRootSettings(this@LocalSettingsActivity) }
+                                            Action(R.string.local_settings_request_root) { operation {
+                                                rootRefresh?.cancel()
+                                                rootVerified = bridge.refreshRoot(manual = true)
+                                                check(rootVerified) { "Não foi possível confirmar o root. Verifique a autorização no gerenciador e tente novamente." }
+
+                                                rootChat = bridge.allowRoot
+                                                output = "Verificado. Ative a opção de root no chat se quiser permitir comandos."
+                                            } }
+                                            SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
+                                            Action(R.string.oc_test_root, !busy && rootChat) {
+                                                rootReceipt = ""
+                                                operation {
+                                                    val response = bridge.dispatch(JSONObject().put("id", java.util.UUID.randomUUID().toString())
+                                                        .put("method", "tools/call").put("params", JSONObject().put("name", "root_status")
+                                                            .put("arguments", JSONObject()))).getJSONObject("result")
+                                                    val receipt = if (response.optBoolean("isError")) JSONObject() else
+                                                        JSONObject(response.getJSONArray("content").getJSONObject(0).getString("text"))
+                                                    rootReceipt = getString(when {
+                                                        !bridge.allowRoot || receipt.optString("status") == "disabled" -> R.string.oc_root_off
+                                                        !receipt.optBoolean("rootVerified") -> R.string.oc_root_unknown
+                                                        else -> R.string.oc_root_on
+                                                    })
+                                                }
                                             }
-                                            Action(R.string.vision_revoke) {
-                                                bridge.allowAdb = false
-                                                bridge.allowRoot = false
-                                                adbChat = false
-                                                adbRootChat = false
-                                                rootChat = false
-                                                rootVerified = false
-                                                adbProof = -1
-                                                dependency(ScreenVision).stop()
-                                                status = getString(R.string.vision_revoked)
+                                            if (rootReceipt.isNotEmpty()) {
+                                                Text(rootReceipt, style = SettingsText.summary,
+                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                                             }
+                                            SettingsDivider()
+                                            SettingsButtonRow(title = if (advancedAdb) "Ocultar ADB avançado" else "ADB avançado · pareamento por Wi-Fi", onClick = { advancedAdb = !advancedAdb })
+                                            if (advancedAdb) {
                                             Note(R.string.local_settings_adb_note)
                                             Action(R.string.local_settings_nearby) {
                                                 if (android.os.Build.VERSION.SDK_INT >= 37) nearby.launch(ai.opencode.server.LocalNetworkPermission.PERMISSION)
@@ -642,7 +712,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 operation {
                                                     adbProof = -1
                                                     adbProof = adb.verifyRoot()
-                                                    bridge.grantVerifiedAdbRoot(adbProof)
+                                                    // A verificação não concede acesso ao chat.
                                                     adbRootChat = bridge.allowAdbRoot
                                                     output = "ADB · UID 0"
                                                 }
@@ -656,43 +726,27 @@ class LocalSettingsActivity : ComponentActivity() {
                                                     }
                                                 })
                                             SettingsDivider()
-                                            SettingsRow(title = getString(R.string.local_settings_root), symbol = null)
-                                            Note(R.string.local_settings_root_note)
-                                            Text(getString(if (rootVerified) R.string.local_settings_root_verified else R.string.local_settings_root_unverified))
-                                            Action(R.string.local_settings_root_open) { LocalAccessSettings.openRootSettings(this@LocalSettingsActivity) }
-                                            Action(R.string.local_settings_magisk) {
-                                                val intent = packageManager.getLaunchIntentForPackage("com.topjohnwu.magisk")
-                                                if (intent == null) status = "Magisk não encontrado. Se estiver oculto, abra o gerenciador manualmente." else launchSettings(intent)
-                                            }
-                                            Action(R.string.local_settings_request_root) { operation {
-                                                rootRefresh?.cancel()
-                                                rootVerified = bridge.refreshRoot(manual = true)
-                                                check(rootVerified) { "su não autorizou uid=0" }
-                                                bridge.allowRoot = true
-                                                rootChat = bridge.allowRoot
-                                                output = "Root · UID 0"
-                                            } }
-                                            SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
-                                            Action(R.string.oc_test_root, !busy) {
-                                                rootReceipt = ""
-                                                operation {
-                                                    val response = bridge.dispatch(JSONObject().put("id", java.util.UUID.randomUUID().toString())
-                                                        .put("method", "tools/call").put("params", JSONObject().put("name", "root_status")
-                                                            .put("arguments", JSONObject()))).getJSONObject("result")
-                                                    val receipt = if (response.optBoolean("isError")) JSONObject() else
-                                                        JSONObject(response.getJSONArray("content").getJSONObject(0).getString("text"))
-                                                    rootReceipt = getString(when {
-                                                        !bridge.allowRoot || receipt.optString("status") == "disabled" -> R.string.oc_root_off
-                                                        !receipt.optBoolean("rootVerified") -> R.string.oc_root_unknown
-                                                        else -> R.string.oc_root_on
-                                                    })
-                                                }
-                                            }
-                                            if (rootReceipt.isNotEmpty()) {
-                                                Text(rootReceipt, style = SettingsText.summary,
-                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                                            }
                                             Action(R.string.local_settings_root_command, !busy && rootVerified) { val submitted = command; operation(manual=true) { val result = ManualShell.run(submitted, root = true); output = result.text + "\nexit=${result.exit}" } }
+                                            }
+                                            Action(R.string.vision_overview, !busy) {
+                                                val report = DeviceCommand.overview(this@LocalSettingsActivity)
+                                                output = getString(R.string.vision_resources, report.optLong("ramAvailableMiB"),
+                                                    report.optLong("ramTotalMiB"),report.optLong("storageFreeMiB"),
+                                                    report.optString("budget"),report.optString("batteryPercent","–"))
+                                            }
+                                            Action(R.string.vision_revoke) {
+                                                bridge.allowShizuku = false
+                                                bridge.allowAdb = false
+                                                bridge.allowRoot = false
+                                                adbChat = false
+                                                adbRootChat = false
+                                                rootChat = false
+                                                rootVerified = false
+                                                adbProof = -1
+                                                dependency(ScreenVision).stop()
+                                                status = getString(R.string.vision_revoked)
+                                            }
+
                                         }
                                         4 -> {
                                             SelectionContainer { Text("UID=${android.os.Process.myUid()}\n${device.files.root.path}\nproject=$project\nengine PID=${dependency(LocalEngineClient).pid() ?: "—"}", fontFamily = FontFamily.Monospace) }

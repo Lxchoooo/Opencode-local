@@ -103,7 +103,6 @@ internal fun ChatFolderSheet(store: StoreOf<State,Action>, local: SessionTools.L
                             }
                         }
                     }
-                    ChatActionRow("Arquivos, editor e Git", SFSymbol.Folder) { local.editor(current) }
                 }
                 ChatActionRow("Usar pasta do celular", SFSymbol.Folder) { directPicker.launch(null) }
                 (session?.directory ?: draft?.directory)?.let { Text(it, style=MaterialTheme.typography.bodySmall) }

@@ -88,7 +88,7 @@ object LocalTaskHistory {
         }
     }
 
-    private val recordedNames = setOf("root_status", "adb_root_status", "device_probe", "screen_action", "adb_shell", "adb_root_shell", "root_shell", "github_action_wait", "apklint_wait",
+    private val recordedNames = setOf("root_status", "adb_root_status", "device_probe", "screen_action", "shizuku_shell","adb_shell", "adb_root_shell", "root_shell", "github_action_wait", "apklint_wait",
         "browser_open", "browser_inspect", "browser_click", "browser_fill", "browser_scroll", "browser_tab",
         "browser_history", "browser_download", "browser_upload", "browser_screenshot", "browser_javascript", "browser_devtools", "browser_extension",
         "browser_close", "workflow", "stat", "sha256sum", "wc")

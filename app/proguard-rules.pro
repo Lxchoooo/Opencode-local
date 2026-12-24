@@ -5,3 +5,4 @@
 
 # AndroidJUnitRunner shares this dependency with the target. Keep it when instrumenting the minified standalone variant.
 -keep class androidx.tracing.** { *; }
+-keep class ai.opencode.app.local.ChatShellService { *; }

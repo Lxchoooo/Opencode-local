@@ -84,12 +84,13 @@ android {
             val version090 = providers.environmentVariable("OC_VERSION_NAME").orNull == "0.9.0"
             val version110 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.1.0"
             val version130 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.3.0"
+            val beta3 = providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.3"
             val beta2 = providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.2"
-            val version200 = beta2 || providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.1"
+            val version200 = beta3 || beta2 || providers.environmentVariable("OC_VERSION_NAME").orNull == "2.0.0-beta.1"
             val version140 = providers.environmentVariable("OC_VERSION_NAME").orNull == "1.4.0"
             if (production) require(!localPreview && (version090 || version110 || version130 || version140 || version200))
             if (version140 || version200) {
-                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == (if (beta2) "201" else if (version200) "200" else "104"))
+                require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == (if (beta3) "202" else if (beta2) "201" else if (version200) "200" else "104"))
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
             if (version130) {
@@ -100,8 +101,9 @@ android {
                 require(production && providers.environmentVariable("OC_VERSION_CODE").orNull == "101")
                 require(providers.gradleProperty("standaloneTestAbi").getOrElse("arm64-v8a") == "arm64-v8a")
             }
-            if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = "-android10-fix2"
+            if (providers.gradleProperty("android10Compat").orNull == "true") versionNameSuffix = if (beta3) "-android10" else "-android10-fix2"
             applicationIdSuffix = when {
+                beta3 -> if (providers.gradleProperty("android10Compat").orNull == "true") ".compat10.v200b3" else ".shared.v200b3"
                 beta2 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b2fix2"
                 beta2 -> ".shared.v200b2"
                 version200 && providers.gradleProperty("android10Compat").orNull == "true" -> ".compat10.v200b1"
@@ -121,6 +123,7 @@ android {
         }
     }
     buildFeatures {
+        aidl = true
         buildConfig = true
     }
     androidResources {
@@ -134,6 +137,8 @@ android {
 
 dependencies {
     implementation(libs.mlkit.text)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     testImplementation(libs.conscrypt.jvm)
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.test.junit)

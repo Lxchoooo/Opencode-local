@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <queries>
+        <package android:name="moe.shizuku.privileged.api" />
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.topjohnwu.magisk" />
         <package android:name="com.rifsxd.ksunext" />
@@ -36,6 +37,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.OpenCode">
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <activity android:name=".local.ScreenVisionActivity" android:exported="false" android:configChanges="orientation|screenSize" />
         <service android:name=".local.ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service android:name=".local.ScreenAccessibilityService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -51,7 +53,6 @@
         <provider android:name=".local.LocalDocumentsProvider" android:authorities="${applicationId}.local.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
             <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
         </provider>
-        <activity android:name=".local.ChatEditorActivity" android:windowSoftInputMode="adjustResize" android:exported="false" android:label="@string/app_name" />
         <activity android:name=".local.LocalToolsActivity" android:windowSoftInputMode="adjustResize" android:exported="false" android:label="@string/app_local_tools" />
         <service android:name=".local.LocalDeviceService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated persistent local debugging connection for AI development tools" />

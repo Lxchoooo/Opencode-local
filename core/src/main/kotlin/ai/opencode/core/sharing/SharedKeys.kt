@@ -38,11 +38,11 @@ object SharedKeys {
     val returnKeySends = SharedKey.appStorage("return-key-sends", false)
     val sendVoiceAsAudio = SharedKey.appStorage("send-voice-as-audio", false)
 
-    /** Settings › Sessions › Show Thinking: the transcript shows the model's thoughts. Off by default. */
-    val showThinking = SharedKey.appStorage("show-thinking", false)
+    /** Settings › Sessions › Show Thinking: the transcript shows the model's thoughts. On by default. */
+    val showThinking = SharedKey.appStorage("show-thinking", true)
 
-    /** Settings › Sessions › Verbosity. [TranscriptVerbosity.Medium] by default. */
-    val transcriptVerbosity = SharedKey.appStorage("transcript-verbosity", TranscriptVerbosity.Medium)
+    /** Settings › Sessions › Verbosity. [TranscriptVerbosity.High] by default. */
+    val transcriptVerbosity = SharedKey.appStorage("transcript-verbosity", TranscriptVerbosity.High)
 
     /** Settings › Sessions › Dictation: the composer shows the mic. On by default. */
     val dictation = SharedKey.appStorage("dictation", true)

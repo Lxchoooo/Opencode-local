@@ -11,7 +11,7 @@ import java.util.UUID
 /** Only the inner shell runs user code. The outer shell checks its identity and witnesses its return code. */
 internal class DeviceCommand(val route: String, command: String) {
     private val expected = when (route) {
-        "adb" -> 2000
+        "adb", "shizuku" -> 2000
         "root", "adb_root" -> 0
         else -> error("Unknown route. Choose adb, root or adb_root.")
     }

@@ -129,6 +129,8 @@ class MainActivity : ComponentActivity() {
         // The window's store: the first window's, or a further window's on its own session.
         root.resolve(this, RootStore.target(intent, savedInstanceState))
         val splash = installSplashScreen()
+        val intro = savedInstanceState == null && !LaunchBloomController.hasCompletedColdLaunch &&
+            intent.action == Intent.ACTION_MAIN && !ai.opencode.core.dependencies.DependencyValues.isProcessTesting
         LaunchBloomController.start()
         splash.setKeepOnScreenCondition { LaunchBloomController.keepsCover(store.state.isColdLaunchContentReady) }
         enableEdgeToEdge()
@@ -147,7 +149,7 @@ class MainActivity : ComponentActivity() {
                         SceneWindows.resumed(root)
                         store.send(AppFeature.Action.PendingSharesRequested)
                         registerPermissionRequesters()
-                        refreshLocalAccess()
+                        if (introView == null) refreshLocalAccess()
                     }
                     Lifecycle.Event.ON_PAUSE -> {
                         removeRequesters.forEach { it() }
@@ -166,6 +168,7 @@ class MainActivity : ComponentActivity() {
         }
         keepCallOnBack()
         setContent { DevToolsOverlay { AppView(store) } }
+        if (intro) playIntro()
         window.decorView.viewTreeObserver.addOnTouchModeChangeListener { inTouchMode ->
             touchModeLeft = if (inTouchMode) null else TouchModeExit(SystemClock.uptimeMillis(), currentFocus != null)
         }
@@ -179,6 +182,29 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
     }
 
+    private var introView: android.widget.VideoView? = null
+    private fun playIntro() {
+        val view = android.widget.VideoView(this)
+        introView = view
+        val frame = android.widget.FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            isClickable = true
+            addView(view, android.widget.FrameLayout.LayoutParams(-1,-1,android.view.Gravity.CENTER))
+        }
+        addContentView(frame,android.view.ViewGroup.LayoutParams(-1,-1))
+        fun finishIntro() {
+            if (introView !== view) return
+            introView = null
+            view.stopPlayback()
+            (frame.parent as? android.view.ViewGroup)?.removeView(frame)
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) refreshLocalAccess()
+        }
+        view.setOnCompletionListener { finishIntro() }
+        view.setOnErrorListener { _,_,_ -> finishIntro(); true }
+        frame.postDelayed({ finishIntro() }, 5200)
+        view.setVideoURI(android.net.Uri.parse("android.resource://$packageName/${R.raw.oc_intro}"))
+        view.start()
+    }
     private var rootRefresh: kotlinx.coroutines.Job? = null
     private var accessDialog: AlertDialog? = null
     private var warpDialog: AlertDialog? = null
@@ -198,8 +224,8 @@ class MainActivity : ComponentActivity() {
             if (allowed && accessDialog?.isShowing == true) accessDialog?.dismiss()
             if (notify && accessDialog?.isShowing != true) {
                 val files = LocalAccessSettings.needsAllFilesPrompt()
-                if (files || !allowed) {
-                    showStartupAccessPrompt(files,!allowed)
+                if (files) {
+                    showStartupAccessPrompt(files,false)
                     return@launch
                 }
             }

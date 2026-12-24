@@ -342,10 +342,6 @@ private class EngineOwner(private val context: Context) {
                             ai.opencode.server.model.OpenCodeProject(directory.path, directories.vault.entry(id).name, directory.path)
                         }
                     },
-                    editor = { directory ->
-                        context.startActivity(Intent(context,ChatEditorActivity::class.java)
-                            .putExtra("directory",directory).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    },
                     deviceFolder = directories::device,
                     privateFolder = { directory, id ->
                         val dir = File(directories.prepare(directory,id))

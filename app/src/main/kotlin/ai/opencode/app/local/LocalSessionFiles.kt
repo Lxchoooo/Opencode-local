@@ -34,7 +34,9 @@ class LocalSessionFiles(private val server: OpenCodeServer) {
         val c = connection("/api/experimental/session/$id/export")
         try {
             check(c.responseCode == 200)
-            val bytes = c.inputStream.use { it.readBytes() }
+            val limit=(Runtime.getRuntime().maxMemory()/12).coerceAtMost(32L*1024*1024).toInt()
+            val bytes=c.inputStream.use { it.readUpToCompat(limit+1) }
+            require(bytes.size<=limit) { "Conversa grande demais para exportar neste aparelho." }
             val client = ai.opencode.core.dependencies.dependency(ai.opencode.server.OpenCodeClient)
             val tree = ai.opencode.feature.session.SessionTreeExport.collect(client,server,id,bytes)
             target.writeBytes(ai.opencode.feature.session.ExportPrivacy.encoded(tree))
