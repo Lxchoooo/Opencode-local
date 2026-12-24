@@ -1,0 +1,20 @@
+set -euo pipefail
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+trap 'adb logcat -d -b all | grep -E "avc: denied|linux-test" | tail -20 || true' EXIT
+adb push linux-test /data/local/tmp/linux-test
+adb shell chmod 755 /data/local/tmp/linux-test
+id=11223344556677889900aabbccddeeff
+if adb shell /data/local/tmp/linux-test "$id" id; then echo 'unexpected non-root success'; exit 1; fi
+adb root
+adb wait-for-device
+adb shell id
+adb shell getenforce
+test "$(adb shell id -u | tr -d '\r')" = 0
+run() { timeout 100 adb shell "/data/local/tmp/linux-test $id '$1'"; }
+run 'set -e; id; test "$(id -u)" = 0; cat /etc/alpine-release; pwd; echo ok > proof; head -n1 /proc/stat'
+run 'test "$(cat proof)" = ok && echo persisted'
+if run 'exit 42'; then exit 1; else test "$?" = 42; fi
+if adb shell cat /proc/self/mountinfo | grep "/oc-alpine-$id/"; then exit 1; fi
+run 'apk add --no-cache htop && htop --version'
+run 'TERM=xterm htop -n 1 >/tmp/htop 2>&1 || { head -c 250 /tmp/htop; exit 1; }'
+echo 'ROOT PASS'
