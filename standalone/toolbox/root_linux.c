@@ -13,6 +13,7 @@
 #include <sys/file.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <zlib.h>
 
@@ -66,7 +67,10 @@ static void install_image(void) {
 static void resolve_repo(void) {
     const char *host="dl-cdn.alpinelinux.org";
     struct addrinfo hints={.ai_socktype=SOCK_STREAM}, *list=NULL;
-    if(getaddrinfo(host,NULL,&hints,&list))return;
+    if(getaddrinfo(host,NULL,&hints,&list)){
+        sleep(1);
+        if(getaddrinfo(host,NULL,&hints,&list))return;
+    }
     directory("etc");
     char tmp[]="etc/.oc-hosts-XXXXXX";
     int fd=mkstemp(tmp);
@@ -116,11 +120,27 @@ int main(int argc,char **argv) {
         check(mount(nodes[j],dst,NULL,MS_BIND,NULL),dst);
     }
     if(strstr(argv[2],"apk "))resolve_repo();
-    close(lock);
     check(chroot("."),"chroot");
     check(chdir("/work"),"/work");
     char *const args[]={"/bin/sh","-c",argv[2],NULL};
     char *const env[]={"PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin","HOME=/root","USER=root","TERM=xterm-256color","LANG=C.UTF-8","OC_LINUX_MODE=chroot",NULL};
+    if(access("/oc-bootstrap",F_OK)==0){
+        directory("/oc-bootstrap");
+        pid_t child=fork();
+        check(child,"bootstrap");
+        if(!child){
+            char *const setup[]={"/bin/sh","-c","apk --no-network add /oc-bootstrap/*.apk >/dev/null && rm /oc-bootstrap/*.apk && rmdir /oc-bootstrap",NULL};
+            execve(setup[0],setup,env);
+            _exit(125);
+        }
+        int status;
+        check(waitpid(child,&status,0),"wait for apk");
+        if(!WIFEXITED(status) || WEXITSTATUS(status)!=0){
+            fputs("Linux root: erro ao instalar htop offline.\n",stderr);
+            return 125;
+        }
+    }
+    close(lock);
     execve(args[0],args,env);
     fail("Alpine shell");
 }

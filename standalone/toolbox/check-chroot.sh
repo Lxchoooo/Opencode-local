@@ -15,6 +15,7 @@ run 'set -e; id; test "$(id -u)" = 0; cat /etc/alpine-release; pwd; echo ok > pr
 run 'test "$(cat proof)" = ok && echo persisted'
 if run 'exit 42'; then exit 1; else test "$?" = 42; fi
 if adb shell cat /proc/self/mountinfo | grep "/oc-alpine-$id/"; then exit 1; fi
-run 'apk add --no-cache htop && htop --version'
+run 'apk --no-network info -e htop && htop --version'
 run 'TERM=xterm htop -n 1 >/tmp/htop 2>&1 || { head -c 250 /tmp/htop; exit 1; }'
 echo 'ROOT PASS'
+run 'apk --no-cache add tree && tree --version'
