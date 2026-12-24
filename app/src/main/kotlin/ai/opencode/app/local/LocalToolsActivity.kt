@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class ToolsState(val busy: Boolean = false, val output: String = "", val active: Int = 0, val status: Int = R.string.app_local_idle)
+private data class ToolsState(val sessions: Map<Int,String> = emptyMap(), val busy: Boolean = false, val output: String = "", val active: Int = 0, val status: Int = R.string.app_local_idle)
 
 class LocalToolsActivity : ComponentActivity() {
     private val state = MutableStateFlow(ToolsState())
@@ -99,8 +99,19 @@ class LocalToolsActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 when (name) {
-                    "terminal" -> terminal.open(dependency(LocalEngineClient).start())
-                    "close" -> terminal.close()
+                    "terminal" -> {
+                        val index = state.value.active
+                        if (first != "Android") withContext(Dispatchers.IO) {
+                            Toolbox.install(applicationContext)
+                            Toolbox.updateDns(applicationContext)
+                        }
+                        terminal.open(dependency(LocalEngineClient).start(), first)
+                        state.update { it.copy(sessions = it.sessions + (index to first)) }
+                    }
+                    "close" -> {
+                        terminal.close()
+                        state.update { it.copy(sessions = it.sessions - it.active) }
+                    }
                     "send" -> terminal.write(first + "\n")
                     "resize" -> terminal.resize(first.toInt(), second.toInt())
                     "proxy" -> {
@@ -147,6 +158,8 @@ class LocalToolsActivity : ComponentActivity() {
 @Composable
 private fun ToolsView(state: ToolsState, action: (String, String, String) -> Unit) {
     var command by remember(state.active) { mutableStateOf("") }
+    val mode = state.sessions[state.active]
+    var advanced by remember { mutableStateOf(false) }
     var cols by remember { mutableStateOf("80") }
     var rows by remember { mutableStateOf("24") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -173,18 +186,6 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
                     LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
                         item {
                             SettingsSection {
-                                SettingsRow(title = "Ferramentas locais", symbol = null)
-                                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("Python 3.14 e pip · Node.js e npm · Java 21 e javac", style = MaterialTheme.typography.bodyMedium)
-                                    Text("Android · APKTool, JADX, AAPT, AAPT2, D8, R8, zipalign e apksigner", style = MaterialTheme.typography.bodyMedium)
-                                    Text(if (checking) "Preparando no aparelho…" else toolStatus, style = MaterialTheme.typography.bodySmall)
-                                    if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                }
-                                SettingsButtonRow(title = "Verificar instalação", enabled = !checking, onClick = { attempt++ })
-                            }
-                        }
-                        item {
-                            SettingsSection {
                                 SettingsRow(title = stringResource(R.string.local_settings_title), symbol = null, onClick = { action("settings", "", "") })
                                 SettingsDivider()
                                 SettingsRow(title = stringResource(state.status), symbol = null)
@@ -196,23 +197,50 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
                                         }
                                     }
                                 }
-                                SettingsButtonRow(title = stringResource(R.string.app_local_open_terminal), enabled = !state.busy, onClick = { action("terminal", "", "") })
-                                SettingsDivider()
-                                SettingsButtonRow(title = stringResource(R.string.local_device_close_terminal), enabled = !state.busy, onClick = { action("close", "", "") })
-                                OpenCodeTextField(value = command, onValueChange = { command = it }, label = stringResource(R.string.app_local_command), modifier = Modifier.fillMaxWidth().padding(16.dp))
-                                SettingsButtonRow(title = stringResource(R.string.app_local_execute), enabled = !state.busy, onClick = { action("send", command, ""); command = "" })
-                                SettingsDivider()
-                                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OpenCodeTextField(value = cols, onValueChange = { cols = it }, label = stringResource(R.string.app_local_columns), modifier = Modifier.weight(1f))
-                                    OpenCodeTextField(value = rows, onValueChange = { rows = it }, label = stringResource(R.string.app_local_rows), modifier = Modifier.weight(1f))
+                                if (mode == null) {
+                                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text("Bash usa as ferramentas locais. Linux abre o Alpine sem precisar de root.", style = MaterialTheme.typography.bodyMedium)
+                                        Text("No Linux, /work é a pasta atual. Alterações afetam os arquivos reais. Pacotes instalados ficam disponíveis nas próximas sessões.", style = MaterialTheme.typography.bodySmall)
+                                        Text("A IA pode usar o Linux direto pelo chat.", style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    SettingsButtonRow(title = "Abrir Linux", enabled = !checking && !state.busy, onClick = { action("terminal", "Linux", "") })
+                                    SettingsButtonRow(title = "Abrir Bash", enabled = !checking && !state.busy, onClick = { action("terminal", "Bash", "") })
+                                    SettingsButtonRow(title = "Abrir shell do Android", enabled = !state.busy, onClick = { action("terminal", "Android", "") })
+                                } else {
+                                    SettingsRow(title = mode, symbol = null)
+                                    OpenCodeTextField(value = command, onValueChange = { command = it }, label = stringResource(R.string.app_local_command), modifier = Modifier.fillMaxWidth().padding(16.dp))
+                                    SettingsButtonRow(title = stringResource(R.string.app_local_execute), enabled = !state.busy && command.isNotBlank(), onClick = { action("send", command, ""); command = "" })
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                        TextButton(onClick = { action("interrupt", "", "") }) { Text("Interromper") }
+                                        TextButton(enabled = !state.busy, onClick = { action("close", "", "") }) { Text("Fechar") }
+                                        TextButton(onClick = { advanced = !advanced }) { Text("Tamanho") }
+                                    }
+                                    if (advanced) {
+                                        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OpenCodeTextField(value = cols, onValueChange = { cols = it }, label = stringResource(R.string.app_local_columns), modifier = Modifier.weight(1f))
+                                            OpenCodeTextField(value = rows, onValueChange = { rows = it }, label = stringResource(R.string.app_local_rows), modifier = Modifier.weight(1f))
+                                        }
+                                        SettingsButtonRow(title = stringResource(R.string.app_local_resize), enabled = !state.busy, onClick = { action("resize", cols, rows) })
+                                    }
                                 }
-                                SettingsButtonRow(title = stringResource(R.string.app_local_resize), enabled = !state.busy, onClick = { action("resize", cols, rows) })
                             }
                         }
                         item { SettingsSection { LogPanel() } }
                         items(lines.size) { index ->
                             SelectionContainer {
                                 Text(remember(lines[index]) { coloredLine(lines[index]) }, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp))
+                            }
+                        }
+                        item {
+                            SettingsSection {
+                                SettingsRow(title = "Ferramentas locais", symbol = null)
+                                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("Bash · jq · SQLite · ZIP\nPython 3.14 e pip · Node.js e npm · Java 21 e javac", style = MaterialTheme.typography.bodyMedium)
+                                    Text("Android · APKTool, JADX, AAPT, AAPT2, D8, R8, zipalign e apksigner", style = MaterialTheme.typography.bodyMedium)
+                                    Text(if (checking) "Preparando no aparelho…" else toolStatus, style = MaterialTheme.typography.bodySmall)
+                                    if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                }
+                                SettingsButtonRow(title = "Verificar instalação", enabled = !checking, onClick = { attempt++ })
                             }
                         }
                     }

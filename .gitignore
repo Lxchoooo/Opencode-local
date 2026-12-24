@@ -44,3 +44,5 @@ private-signing/
 /app/src/main/assets/standalone/toolbox.zip
 /app/src/main/assets/standalone/toolbox.sha256
 /app/src/main/jniLibs/*/liboct_*.so
+/app/src/main/assets/standalone/linux.zip
+/app/src/main/assets/standalone/linux.sha256

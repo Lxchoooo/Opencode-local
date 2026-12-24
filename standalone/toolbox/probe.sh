@@ -13,6 +13,8 @@ aapt package -f -M AndroidManifest.xml -I "$platform" -F probe.apk
 cp dex/classes.dex .
 mv main/jniLibs lib
 mv main/assets .
+curl -fsSL --retry 3 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/tree-2.2.1-r0.apk -o assets/tree-2.2.1-r0.apk
+echo 'a066dce29224e78ab232cfd94e65c983b94aaa56e2730f213bcb6b033fa9a9ee  assets/tree-2.2.1-r0.apk' | sha256sum -c -
 zip -q -0 -r probe.apk classes.dex lib assets
 zipalign -f 4 probe.apk test.apk
 keytool -genkeypair -keystore test.jks -storepass android -keypass android -alias test -dname 'CN=Test' -keyalg RSA -validity 3
