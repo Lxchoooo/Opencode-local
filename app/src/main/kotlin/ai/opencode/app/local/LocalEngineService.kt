@@ -23,6 +23,7 @@ class LocalEngineService : Service() {
     private var watchdog: Job? = null
     override fun onCreate() {
         super.onCreate()
+        scope.launch { Toolbox.prepare(applicationContext) }
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.app_local_engine_channel), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 1, Intent(this, LocalEngineService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)

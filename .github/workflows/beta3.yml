@@ -7,7 +7,7 @@ on:
       - '**.md'
       - 'docs/**'
 env:
-  OC_VERSION_NAME: 2.0.0-beta.3
+  OC_VERSION_NAME: 2.0.0-beta.4
 permissions:
   contents: read
 jobs:
@@ -40,6 +40,11 @@ jobs:
           python3 scripts/restore-runtime.py OpenCode-1.3.0-Pastas-source.zip
           rm -f OpenCode-1.3.0-Pastas-source.zip
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
+      - name: Empacotar ferramentas offline verificadas
+        run: |
+          set -euo pipefail
+          export ANDROID_NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)"
+          python3 standalone/toolbox/pack.py arm64-v8a app/src/main
       - name: Compilar Android 10 a 12 (compat10, minSdk 29)
         run: |
           set -euo pipefail
@@ -76,6 +81,10 @@ jobs:
             if grep -q '^application-debuggable' <<<"$report"; then echo "APK depurável"; exit 1; fi
             min_sdk=$(apkanalyzer manifest min-sdk "$apk")
             test "$min_sdk" = "$minsdk"
+            for cmd in launch python3.14 node java javac aapt2; do
+              unzip -tq "$apk" "lib/arm64-v8a/liboct_$cmd.so"
+            done
+            unzip -p "$apk" assets/standalone/toolbox.zip | sha256sum | grep -F "$(cat app/src/main/assets/standalone/toolbox.sha256)"
             python3 standalone/scripts/verify-apk-runtime.py "$apk"
             echo "OK unsigned $pkg minSdk=$min_sdk $vname"
           }

@@ -149,6 +149,16 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
     var command by remember(state.active) { mutableStateOf("") }
     var cols by remember { mutableStateOf("80") }
     var rows by remember { mutableStateOf("24") }
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    var attempt by remember { mutableStateOf(0) }
+    var toolStatus by remember { mutableStateOf(Toolbox.status()) }
+    var checking by remember { mutableStateOf(true) }
+    LaunchedEffect(attempt) {
+        checking = true
+        withContext(Dispatchers.IO) { Toolbox.prepare(context) }
+        toolStatus = Toolbox.status()
+        checking = false
+    }
     val list = rememberLazyListState()
     val scroll = rememberOpenCodeLargeTopBarScrollBehavior(list)
     val lines = remember(state.output) { state.output.lines().takeLast(500) }
@@ -161,6 +171,18 @@ private fun ToolsView(state: ToolsState, action: (String, String, String) -> Uni
             Box(Modifier.fillMaxSize().padding(insets).imePadding(), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
                     LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
+                        item {
+                            SettingsSection {
+                                SettingsRow(title = "Ferramentas locais", symbol = null)
+                                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("Python 3.14 e pip · Node.js e npm · Java 21 e javac", style = MaterialTheme.typography.bodyMedium)
+                                    Text("Android · APKTool, JADX, AAPT, AAPT2, D8, R8, zipalign e apksigner", style = MaterialTheme.typography.bodyMedium)
+                                    Text(if (checking) "Preparando no aparelho…" else toolStatus, style = MaterialTheme.typography.bodySmall)
+                                    if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                }
+                                SettingsButtonRow(title = "Verificar instalação", enabled = !checking, onClick = { attempt++ })
+                            }
+                        }
                         item {
                             SettingsSection {
                                 SettingsRow(title = stringResource(R.string.local_settings_title), symbol = null, onClick = { action("settings", "", "") })

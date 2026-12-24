@@ -1,0 +1,99 @@
+name: Android startup regression
+on:
+  push:
+    branches: [main, codex/startup-android10]
+    paths: ['app/**', 'feature/**', '.github/workflows/startup.yml', '!**/Toolbox.java']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build x86_64 launcher without ARM engine
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;36.0.0' </dev/null
+          mkdir -p .local app/src/debug/kotlin
+          keytool -genkeypair -keystore .local/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug' -keyalg RSA -keysize 2048 -validity 365
+          bash gradlew --no-configuration-cache --max-workers=3 -Dorg.gradle.jvmargs=-Xmx6g -Pkotlin.daemon.jvmargs=-Xmx3g -Pandroid10Compat=true -PstandaloneTestAbi=x86_64 :app:assembleDebug
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: probe
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 1
+          if-no-files-found: error
+  emulator:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 31]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    env:
+      API: ${{ matrix.api }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch existing debug APK
+        run: |
+          set -eu
+          timeout 100 gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n probe
+      - name: Install emulator system image
+        run: |
+          set -eu
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-$API;google_apis;x86_64"
+          timeout 360 sdkmanager "$image" </dev/null
+          mkdir -p "$HOME/.android/avd"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo no | avdmanager create avd --force -n chat -k "$image" -d pixel_2 -p "$ANDROID_AVD_HOME/chat.avd"
+          test -s "$ANDROID_AVD_HOME/chat.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/chat.avd\ntarget=android-%s\n' "$ANDROID_AVD_HOME" "$API" > "$ANDROID_AVD_HOME/chat.ini"
+      - name: Boot device and check API
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          emulator -list-avds
+          adb start-server
+          emulator -avd chat -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -memory 2048 -no-metrics >boot.log 2>&1 </dev/null &
+          pid=$!
+          sleep 12
+          tail -30 boot.log
+          kill -0 "$pid"
+          trap 'tail -25 boot.log; timeout 8 adb logcat -d -s AndroidRuntime:E ChatProbe:I libc:F | tail -95' EXIT
+          timeout 90 adb wait-for-device
+          timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell getprop ro.build.version.release
+      - name: Launch MainActivity with and without a message
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          trap 'adb logcat -b crash -d | sed -n 1,70p; adb logcat -d -s AndroidRuntime:E ActivityTaskManager:W | tail -65' EXIT
+          adb shell input keyevent 82
+          timeout 110 adb install -r -t *.apk
+          pkg=ai.opencode.standalone.recovery
+          adb logcat -c
+          for action in MAIN SEND; do
+            adb shell am force-stop "$pkg"
+            options=(-a android.intent.action.MAIN -c android.intent.category.LAUNCHER)
+            if [[ $action == SEND ]]; then options=(-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT teste); fi
+            adb shell am start -W "${options[@]}" -n "$pkg/ai.opencode.app.MainActivity"
+            pid=$(adb shell pidof "$pkg" | tr -d '\r')
+            test -n "$pid"
+            sleep 22
+            test "$pid" = "$(adb shell pidof "$pkg" | tr -d '\r')"
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|ResumedActivity' || true
+            if adb logcat -b crash -d | grep -F "Process: $pkg,"; then exit 1; fi
+            echo "PASS $action API $API"
+          done

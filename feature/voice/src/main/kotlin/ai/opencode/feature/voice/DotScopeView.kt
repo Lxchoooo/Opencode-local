@@ -84,6 +84,12 @@ fun DotScopeView(
     mode: DotScopeMode,
     modifier: Modifier = Modifier,
 ) {
+    // RuntimeShader (AGSL) is unavailable before Android 13. Keep the layout and controls.
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
+
     val reduceMotion = rememberReduceMotion()
     val isDark = OpenCodeTheme.colors.isDark
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -366,7 +372,7 @@ class DotScopeRenderer private constructor() {
          * at most once a launch.
          */
         fun prepare() {
-            if (prepared) return
+            if (android.os.Build.VERSION.SDK_INT < 33 || prepared) return
             prepared = true
             Thread { runCatching { RuntimeShader(DotScopeShaders.dotScopeFragment) } }.start()
         }

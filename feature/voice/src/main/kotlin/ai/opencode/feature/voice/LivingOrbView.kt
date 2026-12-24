@@ -105,6 +105,12 @@ data class LivingOrbBloom(
  */
 @Composable
 fun LivingOrbView(config: LivingOrbConfig, modifier: Modifier = Modifier, isHidden: Boolean = false, bloom: (() -> LivingOrbBloom?)? = null) {
+    // RuntimeShader (AGSL) is unavailable before Android 13. Keep the layout and controls.
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
+
     LaunchedEffect(Unit) { WispOrbTunables.register() }
     val reduceMotion = rememberReduceMotion()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
