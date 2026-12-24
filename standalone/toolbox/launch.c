@@ -25,15 +25,44 @@ int main(int argc,char **argv) {
     if(len<=0 || len>=sizeof(native)-1 || !strrchr(native,'/')) return 126;
     *strrchr(native,'/')=0;
     char *libpath=NULL;
-    if(asprintf(&libpath,"%s/lib:%s/lib/jvm/java-21-openjdk/lib:%s/lib/jvm/java-21-openjdk/lib/server",root,root,root)<0) return 126;
+    if(asprintf(&libpath,"%s/addon/lib:%s/lib:%s/lib/jvm/java-21-openjdk/lib:%s/lib/jvm/java-21-openjdk/lib/server",root,root,root,root)<0) return 126;
     setenv("LD_LIBRARY_PATH",libpath,1);
     setenv("PREFIX",root,1);
     setenv("SSL_CERT_FILE",path("etc/tls/cert.pem"),1);
-    char **args=calloc(argc+16,sizeof(char*));
+    char **args=calloc(argc+48,sizeof(char*));
     if(!args)return 126;
     int i=1;
     const char *exe=cmd;
-    if(eq(cmd,"python") || eq(cmd,"python3") || eq(cmd,"python3.14") || eq(cmd,"pip") || eq(cmd,"pip3")){
+    if(eq(cmd,"linux")){
+        char *fs=path("../alpine-3.22");
+        if(access(path("../alpine-3.22/bin/sh"),F_OK)!=0){
+            exe="python3.14";
+            setenv("PYTHONHOME",root,1);
+            args[i++]="-P"; args[i++]="-S"; args[i++]="-B";
+            args[i++]=path("addon/linux.py");
+            args[i++]=path("bin/linux");
+        }else{
+            exe="proot";
+            char *loader=NULL, *work=NULL, *dns=NULL;
+            char *cwd=getcwd(NULL,0);
+            if(!cwd || strchr(cwd,':') || asprintf(&work,"%s:/work",cwd)<0 ||
+               asprintf(&loader,"%s/liboct_loader.so",native)<0 ||
+               asprintf(&dns,"%s/../dns:/etc/resolv.conf",root)<0)return 126;
+            setenv("PROOT_LOADER",loader,1);
+            setenv("PROOT_TMP_DIR",path("../"),1);
+            setenv("PROOT_DONT_POLLUTE_ROOTFS","1",1);
+            args[i++]="-0"; args[i++]="-r"; args[i++]=fs;
+            args[i++]="-b"; args[i++]="/dev";
+            args[i++]="-b"; args[i++]="/proc";
+            args[i++]="-b"; args[i++]=work;
+            if(!access(path("../dns"),R_OK)){args[i++]="-b"; args[i++]=dns;}
+            args[i++]="-w"; args[i++]="/work";
+            args[i++]="/usr/bin/env"; args[i++]="-i";
+            args[i++]="HOME=/root"; args[i++]="USER=root"; args[i++]="TERM=xterm-256color";
+            args[i++]="LANG=C.UTF-8"; args[i++]="PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+            if(argc==1 || argv[1][0]=='-')args[i++]="/bin/sh";
+        }
+    }else if(eq(cmd,"python") || eq(cmd,"python3") || eq(cmd,"python3.14") || eq(cmd,"pip") || eq(cmd,"pip3")){
         exe="python3.14";
         setenv("PYTHONHOME",root,1);
         setenv("PYTHONUTF8","1",1);

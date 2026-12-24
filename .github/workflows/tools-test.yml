@@ -1,7 +1,7 @@
 name: Android CLI smoke test
 on:
   push:
-    branches: [main, codex/startup-android10]
+    branches: [main, codex/linux-beta5, codex/startup-android10]
     paths: ["standalone/toolbox/**", "**/Toolbox.java", ".github/workflows/tools-test.yml"]
 permissions:
   contents: read

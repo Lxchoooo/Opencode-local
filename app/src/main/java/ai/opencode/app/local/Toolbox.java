@@ -12,7 +12,7 @@ import java.util.zip.ZipInputStream;
 /** APK-only toolchain. No networking, postinstall scripts or privileged operations. */
 public final class Toolbox {
     private static final String JAVA = "lib/jvm/java-21-openjdk";
-    private static final String COMMANDS = "python python3 python3.14 pip pip3 node npm npx java javac jar javap javadoc keytool jshell apktool jadx aapt aapt2 zipalign apksigner d8 r8";
+    private static final String COMMANDS = "linux bash zip sqlite3 jq python python3 python3.14 pip pip3 node npm npx java javac jar javap javadoc keytool jshell apktool jadx aapt aapt2 zipalign apksigner d8 r8";
     private static volatile String status = "Preparando ferramentas…";
     private static volatile File ready;
     public static String status() { return status; }
@@ -32,11 +32,11 @@ public final class Toolbox {
         }
         java.nio.file.Files.deleteIfExists(dir.toPath());
     }
-    private static void extract(Context ctx,File stage,String hash) throws Exception {
+    private static void extract(Context ctx,File stage,String hash,String asset) throws Exception {
         clean(stage);
         mkdir(stage);
         MessageDigest digest=MessageDigest.getInstance("SHA-256");
-        try (InputStream raw=ctx.getAssets().open("standalone/toolbox.zip");
+        try (InputStream raw=ctx.getAssets().open("standalone/"+asset+".zip");
              DigestInputStream in=new DigestInputStream(new BufferedInputStream(raw,131072),digest);
              ZipInputStream zip=new ZipInputStream(in)) {
             byte[] data=new byte[65536];
@@ -69,14 +69,14 @@ public final class Toolbox {
         File nativeDir=new File(context.getApplicationInfo().nativeLibraryDir);
         File launcher=new File(nativeDir,"liboct_launch.so");
         if (!launcher.canExecute()) throw new IOException("Esta edição não inclui as ferramentas");
-        String hash=manifest(context);
+        String hash=manifest(context,"toolbox");
         File parent=new File(context.getNoBackupFilesDir(),"toolbox");
         mkdir(parent);
         File root=new File(parent,hash.substring(0,16));
         if (!root.isDirectory()) {
             File stage=new File(parent,"pending");
             try {
-                extract(context,stage,hash);
+                extract(context,stage,hash,"toolbox");
                 File lib = new File(stage,"lib");
                 for (String row : java.nio.file.Files.readAllLines(new File(stage,"library-links").toPath())) {
                     String[] names = row.split(" ");
@@ -86,6 +86,17 @@ public final class Toolbox {
                 Os.rename(stage.getPath(),root.getPath());
             } finally { if (stage.exists()) clean(stage); }
         }
+        String digest=manifest(context,"linux");
+        File addon=new File(parent,"linux-"+digest.substring(0,16));
+        if (!addon.isDirectory()) {
+            File stage=new File(parent,"pending-linux");
+            try {
+                extract(context,stage,digest,"linux");
+                Os.rename(stage.getPath(),addon.getPath());
+            } finally { if (stage.exists()) clean(stage); }
+        }
+        link(addon,new File(root,"addon"));
+        updateDns(context);
         File bin=new File(root,"bin");
         File javaBin=new File(root,JAVA+"/bin");
         mkdir(bin); mkdir(javaBin);
@@ -96,9 +107,9 @@ public final class Toolbox {
         status="Ferramentas prontas";
         return root;
     }
-    private static String manifest(Context context) throws IOException {
+    private static String manifest(Context context,String asset) throws IOException {
         String hash;
-        try(BufferedReader reader=new BufferedReader(new InputStreamReader(context.getAssets().open("standalone/toolbox.sha256")))){
+        try(BufferedReader reader=new BufferedReader(new InputStreamReader(context.getAssets().open("standalone/"+asset+".sha256")))){
             hash=reader.readLine();
         }
         if(hash==null || !hash.matches("[0-9a-f]{64}")) throw new IOException("Manifesto inválido");
@@ -108,8 +119,25 @@ public final class Toolbox {
         // The engine can start before the atomic installation completes.
         try {
             File parent=new File(ctx.getNoBackupFilesDir(),"toolbox");
-            configure(env,new File(parent,manifest(ctx).substring(0,16)));
+            configure(env,new File(parent,manifest(ctx,"toolbox").substring(0,16)));
         } catch (IOException ignored) { /* debug builds without CLI assets */ }
+    }
+    public static void updateDns(Context ctx) {
+        try {
+            android.net.ConnectivityManager cm=ctx.getSystemService(android.net.ConnectivityManager.class);
+            android.net.LinkProperties lp=cm.getLinkProperties(cm.getActiveNetwork());
+            StringBuilder servers=new StringBuilder();
+            if (lp!=null && !(android.os.Build.VERSION.SDK_INT>=28 && lp.isPrivateDnsActive())) {
+                for(java.net.InetAddress ip:lp.getDnsServers()) servers.append("nameserver ").append(ip.getHostAddress()).append("\n");
+            }
+            File dir=new File(ctx.getNoBackupFilesDir(),"toolbox");
+            if (!dir.isDirectory()) return;
+            File tmp=File.createTempFile("dns",".tmp",dir);
+            try {
+                try (FileWriter out=new FileWriter(tmp)) { out.write(servers.toString()); }
+                Os.rename(tmp.getPath(),new File(dir,"dns").getPath());
+            } finally { tmp.delete(); }
+        } catch (Exception ignored) { /* Offline sessions still work. */ }
     }
     public static void prepare(Context context) {
         try { install(context); }

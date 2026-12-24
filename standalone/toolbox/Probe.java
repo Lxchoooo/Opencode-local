@@ -9,8 +9,9 @@ public class Probe extends android.app.Activity {
             int failures=0;
             try {
                 File root=Toolbox.install(this);
-                for(String command:new String[]{"python -c 'import ssl,sqlite3,json,ctypes;print(ssl.OPENSSL_VERSION)'","pip --version","node -v","npm -v","java -version","javac -version","apktool --version","jadx --version","aapt version","aapt2 version","d8 --version","apksigner version"}) {
+                for(String command:new String[]{"bash -c 'echo ok'","jq --version","sqlite3 :memory: 'select 42'","zip -v","linux -c 'cat /etc/alpine-release && apk info && echo stored >/root/check && echo shared >/work/check'","linux -c 'cat /root/check && cat /work/check && apk --no-network add busybox'","python -c 'import ssl,sqlite3,json,ctypes;print(ssl.OPENSSL_VERSION)'","pip --version","node -v","npm -v","java -version","javac -version","apktool --version","jadx --version","aapt version","aapt2 version","d8 --version","apksigner version"}) {
                     ProcessBuilder pb=new ProcessBuilder("/system/bin/sh","-c",command).redirectErrorStream(true);
+                    pb.directory(getFilesDir());
                     pb.environment().put("HOME",getFilesDir().getPath());
                     pb.environment().put("TMPDIR",getCacheDir().getPath());
                     Toolbox.configure(pb.environment(),root);
