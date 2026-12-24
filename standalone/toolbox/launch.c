@@ -3,6 +3,8 @@
 #endif
 // Invoked through command symlinks. The executable itself stays in the signed APK.
 #include <limits.h>
+#include <netdb.h>
+#include <arpa/inet.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +16,39 @@ static char *path(const char *tail) {
     return p;
 }
 static int eq(const char *a,const char *b) { return strcmp(a,b)==0; }
+// Use Android's resolver for the official package host, including on Private DNS.
+// No network lookup for ordinary commands or explicit offline package operations.
+static char *repository_hosts(int argc,char **argv) {
+    if(argc<3 || !eq(argv[1],"apk")) return NULL;
+    int fetch=0;
+    for(int n=2;n<argc;n++){
+        if(eq(argv[n],"--no-network")) return NULL;
+        if(eq(argv[n],"add") || eq(argv[n],"update") || eq(argv[n],"upgrade") || eq(argv[n],"fetch"))fetch=1;
+    }
+    if(!fetch) return NULL;
+    const char *host="dl-cdn.alpinelinux.org";
+    struct addrinfo hints={.ai_socktype=SOCK_STREAM}, *list=NULL;
+    if(getaddrinfo(host,NULL,&hints,&list)) return NULL;
+    char *tmp=path("../hosts-XXXXXX"), *dest=path("../repository-hosts"), *bind=NULL;
+    int fd=mkstemp(tmp);
+    if(fd>=0){
+        int count=0;
+        dprintf(fd,"127.0.0.1 localhost\n::1 localhost\n");
+        for(struct addrinfo *it=list;it;it=it->ai_next){
+            char ip[NI_MAXHOST];
+            if(!getnameinfo(it->ai_addr,it->ai_addrlen,ip,sizeof(ip),NULL,0,NI_NUMERICHOST)){
+                dprintf(fd,"%s %s\n",ip,host);
+                count++;
+            }
+        }
+        close(fd);
+        if(count && !rename(tmp,dest)){
+            if(asprintf(&bind,"%s:/etc/hosts",dest)<0)bind=NULL;
+        }else unlink(tmp);
+    }
+    freeaddrinfo(list);
+    return bind;
+}
 int main(int argc,char **argv) {
     if (argc<1) return 126;
     const char *cmd=strrchr(argv[0],'/');
@@ -25,15 +60,46 @@ int main(int argc,char **argv) {
     if(len<=0 || len>=sizeof(native)-1 || !strrchr(native,'/')) return 126;
     *strrchr(native,'/')=0;
     char *libpath=NULL;
-    if(asprintf(&libpath,"%s/lib:%s/lib/jvm/java-21-openjdk/lib:%s/lib/jvm/java-21-openjdk/lib/server",root,root,root)<0) return 126;
+    if(asprintf(&libpath,"%s/addon/lib:%s/lib:%s/lib/jvm/java-21-openjdk/lib:%s/lib/jvm/java-21-openjdk/lib/server",root,root,root,root)<0) return 126;
     setenv("LD_LIBRARY_PATH",libpath,1);
     setenv("PREFIX",root,1);
     setenv("SSL_CERT_FILE",path("etc/tls/cert.pem"),1);
-    char **args=calloc(argc+16,sizeof(char*));
+    char **args=calloc(argc+48,sizeof(char*));
     if(!args)return 126;
     int i=1;
     const char *exe=cmd;
-    if(eq(cmd,"python") || eq(cmd,"python3") || eq(cmd,"python3.14") || eq(cmd,"pip") || eq(cmd,"pip3")){
+    if(eq(cmd,"linux")){
+        char *fs=path("../alpine-3.22");
+        if(access(path("../alpine-3.22/bin/sh"),F_OK)!=0){
+            exe="python3.14";
+            setenv("PYTHONHOME",root,1);
+            args[i++]="-P"; args[i++]="-S"; args[i++]="-B";
+            args[i++]=path("addon/linux.py");
+            args[i++]=path("bin/linux");
+        }else{
+            exe="proot";
+            char *loader=NULL, *work=NULL, *dns=NULL;
+            char *cwd=getcwd(NULL,0);
+            if(!cwd || strchr(cwd,':') || asprintf(&work,"%s:/work",cwd)<0 ||
+               asprintf(&loader,"%s/liboct_loader.so",native)<0 ||
+               asprintf(&dns,"%s/../dns:/etc/resolv.conf",root)<0)return 126;
+            setenv("PROOT_LOADER",loader,1);
+            setenv("PROOT_TMP_DIR",path("../"),1);
+            setenv("PROOT_DONT_POLLUTE_ROOTFS","1",1);
+            args[i++]="-0"; args[i++]="-r"; args[i++]=fs;
+            args[i++]="-b"; args[i++]="/dev";
+            args[i++]="-b"; args[i++]="/proc";
+            args[i++]="-b"; args[i++]=work;
+            if(!access(path("../dns"),R_OK)){args[i++]="-b"; args[i++]=dns;}
+            char *hosts=repository_hosts(argc,argv);
+            if(hosts){args[i++]="-b"; args[i++]=hosts;}
+            args[i++]="-w"; args[i++]="/work";
+            args[i++]="/usr/bin/env"; args[i++]="-i";
+            args[i++]="HOME=/root"; args[i++]="USER=root"; args[i++]="TERM=xterm-256color";
+            args[i++]="LANG=C.UTF-8"; args[i++]="PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+            if(argc==1 || argv[1][0]=='-')args[i++]="/bin/sh";
+        }
+    }else if(eq(cmd,"python") || eq(cmd,"python3") || eq(cmd,"python3.14") || eq(cmd,"pip") || eq(cmd,"pip3")){
         exe="python3.14";
         setenv("PYTHONHOME",root,1);
         setenv("PYTHONUTF8","1",1);

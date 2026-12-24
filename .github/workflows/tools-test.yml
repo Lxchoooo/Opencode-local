@@ -1,17 +1,21 @@
 name: Android CLI smoke test
 on:
   push:
-    branches: [main, codex/startup-android10]
+    branches: [main, codex/linux-beta5, codex/startup-android10]
     paths: ["standalone/toolbox/**", "**/Toolbox.java", ".github/workflows/tools-test.yml"]
 permissions:
   contents: read
   actions: read
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 35]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      API: 29
+      API: ${{ matrix.api }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -59,7 +63,7 @@ jobs:
           trap 'adb logcat -d -s ToolProbe:I AndroidRuntime:E | tail -150' EXIT
           adb install -t tmp/test.apk
           adb shell am start -W -n ai.opencode.probe/.Probe
-          for i in {1..85}; do
+          for i in {1..50}; do
             if adb logcat -d -s ToolProbe:I | grep DONE; then break; fi
             sleep 3
           done

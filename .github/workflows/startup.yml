@@ -1,7 +1,7 @@
 name: Android startup regression
 on:
   push:
-    branches: [main, codex/startup-android10]
+    branches: [main, codex/linux-beta5, codex/startup-android10]
     paths: ['app/**', 'feature/**', '.github/workflows/startup.yml', '!**/Toolbox.java']
 permissions:
   contents: read

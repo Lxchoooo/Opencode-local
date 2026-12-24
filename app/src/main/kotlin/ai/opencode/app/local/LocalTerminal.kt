@@ -32,10 +32,18 @@ class LocalTerminal(private val output: (String) -> Unit) {
             source.readUtf8()
         }
     }
-    suspend fun open(endpoint: OpenCodeServer) {
+    suspend fun open(endpoint: OpenCodeServer, mode: String) {
         check(socket == null)
         server = endpoint
-        val value = JSONObject(json("/api/pty", "POST", "{\"command\":\"/system/bin/sh\",\"title\":\"Terminal local\"}"))
+        val spec = JSONObject().put("command", "/system/bin/sh").put("title", mode)
+        val script = when (mode) {
+            "Linux" -> "exec linux"
+            "Bash" -> "exec bash --noprofile --norc -i"
+            "Android" -> null
+            else -> error("Terminal inválido")
+        }
+        if (script != null) spec.put("args", org.json.JSONArray().put("-c").put(script))
+        val value = JSONObject(json("/api/pty", "POST", spec.toString()))
         val pty = value.getJSONObject("data").getString("id")
         id = pty
         val lease = ++generation

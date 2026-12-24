@@ -7,3 +7,15 @@ Os pacotes vêm do [Termux](https://packages.termux.dev/apt/termux-main/). Os ar
 O Android instala os executáveis a partir do APK. Na primeira abertura, o serviço extrai e verifica as bibliotecas em armazenamento privado, em segundo plano. Reserve cerca de 400 MB livres além da instalação do app. A tela Ferramentas locais mostra o estado e permite tentar novamente. O ambiente do terminal local inclui os comandos no PATH. As sessões externas de Shizuku e root usam seu próprio ambiente.
 
 O teste tools-test.yml executa os comandos como aplicativo comum em Android 10 x86_64. O teste startup.yml usa o lançador sem o motor ARM64 no Android 10, 11 e 12. Nenhum desses testes substitui a validação da distribuição em hardware ARM64.
+
+## Beta 5 · Linux sob demanda
+
+Bash, jq, sqlite3 e zip rodam diretamente no Android. Use `linux` para abrir o Alpine interativo, `linux -c 'pwd && ls'` para scripts e `linux apk add --no-cache tree` para instalar um pacote. O comando `linux apk del tree` remove o pacote. Alguns nomes como tree também existem no BusyBox. Verifique a instalação pelo banco de pacotes com `linux apk info -e tree`.
+
+A imagem [Alpine minirootfs 3.22.2](https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/) é validada pelo SHA-256 durante a montagem. O pacote adicional linux.zip tem hash próprio para reutilizar a instalação da Beta 4. A primeira chamada expande a imagem uma única vez, com trava, pasta temporária e troca atômica. Se faltar o shell, o inicializador guarda a instalação incompleta em alpine-backup-* antes de criar outra. Mantenha os projetos fora do sistema de arquivos da distribuição.
+
+O PRoot só roda durante o comando ou a sessão Linux. /work aponta para a pasta real de onde o comando foi chamado. A instalação e /root são persistentes e comuns a todas as conversas do app. O usuário root é simulado e só possui os acessos do aplicativo Android. O PRoot não isola código não confiável. Instale pacotes apenas de fontes confiáveis. A distribuição usa musl e o gerenciador apk do Alpine. Binários Linux que exijam glibc ou recursos específicos do kernel podem ser incompatíveis.
+
+O DNS acompanha a rede consultada na preparação das ferramentas e ao abrir um terminal. Com DNS privado, o app evita copiar os servidores de DNS em texto claro. Prefira `linux apk add --no-cache nome` no shell local para resolver o endereço oficial diretamente pelo Android. Outros destinos no Alpine podem depender das configurações de rede. Pacotes adicionais precisam de rede ou arquivo local assinado. Não há serviço Linux ocioso nem solicitação de Shizuku ou root.
+
+O fluxo tools-test.yml usa APKs de teste x86_64 sem depuração nos níveis de API 29 e 35. Exercita a primeira abertura, a persistência, o acesso ao projeto, o apk do Alpine e os comandos nativos. Os APKs assinados de distribuição usam ARM64.

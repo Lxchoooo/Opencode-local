@@ -53,9 +53,38 @@ with tempfile.TemporaryDirectory() as tmp:
         if not all(x in z.namelist() for x in ['lib/python3.14/os.py','lib/node_modules/npm/bin/npm-cli.js','lib/jvm/java-21-openjdk/lib/modules','share/java/apktool.jar','share/java/jadx-1.5.7-all.jar']):raise ValueError('incomplete')
         print(len(z.filelist),sum(x.file_size for x in z.filelist))
 (assets/'toolbox.sha256').write_text(sha(archive)+'\n')
-if '--assets-only' in sys.argv: sys.exit(0)
-if os.environ.get('ANDROID_NDK_HOME'):
+if '--assets-only' in sys.argv: pass
+elif os.environ.get('ANDROID_NDK_HOME'):
     triple='aarch64' if abi=='arm64-v8a' else 'x86_64'
     cc=Path(os.environ['ANDROID_NDK_HOME'])/'toolchains/llvm/prebuilt/linux-x86_64/bin'/(triple+'-linux-android29-clang')
     call(cc,'-O2','-Wall','-Werror','-fPIE','-pie','-Wl,-z,max-page-size=16384',here/'launch.c','-o',native/'liboct_launch.so')
 else:raise SystemExit('ANDROID_NDK_HOME required for native dispatcher')
+
+# Keep the large Beta 4 bundle unchanged on upgrades. The Linux add-on has its own digest.
+lock=here/('linux-'+abi+'.lock')
+arch='aarch64' if abi=='arm64-v8a' else 'x86_64'
+checksum={'aarch64':'6bf491907b705caa5fc65773fbbc1d0954530b6c455d4446f670a4c1fdcea489',
+          'x86_64':'412454ed98025ad9cd910d13f3d448b184e81502baa83180e89f98d0f13674be'}[arch]
+tarball='alpine-minirootfs-3.22.2-'+arch+'.tar.gz'
+image=cache/tarball
+if not image.exists() or sha(image)!=checksum:
+    call('curl','--proto','=https','-fsSL','--retry','3','--max-time','120',
+         'https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/'+arch+'/'+tarball,'-o',image)
+if sha(image)!=checksum:raise ValueError('Invalid Alpine image')
+with tempfile.TemporaryDirectory() as tmp:
+    for row in lock.read_text().splitlines():call('dpkg-deb','-x',fetch(row),tmp)
+    prefix=Path(tmp)/'data/data/com.termux/files/usr'
+    for name in ['bash','jq','sqlite3','zip','proot','loader']:
+        source=prefix/('libexec/proot' if name=='loader' else 'bin')/name
+        shutil.copyfile(source,native/('liboct_'+name+'.so'))
+    bundle=assets/'linux.zip'
+    with zipfile.ZipFile(bundle,'w',zipfile.ZIP_DEFLATED) as z:
+        def put(p,n,method=zipfile.ZIP_DEFLATED):
+            z.writestr(zipfile.ZipInfo(str(n)),p.read_bytes(),compress_type=method)
+        for name in ['libtalloc.so.2','libjq.so','libonig.so']:put(prefix/'lib'/name,'lib/'+name)
+        for f in sorted((prefix/'share/doc').rglob('*')):
+            if f.is_file() and not f.is_symlink():put(f,f.relative_to(prefix))
+        put(lock,'packages.lock')
+        put(here/'linux.py','linux.py')
+        put(image,'alpine.tar.gz',zipfile.ZIP_STORED)
+    (assets/'linux.sha256').write_text(sha(bundle)+'\n')
