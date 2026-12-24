@@ -19,3 +19,13 @@ O PRoot só roda durante o comando ou a sessão Linux. /work aponta para a pasta
 O DNS acompanha a rede consultada na preparação das ferramentas e ao abrir um terminal. Com DNS privado, o app evita copiar os servidores de DNS em texto claro. Prefira `linux apk add --no-cache nome` no shell local para resolver o endereço oficial diretamente pelo Android. Outros destinos no Alpine podem depender das configurações de rede. Pacotes adicionais precisam de rede ou arquivo local assinado. Não há serviço Linux ocioso nem solicitação de Shizuku ou root.
 
 O fluxo tools-test.yml usa APKs de teste x86_64 sem depuração nos níveis de API 29 e 35. Exercita a primeira abertura, a persistência, o acesso ao projeto, o apk do Alpine e os comandos nativos. Os APKs assinados de distribuição usam ARM64.
+
+## Beta 6 · Alpine com root real
+
+Em **Configurações locais → Shizuku e root**, solicite o root no gerenciador, confirme o UID e habilite o root no chat. **Testar Linux com root** verifica o UID, a versão do Alpine, a leitura de /proc/stat e a disponibilidade do htop. O primeiro uso cria um novo ambiente para o app e configura htop offline. O terminal Linux comum continua usando PRoot sem privilégios.
+
+A IA usa o canal autenticado root_shell com o prefixo `linux-root ` no começo do comando. Exemplo de diagnóstico para essa ferramenta — `linux-root id -u && head -1 /proc/stat`. O prefixo existe apenas na ferramenta do chat. Cada chamada executa um comando independente em /work. Arquivos e pacotes persistem. Variáveis e mudanças de diretório não passam para o próximo comando. Não há terminal interativo no canal privilegiado. O app verifica o UID do shell externo antes de iniciar o executável. O executável confere os dois UIDs, cria um espaço privado para montagens, expõe /proc para leitura e abre o chroot. Se o gerenciador ou a política do aparelho bloquear essas operações, o comando falha sem tentar outro método.
+
+O Alpine com root usa uma imagem própria do APK e fica em /data/local/oc-alpine-<identificador da instalação>. Ele não compartilha os executáveis, pacotes ou a pasta /work do PRoot. Limpar os dados ou desinstalar o app pode deixar esse diretório no aparelho. O aplicativo não remove dados de uma instalação anterior. O arquivo /etc/hosts do chroot é gerenciado para consultar o servidor oficial de pacotes. Outros domínios dependem do DNS e da configuração do ambiente.
+
+O chroot não é uma barreira de segurança. Só use root em tarefas e projetos confiáveis. Desligar o root no chat bloqueia novos comandos privilegiados pelo canal do app. Revogue também a autorização no gerenciador de root para retirar o acesso do UID do aplicativo. Não há garantia de que processos iniciados anteriormente parem imediatamente.

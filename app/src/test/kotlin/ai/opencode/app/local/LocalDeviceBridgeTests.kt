@@ -477,6 +477,11 @@ class LocalDeviceBridgeTests {
             assertFalse(enabled.getBoolean("connected"))
             assertTrue(call("adb_root_shell").getBoolean("isError"))
             assertTrue(call("root_shell").getBoolean("isError"))
+            val linux = bridge.dispatch(JSONObject().put("id", 7).put("method", "tools/call")
+                .put("params", JSONObject().put("name","root_shell")
+                    .put("arguments",JSONObject().put("command", "linux-root id"))))
+            assertTrue(linux.getJSONObject("result").getBoolean("isError"))
+            assertTrue(linux.toString().contains("Root no chat"))
             bridge.allowAdbRoot = false
             val revoked = status()
             assertTrue(revoked.getBoolean("adbChatAllowed"))

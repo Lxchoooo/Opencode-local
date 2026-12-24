@@ -9,6 +9,15 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class LocalSessionImportTests {
+    @Test fun preservesTranscriptTimes() {
+        val input = """{"transcriptVersion":2,"info":{"id":"ses_old","time":{"created":12,"updated":99}},"messages":[{"type":"assistant","time":{"created":41,"completed":55},"content":[{"type":"text","text":"ok"}]}]}"""
+        val parsed = LocalSessionImport.json(input, "/projects/check")
+        val time = parsed.getValue("messages").jsonArray[0].jsonObject.getValue("time").jsonObject
+        assertEquals("41",time.getValue("created").jsonPrimitive.content)
+        assertEquals("55",time.getValue("completed").jsonPrimitive.content)
+        assertEquals("99",parsed.getValue("info").jsonObject.getValue("time").jsonObject.getValue("updated").jsonPrimitive.content)
+    }
+
     @Test fun exportedCommandsAreOnlyHistory() {
         val input = """{"data":{"info":{"id":"ses_ab","title":"Projeto"},"messages":[{"type":"user","text":"oi"},{"type":"shell","command":"git status","output":{"output":"clean"}},{"type":"assistant","content":[{"type":"text","text":"ok"}]}]}}"""
         val exported = ai.opencode.feature.session.ExportPrivacy.encoded(input.encodeToByteArray())

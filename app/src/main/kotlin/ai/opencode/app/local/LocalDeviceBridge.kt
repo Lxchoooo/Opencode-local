@@ -212,7 +212,7 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
                 put(parametersTool("github_artifacts", "List up to 200 verifiable ZIP artifacts on a successful, exact GitHub run URL. No download, installation, or proof of APK functionality. An empty list means no verifiable artifact.", listOf("url")))
                 put(parametersTool("github_action_wait", "Wait for the actual GitHub Actions result by exact https://github.com/OWNER/REPOSITORY/actions/runs/RUN_ID URL returned by GitHub. Read-only; never dispatches a workflow. Returns the remote conclusion and available jobs, or an unfinished state after the wait limit.", listOf("url")))
                 put(parametersTool("apklint_status", "Read progress by id. Pass the last active stage as wait_stage to wait up to 15s for a change. For awaiting_authorization ask the user to authorize in Transfers and stop polling. After done, inspect Java in result. Never infer success from an upload.", listOf("id","wait_stage"), required = false))
-                put(tool("root_shell", "Execute an Android shell command through Magisk su, only if root access for chat was explicitly enabled. May require Magisk approval.", true))
+                put(tool("root_shell", "Requires authorized Android su and Root no chat. For real Alpine chroot prefix command with linux-root and a space, e.g. linux-root cat /etc/alpine-release. Separate persistent /work and packages. Otherwise runs Android shell. Never auto-retry.", true))
             })
             "tools/call" -> {
                 val params = message.optJSONObject("params") ?: JSONObject()
@@ -348,7 +348,10 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
                             val probe = name == "device_probe"
                             val route = if (probe) args.getString("route") else name.removeSuffix("_shell")
                             val cmd = if (probe) DeviceCommand.diagnostic(args.getString("profile")) else args.getString("command")
-                            runChecked(DeviceCommand(route, cmd)).toString()
+                            // Keep the existing engine guard for privileged device actions.
+                            if (name == "root_shell" && cmd.startsWith(RootLinux.PREFIX)) {
+                                runLinuxRoot(cmd.removePrefix(RootLinux.PREFIX)).toString()
+                            } else runChecked(DeviceCommand(route, cmd)).toString()
                         }
                         else -> error("Ferramenta desconhecida")
                     }
@@ -370,6 +373,25 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
         }
         return response.put("result", result)
     }
+    private suspend fun runLinuxRoot(command: String): JSONObject = withContext(Dispatchers.IO) {
+        check(allowRoot) { "Ative e verifique Root no chat em Shizuku e root." }
+        require(command.isNotBlank() && command.length <= 4096 && '\u0000' !in command)
+        check(rootLinuxSlot.tryAcquire()) { "Linux root ocupado. Aguarde o comando atual." }
+        try {
+            val binary = java.io.File(context.applicationInfo.nativeLibraryDir, "liboct_chroot.so")
+            check(binary.canExecute()) { "Linux root indisponível nesta edição." }
+            val key = preferences.getString("root-linux-install-id", null) ?: run {
+                val value = java.util.UUID.randomUUID().toString().replace("-", "")
+                check(preferences.edit().putString("root-linux-install-id", value).commit())
+                value
+            }
+            check(key.matches(Regex("[a-f0-9]{32}")))
+            val script = RootLinux.invocation(binary.path, key, command)
+            withTimeout(300_000L) { runChecked(DeviceCommand("root", script)) }
+                .put("route", "linux_root").put("environment", "Alpine chroot")
+        } finally { rootLinuxSlot.release() }
+    }
+
     private suspend fun runChecked(command: DeviceCommand): JSONObject {
         check(commandPermit.tryAcquire()) { "Executor ocupado" }
         try {
@@ -412,6 +434,7 @@ class LocalDeviceBridge(private val context: Context, private val adb: WirelessA
     private fun tool(name: String, description: String, command: Boolean): JSONObject = JSONObject().put("name", name).put("description", description)
         .put("inputSchema", JSONObject().put("type", "object").put("properties", JSONObject().apply { if (command) put("command", JSONObject().put("type", "string").put("minLength", 1).put("maxLength", 4096)) }).put("additionalProperties", false).apply { if (command) put("required", JSONArray().put("command")) })
     companion object Key : DependencyKey<LocalDeviceBridge> {
+        private val rootLinuxSlot = Semaphore(1)
         private val rootProbe = RootAccessProbe()
         override val liveValue get() = LocalDeviceBridge(dependency(AppContext), dependency(WirelessAdb))
         override val testValue get() = error("Device bridge must be explicitly injected under tests")

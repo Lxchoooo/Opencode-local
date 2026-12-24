@@ -39,4 +39,6 @@ jobs:
             -Pkotlin.daemon.jvmargs=-Xmx3g \
             :app:testDebugUnitTest \
             --tests 'ai.opencode.app.local.LocalV6FilesTests' \
+            --tests 'ai.opencode.app.local.RootLinuxTest' \
+            --tests 'ai.opencode.app.local.LocalSessionImportTests' \
             --tests 'ai.opencode.app.local.LocalDeviceBridgeTests'

@@ -88,3 +88,6 @@ with tempfile.TemporaryDirectory() as tmp:
         put(here/'linux.py','linux.py')
         put(image,'alpine.tar.gz',zipfile.ZIP_STORED)
     (assets/'linux.sha256').write_text(sha(bundle)+'\n')
+if '--assets-only' not in sys.argv:
+    from root_image import compile_root
+    compile_root(cc,image,native/'liboct_chroot.so',arch)

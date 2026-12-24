@@ -662,6 +662,7 @@ class LocalSettingsActivity : ComponentActivity() {
                                                 output = "Verificado. Ative a opção de root no chat se quiser permitir comandos."
                                             } }
                                             SettingsToggleRow(title = getString(R.string.local_device_root_chat), checked = rootChat, enabled = rootVerified || rootChat, onCheckedChange = { rootChat = it; bridge.allowRoot = it })
+                                            Text("Root no chat também permite à IA executar comandos em um Alpine separado, com acesso real de administrador. Os pacotes e a pasta /work são exclusivos desse ambiente. Use apenas com projetos confiáveis.", style = SettingsText.summary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                                             Action(R.string.oc_test_root, !busy && rootChat) {
                                                 rootReceipt = ""
                                                 operation {
@@ -677,7 +678,18 @@ class LocalSettingsActivity : ComponentActivity() {
                                                     })
                                                 }
                                             }
-                                            if (rootReceipt.isNotEmpty()) {
+                                            SettingsButtonRow(title = "Testar Linux com root", enabled = !busy && rootChat && rootVerified, onClick = {
+                                                operation {
+                                                    rootReceipt = ""
+                                                    val response = bridge.dispatch(JSONObject().put("id", java.util.UUID.randomUUID().toString())
+                                                        .put("method", "tools/call").put("params", JSONObject().put("name", "root_shell")
+                                                            .put("arguments", JSONObject().put("command", RootLinux.PREFIX + RootLinux.DIAGNOSTIC))))
+                                                        .getJSONObject("result")
+                                                    val raw = response.getJSONArray("content").getJSONObject(0).getString("text")
+                                                    rootReceipt = RootLinux.describe(raw)
+                                                }
+                                            })
+                                            if (rootReceipt.isNotEmpty() && rootChat) {
                                                 Text(rootReceipt, style = SettingsText.summary,
                                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                                             }

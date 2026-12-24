@@ -42,11 +42,20 @@ internal object LocalSessionImport {
         if (!jsonSessionID.matches(id)) throw Invalid()
         val sourceMessages = transfer["messages"] as? JsonArray ?: throw Invalid()
         if ((transfer["transcriptVersion"] as? JsonPrimitive)?.content == "2") {
-            val stamp = ((sourceInfo["time"] as? JsonObject)?.get("created") as? JsonPrimitive)?.content?.toLongOrNull() ?: System.currentTimeMillis()
+            fun timestamp(record: JsonObject, key: String): Long? =
+                ((record["time"] as? JsonObject)?.get(key) as? JsonPrimitive)?.content?.toLongOrNull()
+                    ?.takeIf { it in 0L..253402300799999L }
+            val stamp = timestamp(sourceInfo, "created") ?: System.currentTimeMillis()
             val seed = MessageDigest.getInstance("SHA-256").digest((directory + "\n" + id).encodeToByteArray())
                 .take(16).joinToString("") { "%02x".format(it) }
             val base = markdown("Histórico", sourceInfo.string("title") ?: "Chat", directory, stamp)
-            val info = JsonObject((base["info"] as JsonObject) + ("id" to JsonPrimitive("ses_$seed")))
+            val info = JsonObject((base["info"] as JsonObject) + mapOf(
+                "id" to JsonPrimitive("ses_$seed"),
+                "time" to buildJsonObject {
+                    put("created", stamp)
+                    put("updated", (timestamp(sourceInfo, "updated") ?: stamp).coerceAtLeast(stamp))
+                }
+            ))
             val restored = sourceMessages.mapIndexedNotNull { index, value ->
                 val m = value as? JsonObject ?: throw Invalid()
                 val role = m.string("type")
@@ -59,7 +68,9 @@ internal object LocalSessionImport {
                     "shell" -> "$ " + m.string("command").orEmpty() + "\n" + (m["output"] as? JsonObject)?.string("output").orEmpty()
                     else -> null
                 } ?: return@mapIndexedNotNull null
-                importedMessage(seed, index, if (role == "user") "user" else "assistant", body, stamp)
+                val created = timestamp(m, "created") ?: (stamp + index)
+                importedMessage(seed, index, if (role == "user") "user" else "assistant", body,
+                    created, timestamp(m, "completed")?.coerceAtLeast(created))
             }
             if (restored.isEmpty()) throw Invalid()
             return request(info, restored, directory)
@@ -98,18 +109,18 @@ internal object LocalSessionImport {
             putJsonObject("time") { put("created", timestamp); put("updated", timestamp) }
         }
         val messages = markdownMessages(content).mapIndexed { index, (role, body) ->
-            importedMessage(id, index, role, body, timestamp)
+            importedMessage(id, index, role, body, timestamp + index)
         }
         return request(info, messages, directory)
     }
 
-    private fun importedMessage(id: String, index: Int, role: String, body: String, timestamp: Long): JsonObject =
+    private fun importedMessage(id: String, index: Int, role: String, body: String, timestamp: Long, completed: Long? = null): JsonObject =
             buildJsonObject {
                 put("id", "msg_$id$index")
                 put("type", role)
                 putJsonObject("time") {
-                    put("created", timestamp + index)
-                    if (role == "assistant") put("completed", timestamp + index)
+                    put("created", timestamp)
+                    if (role == "assistant") put("completed", completed ?: timestamp)
                 }
                 if (role == "user") {
                     put("text", body)
