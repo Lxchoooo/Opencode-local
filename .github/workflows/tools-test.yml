@@ -55,6 +55,7 @@ jobs:
       - name: Run tools as Android app
         run: |
           set -eu
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           trap 'adb logcat -d -s ToolProbe:I AndroidRuntime:E | tail -150' EXIT
           adb install -t tmp/test.apk
           adb shell am start -W -n ai.opencode.probe/.Probe
