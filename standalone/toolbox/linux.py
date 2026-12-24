@@ -1,6 +1,6 @@
 """First start only. Expand the pinned image in app storage, never over user data."""
 import fcntl, os, pathlib, shutil, sys, tarfile
-base = pathlib.Path(__file__).parent
+base = pathlib.Path(__file__).resolve().parent
 target = base.parent / 'alpine-3.22'
 pending = target.with_suffix('.pending')
 with (base.parent / 'alpine.lock').open('a') as lock:

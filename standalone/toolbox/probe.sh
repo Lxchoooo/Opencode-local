@@ -6,7 +6,7 @@ platform="$ANDROID_HOME/platforms/android-35/android.jar"
 mkdir -p tmp/{classes,dex}
 javac --release 11 -cp "$platform" -d tmp/classes app/src/main/java/ai/opencode/app/local/Toolbox.java standalone/toolbox/Probe.java
 cd tmp
-echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ai.opencode.probe"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/><uses-permission android:name="android.permission.INTERNET"/><application android:extractNativeLibs="true" android:debuggable="true"><activity android:name=".Probe" android:exported="true"/></application></manifest>' > AndroidManifest.xml
+echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ai.opencode.probe"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/><uses-permission android:name="android.permission.INTERNET"/><application android:extractNativeLibs="true" android:debuggable="false"><activity android:name=".Probe" android:exported="true"/></application></manifest>' > AndroidManifest.xml
 jar cf probe.jar -C classes .
 d8 --lib "$platform" --min-api 29 --output dex probe.jar
 aapt package -f -M AndroidManifest.xml -I "$platform" -F probe.apk
