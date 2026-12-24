@@ -9,10 +9,11 @@ if adb shell /data/local/tmp/linux-test "$id" id; then echo 'unexpected non-root
 ip=""
 for i in {1..10}; do
   line=$(adb shell ping -c 1 -W 1 dl-cdn.alpinelinux.org 2>&1 || true)
-  ip=$(sed -nE 's/^PING .*\(([0-9.]+)\).*/\1/p' <<<"$line")
-  if [[ "$ip" =~ ^[0-9.]+$ ]]; then break; fi
+  ip=$(sed -nE 's/^PING [^(]*\(([0-9]{1,3}(\.[0-9]{1,3}){3})\).*/\1/p' <<<"$line")
+  if [[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then break; fi
   sleep 2
 done
+test -n "$ip"
 adb root
 adb wait-for-device
 adb shell id
@@ -26,8 +27,4 @@ if adb shell cat /proc/self/mountinfo | grep "/oc-alpine-$id/"; then exit 1; fi
 run 'apk --no-network info -e htop && htop --version'
 run 'TERM=xterm htop -n 1 >/tmp/htop 2>&1 || { head -c 250 /tmp/htop; exit 1; }'
 echo 'ROOT PASS'
-if [[ "$ip" =~ ^[0-9.]+$ ]]; then
-  timeout 100 adb shell "/data/local/tmp/linux-test $id 'apk --no-cache add tree && tree --version' $ip"
-else
-  run 'apk --no-cache add tree && tree --version'
-fi
+timeout 100 adb shell "/data/local/tmp/linux-test $id 'apk --no-cache add tree && tree --version' $ip"
