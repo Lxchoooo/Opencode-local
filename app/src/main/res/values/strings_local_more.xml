@@ -51,14 +51,6 @@
     <string name="local_agents_desc_qualidade">Quality</string>
     <string name="local_device_config_too_large">Android configuration exceeds 64 KiB</string>
     <string name="local_device_model_format">Use provider/model or provider/model#variant</string>
-    <string name="local_ui_no_conversations_found">No conversations found.</string>
-    <string name="local_ui_conversations_exported">Exported conversations: %1$d</string>
-    <string name="local_ui_first_steps">First steps</string>
-    <string name="local_ui_first_steps_text">Choose the AI service and then the model. To start, just open a project and write in chat.</string>
-    <string name="local_ui_step2_model_agent">2. Choose model and agent</string>
-    <string name="local_ui_shizuku_root_optional">Shizuku and root · optional</string>
-    <string name="local_ui_export_recent">Export recent conversations</string>
-    <string name="local_ui_import_zip_to">Import ZIP into %1$s</string>
     <string name="local_apklint_timeout_label">Connection timed out</string>
     <string name="local_apklint_transfer_address_invalid">Invalid transfer address</string>
     <string name="local_apklint_upload_header_invalid">Invalid upload header</string>
