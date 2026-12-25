@@ -26,8 +26,8 @@
     <string name="drawer_hub_write_hint">Escribe aquí…</string>
     <string name="drawer_hub_enable_in_project">Activar en este proyecto</string>
     <string name="drawer_hub_remove_skill">Quitar skill</string>
-    <string name="drawer_hub_all_conversations">Todas las conversaciones</string>
     <string name="drawer_hub_new_project_detail">Instrucciones, archivos y skills</string>
+    <string name="drawer_hub_all_conversations">Todas las conversaciones</string>
     <string name="drawer_hub_search_project">Buscar proyecto</string>
     <plurals name="drawer_hub_conversations">
         <item quantity="one">%1$d conversación</item>
