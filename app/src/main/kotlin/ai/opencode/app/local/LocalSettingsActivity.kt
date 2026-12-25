@@ -183,13 +183,13 @@ class LocalSettingsActivity : ComponentActivity() {
         if (uri != null) operation {
             val client=LocalSessionFiles(dependency(LocalEngineClient).start())
             val ids=client.list().map { it.id }
-            check(ids.isNotEmpty()) { getString(R.string.local_backup_no_conversations) }
+            check(ids.isNotEmpty()) { getString(R.string.local_ui_no_conversations_found) }
             withContext(Dispatchers.IO) {
                 contentResolver.openOutputStream(uri,"wt")?.use { out ->
                     SessionBundle.export(out,ids) { id -> client.export(id,cacheDir) }
                 } ?: error(getString(R.string.local_ui_backup_write_failed))
             }
-            output=getString(R.string.local_backup_exported_count, ids.size)
+            output=getString(R.string.local_ui_conversations_exported, ids.size)
         }
     }
     private val restoreBundle = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -449,11 +449,11 @@ class LocalSettingsActivity : ComponentActivity() {
                         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
                             if (page == -1) {
                                 item(key = "first-steps") {
-                                    SettingsSection(header = getString(R.string.local_first_steps)) {
-                                        Text(getString(R.string.local_first_steps_text),style=SettingsText.summary,modifier=Modifier.padding(16.dp))
+                                    SettingsSection(header = getString(R.string.local_ui_first_steps)) {
+                                        Text(getString(R.string.local_ui_first_steps_text),style=SettingsText.summary,modifier=Modifier.padding(16.dp))
                                         SettingsButtonRow(title=getString(R.string.local_ui_setup_ai_provider),onClick={ page=8 })
-                                        SettingsButtonRow(title=getString(R.string.local_step2_model_agent),onClick={ page=7 })
-                                        SettingsButtonRow(title=getString(R.string.local_shizuku_root_optional),onClick={ page=3 })
+                                        SettingsButtonRow(title=getString(R.string.local_ui_step2_model_agent),onClick={ page=7 })
+                                        SettingsButtonRow(title=getString(R.string.local_ui_shizuku_root_optional),onClick={ page=3 })
                                         SettingsButtonRow(title=getString(R.string.chat_style_title),onClick={ page=14 })
                                     }
                                 }
@@ -607,8 +607,8 @@ class LocalSettingsActivity : ComponentActivity() {
                                             }
                                             Action(R.string.vision_title) { startActivity(Intent(this@LocalSettingsActivity, ScreenVisionActivity::class.java)) }
                                             Text(getString(R.string.local_ui_backup_note),style=SettingsText.summary,modifier=Modifier.padding(16.dp))
-                                            SettingsButtonRow(title=getString(R.string.local_export_recent),enabled=!busy,onClick={ saveBundle.launch("OpenCode-conversas.zip") })
-                                            SettingsButtonRow(title=getString(R.string.local_import_zip_to, project),enabled=!busy,onClick={ restoreBundle.launch(arrayOf("application/zip","application/x-zip-compressed")) })
+                                            SettingsButtonRow(title=getString(R.string.local_ui_export_recent),enabled=!busy,onClick={ saveBundle.launch("OpenCode-conversas.zip") })
+                                            SettingsButtonRow(title=getString(R.string.local_ui_import_zip_to, project),enabled=!busy,onClick={ restoreBundle.launch(arrayOf("application/zip","application/x-zip-compressed")) })
                                             Note(R.string.local_settings_export_note)
                                             Action(R.string.local_settings_sessions) { operation { sessions = LocalSessionFiles(dependency(LocalEngineClient).start()).list() } }
                                             Action(R.string.local_settings_import_json) {
