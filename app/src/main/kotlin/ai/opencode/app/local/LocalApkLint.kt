@@ -362,7 +362,7 @@ class LocalApkLint(
         val zip = File(folder, "$id.zip")
         publish(current(id).copy(stage = "downloading", bytes = 0, total = 0))
         call(Request.Builder().url(checkedUrl(download.getString("url"),"download")).build()).use { response ->
-            check(response.isSuccessful) { localized(R.string.local_apklint_download_failed, response.code) },${response.code}" }
+            check(response.isSuccessful) { localized(R.string.local_apklint_download_failed, response.code) }
             val total = expected; var received = 0L
             response.body.byteStream().use { input -> zip.outputStream().use { output ->
                 val buffer = ByteArray(65536)
@@ -391,7 +391,7 @@ class LocalApkLint(
             require(javaFiles > 0) { localized(R.string.local_apklint_no_java_sources) }
             check(!destination.exists() && partial.renameTo(destination)) { localized(R.string.local_apklint_finish_failed) }
             rememberToken(id,null)
-            publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = localized(R.string.local_apklint_done_detail, javaFiles, example)))
+            publish(current(id).copy(stage = "done", resumeAllowed = false, result = destination.path, detail = localized(R.string.local_apklint_done_detail,$javaFiles arquivo(s) Java. Verifique o conteúdo de $example"))
         } finally { zip.delete(); if (partial.exists()) partial.deleteRecursively() }
     }
     companion object Key : DependencyKey<LocalApkLint> {
