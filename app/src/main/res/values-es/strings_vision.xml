@@ -40,7 +40,7 @@
     <string name="oc_root_off">El root del chat está desactivado. No se ejecutó ningún comando.</string>
     <string name="oc_root_unknown">La última comprobación no pudo verificar el root.</string>
     <string name="oc_root_on">Última comprobación • UID 0 confirmado. Shell del chat activada.</string>
-    <string name="oc_more_model_options">Instrucciones, web search y opciones avanzadas</string>
+    <string name="oc_more_model_options">Instrucciones, búsqueda web y opciones avanzadas</string>
     <string name="oc_less">Contraer</string>
     <string name="oc_more">Expandir</string>
     <string name="oc_brave_label">Clave de la Brave Search API</string>
